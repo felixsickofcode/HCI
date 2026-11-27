@@ -1,9 +1,8 @@
 import React, { useRef } from 'react';
-import type { HeadingLevel, ReadingBlock } from '../../lib/document';
+import type { ReadingBlock } from '../../lib/document';
 import type { SpeechBoundaryEvent } from '../../lib/speech';
 import type { WordSelection } from '../../lib/assist';
 import { clickedWord, selectedRange } from '../../lib/text-selection';
-import { ReadingTable } from './ReadingTable';
 import { SnapshotFigure } from './SnapshotFigure';
 
 export interface StaticHighlight {
@@ -15,9 +14,12 @@ export interface ReadingTextProps {
   blocks: ReadingBlock[];
   activeBoundary: SpeechBoundaryEvent | null;
   staticHighlights?: Record<string, StaticHighlight[]>;
+  highlightedBlockIds?: string[];
   figureSlot?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  mirrorLetters?: boolean;
+  paragraphCards?: boolean;
   onWordSelection?: (selection: WordSelection) => void;
   onSegmentClick?: (segmentId: string) => void;
 }
@@ -64,13 +66,36 @@ function isOverlapping(start: number, end: number, boundary: SpeechBoundaryEvent
   return start < boundary.charIndex + boundary.charLength && end > boundary.charIndex;
 }
 
-/** Giữ định dạng gốc của tài liệu: đậm/nghiêng/mono lồng ngoài token, highlight/TTS vẫn ở ngoài cùng. */
-function applyEmphasis(token: React.ReactNode, kinds: string[]): React.ReactNode {
-  let content = token;
-  if (kinds.includes('mono')) content = <code className="font-mono text-[0.92em]">{content}</code>;
-  if (kinds.includes('italic')) content = <em>{content}</em>;
-  if (kinds.includes('bold')) content = <strong className="font-semibold">{content}</strong>;
-  return content;
+const MIRROR_CLASS: Record<string, string> = {
+  b: 'reader-mirror-b',
+  B: 'reader-mirror-b',
+  d: 'reader-mirror-d',
+  D: 'reader-mirror-d',
+  p: 'reader-mirror-p',
+  P: 'reader-mirror-p',
+  q: 'reader-mirror-q',
+  Q: 'reader-mirror-q',
+};
+
+function renderTokenText(text: string, mirrorLetters: boolean): React.ReactNode {
+  if (!mirrorLetters || !/[bBdDpPqQ]/.test(text)) return text;
+  const nodes: React.ReactNode[] = [];
+  let plain = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const cls = MIRROR_CLASS[ch];
+    if (cls) {
+      if (plain) {
+        nodes.push(plain);
+        plain = '';
+      }
+      nodes.push(<span key={i} className={cls}>{ch}</span>);
+    } else {
+      plain += ch;
+    }
+  }
+  if (plain) nodes.push(plain);
+  return nodes;
 }
 
 function renderInline(
@@ -78,21 +103,23 @@ function renderInline(
   activeBoundary: SpeechBoundaryEvent | null,
   staticHighlights: StaticHighlight[] | undefined,
   selectable: boolean,
+  mirrorLetters: boolean,
 ): React.ReactNode {
   const tokens = tokenize(block.text);
   const highlights = findHighlightRanges(block.text, staticHighlights);
-  const emphasis = block.emphasis ?? [];
   const isActiveBlock = activeBoundary?.segmentId === block.id;
 
   return tokens.map((token, tokenIndex) => {
     const tokenEnd = token.offset + token.text.length;
     if (!token.isWord) {
+      const wsHighlight = highlights.find(
+        (range) => token.offset >= range.start && tokenEnd <= range.end,
+      );
+      if (wsHighlight) {
+        return <mark key={tokenIndex} className={wsHighlight.className}>{token.text}</mark>;
+      }
       return <span key={tokenIndex}>{token.text}</span>;
     }
-    const emphasisKinds = emphasis
-      .filter((range) => token.offset >= range.start && tokenEnd <= range.end)
-      .map((range) => range.kind);
-    const content = emphasisKinds.length ? applyEmphasis(token.text, emphasisKinds) : token.text;
     const active = Boolean(isActiveBlock && activeBoundary && isOverlapping(token.offset, tokenEnd, activeBoundary));
     const selectionProps = selectable ? {
       'data-token-start': token.offset,
@@ -106,13 +133,14 @@ function renderInline(
         <span
           key={tokenIndex}
           aria-current="true"
-          className="bg-tertiary-fixed text-on-tertiary-fixed rounded-sm outline outline-1 outline-tertiary focus-visible:outline-2"
+          className="reader-word-active px-0.5 focus-visible:outline-2"
           {...selectionProps}
         >
-          {content}
+          {token.text}
         </span>
       );
     }
+    const content = renderTokenText(token.text, mirrorLetters);
     const highlight = highlights.find(
       (range) => token.offset >= range.start && tokenEnd <= range.end,
     );
@@ -127,49 +155,52 @@ function renderInline(
   });
 }
 
-/** Căn lề và tỉ lệ cỡ chữ gốc của block; không đặt gì khi tài liệu không mang tín hiệu này. */
-function blockStyle(block: ReadingBlock): React.CSSProperties | undefined {
-  const style: React.CSSProperties = {};
-  if (block.align === 'center' || block.align === 'right') {
-    style.textAlign = block.align;
-  }
-  if (block.type === 'heading' && typeof block.fontSizeRatio === 'number') {
-    const ratio = Math.min(Math.max(block.fontSizeRatio, 1.05), 2.2);
-    style.fontSize = `${ratio}em`;
-  }
-  return Object.keys(style).length ? style : undefined;
-}
-
-/** Cấp tiêu đề 1-6 giữ đúng thứ bậc HTML; cỡ chữ theo em nên vẫn ăn theo cỡ người dùng chọn. */
-const HEADING_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
-
-const HEADING_CLASSES: Record<HeadingLevel, string> = {
-  1: 'text-[1.8em] mt-12 mb-5',
-  2: 'text-[1.4em] mt-10 mb-4',
-  3: 'text-[1.15em] mt-8 mb-3',
-  4: 'text-[1.05em] mt-6 mb-2',
-  5: 'text-[1em] mt-6 mb-2',
-  6: 'text-[1em] mt-4 mb-2',
-};
-
 export const ReadingText: React.FC<ReadingTextProps> = ({
   blocks,
   activeBoundary,
   staticHighlights = {},
+  highlightedBlockIds = [],
   figureSlot,
   className = '',
   style,
+  mirrorLetters = false,
+  paragraphCards = false,
   onWordSelection,
   onSegmentClick,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
+  const highlightedSet = new Set(highlightedBlockIds);
   const selectionAttributes = (block: ReadingBlock) => (onWordSelection || onSegmentClick) &&
     ['paragraph', 'heading', 'listItem', 'quote'].includes(block.type)
-    ? { 'data-segment-id': block.id, 'data-segment-text': block.text, 'data-block-type': block.type, tabIndex: 0 }
-    : {};
+    ? {
+        'data-segment-id': block.id,
+        'data-segment-text': block.text,
+        'data-block-type': block.type,
+        ...(highlightedSet.has(block.id) ? { 'data-summary-source': 'true' } : {}),
+        tabIndex: 0,
+      }
+    : highlightedSet.has(block.id)
+      ? { 'data-summary-source': 'true' }
+      : {};
   const rendered: React.ReactNode[] = [];
   const visibleBlocks = blocks.filter((block) => block.text.trim().length > 0 || (block.type === 'snapshot' && block.imageSrc));
   let index = 0;
+  let chunkCounter = 0;
+  const wrapChunk = (key: string, emphasized: boolean, child: React.ReactNode) => {
+    if (!paragraphCards) return child;
+    chunkCounter += 1;
+    const label = String(chunkCounter).padStart(2, '0');
+    return (
+      <div
+        key={`chunk-${key}`}
+        data-reading-chunk=""
+        className={`reader-chunk ${emphasized ? 'reader-chunk-speaking' : ''}`}
+      >
+        <span aria-hidden="true" className="reader-chunk-num">{label}</span>
+        {child}
+      </div>
+    );
+  };
 
   while (index < visibleBlocks.length) {
     const block = visibleBlocks[index];
@@ -187,24 +218,35 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
       }
       const ListTag = listKind === 'ordered' ? 'ol' : 'ul';
       const hasMarkers = items.every((item) => /^(?:[-•▪]|\d+[.)]|\([a-zA-Z\d]+\))\s*/.test(item.text));
+      const listSpeaking = items.some((item) => activeBoundary?.segmentId === item.id || highlightedSet.has(item.id));
       rendered.push(
-        <ListTag
-          key={block.id}
-          className={`mb-8 space-y-3 last:mb-4 ${
-            hasMarkers ? 'list-none pl-0' : listKind === 'ordered' ? 'list-decimal pl-6' : 'list-disc pl-6'
-          }`}
-        >
-          {items.map((item) => (
-            <li key={item.id} className="whitespace-pre-line" style={blockStyle(item)} {...selectionAttributes(item)}>
-              {renderInline(item, activeBoundary, staticHighlights[item.id], Boolean(onWordSelection))}
-            </li>
-          ))}
-        </ListTag>,
+        wrapChunk(
+          block.id,
+          listSpeaking,
+          <ListTag
+            key={block.id}
+            className={`${paragraphCards ? 'space-y-2.5' : 'mb-8 space-y-3 last:mb-4'} ${
+              hasMarkers ? 'list-none pl-0' : listKind === 'ordered' ? 'list-decimal pl-6' : 'list-disc pl-6'
+            }`}
+          >
+            {items.map((item) => (
+              <li key={item.id} className="whitespace-pre-line" {...selectionAttributes(item)}>
+                {renderInline(item, activeBoundary, staticHighlights[item.id], Boolean(onWordSelection), mirrorLetters)}
+              </li>
+            ))}
+          </ListTag>,
+        ),
       );
       continue;
     }
 
-    const body = renderInline(block, activeBoundary, staticHighlights[block.id], Boolean(onWordSelection && ['paragraph', 'heading', 'listItem', 'quote'].includes(block.type)));
+    const body = renderInline(
+      block,
+      activeBoundary,
+      staticHighlights[block.id],
+      Boolean(onWordSelection && ['paragraph', 'heading', 'listItem', 'quote'].includes(block.type)),
+      mirrorLetters,
+    );
 
     if (block.type === 'snapshot' && block.imageSrc) {
       rendered.push(<SnapshotFigure key={block.id} block={block} textContent={body} />);
@@ -213,17 +255,17 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
     }
 
     if (block.type === 'heading') {
-      const level: HeadingLevel = block.headingLevel ?? 2;
-      const HeadingTag = HEADING_TAGS[level - 1];
+      const HeadingTag = block.headingLevel === 3 ? 'h3' : 'h2';
       rendered.push(
         <HeadingTag
           key={block.id}
           id={`reader-${block.id}`}
           {...selectionAttributes(block)}
-          style={blockStyle(block)}
           className={`font-semibold tracking-tight leading-snug whitespace-pre-line ${
-            HEADING_CLASSES[level]
-          } ${level >= 3 ? 'last:mb-4' : ''}`}
+            block.headingLevel === 3
+              ? 'text-[1.15em] mt-8 mb-3'
+              : 'text-[1.4em] mt-10 mb-4'
+          } ${block.headingLevel === 3 ? 'last:mb-4' : ''}`}
         >
           {body}
         </HeadingTag>,
@@ -234,23 +276,53 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
 
     if (block.type === 'quote') {
       rendered.push(
-        <blockquote
-          key={block.id}
-          {...selectionAttributes(block)}
-          style={blockStyle(block)}
-          className="my-12 px-6 sm:px-8 py-5 bg-surface-container-low rounded-lg text-on-surface-variant italic text-lg sm:text-[1.3rem] leading-[1.9] whitespace-pre-line"
-        >
-          {body}
-        </blockquote>,
+        wrapChunk(
+          block.id,
+          activeBoundary?.segmentId === block.id || highlightedSet.has(block.id),
+          <blockquote
+            key={block.id}
+            {...selectionAttributes(block)}
+            className={
+              paragraphCards
+                ? 'italic text-lg sm:text-[1.2rem] leading-[1.9] whitespace-pre-line'
+                : 'reader-quote my-10 px-6 sm:px-8 py-5 rounded-xl italic text-lg sm:text-[1.25rem] leading-[1.9] whitespace-pre-line'
+            }
+          >
+            {body}
+          </blockquote>,
+        ),
       );
       index += 1;
       continue;
     }
 
     if (block.type === 'table' && block.rows?.length) {
+      const [header, ...rows] = block.rows;
       rendered.push(
-        <div key={block.id} className="my-8">
-          <ReadingTable rows={block.rows} label={block.caption || 'Bảng dữ liệu'} caption={block.caption} />
+        <div
+          key={block.id}
+          role="region"
+          aria-label={block.caption || 'Bảng dữ liệu'}
+          tabIndex={0}
+          className="my-8 max-w-full overflow-x-auto rounded-lg border border-current/20"
+        >
+          <table className="w-full min-w-max border-collapse text-left text-[0.82em] leading-relaxed">
+            {block.caption && <caption className="caption-top px-4 py-3 text-left font-semibold">{block.caption}</caption>}
+            <thead>
+              <tr>{header.map((cell, cellIndex) => (
+                <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-semibold last:border-r-0">{cell}</th>
+              ))}</tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className="border-b border-r border-current/15 px-4 py-3 align-top last:border-r-0">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>,
       );
       index += 1;
@@ -258,12 +330,20 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
     }
 
     rendered.push(
-      <p key={block.id} className="mb-8 last:mb-4 whitespace-pre-line" style={blockStyle(block)} {...selectionAttributes(block)}>
-        {body}
-        {figureSlot && block.id === 'third-paragraph' ? (
-          <span className="block">{figureSlot}</span>
-        ) : null}
-      </p>,
+      wrapChunk(
+        block.id,
+        activeBoundary?.segmentId === block.id || highlightedSet.has(block.id),
+        <p
+          key={block.id}
+          className={`${paragraphCards ? 'mb-0' : 'mb-8 last:mb-4'} ${!paragraphCards && highlightedSet.has(block.id) ? 'reader-summary-block' : ''} whitespace-pre-line`}
+          {...selectionAttributes(block)}
+        >
+          {body}
+          {figureSlot && block.id === 'third-paragraph' ? (
+            <span className="block">{figureSlot}</span>
+          ) : null}
+        </p>,
+      ),
     );
     index += 1;
   }

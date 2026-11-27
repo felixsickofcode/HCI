@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ReadingText } from './ReadingText';
 import type { ReadingBlock } from '../../lib/document';
@@ -80,55 +80,18 @@ describe('ReadingText', () => {
     expect(screen.getByText('Văn bản để đọc và sao chép').closest('details')).toBeInTheDocument();
   });
 
-  it('giữ định dạng đậm, nghiêng và mono của tài liệu gốc', () => {
+  it('tô sáng liền mạch toàn bộ câu gốc của ý chính bao gồm khoảng trắng giữa các từ', () => {
+    const sentence = 'Ánh sáng xanh lam truyền đi xa nhất trong nước biển.';
     const { container } = render(
       <ReadingText
-        blocks={[{
-          id: 'p1', type: 'paragraph', text: 'Đoạn có chữ đậm, nghiêng và mono.',
-          emphasis: [
-            { start: 12, end: 16, kind: 'bold' },
-            { start: 17, end: 24, kind: 'italic' },
-            { start: 28, end: 33, kind: 'mono' },
-          ],
-        }]}
+        blocks={[{ id: 'p1', type: 'paragraph', text: `Ở biển sâu. ${sentence} Câu cuối cùng.` }]}
         activeBoundary={null}
-        onWordSelection={() => {}}
+        staticHighlights={{ p1: [{ phrase: sentence, className: 'reader-summary-sentence' }] }}
+        highlightedBlockIds={['p1']}
       />,
     );
-
-    const strong = container.querySelector('strong');
-    expect(strong).toHaveTextContent('đậm,');
-    expect(container.querySelector('em')).toHaveTextContent('nghiêng');
-    expect(container.querySelector('code')).toHaveTextContent('mono.');
-    // Token bọc ngoài vẫn giữ offset UTF-16 cho chọn từ và TTS.
-    expect(strong?.closest('[data-token-start]')?.getAttribute('data-token-start')).toBe('12');
-  });
-
-  it('giữ căn giữa và cỡ chữ gốc của heading, căn phải của đoạn', () => {
-    const { container } = render(
-      <ReadingText
-        blocks={[
-          { id: 'h1', type: 'heading', text: 'Centered Title', headingLevel: 2, align: 'center', fontSizeRatio: 1.5 },
-          { id: 'p1', type: 'paragraph', text: 'Nội dung căn phải.', align: 'right' },
-        ]}
-        activeBoundary={null}
-      />,
-    );
-
-    expect(screen.getByRole('heading')).toHaveStyle({ textAlign: 'center', fontSize: '1.5em' });
-    expect(container.querySelector('p')).toHaveStyle({ textAlign: 'right' });
-  });
-
-  it('snapshot bảng có rows hiển thị bảng ngữ nghĩa trong phần thay thế', () => {
-    render(<ReadingText blocks={[{
-      id: 's1', type: 'snapshot', text: 'Name Value TABLE_ONLY 42', pageNumber: 3,
-      imageSrc: 'data:image/png;base64,AAAA', imageWidth: 400, imageHeight: 200,
-      snapshotKind: 'table', rows: [['Name', 'Value'], ['TABLE_ONLY', '42']],
-    }]} activeBoundary={null} />);
-    const details = screen.getByText('Bảng dữ liệu để đọc và sao chép').closest('details');
-
-    expect(details).toBeInTheDocument();
-    expect(within(details as HTMLElement).getByRole('table')).toHaveTextContent('TABLE_ONLY');
-    expect(within(details as HTMLElement).getAllByRole('columnheader')).toHaveLength(2);
+    const marks = [...container.querySelectorAll('mark.reader-summary-sentence')];
+    expect(marks.map((el) => el.textContent).join('')).toBe(sentence);
+    expect(container.querySelector('p')).toHaveAttribute('data-summary-source', 'true');
   });
 });
