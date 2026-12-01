@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str | None = None
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_TIMEOUT_SECONDS: float = Field(20.0, gt=0)
+    # Khoá của công cụ ngoài dùng chung file `.env`. Settings từ chối mọi khoá
+    # không có field, nên khai báo ở đây để `.env` chứa được khoá của tool khác
+    # mà không làm app chết lúc import.
+    STITCH_API_KEY: str | None = None
 
     ASSIST_HOURLY_LIMIT: int = Field(20, ge=1)
     TTS_DEFAULT_VOICE: str = "vi-VN-HoaiMyNeural"

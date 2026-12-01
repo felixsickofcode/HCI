@@ -201,7 +201,7 @@ def pdf_ocr_page_indices(data: bytes, page_texts: list[str]) -> list[int]:
     return indices
 
 
-def detect_regions(page) -> list[Region]:
+def detect_regions(page, union_captions: bool = True) -> list[Region]:
     regions = [
         Region(tuple(table.bbox), "table", rows=_table_rows(table))
         for table in page.find_tables()
@@ -240,12 +240,14 @@ def detect_regions(page) -> list[Region]:
         if box[2] - box[0] >= 12 and box[3] - box[1] >= 12 and not any(_inside(box, region.bbox) for region in regions):
             regions.append(Region(box, "image"))
     # Include nearby captions completely; padding alone can otherwise cut a
-    # caption in half when it almost touches the first horizontal rule.
+    # caption in half when it almost touches the first horizontal rule. Khi thư
+    # viện cấu trúc đã chỉ ra dòng chú thích thì nó được gắn riêng và hiển thị
+    # dưới hình, ảnh chụp không nên chứa lại dòng đó.
     for index, region in enumerate(regions):
         box = region.bbox
         nearby = [line for line in captions if (
             0 <= box[1] - line["bottom"] < 18 or 0 <= line["top"] - box[3] < 18
-        ) and line["x1"] > box[0] and line["x0"] < box[2]]
+        ) and line["x1"] > box[0] and line["x0"] < box[2]] if union_captions else []
         caption = min(nearby, key=lambda line: min(abs(box[1] - line["bottom"]), abs(line["top"] - box[3])), default=None)
         if caption:
             caption_boxes = [(caption["x0"], caption["top"], caption["x1"], caption["bottom"])]
@@ -264,29 +266,95 @@ def detect_regions(page) -> list[Region]:
                     previous = following
             regions[index] = Region(_union([box, *caption_boxes]), region.kind, rows=region.rows)
     regions.extend(_equation_regions(page, regions))
+    return _merge_regions(page, regions)
+
+
+def _overlaps(first: BBox, second: BBox) -> bool:
+    return min(first[2], second[2]) > max(first[0], second[0]) and min(first[3], second[3]) > max(first[1], second[1])
+
+
+def _merge_regions(page, regions: list[Region]) -> list[Region]:
+    """Gộp vùng chồng lấn thành một vùng và cắt về khổ giấy nhìn thấy."""
     merged: list[Region] = []
     for region in regions:
         box, kind, rows = region.bbox, region.kind, region.rows
+        caption, text = region.caption, region.text
         # Recheck after every union: a larger box may touch an earlier region.
         index = 0
         while index < len(merged):
             other = merged[index]
-            if min(box[2], other.bbox[2]) <= max(box[0], other.bbox[0]) or min(box[3], other.bbox[3]) <= max(box[1], other.bbox[1]):
+            if not _overlaps(box, other.bbox):
                 index += 1
                 continue
             merged.pop(index)
             box = _union([box, other.bbox])
             kind = "table" if "table" in {kind, other.kind} else "image"
             rows = rows or other.rows
+            text = text or other.text
+            caption = caption or other.caption
             index = 0
-        merged.append(Region(box, kind, rows=rows))
+        merged.append(Region(box, kind, rows=rows, text=text, caption=caption))
     clipped = [
         Region((max(page.bbox[0], r.bbox[0]), max(page.bbox[1], r.bbox[1]),
                 min(page.bbox[2], r.bbox[2]), min(page.bbox[3], r.bbox[3])),
-               r.kind, rows=r.rows)
+               r.kind, rows=r.rows, text=r.text, caption=r.caption)
         for r in merged
     ]
     return [region for region in clipped if region.bbox[2] - region.bbox[0] > 1 and region.bbox[3] - region.bbox[1] > 1]
+
+
+_STRUCTURE_REGION_KIND = {"picture": "image", "formula": "image"}
+
+
+def _structure_regions(page, boxes: list[StructureBox], fallback: list[Region]) -> list[Region]:
+    """Vùng hình và công thức do thư viện cấu trúc chỉ ra, cộng với vùng hình học.
+
+    Đo trên ba tài liệu mẫu: box `picture`/`formula` của thư viện trùng khít vùng hình
+    học dò ra (`medium` 4/4 ảnh, `difficult` 8 ảnh và 3 công thức), nên hợp hai nguồn
+    chỉ làm khung ảnh chụp đúng hơn. Vùng hình học vẫn được cộng vào chứ không bị
+    thay thế, để trang mà thư viện đọc hình thành chữ vẫn giữ được ảnh.
+
+    Box `table` cố ý không dùng. Trên chính ba tài liệu đó, hai box `table` duy nhất mà
+    thư viện thêm so với hình học là cả trang mục lục (dòng chấm dẫn thành cột) và
+    khối thông tin bìa; cả hai phải đọc được như chữ, ảnh hoá là mất mục lục. Mọi
+    bảng thật của ba tài liệu đều có đường kẻ nên `detect_regions` đã bắt đủ.
+    """
+    picked = [box for box in boxes if box.kind in _STRUCTURE_REGION_KIND]
+    regions: list[Region] = []
+    for box in picked:
+        bbox = (max(page.bbox[0], box.bbox[0]), max(page.bbox[1], box.bbox[1]),
+                min(page.bbox[2], box.bbox[2]), min(page.bbox[3], box.bbox[3]))
+        if bbox[2] - bbox[0] <= 1 or bbox[3] - bbox[1] <= 1:
+            continue
+        regions.append(Region(bbox, _STRUCTURE_REGION_KIND[box.kind]))
+    regions.extend(fallback)
+    return _merge_regions(page, regions)
+
+
+def _library_boxes(page, boxes: list[StructureBox]) -> list[StructureBox]:
+    """Đổi box của thư viện sang hệ toạ độ pdfplumber; rỗng khi không đổi được.
+
+    PyMuPDF trả toạ độ tương đối với cropbox còn pdfplumber dùng toạ độ tuyệt đối
+    của mediabox, nên phải cộng gốc cropbox. Đo trên trang có cropbox lệch gốc: lệch
+    đúng bằng gốc đó ở cả hai trục.
+
+    Trang bị xoay quarter turn có hai hệ trục khác hướng nhau, phép quay phải áp cho
+    từng box. Parser giữ hình học cho các trang đó thay vì đoán phép quay, vì dò
+    hình học đã có xử lý xoay riêng (`_visible_page`).
+    """
+    if page.rotation:
+        return []
+    dx, dy = page.cropbox[0], page.cropbox[1]
+    if not dx and not dy:
+        return boxes
+    return [
+        StructureBox(
+            box.page, box.kind,
+            (box.bbox[0] + dx, box.bbox[1] + dy, box.bbox[2] + dx, box.bbox[3] + dy),
+            box.level,
+        )
+        for box in boxes
+    ]
 
 
 def _lines(page, regions: list[Region]) -> list[Line]:
@@ -567,6 +635,12 @@ def _attach_captions(
         if target is None:
             continue
         target.caption = f"{target.caption} {text}".strip() if target.caption else text
+        if text.casefold() not in target.text.casefold():
+            # Ảnh chụp không còn chứa dòng chú thích, nhưng chữ của vùng vẫn phải có
+            # nó để TTS đọc và người dùng sao chép được; chèn theo đúng thứ tự trên
+            # trang để không đảo nghĩa.
+            above = box.bbox[3] <= (target.bbox[1] + target.bbox[3]) / 2
+            target.text = f"{text} {target.text}".strip() if above else f"{target.text} {text}".strip()
         consumed.update(id(line) for line in inside)
     return [line for line in lines if id(line) not in consumed]
 
@@ -763,13 +837,19 @@ def parse_layout_pdf(data: bytes, skip_pages: set[int] | None = None) -> list[Te
     structure = extract_structure(data)
     with pdfplumber.open(io.BytesIO(data)) as source:
         pages = []
+        by_page: dict[int, list[StructureBox]] = {}
         sizes: Counter = Counter()
         margins: Counter = Counter()
         for number, original in enumerate(source.pages, 1):
             if number in skip_pages:
                 continue
             page = _visible_page(original)
-            regions = detect_regions(page)
+            page_boxes = _library_boxes(page, [box for box in structure if box.page == number])
+            by_page[number] = page_boxes
+            has_captions = any(box.kind == "caption" for box in page_boxes)
+            regions = detect_regions(page, union_captions=not has_captions)
+            if page_boxes:
+                regions = _structure_regions(page, page_boxes, regions)
             lines = _lines(page, regions)
             for region in regions:
                 region.text = strip_math_variation_selectors(
@@ -779,8 +859,8 @@ def parse_layout_pdf(data: bytes, skip_pages: set[int] | None = None) -> list[Te
                 page.bbox, page.width, page.height, lines, regions,
                 captions=[
                     (box.bbox, page.crop(box.bbox).extract_text(x_tolerance=2) or "")
-                    for box in structure
-                    if box.page == number and box.kind == "caption"
+                    for box in page_boxes
+                    if box.kind == "caption"
                 ],
             )))
             for line in lines:
@@ -795,7 +875,7 @@ def parse_layout_pdf(data: bytes, skip_pages: set[int] | None = None) -> list[Te
     blocks: list[TextBlock] = []
     with open_pdf(data) as rendered:
         for number, page in pages:
-            structure_boxes = [box for box in structure if box.page == number]
+            structure_boxes = by_page.get(number, [])
             caption_text = {bbox: text for bbox, text in page.captions}
             lines = page.lines
             if structure_boxes:

@@ -128,7 +128,7 @@ def test_saving_again_replaces_previous_settings(client, create_user):
         {"fontSize": 15},
         {"fontSize": 33},
         {"lineHeight": 1.4},
-        {"lineHeight": 2.6},
+        {"lineHeight": 2.7},
         {"letterSpacing": -0.01},
         {"letterSpacing": 0.21},
         {"columnWidth": 29},
@@ -154,7 +154,7 @@ def test_boundary_values_are_accepted(client, create_user):
     _, headers = create_user()
     edge = {
         "fontSize": 16,
-        "lineHeight": 2.5,
+        "lineHeight": 2.6,
         "letterSpacing": 0,
         "columnWidth": 80,
         "focus": {"dimOpacity": 0.5},
@@ -232,7 +232,7 @@ def test_removed_theme_soft_gray_is_rejected(client, create_user):
     "extreme",
     [
         {"fontSize": 16, "lineHeight": 1.5, "letterSpacing": 0, "columnWidth": 45},
-        {"fontSize": 32, "lineHeight": 2.5, "letterSpacing": 0.2, "columnWidth": 75},
+        {"fontSize": 32, "lineHeight": 2.6, "letterSpacing": 0.2, "columnWidth": 75},
     ],
 )
 def test_frontend_slider_extremes_never_cause_422(client, create_user, extreme):

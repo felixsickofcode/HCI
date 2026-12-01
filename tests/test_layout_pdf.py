@@ -1,12 +1,23 @@
 import base64
 import io
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DictionaryObject, NameObject, NumberObject, DecodedStreamObject, RectangleObject
 
-from app.services.layout_pdf import Line, _line_align, parse_layout_pdf, reading_order, reconstruct
+from app.services.layout_pdf import (
+    Line,
+    Region,
+    _library_boxes,
+    _line_align,
+    _structure_regions,
+    parse_layout_pdf,
+    reading_order,
+    reconstruct,
+)
+from app.services.pdf_structure import StructureBox
 
 pytestmark = pytest.mark.no_db
 
@@ -432,3 +443,45 @@ def test_khong_co_thut_le_thi_khong_cat_vi_lech_nho():
 
     paragraphs = [block for block in blocks if block.type == 'paragraph']
     assert len(paragraphs) == 1
+
+
+def test_box_thu_vien_doi_sang_he_toa_do_pdfplumber():
+    """PyMuPDF trả toạ độ tương đối cropbox; pdfplumber dùng toạ độ tuyệt đối."""
+    page = SimpleNamespace(rotation=0, cropbox=(20.0, -170.0, 580.0, 390.0))
+    box = StructureBox(1, 'picture', (10.0, 20.0, 110.0, 80.0))
+
+    shifted = _library_boxes(page, [box])
+
+    assert [item.bbox for item in shifted] == [(30.0, -150.0, 130.0, -90.0)]
+    assert shifted[0].kind == 'picture'
+
+
+def test_trang_xoay_khong_dung_box_cua_thu_vien():
+    """Trang xoay quarter turn khác hướng trục nên giữ hình học, không đoán phép quay."""
+    page = SimpleNamespace(rotation=90, cropbox=(0.0, 0.0, 600.0, 800.0))
+
+    assert _library_boxes(page, [StructureBox(1, 'picture', (10.0, 20.0, 110.0, 80.0))]) == []
+
+
+def test_box_table_cua_thu_vien_khong_bien_muc_luc_thanh_anh():
+    """Thư viện gán `table` cho cả trang mục lục; chỉ picture/formula được dùng."""
+    page = SimpleNamespace(bbox=(0.0, 0.0, 600.0, 800.0))
+    boxes = [
+        StructureBox(1, 'picture', (50.0, 100.0, 250.0, 300.0)),
+        StructureBox(1, 'table', (300.0, 400.0, 500.0, 500.0)),
+    ]
+
+    regions = _structure_regions(page, boxes, [])
+
+    assert [(region.kind, region.bbox) for region in regions] == [('image', (50.0, 100.0, 250.0, 300.0))]
+
+
+def test_vung_thu_vien_va_vung_hinh_hoc_hop_thanh_mot_anh_chup():
+    """Hai nguồn cùng thấy một hình thì hợp khung, không tạo hai ảnh chụp chồng nhau."""
+    page = SimpleNamespace(bbox=(0.0, 0.0, 600.0, 800.0))
+    geometry = [Region((40.0, 90.0, 260.0, 320.0), 'image')]
+
+    regions = _structure_regions(page, [StructureBox(1, 'picture', (50.0, 100.0, 250.0, 300.0))], geometry)
+
+    assert [region.bbox for region in regions] == [(40.0, 90.0, 260.0, 320.0)]
+    assert regions[0].kind == 'image'
