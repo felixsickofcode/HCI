@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { FocusSettings } from '../../lib/api';
 
+// Vị trí thước đọc theo mẫu thiết kế: dải sáng đặt tại 40% chiều cao vùng đọc.
+export const RULER_ANCHOR_RATIO = 0.4;
+
 interface VisualLine {
   top: number;
   bottom: number;
@@ -45,10 +48,12 @@ interface Props {
   opacity: number;
   accent?: string;
   accentFg?: string;
-  surfaceBg?: string;
   controlBg?: string;
   border?: string;
+  hair?: string;
   fg?: string;
+  gold?: string;
+  anchorRatio?: number;
 }
 
 export function FixedReadingRuler({
@@ -57,12 +62,14 @@ export function FixedReadingRuler({
   lineCount,
   background,
   opacity,
-  accent = '#1556B8',
-  accentFg = '#FAF6EE',
-  surfaceBg,
+  accent = '#094CB2',
+  accentFg = '#FFFFFF',
   controlBg,
   border,
+  hair,
   fg,
+  gold = '#6D5E00',
+  anchorRatio = RULER_ANCHOR_RATIO,
 }: Props) {
   const maskRef = useRef<HTMLDivElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
@@ -79,7 +86,7 @@ export function FixedReadingRuler({
     let lines: VisualLine[] = [];
     let current = 0;
     let aligned = false;
-    const anchor = () => Math.round(main.clientHeight * 0.3);
+    const anchor = () => Math.round(main.clientHeight * anchorRatio);
     const bodyOffset = () => body.getBoundingClientRect().top - main.getBoundingClientRect().top;
     const lastStart = () => Math.max(0, lines.length - lineCount);
 
@@ -209,7 +216,7 @@ export function FixedReadingRuler({
       window.removeEventListener('keydown', onKey);
       stepRef.current = () => false;
     };
-  }, [mainRef, bodyRef, lineCount]);
+  }, [mainRef, bodyRef, lineCount, anchorRatio]);
 
   return (
     <>
@@ -217,13 +224,13 @@ export function FixedReadingRuler({
         <div
           ref={bandRef}
           data-reading-ruler=""
-          className="absolute inset-x-0 border-y border-l-[3px]"
+          className="absolute inset-x-0"
           style={{
             boxShadow: '0 0 0 100vmax ' + background,
             opacity,
-            borderTopColor: accent,
-            borderBottomColor: accent,
-            borderLeftColor: accent,
+            backgroundColor: 'rgba(249, 227, 122, 0.22)',
+            borderBottom: '2px solid',
+            borderBottomColor: gold,
           }}
         />
       </div>
@@ -231,37 +238,37 @@ export function FixedReadingRuler({
         role="group"
         aria-label="Chuyển dòng"
         data-ruler-control=""
-        className="absolute bottom-4 right-4 z-20 flex gap-1.5 rounded-2xl p-1.5 shadow-md font-label"
-        style={{
-          backgroundColor: surfaceBg ?? background,
-          border: `1px solid ${border ?? 'currentColor'}`,
-          color: fg,
-        }}
+        className="absolute right-4 z-20 flex flex-col gap-1"
+        style={{ top: `${Math.round(anchorRatio * 100)}%` }}
       >
         <button
           type="button"
           disabled={limits.first}
           onClick={() => stepRef.current(-1)}
-          className="min-h-10 rounded-xl px-3.5 text-sm font-medium transition-opacity focus-visible:outline disabled:opacity-40"
+          aria-label="Lùi một dòng"
+          title="Lùi một dòng"
+          className="flex h-11 w-11 items-center justify-center rounded-xl transition-opacity focus-visible:outline disabled:opacity-40"
           style={{
             backgroundColor: controlBg ?? background,
-            border: `1px solid ${border ?? 'transparent'}`,
+            border: `1px solid ${hair ?? border ?? 'transparent'}`,
             color: fg,
           }}
         >
-          ↑ Dòng trước
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">keyboard_arrow_up</span>
         </button>
         <button
           type="button"
           disabled={limits.last}
           onClick={() => stepRef.current(1)}
-          className="min-h-10 rounded-xl px-3.5 text-sm font-semibold transition-opacity focus-visible:outline disabled:opacity-40"
+          aria-label="Xuống một dòng"
+          title="Xuống một dòng"
+          className="flex h-11 w-11 items-center justify-center rounded-xl transition-opacity focus-visible:outline disabled:opacity-40"
           style={{
             backgroundColor: accent,
             color: accentFg,
           }}
         >
-          ↓ Dòng sau
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">keyboard_arrow_down</span>
         </button>
       </div>
     </>

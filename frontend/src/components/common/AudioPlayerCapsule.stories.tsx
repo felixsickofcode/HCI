@@ -23,7 +23,6 @@ const meta: Meta<typeof AudioPlayerCapsule> = {
     onPlay: fn(),
     onPause: fn(),
     onResume: fn(),
-    onStop: fn(),
     onRateCycle: fn(),
     onVoiceChange: fn(),
   },
