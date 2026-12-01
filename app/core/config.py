@@ -27,7 +27,16 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_TIMEOUT_SECONDS: float = Field(20.0, gt=0)
 
+    STITCH_API_KEY: str | None = None
+
     ASSIST_HOURLY_LIMIT: int = Field(20, ge=1)
+    TTS_DEFAULT_VOICE: str = "vi-VN-HoaiMyNeural"
+    TTS_VOICES: str = "vi-VN-HoaiMyNeural,vi-VN-NamMinhNeural"
+    TTS_MAX_CHARS: int = Field(2000, ge=1)
+    TTS_HOURLY_LIMIT: int = Field(60, ge=1)
+    TTS_CACHE_ITEMS: int = Field(64, ge=1)
+    TTS_CACHE_BYTES: int = Field(32 * 1024 * 1024, ge=1)
+    TTS_TIMEOUT_SECONDS: float = Field(20.0, gt=0)
 
     model_config = SettingsConfigDict(env_file=".env")
 

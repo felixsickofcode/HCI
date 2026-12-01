@@ -1,6 +1,7 @@
 # Hệ Thống Thiết Kế LexiEase (LexiEase Design System)
 > **Tài liệu đặc tả phong cách giao diện trích xuất từ Stitch Project "HCI"**  
-> Dự án: **HCI** (`projects/8818153691167113130`)  
+> Dự án đang dùng: **[HCI trên Google Stitch](https://stitch.google.com/projects/6505256836065510605)**<br>
+> Nguồn bản xuất ban đầu: `projects/8818153691167113130`<br>
 > Nền tảng: **Desktop / Web Responsive**  
 > Phong cách: **Auralis Architecture & Visual Scaffolding** (Tối giản êm dịu, công thái học nhận thức - Dyslexia-friendly, texture giấy cổ điển & glassmorphism nhẹ)
 
@@ -156,3 +157,13 @@ Dựa trên cấu trúc lặp lại trong `design/html/`:
    * Pill tag: Nền trắng mờ `backdrop-blur-md` trên nền ảnh.
 5. **AudioPlayerCapsule (Thanh phát thanh AI):**
    * Trình điều khiển đọc bằng giọng nói mini gồm nút Play/Pause gradient, bộ đếm thời gian, sóng âm mô phỏng nhịp điệu và nút chuyển tốc độ đọc (1.0x).
+
+## 7. Trang chủ mở tài liệu
+
+Người đọc có thể dán văn bản, chọn PDF hoặc ảnh, hoặc mở đoạn đọc mẫu từ trang chủ. Nút **Đọc ngay** nằm cùng ô nhập. Mẫu đọc bên cạnh cho thấy cỡ chữ, khoảng cách dòng và cách đánh dấu của trang đọc. Trên điện thoại, ô nhập đứng trước bài mẫu. Hai lối tắt cuối trang dẫn đến thư viện bài đọc và bài luyện âm.
+
+- [Bản xem trước tương tác](html/04-homepage-open-document.html)
+- [Ảnh desktop](screens/04-homepage-open-document.png)
+- [Ảnh điện thoại](screens/04-homepage-open-document-mobile.png)
+
+Bản xem trước minh họa đọc văn bản dán, mở bài mẫu và chọn tệp. Tệp chọn trong bản xem trước chỉ hiện tên. Ứng dụng React có luồng trích xuất và đọc thành tiếng riêng.

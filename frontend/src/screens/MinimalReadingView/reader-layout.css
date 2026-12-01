@@ -1,0 +1,146 @@
+/* LexiEase — Trang đọc: lớp bề ngoài theo mẫu "LexiEase Trang đọc".
+   Màu sắc truyền qua biến --reader-* đặt trên .reader-shell từ ThemePalette. */
+
+.reader-shell :is(a, button, input, select, main):focus-visible {
+  outline: 2px solid var(--reader-accent, #094CB2);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--reader-bg, #F9F8F5);
+}
+
+/* Thanh bên trái: hover nền dịu; mục đang chọn giữ nền accent (inline style). */
+.reader-nav a:hover,
+.reader-nav button:hover {
+  background-color: var(--reader-hover-bg, #EFEDEE);
+}
+
+/* Mục "Đăng xuất" trong menu tài khoản: hover đỏ như AppSidebar. */
+.reader-profile-item:hover {
+  background-color: var(--reader-hover-bg, #EFEDEE);
+  color: var(--reader-error-fg, #93000A);
+}
+
+/* Vùng cuộn tài liệu: thanh cuộn mảnh theo mẫu thiết kế. */
+.doc::-webkit-scrollbar {
+  width: 12px;
+}
+.doc::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0;
+}
+.doc::-webkit-scrollbar-thumb {
+  background: rgba(115, 119, 132, 0.28);
+  border-radius: 999px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+.doc::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(9, 76, 178, 0.65);
+  border-width: 3px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .doc {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(115, 119, 132, 0.35) transparent;
+  }
+}
+
+.reader-surface-btn {
+  background-color: var(--reader-control-bg, #FFFFFF);
+  border: 1px solid var(--reader-border, #C3C6D5);
+  color: var(--reader-fg, #1B1C1D);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.reader-surface-btn:hover:not(:disabled) {
+  background-color: var(--reader-hover-bg, #EFEDEE);
+  border-color: var(--reader-border-strong, #737784);
+}
+.reader-surface-btn[aria-checked="true"],
+.reader-surface-btn[aria-pressed="true"] {
+  background-color: var(--reader-accent-soft, #D9E2FF);
+  border-color: var(--reader-accent, #094CB2);
+  color: var(--reader-active-fg, #094CB2);
+}
+
+.reader-word-active {
+  background-color: var(--reader-highlight-bg, #F9E37A);
+  color: var(--reader-highlight-fg, #211B00);
+  outline: 1.5px solid var(--reader-highlight-outline, #6D5E00);
+  border-radius: 0.25rem;
+}
+
+.reader-summary-sentence {
+  background-color: var(--reader-accent-soft, #D9E2FF);
+  color: var(--reader-fg, #1B1C1D);
+  border-bottom: 2px solid var(--reader-accent, #094CB2);
+  padding-block: 0.08em;
+  border-radius: 0.18rem;
+}
+
+.reader-summary-block {
+  border-left: 3.5px solid var(--reader-accent, #094CB2);
+  padding-left: 0.85rem;
+  border-radius: 0.25rem;
+}
+
+.reader-quote {
+  background-color: var(--reader-surface-bg, #F5F3F4);
+  border-left: 3px solid var(--reader-accent, #094CB2);
+  color: var(--reader-secondary-text, #434653);
+}
+
+/* Mirror-letter tinting (b / d / p / q) — màu theo bảng LETTERS của mẫu thiết kế. */
+.reader-mirror-b {
+  color: var(--reader-mirror-b-fg, #001946);
+  background-color: var(--reader-mirror-b-bg, #D9E2FF);
+  border-radius: 2px;
+  font-weight: 700;
+}
+.reader-mirror-d {
+  color: var(--reader-mirror-d-fg, #4A2000);
+  background-color: var(--reader-mirror-d-bg, #FFD9B8);
+  border-radius: 2px;
+  font-weight: 700;
+}
+.reader-mirror-p {
+  color: var(--reader-mirror-p-fg, #45216E);
+  background-color: var(--reader-mirror-p-bg, #EDE2F7);
+  border-radius: 2px;
+  font-weight: 700;
+}
+.reader-mirror-q {
+  color: var(--reader-mirror-q-fg, #211B00);
+  background-color: var(--reader-mirror-q-bg, #F9E37A);
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+/* Thẻ chia đoạn theo mẫu: nền soft, bo 16px, số "01" ở trên đầu khối. */
+.reader-chunk {
+  position: relative;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  background-color: var(--reader-surface-bg, #F5F3F4);
+  border: 1px solid var(--reader-hair, rgba(27, 28, 29, 0.08));
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.reader-chunk-speaking {
+  border-color: var(--reader-accent, #094CB2);
+  box-shadow: 0 6px 20px rgba(9, 76, 178, 0.10);
+}
+.reader-chunk-num {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-label, 'Public Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  word-spacing: normal;
+  color: var(--reader-secondary-text, #434653);
+  user-select: none;
+  pointer-events: none;
+}
+.reader-chunk-speaking .reader-chunk-num {
+  color: var(--reader-active-fg, #094CB2);
+}
