@@ -98,7 +98,36 @@ export const register = (email: string, full_name: string | null, password: stri
 
 export const getMe = () => apiFetch<AuthUser>("/auth/me");
 
-export type FontFamily = "lexend" | "arial" | "verdana" | "opendyslexic" | "merriweather";
+export interface AchievementProgress {
+  xp: number;
+  level: number;
+  xpToNextLevel: number;
+  nextLevelXp: number;
+  levelProgressPercent: number;
+  streakDays: number;
+  lastLoginDate: string | null;
+  completedLessons: string[];
+  totalStudySeconds: number;
+  pdfUploadCount: number;
+  achievements: string[];
+  updatedAt: string;
+}
+
+export interface LearningEventInput {
+  eventKey: string;
+  eventType: "lesson_completed" | "correct_answer" | "phonics_time";
+  lessonId?: string;
+  durationSeconds?: number;
+}
+
+export const getAchievementProgress = () => apiFetch<AchievementProgress>("/me/achievements");
+export const recordLearningEvent = (event: LearningEventInput) =>
+  apiFetch<{ accepted: boolean; awardedXp: number; totalXp: number }>("/me/achievements/events", {
+    method: "POST",
+    body: JSON.stringify(event),
+  });
+
+export type FontFamily = "inter" | "lexend" | "atkinson" | "arial" | "verdana" | "opendyslexic" | "merriweather";
 export type ThemeName = "cream" | "mint" | "blue" | "dark" | "navy";
 
 export interface FocusSettings {
@@ -142,6 +171,9 @@ export interface ExtractedText {
   blocks?: ReadingBlock[];
   warnings?: string[];
   skippedOcrPages?: number[];
+  pdfUploadCount?: number | null;
+  newAchievements?: string[];
+  awardedXp?: number;
 }
 
 export const extractText = (file: File, signal?: AbortSignal) => {

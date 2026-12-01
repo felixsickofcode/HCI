@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ReaderSidebar } from '../../components/layout/ReaderSidebar';
+import { ReadingNav } from '../MinimalReadingView/components/ReadingNav';
+import { buildReaderShellVars } from '../MinimalReadingView/reader-theme';
+import '../MinimalReadingView/reader-layout.css';
 import { useAuth, useDocument } from '../../context';
 import {
-  DEFAULTS,
   FONT_STACKS,
-  useOptionalDisplaySettings,
+  useDisplaySettings,
 } from '../../context/DisplaySettingsProvider';
 import { useVocabulary } from '../../hooks/useVocabulary';
 import { useVocabularyFilters, useVocabularyResults } from '../../hooks/useVocabularyFilters';
@@ -16,43 +17,38 @@ import type { MutationResult } from '../../types/vocabulary';
 import { DeleteVocabularyDialog } from '../../components/vocabulary/DeleteVocabularyDialog';
 import { VocabularyEmptyState } from '../../components/vocabulary/VocabularyEmptyState';
 import { VocabularyFilterBar } from '../../components/vocabulary/VocabularyFilterBar';
-import { VocabularySettingsDrawer } from '../../components/vocabulary/VocabularySettingsDrawer';
 import { VocabularyHeader } from '../../components/vocabulary/VocabularyHeader';
 import { VocabularyList } from '../../components/vocabulary/VocabularyList';
 import { VocabularyPagination } from '../../components/vocabulary/VocabularyPagination';
 import { resolveVocabularyTheme } from '../../components/vocabulary/vocabulary-theme';
 
-const overlayQuery = '(max-width: 767px)';
-const isOverlay = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(overlayQuery).matches : false);
-function subscribeOverlay(listener: () => void) {
-  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
-  const query = window.matchMedia(overlayQuery);
-  query.addEventListener('change', listener);
-  return () => query.removeEventListener('change', listener);
-}
+const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export function Vocabulary() {
   const { document: currentDoc } = useDocument();
-  const { user } = useAuth();
-  const displayCtx = useOptionalDisplaySettings();
-  const settings = displayCtx?.settings ?? DEFAULTS;
-  const updateDisplay = useCallback(
-    (patch: Partial<Omit<typeof DEFAULTS, 'focus'>>) => displayCtx?.update(patch),
-    [displayCtx],
-  );
-  const resetDisplay = useCallback(() => displayCtx?.reset(), [displayCtx]);
-
+  const { user, logout } = useAuth();
+  const { settings } = useDisplaySettings();
   const theme = resolveVocabularyTheme(settings.theme);
-  const narrow = useSyncExternalStore(subscribeOverlay, isOverlay);
-
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const closeSettings = useCallback(() => {
-    setSettingsOpen(false);
-    // On mobile the sidebar stays inert until React commits the closed state.
-    requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
-  }, []);
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(NAV_STORAGE_KEY);
+      if (saved !== null) return saved === '1';
+    } catch {
+      // Use the viewport default when browser storage is unavailable.
+    }
+    return window.innerWidth < 1024;
+  });
+  const toggleNavCollapsed = () => {
+    setNavCollapsed(current => {
+      const next = !current;
+      try {
+        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Navigation remains usable without persisted preferences.
+      }
+      return next;
+    });
+  };
 
   const { filters, updateFilters, resetFilters, pageIndex, setPageIndex, queryFilters, dateError } = useVocabularyFilters();
   const library = useVocabulary(queryFilters, { includeSources: false, loadAll: true });
@@ -68,107 +64,27 @@ export function Vocabulary() {
     if (!result.ok) setNotice({ scope, text: result.message, kind: 'error' });
   };
 
-  // Khi mở bảng Cài đặt hiển thị, nhấn Escape để đóng gọn
-  const modal = narrow && settingsOpen;
-  useEffect(() => {
-    if (!settingsOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
-        event.preventDefault();
-        closeSettings();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [settingsOpen, closeSettings]);
-
   const canClear = library.corruptShelf || Boolean(page && (page.libraryTotal > 0 || page.lastRemoved));
   const isCompletelyEmpty = Boolean(page && page.libraryTotal === 0 && !filters.from && !filters.to);
 
-  const shellVars = {
-    backgroundColor: theme.bg,
-    color: theme.fg,
-    '--reader-bg': theme.bg,
-    '--reader-fg': theme.fg,
-    '--reader-secondary-text': theme.secondaryText,
-    '--reader-sidebar-bg': theme.sidebarBg,
-    '--reader-panel-bg': theme.panelBg,
-    '--reader-surface-bg': theme.surfaceBg,
-    '--reader-control-bg': theme.controlBg,
-    '--reader-hover-bg': theme.hoverBg,
-    '--reader-active-bg': theme.activeBg,
-    '--reader-active-fg': theme.activeFg,
-    '--reader-border': theme.border,
-    '--reader-border-strong': theme.borderStrong,
-    '--reader-accent': theme.accent,
-    '--reader-accent-fg': theme.accentFg,
-    '--reader-accent-soft': theme.accentSoft,
-    '--reader-highlight-bg': theme.highlightBg,
-    '--reader-highlight-fg': theme.highlightFg,
-    '--reader-highlight-outline': theme.highlightOutline,
-    '--reader-warning-bg': theme.warningBg,
-    '--reader-warning-fg': theme.warningFg,
-    '--reader-warning-border': theme.warningBorder,
-    '--reader-error-bg': theme.errorBg,
-    '--reader-error-fg': theme.errorFg,
-    '--reader-tooltip-bg': theme.tooltipBg,
-    '--reader-tooltip-fg': theme.tooltipFg,
-    '--reader-brand-badge-bg': theme.brandBadgeBg,
-    '--reader-brand-badge-fg': theme.brandBadgeFg,
-    '--reader-brand-badge-border': theme.brandBadgeBorder,
-    '--reader-brand-dot': theme.brandDot,
-  } as React.CSSProperties;
-
   return (
     <div
-      className={`reader-shell antialiased flex h-screen overflow-hidden relative isolate ${
-        settings.theme === 'cream' ? 'bg-paper-texture' : ''
-      }`}
-      style={shellVars}
+      className="reader-shell antialiased flex h-screen overflow-hidden relative isolate"
+      style={buildReaderShellVars(theme)}
     >
-      <ReaderSidebar
+      <ReadingNav
+        collapsed={navCollapsed}
+        onToggleCollapsed={toggleNavCollapsed}
         theme={theme}
-        activeThemeKey={settings.theme}
-        onSelectTheme={(k) => updateDisplay({ theme: k })}
-        showSettingsButton={Boolean(displayCtx)}
-        settingsOpen={settingsOpen}
-        settingsControlsId="vocabulary-display-settings"
-        onToggleSettings={() => setSettingsOpen((open) => !open)}
-        settingsTriggerRef={triggerRef}
-        inert={modal}
-        creamSwatchBg="#FAF7F2"
+        user={user}
+        onLogout={logout}
       />
 
-      <div className="flex h-screen min-w-0 flex-1 overflow-hidden font-body">
-        {settingsOpen && displayCtx && (
-          <>
-            {modal && (
-              <div
-                aria-hidden="true"
-                className="fixed inset-0 z-40 bg-black/30"
-                onClick={closeSettings}
-              />
-            )}
-            <div className={modal ? 'fixed inset-y-0 right-0 z-50 p-2' : 'order-last h-full shrink-0 py-4 pr-4'}>
-              <VocabularySettingsDrawer
-                settings={settings}
-                theme={theme}
-                modal={modal}
-                closeRef={closeRef}
-                onUpdate={updateDisplay}
-                onReset={resetDisplay}
-                onClose={closeSettings}
-              />
-            </div>
-          </>
-        )}
-
+      <div className="flex h-full min-w-0 flex-1 overflow-hidden font-body">
         <main
-          inert={modal || undefined}
+          aria-label="Danh sách từ khó"
           className="min-w-0 flex-1 overflow-y-auto"
-          style={{
-            fontFamily: settings.fontFamily === 'lexend' ? undefined : FONT_STACKS[settings.fontFamily],
-          }}
+          style={{ fontFamily: FONT_STACKS[settings.fontFamily] }}
         >
           <div className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-8 sm:pt-10">
             {/* Editorial Header chuẩn DESIGN.md */}

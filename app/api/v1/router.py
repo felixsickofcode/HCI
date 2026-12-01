@@ -1,6 +1,16 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, display_settings, llm_assist, summary, text_extraction, users, vocabulary
+from app.api.v1.endpoints import (
+    achievements,
+    auth,
+    display_settings,
+    llm_assist,
+    summary,
+    text_extraction,
+    tts,
+    users,
+    vocabulary,
+)
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
@@ -10,3 +20,5 @@ api_router.include_router(text_extraction.router)
 api_router.include_router(vocabulary.router)
 api_router.include_router(summary.router)
 api_router.include_router(llm_assist.router)
+api_router.include_router(achievements.router)
+api_router.include_router(tts.router)

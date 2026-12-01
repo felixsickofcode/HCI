@@ -8,12 +8,15 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await page.getByRole('button', { name: /Đọc ngay/ }).click();
 
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
-  await expect(nav.getByRole('link')).toHaveCount(3);
-  await expect(nav.getByRole('link', { name: 'Đọc tài liệu' })).toHaveAttribute('aria-current', 'page');
-  const open = page.getByRole('button', { name: 'Cài đặt hiển thị', exact: true });
-  const panel = page.getByRole('complementary', { name: 'Cài đặt hiển thị' });
-  const main = page.getByRole('main', { name: 'Nội dung tài liệu' });
-  await expect(open).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Hỗ trợ đọc', exact: true })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('button', { name: 'Thu gọn thanh bên' }).click();
+  await expect(nav).toHaveAttribute('data-collapsed', 'true');
+  await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(80);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const open = page.getByRole('button', { name: 'Giao diện', exact: true });
+  const panel = page.getByRole('complementary', { name: 'Giao diện' });
+  const main = page.getByLabel('Nội dung tài liệu', { exact: true });
+  await expect(open).toHaveAttribute('aria-pressed', 'false');
 
   // Remember a real word halfway through a long document. Its visual offset
   // must survive changes to column width and font size with the ruler off.
@@ -23,19 +26,18 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   const top = await word.evaluate(el => el.getBoundingClientRect().top);
   await open.focus();
   await page.keyboard.press('Enter');
-  await expect(panel.getByRole('button', { name: 'Đóng cài đặt' })).toBeFocused();
-  await expect.poll(() => nav.evaluate(el => el.clientWidth)).toBeLessThan(80);
+  await expect(panel.getByRole('button', { name: 'Đóng bảng' })).toBeFocused();
+  await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(80);
+  await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(320);
   await expect.poll(() => main.locator('.reading-body').first().evaluate(el => el.clientWidth)).toBeGreaterThan(400);
   const size = panel.getByRole('slider', { name: 'Cỡ chữ' });
   await size.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(size).toHaveAttribute('aria-valuetext', '22 pixel');
+  await expect(size).toHaveAttribute('aria-valuetext', '21 pixel');
   await expect.poll(() => word.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), top)).toBeLessThan(3);
 
-  await panel.getByRole('button', { name: 'Đặt lại mặc định' }).focus();
-  await page.keyboard.press('Tab');
-  await expect(main).toBeFocused();
+  await panel.getByRole('button', { name: 'Đặt lại mặc định' }).click();
   await expect(panel).toBeVisible();
   await word.click();
   await expect(page.getByRole('dialog', { name: /Giải nghĩa/ })).toBeVisible();
@@ -44,16 +46,25 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
-  await expect(panel).toHaveCount(0);
+  await expect(panel).toBeHidden();
   await expect.poll(() => word.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), top)).toBeLessThan(3);
+});
 
-  await nav.getByRole('link', { name: 'Từ khó' }).press('Enter');
+test('main sidebar opens vocabulary and returns to the current document', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill('Đoạn 1. Buổi sáng em đọc sách ở nhà.');
+  await page.getByRole('button', { name: /Đọc ngay/ }).click();
+  const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  const main = page.getByLabel('Nội dung tài liệu', { exact: true });
+
+  await nav.getByRole('link', { name: 'Thư viện từ khó' }).press('Enter');
   await expect(page).toHaveURL(/\/vocabulary$/);
   await expect(page.getByRole('heading', { name: 'Từ khó' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Giao diện', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'Tiếp tục đọc' }).click();
   await expect(page).toHaveURL(/\/reading$/);
   await expect(main.locator('[data-segment-id]').first()).toContainText('Đoạn 1.');
-  await nav.getByRole('link', { name: 'Trang chủ' }).click();
+  await page.getByRole('link', { name: 'Trang chủ', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Văn bản cần đọc' })).toBeVisible();
 });
 

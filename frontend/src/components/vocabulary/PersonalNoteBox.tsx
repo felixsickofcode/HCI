@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 import type { MutationResult } from '../../types/vocabulary';
 
 export interface PersonalNoteBoxProps {
@@ -15,7 +15,7 @@ export function PersonalNoteBox({
   term,
   note,
   busy = false,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
   onSaveNote,
 }: PersonalNoteBoxProps) {
   const [draft, setDraft] = useState<string | null>(null);

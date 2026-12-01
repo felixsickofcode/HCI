@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
 import { WORD_TYPES } from '../../lib/vocabulary-constants';
 import type { VocabularySortMode, VocabularyStatusFilter, VocabularySummaryCounts, WordType, VocabularyViewFilters } from '../../types/vocabulary';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 export interface VocabularyFilterBarProps {
   counts: VocabularySummaryCounts;
@@ -22,7 +22,7 @@ const SORT_OPTIONS: { value: VocabularySortMode; label: string }[] = [
 export function VocabularyFilterBar({
   counts,
   filters,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
   onFiltersChange,
   onResetFilters,
 }: VocabularyFilterBarProps) {

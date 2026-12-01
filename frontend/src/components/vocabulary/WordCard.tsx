@@ -4,7 +4,7 @@ import type { EnrichedVocabularyEntry, MasteryLevel, MutationResult, WordType } 
 import type { ActiveSpeechTarget, SpeakMode } from '../../lib/vocabulary-speech';
 import { PersonalNoteBox } from './PersonalNoteBox';
 import { WordContext } from './WordContext';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 const MASTERY_OPTIONS: { value: MasteryLevel; label: string }[] = [
   { value: 'new', label: 'Mới lưu' },
@@ -58,7 +58,7 @@ export interface WordCardProps {
 
 export function WordCard({
   item,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
   busy = false,
   speechSupported = false,
   activeSpeech = null,

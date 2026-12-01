@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 export interface DeleteVocabularyDialogProps {
   total?: number;
@@ -17,7 +17,7 @@ export function DeleteVocabularyDialog({
   signedIn,
   busy,
   error,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
   onDelete,
   onClose,
 }: DeleteVocabularyDialogProps) {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 export interface VocabularyEmptyStateProps {
   hasActiveDocument: boolean;
@@ -27,7 +27,7 @@ const STEPS = [
 
 export function VocabularyEmptyState({
   hasActiveDocument,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
 }: VocabularyEmptyStateProps) {
   return (
     <section

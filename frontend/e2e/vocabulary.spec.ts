@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
-  test('vocabulary notes, undo, themes and keyboard settings at ' + viewport.width + 'px', async ({ page }, testInfo) => {
+  test('vocabulary notes, undo and main navigation at ' + viewport.width + 'px', async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       localStorage.clear();
@@ -23,23 +23,18 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     await expect(page.getByRole('heading', { name: 'sinh học', exact: true })).toBeVisible();
     await expect(page.getByText('Mẹo nhớ riêng', { exact: true })).toBeVisible();
 
-    const open = page.getByRole('button', { name: 'Cài đặt hiển thị', exact: true });
-    await open.click();
-    const panel = page.locator('#vocabulary-display-settings');
-    await expect(panel.getByRole('button', { name: 'Đóng cài đặt' })).toBeFocused();
-    if (viewport.width < 768) {
-      await page.keyboard.press('Shift+Tab');
-      await expect(panel.getByRole('button', { name: 'Đặt lại mặc định' })).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(panel.getByRole('button', { name: 'Đóng cài đặt' })).toBeFocused();
-    }
-    for (const label of ['Bạc hà dịu', 'Xanh êm', 'Xám đêm', 'Xanh đêm', 'Kem ấm']) {
-      await panel.getByRole('button', { name: label, exact: true }).click();
-      await expect(panel.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true');
-    }
-    await page.keyboard.press('Escape');
-    await expect(open).toBeFocused();
-    await expect(panel).toHaveCount(0);
+    const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
+    await expect(nav.getByRole('link', { name: 'Thư viện từ khó' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: 'Cài đặt hiển thị', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('toolbar', { name: 'Công cụ đọc' })).toHaveCount(0);
+    await expect(page.locator('#vocabulary-display-settings')).toHaveCount(0);
+    await expect(page.getByRole('main', { name: 'Danh sách từ khó' })).toHaveCSS('font-family', /Inter/);
+    const toggle = nav.getByRole('button', { name: viewport.width < 1024 ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên' });
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(nav).toHaveAttribute('data-collapsed', viewport.width < 1024 ? 'false' : 'true');
+    await nav.getByRole('button', { name: viewport.width < 1024 ? 'Thu gọn thanh bên' : 'Mở rộng thanh bên' }).press('Enter');
+    await expect(nav).toHaveAttribute('data-collapsed', viewport.width < 1024 ? 'true' : 'false');
     await expect(page.getByText('Mẹo nhớ riêng', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('vocabulary.png') });

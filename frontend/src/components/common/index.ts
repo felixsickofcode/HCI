@@ -5,3 +5,4 @@ export * from './Badge';
 export * from './AudioPlayerCapsule';
 export * from './ReadingText';
 export * from './FeedbackBanner';
+export * from './ToastNotice';

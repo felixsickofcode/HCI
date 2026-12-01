@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import CurrentUser, UserServiceDep
+from app.api.deps import CurrentUser, GamificationServiceDep, UserServiceDep
 from app.core.security import create_access_token
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.user import UserCreate, UserRead
@@ -17,13 +17,14 @@ def register(data: RegisterRequest, service: UserServiceDep):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(data: LoginRequest, service: UserServiceDep):
+def login(data: LoginRequest, service: UserServiceDep, gamification: GamificationServiceDep):
     user = service.authenticate(data.email, data.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
         )
+    gamification.record_login(user.id)
     return TokenResponse(access_token=create_access_token(user.id))
 
 

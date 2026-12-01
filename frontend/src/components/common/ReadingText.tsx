@@ -3,6 +3,7 @@ import type { ReadingBlock } from '../../lib/document';
 import type { SpeechBoundaryEvent } from '../../lib/speech';
 import type { WordSelection } from '../../lib/assist';
 import { clickedWord, selectedRange } from '../../lib/text-selection';
+import { renderMirrorText } from '../../lib/mirror-letters';
 import { SnapshotFigure } from './SnapshotFigure';
 
 export interface StaticHighlight {
@@ -66,38 +67,6 @@ function isOverlapping(start: number, end: number, boundary: SpeechBoundaryEvent
   return start < boundary.charIndex + boundary.charLength && end > boundary.charIndex;
 }
 
-const MIRROR_CLASS: Record<string, string> = {
-  b: 'reader-mirror-b',
-  B: 'reader-mirror-b',
-  d: 'reader-mirror-d',
-  D: 'reader-mirror-d',
-  p: 'reader-mirror-p',
-  P: 'reader-mirror-p',
-  q: 'reader-mirror-q',
-  Q: 'reader-mirror-q',
-};
-
-function renderTokenText(text: string, mirrorLetters: boolean): React.ReactNode {
-  if (!mirrorLetters || !/[bBdDpPqQ]/.test(text)) return text;
-  const nodes: React.ReactNode[] = [];
-  let plain = '';
-  for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i];
-    const cls = MIRROR_CLASS[ch];
-    if (cls) {
-      if (plain) {
-        nodes.push(plain);
-        plain = '';
-      }
-      nodes.push(<span key={i} className={cls}>{ch}</span>);
-    } else {
-      plain += ch;
-    }
-  }
-  if (plain) nodes.push(plain);
-  return nodes;
-}
-
 function renderInline(
   block: ReadingBlock,
   activeBoundary: SpeechBoundaryEvent | null,
@@ -140,7 +109,7 @@ function renderInline(
         </span>
       );
     }
-    const content = renderTokenText(token.text, mirrorLetters);
+    const content = renderMirrorText(token.text, mirrorLetters);
     const highlight = highlights.find(
       (range) => token.offset >= range.start && tokenEnd <= range.end,
     );
@@ -261,10 +230,10 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
           key={block.id}
           id={`reader-${block.id}`}
           {...selectionAttributes(block)}
-          className={`font-semibold tracking-tight leading-snug whitespace-pre-line ${
+          className={`font-headline font-semibold whitespace-pre-line leading-[1.4] ${
             block.headingLevel === 3
-              ? 'text-[1.15em] mt-8 mb-3'
-              : 'text-[1.4em] mt-10 mb-4'
+              ? 'text-[1.1em] mt-8 mb-3'
+              : 'text-[1.25em] mt-12 mb-4'
           } ${block.headingLevel === 3 ? 'last:mb-4' : ''}`}
         >
           {body}

@@ -1,5 +1,5 @@
 import { WordCard, type WordCardProps } from './WordCard';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 import type { EnrichedVocabularyEntry } from '../../types/vocabulary';
 
 interface VocabularyListProps extends Omit<WordCardProps, 'item'> {
@@ -8,7 +8,7 @@ interface VocabularyListProps extends Omit<WordCardProps, 'item'> {
   onResetFilters: () => void;
 }
 
-export function VocabularyList({ items, total, onResetFilters, theme = DESIGN_PAPER_THEME, ...cardProps }: VocabularyListProps) {
+export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_VOCABULARY_THEME, ...cardProps }: VocabularyListProps) {
   return (
     <>
       <p className="my-4 font-label text-xs font-medium" style={{ color: theme.secondaryText }}>

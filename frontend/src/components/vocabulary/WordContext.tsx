@@ -1,6 +1,6 @@
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
 import type { VocabularyEntry } from '../../types/vocabulary';
-import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 function extractContextSentence(text: string, start: number, end: number): [number, number] {
   // Both DOM Range offsets and Intl.Segmenter indices use UTF-16 code units.
@@ -22,7 +22,7 @@ export interface WordContextProps {
 
 export function WordContext({
   entry,
-  theme = DESIGN_PAPER_THEME,
+  theme = DEFAULT_VOCABULARY_THEME,
   speechSupported = false,
   speakingSentence = false,
   onSpeakSentence,

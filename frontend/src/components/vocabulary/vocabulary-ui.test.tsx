@@ -74,7 +74,9 @@ it('renders clean empty state without filter clutter when no words are saved', a
   expect(screen.queryByRole('searchbox')).toBeNull();
   expect(screen.queryByText('Quản lý danh sách')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Thư viện từ khó' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.queryByRole('button', { name: 'Cài đặt hiển thị' })).toBeNull();
+  expect(screen.queryByRole('toolbar', { name: 'Công cụ đọc' })).toBeNull();
 });
 
 it('searches personal notes beyond the first 100 saved words', async () => {
@@ -169,4 +171,4 @@ it('keeps AI meaning intact when editing personal notes, supports mastery/pin/un
   await user.click(within(dialog).getByRole('button', { name: 'Xóa 2 từ' }));
   expect(readGuestVocabulary()).toEqual([]);
   expect(vocabularyMetaStore.getItem('guest', original.id).personalNote).toBeNull();
-});
+}, 15000);

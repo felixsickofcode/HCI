@@ -79,3 +79,22 @@ it('returns the current mutation failure instead of a stale render error and all
   expect(result.current.error).toBe('');
   expect(mocks.updateMeaning).not.toHaveBeenCalled();
 });
+
+it('reuses the explanation already on screen instead of asking the model again', async () => {
+  mocks.save.mockResolvedValue({ ok: true, data: { created: true, entry: { id: 9, term: 'sinh học', meaning: explanation.meaning } } });
+  const explain = vi.fn().mockResolvedValue(explanation);
+  const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
+  await act(async () => result.current.save(explanation));
+  expect(explain).not.toHaveBeenCalled();
+  expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ meaning: explanation.meaning }));
+  expect(result.current.status).toBe('saved');
+});
+
+it('asks the model when the explanation on screen belongs to another selection', async () => {
+  mocks.save.mockResolvedValue({ ok: true, data: { created: true, entry: { term: 'sinh học', meaning: explanation.meaning } } });
+  const explain = vi.fn().mockResolvedValue(explanation);
+  const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
+  await act(async () => result.current.save({ ...explanation, start: 0, end: 2, term: 'Em' }));
+  expect(explain).toHaveBeenCalledOnce();
+  expect(result.current.status).toBe('saved');
+});

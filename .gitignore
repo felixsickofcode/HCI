@@ -41,6 +41,6 @@ Thumbs.db
 /output/
 /pytest-cache-files-*/
 /sample_pdf/
+/benchmarks/
 AGENTS.md
 /docs/
-/benchmarks/
