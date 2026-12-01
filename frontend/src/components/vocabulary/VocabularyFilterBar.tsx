@@ -1,29 +1,14 @@
 import { useState } from 'react';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import {
-  WORD_TYPES,
-  type VocabularySortMode,
-  type VocabularyStatusFilter,
-  type VocabularySummaryCounts,
-  type WordType,
-} from '../../lib/vocabulary-meta';
+import { WORD_TYPES } from '../../lib/vocabulary-constants';
+import type { VocabularySortMode, VocabularyStatusFilter, VocabularySummaryCounts, WordType, VocabularyViewFilters } from '../../types/vocabulary';
 import { DESIGN_PAPER_THEME } from './vocabulary-theme';
 
 export interface VocabularyFilterBarProps {
   counts: VocabularySummaryCounts;
-  statusFilter: VocabularyStatusFilter;
-  sortMode: VocabularySortMode;
-  search: string;
-  wordTypeFilter: 'all' | WordType;
-  fromDate: string;
-  toDate: string;
+  filters: VocabularyViewFilters;
   theme?: ThemePalette;
-  onStatusChange: (status: VocabularyStatusFilter) => void;
-  onSortChange: (sort: VocabularySortMode) => void;
-  onSearchChange: (q: string) => void;
-  onWordTypeChange: (wt: 'all' | WordType) => void;
-  onFromDateChange: (value: string) => void;
-  onToDateChange: (value: string) => void;
+  onFiltersChange: (patch: Partial<VocabularyViewFilters>) => void;
   onResetFilters: () => void;
 }
 
@@ -36,21 +21,12 @@ const SORT_OPTIONS: { value: VocabularySortMode; label: string }[] = [
 
 export function VocabularyFilterBar({
   counts,
-  statusFilter,
-  sortMode,
-  search,
-  wordTypeFilter,
-  fromDate,
-  toDate,
+  filters,
   theme = DESIGN_PAPER_THEME,
-  onStatusChange,
-  onSortChange,
-  onSearchChange,
-  onWordTypeChange,
-  onFromDateChange,
-  onToDateChange,
+  onFiltersChange,
   onResetFilters,
 }: VocabularyFilterBarProps) {
+  const { search, status: statusFilter, sort: sortMode, wordType: wordTypeFilter, from: fromDate, to: toDate } = filters;
   const [dateOpen, setDateOpen] = useState(false);
   const showDateRow = dateOpen || Boolean(fromDate || toDate);
   const hasActiveFilter = Boolean(
@@ -84,7 +60,7 @@ export function VocabularyFilterBar({
                 key={pill.key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onStatusChange(pill.key)}
+                onClick={() => onFiltersChange({ status: pill.key })}
                 className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
                 style={
                   active
@@ -130,8 +106,8 @@ export function VocabularyFilterBar({
           <select
             aria-label="Chế độ sắp xếp"
             value={sortMode}
-            onChange={(event) => onSortChange(event.target.value as VocabularySortMode)}
-            className="cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold focus:outline-none"
+            onChange={(event) => onFiltersChange({ sort: event.target.value as VocabularySortMode })}
+            className="cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: theme.panelBg,
               border: `1px solid ${theme.border}`,
@@ -173,9 +149,9 @@ export function VocabularyFilterBar({
               aria-label="Tìm từ/cụm từ"
               value={search}
               maxLength={120}
-              onChange={(event) => onSearchChange(event.target.value)}
+              onChange={(event) => onFiltersChange({ search: event.target.value })}
               placeholder="Tìm từ, nghĩa, câu ngữ cảnh hoặc ghi chú..."
-              className="w-full rounded-xl py-2.5 pl-10 pr-3.5 font-body text-sm focus:outline-none"
+              className="w-full rounded-xl py-2.5 pl-10 pr-3.5 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -189,8 +165,8 @@ export function VocabularyFilterBar({
             <select
               aria-label="Lọc theo loại từ"
               value={wordTypeFilter}
-              onChange={(event) => onWordTypeChange(event.target.value as 'all' | WordType)}
-              className="cursor-pointer rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none"
+              onChange={(event) => onFiltersChange({ wordType: event.target.value as 'all' | WordType })}
+              className="cursor-pointer rounded-xl px-3.5 py-2.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -242,8 +218,8 @@ export function VocabularyFilterBar({
               <input
                 type="date"
                 value={fromDate}
-                onChange={(event) => onFromDateChange(event.target.value)}
-                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus:outline-none"
+                onChange={(event) => onFiltersChange({ from: event.target.value })}
+                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: theme.surfaceBg,
                   border: `1px solid ${theme.border}`,
@@ -256,8 +232,8 @@ export function VocabularyFilterBar({
               <input
                 type="date"
                 value={toDate}
-                onChange={(event) => onToDateChange(event.target.value)}
-                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus:outline-none"
+                onChange={(event) => onFiltersChange({ to: event.target.value })}
+                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: theme.surfaceBg,
                   border: `1px solid ${theme.border}`,

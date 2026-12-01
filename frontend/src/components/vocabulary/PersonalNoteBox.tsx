@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
 import { DESIGN_PAPER_THEME } from './vocabulary-theme';
+import type { MutationResult } from '../../types/vocabulary';
 
 export interface PersonalNoteBoxProps {
   term: string;
   note: string | null;
   busy?: boolean;
   theme?: ThemePalette;
-  onSaveNote: (nextNote: string | null) => boolean | Promise<boolean>;
+  onSaveNote: (nextNote: string | null) => MutationResult<unknown> | Promise<MutationResult<unknown>>;
 }
 
 export function PersonalNoteBox({
@@ -19,9 +20,11 @@ export function PersonalNoteBox({
 }: PersonalNoteBoxProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [localError, setLocalError] = useState('');
+  const [saving, setSaving] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const editing = draft !== null;
+  const disabled = busy || saving;
 
   useEffect(() => {
     if (editing) inputRef.current?.focus({ preventScroll: true });
@@ -52,7 +55,7 @@ export function PersonalNoteBox({
           <button
             ref={triggerRef}
             type="button"
-            disabled={busy}
+            disabled={disabled}
             onClick={() => {
               setLocalError('');
               setDraft(note ?? '');
@@ -81,12 +84,17 @@ export function PersonalNoteBox({
           className="mt-2.5 space-y-2.5"
           onSubmit={async (event) => {
             event.preventDefault();
+            if (disabled) return;
             setLocalError('');
+            setSaving(true);
             try {
-              const ok = await onSaveNote(draft.trim() || null);
-              if (ok) closeEditor();
+              const result = await onSaveNote(draft.trim() || null);
+              if (result.ok) closeEditor();
+              else setLocalError(result.message);
             } catch (err) {
               setLocalError(err instanceof Error ? err.message : 'Chưa lưu được ghi chú.');
+            } finally {
+              setSaving(false);
             }
           }}
         >
@@ -97,10 +105,10 @@ export function PersonalNoteBox({
               rows={2}
               value={draft}
               maxLength={2000}
-              disabled={busy}
+              disabled={disabled}
               placeholder="Ví dụ: liên tưởng gốc từ, từ trái nghĩa hoặc mẹo dễ nhớ…"
               onChange={(event) => setDraft(event.target.value)}
-              className="mt-1 block w-full rounded-xl px-3 py-2 font-body text-sm focus:outline-none"
+              className="mt-1 block w-full rounded-xl px-3 py-2 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.panelBg,
                 border: `1px solid ${theme.borderStrong}`,
@@ -116,15 +124,15 @@ export function PersonalNoteBox({
           <div className="flex items-center gap-2.5 font-label text-xs">
             <button
               type="submit"
-              disabled={busy}
+              disabled={disabled}
               className="rounded-full px-4 py-1.5 font-semibold transition-opacity hover:opacity-95 disabled:opacity-50"
               style={{ backgroundColor: theme.accent, color: theme.accentFg }}
             >
-              {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
+              {disabled ? 'Đang lưu…' : 'Lưu thay đổi'}
             </button>
             <button
               type="button"
-              disabled={busy}
+              disabled={disabled}
               onClick={closeEditor}
               className="rounded-full px-3.5 py-1.5 font-medium transition-colors"
               style={{

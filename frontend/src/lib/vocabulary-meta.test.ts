@@ -1,16 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  inferWordType,
-  VocabularyMetaStore,
-  VocabularyOrganizer,
-} from './vocabulary-meta';
-import type { VocabularyEntry } from './vocabulary';
+import { inferWordType, enrichAll, summarize, filterAndSort } from './vocabulary-selectors';
+import { VocabularyMetaStore } from './vocabulary-meta';
+import type { VocabularyEntry } from '../types/vocabulary';
 
 beforeEach(() => {
   localStorage.clear();
 });
 
-describe('VocabularyMetaStore & VocabularyOrganizer', () => {
+describe('vocabulary metadata and selectors', () => {
   it('isolates personal notes, mastery and pins per owner without mutating AI meaning', () => {
     const store = new VocabularyMetaStore();
     store.updateItem('user:1', 10, {
@@ -62,8 +59,8 @@ describe('VocabularyMetaStore & VocabularyOrganizer', () => {
     store.updateItem('guest', '2', { masteryLevel: 'practicing' });
     store.updateItem('guest', '3', { masteryLevel: 'mastered', isPinned: true, personalNote: 'rất êm' });
 
-    const enriched = VocabularyOrganizer.enrichAll(entries, store.getOwnerMap('guest'));
-    expect(VocabularyOrganizer.summarize(enriched)).toEqual({
+    const enriched = enrichAll(entries, store.getOwnerMap('guest'));
+    expect(summarize(enriched)).toEqual({
       all: 3,
       pinned: 1,
       new: 0,
@@ -72,20 +69,20 @@ describe('VocabularyMetaStore & VocabularyOrganizer', () => {
     });
 
     // review-first: pinned ('3') -> practicing ('2') -> mastered ('1')
-    expect(VocabularyOrganizer.filterAndSort(enriched, { sort: 'review-first' }).map((i) => i.id)).toEqual([
+    expect(filterAndSort(enriched, { sort: 'review-first' }).map((i) => i.id)).toEqual([
       '3',
       '2',
       '1',
     ]);
 
     // Vietnamese alphabetical: ánh sáng ('2') < dịu mắt ('3') < đom đóm ('1')
-    expect(VocabularyOrganizer.filterAndSort(enriched, { sort: 'alphabetical' }).map((i) => i.id)).toEqual([
+    expect(filterAndSort(enriched, { sort: 'alphabetical' }).map((i) => i.id)).toEqual([
       '2',
       '3',
       '1',
     ]);
 
     // Search inside personalNote
-    expect(VocabularyOrganizer.filterAndSort(enriched, { q: 'rất êm' }).map((i) => i.id)).toEqual(['3']);
+    expect(filterAndSort(enriched, { q: 'rất êm' }).map((i) => i.id)).toEqual(['3']);
   });
 });

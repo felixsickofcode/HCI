@@ -1,5 +1,5 @@
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import type { VocabularyEntry } from '../../lib/vocabulary';
+import type { VocabularyEntry } from '../../types/vocabulary';
 import { DESIGN_PAPER_THEME } from './vocabulary-theme';
 
 function extractContextSentence(text: string, start: number, end: number): [number, number] {

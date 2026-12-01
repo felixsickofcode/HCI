@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   FONT_STACKS,
   LIMITS,
@@ -34,6 +34,30 @@ export const VocabularySettingsDrawer: React.FC<VocabularySettingsDrawerProps> =
   onReset,
   onClose,
 }) => {
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    (closeRef?.current ?? panel.querySelector<HTMLButtonElement>('button'))?.focus();
+    if (!modal) return;
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const controls = panel.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]');
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    panel.addEventListener('keydown', trapFocus);
+    return () => panel.removeEventListener('keydown', trapFocus);
+  }, [modal, closeRef]);
+
   const changeFontSize = (delta: number) => {
     const [min, max] = LIMITS.fontSize;
     onUpdate({ fontSize: Math.max(min, Math.min(max, s.fontSize + delta)) });
@@ -41,6 +65,7 @@ export const VocabularySettingsDrawer: React.FC<VocabularySettingsDrawerProps> =
 
   return (
     <aside
+      ref={panelRef}
       id="vocabulary-display-settings"
       role={modal ? 'dialog' : undefined}
       aria-modal={modal || undefined}

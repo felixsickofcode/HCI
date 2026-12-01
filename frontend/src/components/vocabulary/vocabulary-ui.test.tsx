@@ -7,7 +7,7 @@ import { DisplaySettingsProvider } from '../../context/DisplaySettingsProvider';
 import { DocumentProvider } from '../../context/DocumentProvider';
 import { WordContext } from './WordContext';
 import { Vocabulary } from '../../screens/Vocabulary/Vocabulary';
-import { readGuestVocabulary, saveGuestVocabulary } from '../../lib/vocabulary';
+import { VOCABULARY_KEY, readGuestVocabulary, saveGuestVocabulary } from '../../lib/vocabulary-guest-storage';
 import { VOCABULARY_META_KEY, vocabularyMetaStore } from '../../lib/vocabulary-meta';
 
 const guest = {
@@ -75,6 +75,23 @@ it('renders clean empty state without filter clutter when no words are saved', a
   expect(screen.queryByText('Quản lý danh sách')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('aria-current', 'page');
+});
+
+it('searches personal notes beyond the first 100 saved words', async () => {
+  const entries = Array.from({ length: 101 }, (_, index) => ({
+    id: String(index),
+    term: 'từ ' + index,
+    contextText: 'Ngữ cảnh ' + index,
+    createdAt: new Date(2026, 0, index + 1).toISOString(),
+  }));
+  localStorage.setItem(VOCABULARY_KEY, JSON.stringify({ version: 1, entries, lastRemoved: null }));
+  vocabularyMetaStore.updateItem('guest', '0', { personalNote: 'Mẹo nhớ duy nhất' });
+  renderShelf();
+  const user = userEvent.setup();
+  await user.type(await screen.findByRole('searchbox'), 'Mẹo nhớ duy nhất');
+  expect(await screen.findByRole('heading', { name: 'từ 0' })).toBeTruthy();
+  expect(screen.getByText('1 từ/cụm từ phù hợp')).toBeTruthy();
+  expect(screen.getByText('101 từ')).toBeTruthy();
 });
 
 it('keeps AI meaning intact when editing personal notes, supports mastery/pin/undo, and clears all', async () => {

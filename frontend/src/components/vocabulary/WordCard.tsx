@@ -1,10 +1,6 @@
 import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import {
-  WORD_TYPES,
-  type EnrichedVocabularyEntry,
-  type MasteryLevel,
-  type WordType,
-} from '../../lib/vocabulary-meta';
+import { WORD_TYPES } from '../../lib/vocabulary-constants';
+import type { EnrichedVocabularyEntry, MasteryLevel, MutationResult, WordType } from '../../types/vocabulary';
 import type { ActiveSpeechTarget, SpeakMode } from '../../lib/vocabulary-speech';
 import { PersonalNoteBox } from './PersonalNoteBox';
 import { WordContext } from './WordContext';
@@ -56,7 +52,7 @@ export interface WordCardProps {
   onChangeMastery: (id: string | number, level: MasteryLevel) => void;
   onTogglePin: (id: string | number, nextPinned: boolean) => void;
   onChangeWordType: (id: string | number, wordType: WordType) => void;
-  onSavePersonalNote: (id: string | number, note: string | null) => boolean | Promise<boolean>;
+  onSavePersonalNote: (id: string | number, note: string | null) => MutationResult<unknown> | Promise<MutationResult<unknown>>;
   onDelete: (id: string | number) => void;
 }
 

@@ -57,21 +57,21 @@ export function useSaveSelectedWord(doc: ReadingDocument | null | undefined, sel
       end: selected.end,
     });
     if (!stillCurrent()) return;
-    if (!saved) {
-      setOperation({ key, status: 'idle', error: library.error || 'Chưa lưu được từ. Hãy thử lại.' });
+    if (!saved.ok) {
+      setOperation({ key, status: 'idle', error: saved.message });
       return;
     }
-    const entry = saved.entry;
+    const entry = saved.data.entry;
     if (!entry.meaning?.trim()) {
-      const updated = await library.edit(entry.id, explanation.meaning);
+      const updated = await library.updateMeaning(entry.id, explanation.meaning);
       if (!stillCurrent()) return;
-      if (!updated) {
-        setOperation({ key, status: 'idle', error: library.error || 'Từ đã có trong thư viện nhưng chưa bổ sung được nghĩa. Hãy thử lại.' });
+      if (!updated.ok) {
+        setOperation({ key, status: 'idle', error: updated.message });
         return;
       }
     }
     if (!stillCurrent()) return;
-    setOperation({ key, status: saved.created ? 'saved' : 'duplicate' });
+    setOperation({ key, status: saved.data.created ? 'saved' : 'duplicate' });
   }, [doc, explain, library, selection, status, token, user, key]);
 
   return { save, status, error, signedIn: !!user && !!token && library.ready };
