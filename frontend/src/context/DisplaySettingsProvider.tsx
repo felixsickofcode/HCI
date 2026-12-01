@@ -339,6 +339,8 @@ export const useDisplaySettings = (): Ctx => {
   return ctx;
 };
 
+export const useOptionalDisplaySettings = (): Ctx | null => useContext(DisplaySettingsContext);
+
 export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const [settings, setSettings] = useState<DisplaySettings>(loadLocal);

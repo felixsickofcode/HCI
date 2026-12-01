@@ -47,9 +47,9 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await expect(panel).toHaveCount(0);
   await expect.poll(() => word.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), top)).toBeLessThan(3);
 
-  await nav.getByRole('link', { name: 'Thư viện từ khó' }).press('Enter');
+  await nav.getByRole('link', { name: 'Từ khó' }).press('Enter');
   await expect(page).toHaveURL(/\/vocabulary$/);
-  await expect(page.getByRole('heading', { name: 'Thư viện từ khó' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Từ khó' })).toBeVisible();
   await page.getByRole('link', { name: 'Tiếp tục đọc' }).click();
   await expect(page).toHaveURL(/\/reading$/);
   await expect(main.locator('[data-segment-id]').first()).toContainText('Đoạn 1.');

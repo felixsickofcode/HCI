@@ -8,10 +8,16 @@ import {
 } from '../lib/vocabulary';
 import type { SaveResult, VocabularyDraft, VocabularyEntry, VocabularyFilters, VocabularyPage, VocabularySource } from '../lib/vocabulary';
 
-export function useVocabulary(filters?: VocabularyFilters) {
+export interface UseVocabularyOptions {
+  includeSources?: boolean;
+}
+
+export function useVocabulary(filters?: VocabularyFilters, options?: UseVocabularyOptions) {
+  const includeSources = options?.includeSources ?? true;
   const { user, token, isLoading } = useAuth();
   const ready = !isLoading && (!token || !!user);
   const scope = !ready ? 'pending' : user ? `user:${user.id}:${token}` : 'guest';
+  const ownerKey = !ready ? 'pending' : user ? `user:${user.id}` : 'guest';
   const query = filters === undefined ? undefined : queryString(filters);
   const [revision, setRevision] = useState(0);
   const key = JSON.stringify([scope, query]);
@@ -43,17 +49,23 @@ export function useVocabulary(filters?: VocabularyFilters) {
     const timer = setTimeout(async () => {
       try {
         let page: VocabularyPage, sources: VocabularySource[];
-        if (token) [page, sources] = await Promise.all([
-          fetchVocabulary(query, token, controller.signal), fetchSources(token, controller.signal),
-        ]);
-        else {
+        if (token) {
+          if (includeSources) {
+            [page, sources] = await Promise.all([
+              fetchVocabulary(query, token, controller.signal), fetchSources(token, controller.signal),
+            ]);
+          } else {
+            page = await fetchVocabulary(query, token, controller.signal);
+            sources = [];
+          }
+        } else {
           const { entries, lastRemoved } = readGuestShelf();
           const params = new URLSearchParams(query);
           const localFilters: VocabularyFilters = Object.fromEntries(params);
           localFilters.skip = Number(params.get('skip') ?? 0);
           localFilters.limit = Number(params.get('limit') ?? 20);
           page = filterGuestVocabulary(entries, localFilters, lastRemoved);
-          sources = guestSources(entries);
+          sources = includeSources ? guestSources(entries) : [];
         }
         if (!controller.signal.aborted) setLoaded({ key, page, sources });
       } catch (error) {
@@ -61,7 +73,7 @@ export function useVocabulary(filters?: VocabularyFilters) {
       }
     }, 180);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [key, query, ready, token, revision]);
+  }, [includeSources, key, query, ready, token, revision]);
 
   const mutate = useCallback(async <T,>(operation: (signal: AbortSignal, assertScope: () => void) => Promise<T>): Promise<T | null> => {
     if (!ready || busy.current) return null;
@@ -111,7 +123,7 @@ export function useVocabulary(filters?: VocabularyFilters) {
 
   const current = loaded?.key === key ? loaded : undefined;
   return {
-    scope, ready, signedIn: !!user, save, edit, remove, restore, refresh,
+    scope, ownerKey, ready, signedIn: !!user, save, edit, remove, restore, refresh,
     page: current?.page, sources: current?.sources ?? [],
     corruptShelf: current?.corruptShelf === true,
     loading: !ready || (query !== undefined && !current),
