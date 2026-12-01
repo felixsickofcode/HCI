@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppSidebar } from '../../components/layout';
-import { FeedbackBanner } from '../../components/common';
+import { FeedbackBanner, ToastNotice } from '../../components/common';
+import type { ToastKind } from '../../components/common/ToastNotice';
 import {
   LetterDisplay,
   LessonStepper,
@@ -15,6 +16,8 @@ import {
 import type { GlyphFontStyle } from '../../data/phonics/glyphData';
 import { bai01Lesson } from '../../data/lessons/lessonCatalog';
 import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
+import { recordLearningEvent } from '../../lib/api';
+import { AuthContext } from '../../context/auth-context';
 
 const STEP_TITLES = [
   'Học đa giác quan',
@@ -26,6 +29,8 @@ const STEP_TITLES = [
 export const PhonicsPracticeView: React.FC = () => {
   const navigate = useNavigate();
   const { lessonId } = useParams<{ lessonId?: string }>();
+  const user = React.useContext(AuthContext)?.user ?? null;
+  const activeLessonId = lessonId || 'bai-01';
   const lessonAvailable = !lessonId || lessonId === bai01Lesson.id;
   const [currentStep, setCurrentStep] = useState(1);
   const [step1Screen, setStep1Screen] = useState(0);
@@ -46,9 +51,14 @@ export const PhonicsPracticeView: React.FC = () => {
   const [step4Choice, setStep4Choice] = useState<string | null>(null);
   const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
+  const [step4AwardedItems, setStep4AwardedItems] = useState<number[]>([]);
+  const [toast, setToast] = useState<{ kind: ToastKind; title: string; message: string; xpGained?: number } | null>(null);
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const timeoutRefs = useRef<number[]>([]);
+  const awardedStep3Ref = useRef<Set<number>>(new Set());
+  const completedRef = useRef(false);
+  const activeSinceRef = useRef(0);
 
   const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
@@ -64,8 +74,12 @@ export const PhonicsPracticeView: React.FC = () => {
       setStep3Completed((current) =>
         current.includes(step3Exercise) ? current : [...current, step3Exercise],
       );
+      if (user && !awardedStep3Ref.current.has(step3Exercise)) {
+        awardedStep3Ref.current.add(step3Exercise);
+        void recordLearningEvent({ eventKey: `correct:${activeLessonId}:step3:${step3Exercise}`, eventType: 'correct_answer', lessonId: activeLessonId }).catch(() => undefined);
+      }
     }
-  }, [step3Exercise]);
+  }, [activeLessonId, step3Exercise, user]);
 
   const play = useCallback((url: string, slow = false, onEnded?: () => void) => {
     clearNotification();
@@ -92,6 +106,32 @@ export const PhonicsPracticeView: React.FC = () => {
   }, [clearTimeouts, stop]);
 
   useEffect(() => () => clearTimeouts(), [clearTimeouts]);
+
+  useEffect(() => {
+    if (!user || !lessonAvailable) return;
+    let lastInteraction = Date.now();
+    activeSinceRef.current = lastInteraction;
+    const activity = () => { lastInteraction = Date.now(); };
+    const names = ['pointerdown', 'keydown', 'touchstart'];
+    names.forEach((name) => window.addEventListener(name, activity, { passive: true }));
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      const elapsed = Math.floor((now - lastInteraction) / 1000);
+      if (document.visibilityState === 'visible' && elapsed < 120) {
+        const minutes = Math.floor((now - activeSinceRef.current) / 60_000);
+        if (minutes > 0) {
+          activeSinceRef.current += minutes * 60_000;
+          void recordLearningEvent({ eventKey: `phonics:${activeLessonId}:${crypto.randomUUID()}`, eventType: 'phonics_time', lessonId: activeLessonId, durationSeconds: minutes * 60 }).catch(() => undefined);
+        }
+      } else {
+        activeSinceRef.current = now;
+      }
+    }, 15_000);
+    return () => {
+      window.clearInterval(timer);
+      names.forEach((name) => window.removeEventListener(name, activity));
+    };
+  }, [activeLessonId, lessonAvailable, user]);
 
   useEffect(() => {
     if (currentStep !== 4) return;
@@ -174,20 +214,43 @@ export const PhonicsPracticeView: React.FC = () => {
     }
   };
 
-  const chooseStep4 = (option: string) => {
+  const chooseStep4 = useCallback((option: string) => {
     if (step4Choice === bai01Lesson.step4.items[step4Item].answer) return;
     const item = bai01Lesson.step4.items[step4Item];
     if (option === item.answer) {
       setStep4Choice(option);
       setStep4Feedback({ type: 'correct', message: `Đúng rồi!` });
+      setToast({ kind: 'success', title: 'Chính xác! 🎉', message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.', xpGained: user ? 5 : undefined });
       play(item.audio);
     } else {
       setStep4Choice(null);
       setStep4Dimmed((current) => current.includes(option) ? current : [...current, option]);
       setStep4Feedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
+      setToast({ kind: 'encouragement', title: 'Chưa đúng lần này', message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!' });
       play(item.audio);
     }
-  };
+  }, [play, step4Choice, step4Item, user]);
+
+  const awardStep4Answer = useCallback((itemIndex: number) => {
+    if (!user || step4AwardedItems.includes(itemIndex)) return;
+    setStep4AwardedItems((items) => items.includes(itemIndex) ? items : [...items, itemIndex]);
+    void recordLearningEvent({ eventKey: `correct:${activeLessonId}:step4:${itemIndex}`, eventType: 'correct_answer', lessonId: activeLessonId }).catch(() => undefined);
+  }, [activeLessonId, step4AwardedItems, user]);
+
+  useEffect(() => {
+    if (currentStep !== 4 || step4Item !== 4 || completedRef.current || !user) return;
+    completedRef.current = true;
+    void recordLearningEvent({ eventKey: `lesson:${activeLessonId}:completed`, eventType: 'lesson_completed', lessonId: activeLessonId })
+      .then((result) => {
+        if (!result.accepted) return;
+        if (result.awardedXp > 50) {
+          setToast({ kind: 'achievement', title: 'Huy hiệu mới được mở khóa!', message: `Hoàn thành bài học và nhận tổng ${result.awardedXp} XP.`, xpGained: result.awardedXp });
+        } else {
+          setToast({ kind: 'success', title: 'Hoàn thành bài học!', message: `Bạn nhận được ${result.awardedXp} XP. Tự hào về nỗ lực của mình nhé!`, xpGained: result.awardedXp });
+        }
+      })
+      .catch(() => undefined);
+  }, [activeLessonId, currentStep, step4Item, user]);
 
   useEffect(() => {
     if (currentStep !== 4) return;
@@ -195,15 +258,18 @@ export const PhonicsPracticeView: React.FC = () => {
       if (!['1', '2', '3'].includes(event.key)) return;
       if (step4Feedback?.type === 'correct') return;
       const item = bai01Lesson.step4.items[step4Item];
-      chooseStep4(item.options[Number(event.key) - 1]);
+      const option = item.options[Number(event.key) - 1];
+      chooseStep4(option);
+      if (option === item.answer) awardStep4Answer(step4Item);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  });
+  }, [activeLessonId, awardStep4Answer, chooseStep4, currentStep, step4Feedback?.type, step4Item, user]);
 
   if (!lessonAvailable) {
     return (
       <div className="min-h-screen flex bg-[#FAF8F5]">
+        {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
         <AppSidebar
           currentScreen="multisensory"
           isCollapsed={leftSidebarCollapsed}
@@ -232,6 +298,7 @@ export const PhonicsPracticeView: React.FC = () => {
 
   return (
     <div className="min-h-screen h-screen flex bg-[#FAF8F5] text-stone-900 overflow-hidden">
+      {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
       <AppSidebar
         currentScreen="multisensory"
         isCollapsed={leftSidebarCollapsed}
@@ -445,6 +512,9 @@ export const PhonicsPracticeView: React.FC = () => {
               exerciseIndex={step3Exercise}
               onReplay={(audio) => play(audio)}
               onStateChange={handleStep3StateChange}
+              onAnswerFeedback={(correct) => setToast(correct
+                ? { kind: 'success', title: 'Đúng rồi! 🎉', message: 'Bạn ghép âm rất chính xác.', xpGained: user ? 5 : undefined }
+                : { kind: 'encouragement', title: 'Chưa khớp lần này', message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.' })}
             />
           )}
 
@@ -465,7 +535,13 @@ export const PhonicsPracticeView: React.FC = () => {
                         <button
                           key={option}
                           type="button"
-                          onClick={() => chooseStep4(option)}
+                          onClick={() => {
+                            const correct = option === item.answer;
+                            if (!isCorrect) {
+                              chooseStep4(option);
+                              if (correct) awardStep4Answer(step4Item);
+                            }
+                          }}
                           disabled={isCorrect}
                           aria-label={`Lựa chọn ${index + 1}: ${option}`}
                           className={`relative min-h-[150px] rounded-3xl border-2 bg-white flex flex-col items-center justify-center ${

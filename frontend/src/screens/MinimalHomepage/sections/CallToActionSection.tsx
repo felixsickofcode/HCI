@@ -72,9 +72,9 @@ export const CallToActionSection: React.FC = () => {
                 variant="secondary"
                 size="lg"
                 className="bg-surface-container-lowest text-on-surface hover:bg-surface-bright"
-                onClick={() => navigate('/reading')}
+                onClick={() => navigate('/achievement')}
               >
-                Khám phá phương pháp
+                Xem thành tựu học tập
               </Button>
             </div>
           )}

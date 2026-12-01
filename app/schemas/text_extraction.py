@@ -40,3 +40,6 @@ class ExtractedTextRead(CamelModel):
     blocks: list[ReadingBlockRead] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     skipped_ocr_pages: list[int] = Field(default_factory=list)
+    pdf_upload_count: int | None = None
+    new_achievements: list[str] = Field(default_factory=list)
+    awarded_xp: int = 0

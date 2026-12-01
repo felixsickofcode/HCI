@@ -94,6 +94,11 @@ export const MinimalReadingView: React.FC = () => {
 
   // --- Dữ liệu tài liệu + tra từ + tóm tắt ----------------------------------
   const blocks = useMemo(() => doc?.blocks ?? [], [doc?.blocks]);
+
+  const mainRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const summaryMenuRef = useRef<HTMLDivElement>(null);
+
   const { selection: wordSelection, result: wordResult, loading: wordLoading,
     error: wordError, needsLogin: wordNeedsLogin, choose: chooseWord, explain: explainWord, clear: clearWord } = useWordExplanation(doc?.id, blocks);
   const wordSave = useSaveSelectedWord(doc, wordSelection, explainWord);
@@ -110,7 +115,6 @@ export const MinimalReadingView: React.FC = () => {
   const [copiedSummaryId, setCopiedSummaryId] = useState<string | null>(null);
   const [summaryCopyError, setSummaryCopyError] = useState('');
   const [summaryPreviewOpen, setSummaryPreviewOpen] = useState(false);
-  const summaryMenuRef = useRef<HTMLDivElement>(null);
 
   const resetSummaryUi = useCallback(() => {
     setSummaryView(false);
@@ -176,9 +180,6 @@ export const MinimalReadingView: React.FC = () => {
     onSelectionSpoken: clearWord,
   });
 
-  // --- Vùng văn bản và thước đọc cố định ------------------------------------
-  const mainRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const closeWord = useCallback((reason: PopoverCloseReason = 'restore-focus') => {
     if (reason === 'restore-focus' && wordSelection) {
       const segment = [...(mainRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? [])]

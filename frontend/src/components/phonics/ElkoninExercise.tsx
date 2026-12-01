@@ -15,6 +15,7 @@ interface ElkoninExerciseProps {
   exerciseIndex: number;
   onReplay: (audio: string) => void;
   onStateChange: (state: { isReady: boolean; isCorrect: boolean }) => void;
+  onAnswerFeedback?: (correct: boolean) => void;
 }
 
 export interface ElkoninExerciseHandle {
@@ -33,6 +34,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   exerciseIndex,
   onReplay,
   onStateChange,
+  onAnswerFeedback,
 }, ref) => {
   const [consonant, setConsonant] = useState<string | null>(null);
   const [vowel, setVowel] = useState<string | null>(null);
@@ -75,9 +77,11 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
     if (consonant === item.consonant && vowel === item.vowel && toneMatches) {
       setIsCorrect(true);
       setFeedback({ type: 'correct', message: 'Đúng rồi!' });
+      onAnswerFeedback?.(true);
       onReplay(item.audio);
     } else {
       setFeedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
+      onAnswerFeedback?.(false);
       onReplay(item.audio);
     }
   };

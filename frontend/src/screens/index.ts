@@ -5,4 +5,5 @@ export * from './PhonicsPractice/PhonicsPracticeView';
 
 
 export * from './Vocabulary/Vocabulary';
+export * from './Achievement/Achievement';
 export * from './Library/Library';
