@@ -1,16 +1,41 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { MinimalHomepage, MinimalReadingView, Auth, Vocabulary, PhonicsPracticeView } from './screens';
+import { MinimalHomepage, MinimalReadingView, Auth, Vocabulary, PhonicsPracticeView, Achievement } from './screens';
 import { PdfReview } from './dev/pdf-review/PdfReview';
+import { ToastNotice } from './components/common';
+import type { ToastKind } from './components/common/ToastNotice';
+
+interface AppToast {
+  kind: ToastKind;
+  title: string;
+  message: string;
+  xpGained?: number;
+}
+
+function GamificationToastOutlet() {
+  const [toast, setToast] = useState<AppToast | null>(null);
+  useEffect(() => {
+    const onToast = (event: Event) => {
+      const detail = (event as CustomEvent<AppToast>).detail;
+      if (detail) setToast(detail);
+    };
+    window.addEventListener('gamification-toast', onToast);
+    return () => window.removeEventListener('gamification-toast', onToast);
+  }, []);
+  return toast ? <ToastNotice {...toast} onClose={() => setToast(null)} /> : null;
+}
 
 function App() {
   return (
     <BrowserRouter>
+      <GamificationToastOutlet />
       <Routes>
         <Route path="/" element={<MinimalHomepage />} />
         <Route path="/vocabulary" element={<Vocabulary />} />
         <Route path="/reading" element={<MinimalReadingView />} />
         <Route path="/phonics" element={<PhonicsPracticeView />} />
         <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
+        <Route path="/achievement" element={<Achievement />} />
         {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
         <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
         <Route path="/login" element={<Auth key="login" initialMode="login" />} />

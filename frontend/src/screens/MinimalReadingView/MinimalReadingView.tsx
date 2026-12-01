@@ -49,13 +49,13 @@ const SIDEBAR_ITEMS = [
   { icon: 'settings', label: 'Cài đặt', active: false },
 ] as const;
 
-type Tab = 'Giao diện' | 'Hỗ trợ đọc' | 'Khác';
+type Tab = 'Giao diện' | 'Hỗ trợ đọc' | 'Tóm tắt';
 type ViewMode = 'original' | 'reading';
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'Giao diện', label: 'Giao diện', icon: 'desktop_windows' },
   { key: 'Hỗ trợ đọc', label: 'Hỗ trợ đọc', icon: 'volume_up' },
-  { key: 'Khác', label: 'Khác', icon: 'more_horiz' },
+  { key: 'Tóm tắt', label: 'Tóm tắt', icon: 'more_horiz' },
 ];
 
 const Slider = (p: {
@@ -266,7 +266,7 @@ export const MinimalReadingView: React.FC = () => {
     setSelectedSummaryItemId(itemId);
     setSummaryNavigationRevision((revision) => revision + 1);
     setPanelOpen(true);
-    setTab('Khác');
+    setTab('Tóm tắt');
     setSummaryView(true);
   };
 
@@ -277,7 +277,7 @@ export const MinimalReadingView: React.FC = () => {
     setSelectedSummaryItemId(item.id);
     setSummaryNavigationRevision((revision) => revision + 1);
     setPanelOpen(true);
-    setTab('Khác');
+    setTab('Tóm tắt');
   };
 
   const showSummarySource = (segmentId: string) => {
@@ -634,7 +634,7 @@ export const MinimalReadingView: React.FC = () => {
           </section>
         )}
 
-        {tab === 'Khác' && (
+        {tab === 'Tóm tắt' && (
           <section className="space-y-3" aria-live="polite">
             <div>
               <h3 className="text-xs font-label font-bold uppercase tracking-wide text-on-surface-variant">

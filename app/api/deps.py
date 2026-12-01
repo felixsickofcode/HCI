@@ -19,6 +19,8 @@ from app.services.vocabulary_service import VocabularyService
 from app.services.summary_service import SummaryService
 from app.services.llm_assist_service import LLMAssistService
 from app.services.llm_provider import GroqProvider
+from app.repositories.gamification_repository import GamificationRepository
+from app.services.gamification_service import GamificationService
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -101,8 +103,42 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def get_optional_current_user(
+    db: DbSession,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+) -> User | None:
+    if credentials is None:
+        return None
+    try:
+        user_id = decode_token(credentials.credentials)
+    except (jwt.InvalidTokenError, KeyError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    user = UserRepository(db).get_by_id(user_id)
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+
+OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
+
+
 def get_vocabulary_service(db: DbSession) -> VocabularyService:
     return VocabularyService(VocabularyRepository(db))
 
 
 VocabularyServiceDep = Annotated[VocabularyService, Depends(get_vocabulary_service)]
+
+
+def get_gamification_service(db: DbSession) -> GamificationService:
+    return GamificationService(GamificationRepository(db))
+
+
+GamificationServiceDep = Annotated[GamificationService, Depends(get_gamification_service)]

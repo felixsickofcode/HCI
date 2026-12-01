@@ -9,7 +9,7 @@ export const mockHeaderNavLinks: NavLinkItem[] = [
   { label: 'Học đa giác quan', path: '/phonics' },
   { label: 'Thư viện', path: '#thu-vien' },
   { label: 'Từ khó của tôi', path: '/vocabulary' },
-  { label: 'Khám phá', path: '#kham-pha' },
+  { label: 'Thành tựu', path: '/achievement' },
 ];
 
 export const mockFooterNavLinks: NavLinkItem[] = [
