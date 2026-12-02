@@ -4,6 +4,7 @@ import { rangeRect } from '../../lib/text-selection';
 
 const MARGIN = 12;
 const GAP = 8;
+const POPOVER_WIDTH = 390;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, Math.max(min, max)));
 
 /** Re-measure async content without moving focus or scrolling the document. */
@@ -33,12 +34,12 @@ export function useWordPopoverPosition(
         right: Math.min(visible.right, area.right - MARGIN), bottom: Math.min(visible.bottom, area.bottom - MARGIN),
       };
     }
-    dialog.style.width = `${Math.max(1, Math.min(336, bounds.right - bounds.left))}px`;
+    dialog.style.width = `${Math.max(1, Math.min(POPOVER_WIDTH, bounds.right - bounds.left))}px`;
     const chromeHeight = dialog.offsetHeight - body.offsetHeight;
     const naturalHeight = Math.max(1, chromeHeight + body.scrollHeight);
     // Fall back to the viewport if an exceptionally short reader cannot hold controls.
     if (bounds.bottom - bounds.top < Math.min(naturalHeight, chromeHeight + 80)) bounds = visible;
-    const width = Math.max(1, Math.min(336, bounds.right - bounds.left));
+    const width = Math.max(1, Math.min(POPOVER_WIDTH, bounds.right - bounds.left));
     dialog.style.width = `${width}px`;
     let anchor = selection.rect;
     try { anchor = rangeRect(selection.segmentId, selection.start, selection.end) ?? anchor; }
