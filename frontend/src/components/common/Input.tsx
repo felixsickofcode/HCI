@@ -109,7 +109,7 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
             placeholder={placeholder}
             disabled={isLoading}
             aria-label="Văn bản cần đọc"
-            className="w-full resize-none bg-transparent text-sm sm:text-base text-on-surface placeholder:text-outline/70 focus:outline-none font-body py-2"
+            className="w-full resize-none bg-transparent text-sm text-on-surface placeholder:text-outline/70 focus:outline-none font-body py-2"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end pr-1 pb-1 sm:pb-0">

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { VOCABULARY_KEY, dateBounds, deleteGuestVocabulary, filterGuestVocabulary, readGuestVocabulary, saveGuestVocabulary, validateDraft } from './vocabulary';
+import { VOCABULARY_KEY, deleteGuestVocabulary, readGuestVocabulary, saveGuestVocabulary } from './vocabulary-guest-storage';
+import { dateBounds, validateDraft } from './vocabulary-validation';
+import { filterGuestVocabulary } from './vocabulary-selectors';
 import { readVocabularySelection } from './vocabulary-selection';
 import { buildPastedDocument } from './document';
 

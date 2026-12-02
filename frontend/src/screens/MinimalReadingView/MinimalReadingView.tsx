@@ -205,16 +205,23 @@ export const MinimalReadingView: React.FC = () => {
   const { capture, rememberWord } = useReadingAnchor(mainRef, bodyRef, rulerEnabled);
   const modal = narrow && showSettingsPanel;
 
+  function changeNavCollapsed(collapsed: boolean) {
+    setNavCollapsed(collapsed);
+    try {
+      localStorage.setItem(NAV_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* bỏ qua nếu localStorage bị chặn */
+    }
+  }
+
   function toggleNavCollapsed() {
-    setNavCollapsed((collapsed) => {
-      const next = !collapsed;
-      try {
-        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        /* bỏ qua nếu localStorage bị chặn */
-      }
-      return next;
-    });
+    capture();
+    if (navCollapsed) {
+      // Giữ focus ở mũi tên vừa bấm khi mở thanh trái và đóng bảng phải.
+      focusAfterToggle.current = false;
+      setPanelOpen(false);
+    }
+    changeNavCollapsed(!navCollapsed);
   }
 
   function pickTool(key: string) {
@@ -227,6 +234,7 @@ export const MinimalReadingView: React.FC = () => {
       setPanelOpen(false);
       return;
     }
+    changeNavCollapsed(true);
     setTab(tool.tab);
     setPanelOpen(true);
   }
@@ -353,6 +361,8 @@ export const MinimalReadingView: React.FC = () => {
     if (!summary.result) return;
     const item = summary.result.items.find((candidate) => candidate.sources.includes(segmentId));
     if (!item) return;
+    capture();
+    changeNavCollapsed(true);
     summary.setActiveItemId(item.id);
     setSummaryNavigationRevision((rev) => rev + 1);
     setPanelOpen(true);

@@ -1,192 +1,270 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Header } from '../../components/layout';
+import { ReadingNav } from '../MinimalReadingView/components/ReadingNav';
+import { buildReaderShellVars } from '../MinimalReadingView/reader-theme';
+import '../MinimalReadingView/reader-layout.css';
+import { useAuth, useDocument } from '../../context';
+import {
+  FONT_STACKS,
+  useDisplaySettings,
+} from '../../context/DisplaySettingsProvider';
 import { useVocabulary } from '../../hooks/useVocabulary';
-import { dateBounds } from '../../lib/vocabulary';
-import { useDocument } from '../../context';
-import { WordContext } from '../../components/vocabulary/WordContext';
-import { WordNote } from '../../components/vocabulary/WordNote';
-import type { VocabularyFilters } from '../../lib/vocabulary';
+import { useVocabularyFilters, useVocabularyResults } from '../../hooks/useVocabularyFilters';
+import { useVocabularyMeta } from '../../hooks/useVocabularyMeta';
+import { useVocabularySpeech } from '../../hooks/useVocabularySpeech';
+import { enrichAll } from '../../lib/vocabulary-selectors';
+import type { MutationResult } from '../../types/vocabulary';
+import { DeleteVocabularyDialog } from '../../components/vocabulary/DeleteVocabularyDialog';
+import { VocabularyEmptyState } from '../../components/vocabulary/VocabularyEmptyState';
+import { VocabularyFilterBar } from '../../components/vocabulary/VocabularyFilterBar';
+import { VocabularyHeader } from '../../components/vocabulary/VocabularyHeader';
+import { VocabularyList } from '../../components/vocabulary/VocabularyList';
+import { VocabularyPagination } from '../../components/vocabulary/VocabularyPagination';
+import { resolveVocabularyTheme } from '../../components/vocabulary/vocabulary-theme';
 
-function DeleteConfirmation({ total, signedIn, busy, error, onDelete, onClose }: {
-  total?: number; signedIn: boolean; busy: boolean; error?: string;
-  onDelete: () => void; onClose: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = dialog.current;
-    const previous = document.activeElement;
-    el?.showModal();
-    return () => { el?.close(); if (previous instanceof HTMLElement) previous.focus(); };
-  }, []);
-  return (
-    <dialog ref={dialog} onCancel={event => { if (busy) event.preventDefault(); else onClose(); }} aria-labelledby="delete-word-title"
-      className="w-[calc(100%_-_2rem)] max-w-md rounded-3xl bg-[#FFFDF8] p-6 text-on-surface shadow-xl backdrop:bg-black/30">
-      <h2 id="delete-word-title" className="text-lg font-semibold">
-        Xóa {total === undefined ? 'toàn bộ từ' : `toàn bộ ${total} từ`} trong thư viện {signedIn ? 'tài khoản' : 'trên thiết bị này'}?
-      </h2>
-      <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
-        Mọi từ, kể cả từ ngoài bộ lọc và từ có thể hoàn tác, đều sẽ bị xóa.
-        {' '}Thao tác này không thể hoàn tác.
-      </p>
-      {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
-      <div className="mt-6 flex justify-end gap-3">
-        <button autoFocus type="button" onClick={onClose} disabled={busy} className="rounded-full border px-5 py-2.5">Giữ lại</button>
-        <button type="button" onClick={onDelete} disabled={busy} className="rounded-full bg-error px-5 py-2.5 text-on-error disabled:opacity-50">
-          {busy ? 'Đang xóa…' : total === undefined ? 'Xóa toàn bộ' : `Xóa ${total} từ`}
-        </button>
-      </div>
-    </dialog>
-  );
-}
+const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export function Vocabulary() {
   const { document: currentDoc } = useDocument();
-  const [search, setSearch] = useState('');
-  const [source, setSource] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [offset, setOffset] = useState({ scope: '', value: 0 });
-  const [confirmation, setConfirmation] = useState<{ scope: string; total?: number }>();
-  const [notice, setNotice] = useState<{ scope: string; text: string }>();
-  let bounds: Pick<VocabularyFilters, 'from' | 'to'> = {};
-  let dateError = '';
-  try { bounds = dateBounds(from, to); } catch (error) { dateError = (error as Error).message; }
-  // Account-scoped pagination prevents switching into a non-existent page of another account.
-  const filters = { q: search.trim(), sourceDocumentId: source, ...bounds, skip: offset.value, limit: 20 };
-  const library = useVocabulary(dateError ? undefined : filters);
-  const { scope, signedIn, ready, page, sources, loading, busy, error } = library;
-  useEffect(() => {
-    if (offset.scope !== scope || (page && page.total > 0 && page.items.length === 0 && offset.value > 0)) {
-      // Pagination reset is a response to a completed account/load transition.
-      queueMicrotask(() => setOffset({ scope, value: page?.total ? Math.floor((page.total - 1) / 20) * 20 : 0 }));
+  const { user, logout } = useAuth();
+  const { settings } = useDisplaySettings();
+  const theme = resolveVocabularyTheme(settings.theme);
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(NAV_STORAGE_KEY);
+      if (saved !== null) return saved === '1';
+    } catch {
+      // Use the viewport default when browser storage is unavailable.
     }
-  }, [scope, offset.scope, offset.value, page]);
-  const canClear = library.corruptShelf || (page && (page.libraryTotal > 0 || !!page.lastRemoved));
-  const resetPage = () => setOffset({ scope, value: 0 });
-  const formatDate = (date: string) => new Date(date).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const control = 'w-full rounded-xl border border-outline-variant/60 bg-[#FFFDF8] px-3 py-2.5 text-sm focus:outline-primary';
+    return window.innerWidth < 1024;
+  });
+  const toggleNavCollapsed = () => {
+    setNavCollapsed(current => {
+      const next = !current;
+      try {
+        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Navigation remains usable without persisted preferences.
+      }
+      return next;
+    });
+  };
+
+  const { filters, updateFilters, resetFilters, pageIndex, setPageIndex, queryFilters, dateError } = useVocabularyFilters();
+  const library = useVocabulary(queryFilters, { includeSources: false, loadAll: true });
+  const { scope, ownerKey, signedIn, ready, page, loading, busy, error } = library;
+  const meta = useVocabularyMeta(ownerKey);
+  const speech = useVocabularySpeech(scope);
+  const enrichedItems = useMemo(() => enrichAll(page?.items ?? [], meta.entries), [page?.items, meta.entries]);
+  const results = useVocabularyResults(enrichedItems, filters, pageIndex);
+  const [confirmation, setConfirmation] = useState<{ scope: string; total?: number }>();
+  const [notice, setNotice] = useState<{ scope: string; text: string; kind?: 'error' }>();
+
+  const reportMetaResult = (result: MutationResult<unknown>) => {
+    if (!result.ok) setNotice({ scope, text: result.message, kind: 'error' });
+  };
+
+  const canClear = library.corruptShelf || Boolean(page && (page.libraryTotal > 0 || page.lastRemoved));
+  const isCompletelyEmpty = Boolean(page && page.libraryTotal === 0 && !filters.from && !filters.to);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F0] font-body text-on-surface">
-      <Header />
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-28 sm:px-8">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tertiary">Góp từng từ, hiểu thêm mỗi ngày</p>
-            <h1 className="mt-3 font-headline text-3xl sm:text-4xl">Thư viện từ khó</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-on-surface-variant">
-              Những từ bạn chủ động lưu, cùng ngữ cảnh để đọc và ôn lại.
-            </p>
-          </div>
-          <Link to={currentDoc ? '/reading' : '/'} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm text-on-primary">
-            <span className="material-symbols-outlined text-lg" aria-hidden>auto_stories</span>{currentDoc ? 'Tiếp tục đọc' : 'Mở văn bản'}
-          </Link>
-        </div>
+    <div
+      className="reader-shell antialiased flex h-screen overflow-hidden relative isolate"
+      style={buildReaderShellVars(theme)}
+    >
+      <ReadingNav
+        collapsed={navCollapsed}
+        onToggleCollapsed={toggleNavCollapsed}
+        theme={theme}
+        user={user}
+        onLogout={logout}
+      />
 
-        <div role="note" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/10 bg-primary/[0.04] p-4 text-sm leading-relaxed">
-          <span>{!ready ? 'Đang kiểm tra tài khoản…' : signedIn
-            ? 'Thư viện riêng của tài khoản đang đăng nhập. Từ lưu khi dùng khách vẫn ở riêng trên trình duyệt.'
-            : 'Chỉ lưu trên trình duyệt này. Xóa dữ liệu trình duyệt sẽ mất các từ đã lưu; đăng nhập không tự chuyển những từ này lên tài khoản.'}</span>
-          {!signedIn && ready && <Link to="/login" state={{ from: '/vocabulary' }} className="font-semibold text-primary underline">Đăng nhập</Link>}
-        </div>
+      <div className="flex h-full min-w-0 flex-1 overflow-hidden font-body">
+        <main
+          aria-label="Danh sách từ khó"
+          className="min-w-0 flex-1 overflow-y-auto"
+          style={{ fontFamily: FONT_STACKS[settings.fontFamily] }}
+        >
+          <div className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-8 sm:pt-10">
+            {/* Editorial Header chuẩn DESIGN.md */}
+            <VocabularyHeader
+              total={page?.libraryTotal ?? 0}
+              user={user}
+              ready={ready}
+              hasActiveDocument={Boolean(currentDoc)}
+              theme={theme}
+            />
 
-        <section aria-label="Tìm và lọc từ đã lưu" className="mt-7 rounded-2xl border border-black/5 bg-white/50 p-4 sm:p-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-xs font-medium text-on-surface-variant">Tìm từ/cụm từ
-              <input type="search" aria-label="Tìm từ/cụm từ" value={search} maxLength={120}
-                onChange={e => { setSearch(e.target.value); resetPage(); }} placeholder="Ví dụ: sinh học" className={`mt-2 ${control}`} />
-            </label>
-            <label className="text-xs font-medium text-on-surface-variant">Tài liệu nguồn
-              <select value={source} onChange={e => { setSource(e.target.value); resetPage(); }} className={`mt-2 ${control}`}>
-                <option value="">Mọi tài liệu</option>
-                {source && !sources.some(s => s.sourceDocumentId === source) && <option value={source}>Nguồn đã chọn</option>}
-                {sources.map(s => <option key={s.sourceDocumentId} value={s.sourceDocumentId}>{s.sourceTitle}</option>)}
-              </select>
-            </label>
-            <label className="text-xs font-medium text-on-surface-variant">Lưu từ ngày
-              <input type="date" value={from} onChange={e => { setFrom(e.target.value); resetPage(); }} className={`mt-2 ${control}`} />
-            </label>
-            <label className="text-xs font-medium text-on-surface-variant">Đến hết ngày
-              <input type="date" value={to} onChange={e => { setTo(e.target.value); resetPage(); }} className={`mt-2 ${control}`} />
-            </label>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <button type="button" onClick={() => { setSearch(''); setSource(''); setFrom(''); setTo(''); resetPage(); }} className="text-primary underline">Bỏ bộ lọc</button>
-
-          </div>
-        </section>
-
-        {dateError && <p role="alert" className="mt-5 text-error">{dateError}</p>}
-        {error && <div role="alert" className="mt-5 rounded-xl bg-error/5 p-4 text-sm text-error">
-          <p>{error}</p>
-          <div className="mt-2 flex gap-4">
-            <button type="button" onClick={library.refresh} className="underline">Thử lại</button>
-            {signedIn && <Link to="/login" state={{ from: '/vocabulary' }} className="underline">Đăng nhập lại</Link>}
-          </div>
-        </div>}
-        {page?.lastRemoved && <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-surface-container-low p-3 text-sm">
-          <span role="status">Đã xóa “{page.lastRemoved.term}”.</span>
-          <button type="button" disabled={busy} className="font-semibold text-primary underline"
-            onClick={async () => {
-              const word = page.lastRemoved!;
-              if (await library.restore(word.id)) setNotice({ scope, text: `Đã khôi phục “${word.term}”.` });
-            }}>Hoàn tác</button>
-        </div>}
-        {notice?.scope === scope && <p role="status" className="mt-4 text-sm text-primary">{notice.text}</p>}
-        {!dateError && loading && <p role="status" className="py-12 text-center text-on-surface-variant">Đang tải thư viện…</p>}
-        {!dateError && !loading && page && <>
-          <p className="my-5 text-sm text-on-surface-variant">{page.total} từ/cụm từ · Mới nhất trước</p>
-          {page.total === 0 ? <div className="rounded-3xl border border-dashed border-outline-variant bg-white/40 px-6 py-14 text-center">
-            <span className="material-symbols-outlined text-4xl text-tertiary" aria-hidden>bookmark_border</span>
-            <h2 className="mt-4 text-xl font-headline">{search || source || from || to ? 'Chưa tìm thấy từ phù hợp' : 'Bắt đầu từ một từ bạn muốn nhớ'}</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-on-surface-variant">
-              Mở bài đọc, bôi chọn từ hoặc cụm từ rồi bấm nút lưu. Bạn có thể ghi thêm nghĩa theo cách hiểu của mình.
-            </p>
-            <Link to="/" className="mt-6 inline-block rounded-full border border-primary/30 px-5 py-2.5 text-sm text-primary">Chọn văn bản để đọc</Link>
-          </div> : <ul className="space-y-4">
-            {page.items.map(entry => <li key={entry.id} className="rounded-2xl border border-black/5 bg-[#FFFDF8] p-5 shadow-sm sm:p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h2 className="break-words font-headline text-xl font-semibold text-primary">{entry.term}</h2>
-                  <p className="mt-2 text-xs text-on-surface-variant break-words">Lưu {formatDate(entry.createdAt)} · {entry.sourceTitle || 'Không có tên nguồn'}</p>
-                </div>
-                <button type="button" disabled={busy} onClick={async () => {
-                    if (await library.remove(entry.id)) setNotice(undefined);
-                  }} aria-label={`Xóa từ ${entry.term}`}
-                  className="shrink-0 rounded-full p-2 text-on-surface-variant hover:bg-error/10 hover:text-error">
-                  <span className="material-symbols-outlined text-xl" aria-hidden>delete</span>
+            {/* Thanh hoàn tác xóa từ gần nhất (hiển thị kể cả khi vừa xóa từ cuối cùng) */}
+            {page?.lastRemoved && (
+              <div
+                className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3 font-label text-sm"
+                style={{
+                  backgroundColor: theme.panelBg,
+                  border: `1px solid ${theme.border}`,
+                }}
+              >
+                <span role="status">Đã xóa “{page.lastRemoved.term}”.</span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="font-semibold underline underline-offset-4 disabled:opacity-50"
+                  style={{ color: theme.activeFg }}
+                  onClick={async () => {
+                    const word = page.lastRemoved!;
+                    const result = await library.restore(word.id);
+                    if (result.ok) {
+                      setNotice({ scope, text: `Đã khôi phục “${word.term}”.` });
+                    }
+                  }}
+                >
+                  Hoàn tác
                 </button>
               </div>
-              <WordContext entry={entry} />
-              {entry.meaning && <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{entry.meaning}</p>}
-              <WordNote entry={entry} busy={!!busy} save={library.edit}
-                onSaved={() => setNotice({ scope, text: `Đã lưu ghi chú cho “${entry.term}”.` })} />
-              {entry.example && <p className="mt-2 whitespace-pre-wrap break-words text-sm"><strong>Ví dụ:</strong> {entry.example}</p>}
-            </li>)}
-          </ul>}
-          {page.total > page.limit && <nav aria-label="Phân trang thư viện" className="mt-7 flex items-center justify-center gap-5 text-sm">
-            <button disabled={page.skip === 0 || busy} onClick={() => setOffset({ scope, value: Math.max(0, page.skip - page.limit) })} className="rounded-full border px-4 py-2 disabled:opacity-40">Trang trước</button>
-            <span>{Math.floor(page.skip / page.limit) + 1} / {Math.ceil(page.total / page.limit)}</span>
-            <button disabled={page.skip + page.limit >= page.total || busy} onClick={() => setOffset({ scope, value: page.skip + page.limit })} className="rounded-full border px-4 py-2 disabled:opacity-40">Trang sau</button>
-          </nav>}
-        </>}
-        <details className="mt-8 border-t pt-4 text-sm">
-          <summary className="cursor-pointer font-medium">Quản lý thư viện</summary>
-          <p className="mt-3">Bạn có thể hoàn tác lần xóa một từ gần nhất.</p>
-          <button type="button" disabled={!ready || busy || !canClear}
-            onClick={() => { library.refresh(); setConfirmation({ scope, total: page?.libraryTotal }); }}
-            className="mt-2 rounded-lg px-2 py-1 text-error hover:bg-error/5 disabled:opacity-40">Xóa toàn bộ thư viện</button>
-        </details>
-        {confirmation?.scope === scope && <DeleteConfirmation total={confirmation.total} signedIn={signedIn} busy={!!busy} error={error}
-          onClose={() => setConfirmation(undefined)} onDelete={async () => {
-            if (await library.remove(undefined, confirmation.total)) {
-              setConfirmation(undefined);
-              setNotice({ scope, text: 'Đã xóa thư viện đang dùng.' });
-              resetPage();
-            }
-          }} />}
-      </main>
+            )}
+
+            {notice?.scope === scope && (
+              <p role={notice.kind === 'error' ? 'alert' : 'status'} className="mt-4 font-label text-sm font-medium" style={{ color: notice.kind === 'error' ? theme.errorFg : theme.activeFg }}>
+                {notice.text}
+              </p>
+            )}
+
+            {dateError && (
+              <p role="alert" className="mt-5 font-label text-sm font-medium" style={{ color: theme.errorFg }}>
+                {dateError}
+              </p>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-5 rounded-2xl p-4 text-sm"
+                style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
+              >
+                <p>{error}</p>
+                <div className="mt-2 flex gap-4 font-label font-semibold">
+                  <button type="button" onClick={library.refresh} className="underline">
+                    Thử lại
+                  </button>
+                  {signedIn && (
+                    <Link to="/login" state={{ from: '/vocabulary' }} className="underline">
+                      Đăng nhập lại
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {!dateError && loading && (
+              <p role="status" className="py-14 text-center font-label text-sm" style={{ color: theme.secondaryText }}>
+                Đang tải danh sách từ khó…
+              </p>
+            )}
+
+            {/* Trạng thái rỗng hoàn toàn: ẩn thanh lọc & xóa toàn bộ, hiện thẻ dẫn hướng trực quan */}
+            {!dateError && !loading && page && isCompletelyEmpty && (
+              <VocabularyEmptyState hasActiveDocument={Boolean(currentDoc)} theme={theme} />
+            )}
+
+            {/* Trạng thái đã có từ: hiện thanh lọc/sắp xếp + danh sách thẻ từ */}
+            {!dateError && !loading && page && !isCompletelyEmpty && (
+              <>
+                <VocabularyFilterBar
+                  counts={results.counts}
+                  filters={filters}
+                  theme={theme}
+                  onFiltersChange={updateFilters}
+                  onResetFilters={resetFilters}
+                />
+
+                <VocabularyList
+                  items={results.items}
+                  total={results.total}
+                  theme={theme}
+                  busy={busy}
+                  speechSupported={speech.supported}
+                  activeSpeech={speech.active}
+                  onSpeak={speech.speak}
+                  onChangeMastery={(id, masteryLevel) => reportMetaResult(meta.updateItem(id, { masteryLevel }))}
+                  onTogglePin={(id, isPinned) => reportMetaResult(meta.updateItem(id, { isPinned }))}
+                  onChangeWordType={(id, wordType) => reportMetaResult(meta.updateItem(id, { wordType }))}
+                  onSavePersonalNote={(id, personalNote) => {
+                    const result = meta.updateItem(id, { personalNote });
+                    if (result.ok) setNotice({ scope, text: 'Đã lưu ghi chú cá nhân.' });
+                    return result;
+                  }}
+                  onDelete={async id => {
+                    speech.stop();
+                    const result = await library.remove(id);
+                    if (result.ok) setNotice(undefined);
+                  }}
+                  onResetFilters={resetFilters}
+                />
+
+                <VocabularyPagination
+                  pageIndex={results.pageIndex}
+                  totalPages={results.totalPages}
+                  busy={busy}
+                  theme={theme}
+                  onPageChange={setPageIndex}
+                />
+              </>
+            )}
+
+            {/* Quản lý xóa toàn bộ: chỉ hiện khi có dữ liệu (hoặc lỗi kệ khách bị hỏng cần dọn) */}
+            {canClear && (!isCompletelyEmpty || library.corruptShelf) && (
+              <details
+                className="mt-8 pt-4 font-label text-xs"
+                style={{ borderTop: `1px solid ${theme.border}`, color: theme.secondaryText }}
+              >
+                <summary className="cursor-pointer select-none font-semibold">
+                  Quản lý danh sách
+                </summary>
+                <p className="mt-2.5 leading-relaxed">
+                  Bạn có thể hoàn tác lần xóa 1 từ gần nhất hoặc dọn sạch toàn bộ danh sách Từ khó.
+                </p>
+                <button
+                  type="button"
+                  disabled={!ready || busy || !canClear}
+                  onClick={() => {
+                    library.refresh();
+                    setConfirmation({ scope, total: page?.libraryTotal });
+                  }}
+                  className="mt-2 rounded-lg px-2.5 py-1.5 font-semibold text-error transition-colors hover:bg-error/10 disabled:opacity-40"
+                >
+                  Xóa toàn bộ từ khó
+                </button>
+              </details>
+            )}
+
+            {confirmation?.scope === scope && (
+              <DeleteVocabularyDialog
+                total={confirmation.total}
+                signedIn={signedIn}
+                busy={Boolean(busy)}
+                error={error}
+                theme={theme}
+                onClose={() => setConfirmation(undefined)}
+                onDelete={async () => {
+                  const result = await library.remove(undefined, confirmation.total);
+                  if (result.ok) {
+                    const cleared = meta.clear();
+                    if (!cleared.ok) {
+                      setNotice({ scope, text: cleared.message, kind: 'error' });
+                      setConfirmation(undefined);
+                      return;
+                    }
+                    setConfirmation(undefined);
+                    setNotice({ scope, text: 'Đã xóa toàn bộ danh sách Từ khó.' });
+                    resetFilters();
+                  }
+                }}
+              />
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

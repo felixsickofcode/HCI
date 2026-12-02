@@ -16,6 +16,9 @@ export function useReadingAnchor(
   const pending = useRef<Anchor | null>(null);
   const fontAnchor = useRef<Anchor | null>(null);
   const preferred = useRef<HTMLElement | null>(null);
+  const resizeCleanup = useRef<(() => void) | null>(null);
+
+  useLayoutEffect(() => () => resizeCleanup.current?.(), []);
 
   function rememberWord(target: EventTarget | null) {
     if (target instanceof Element) {
@@ -25,6 +28,7 @@ export function useReadingAnchor(
   }
 
   const capture = useCallback(() => {
+    resizeCleanup.current?.();
     const main = mainRef.current;
     const body = bodyRef.current;
     pending.current = null;
@@ -64,6 +68,28 @@ export function useReadingAnchor(
       if (Math.abs(delta) > 1) main.scrollTop += delta;
     };
     restore();
+    // Sidebar widths animate for 300ms; keep the same word anchored throughout
+    // the reflow, rather than only correcting the first frame.
+    const observer = new ResizeObserver(restore);
+    observer.observe(main);
+    const stop = () => {
+      observer.disconnect();
+      window.clearTimeout(settleTimer);
+      main.removeEventListener('wheel', stop);
+      main.removeEventListener('touchmove', stop);
+      main.removeEventListener('pointerdown', stop);
+      window.removeEventListener('keydown', onScrollKey);
+      if (resizeCleanup.current === stop) resizeCleanup.current = null;
+    };
+    const onScrollKey = (event: KeyboardEvent) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) stop();
+    };
+    const settleTimer = window.setTimeout(stop, 400);
+    main.addEventListener('wheel', stop, { passive: true });
+    main.addEventListener('touchmove', stop, { passive: true });
+    main.addEventListener('pointerdown', stop);
+    window.addEventListener('keydown', onScrollKey);
+    resizeCleanup.current = stop;
     const scrollTop = main.scrollTop;
     // Access geometry first so a font requested by this render is in the font set.
     if (document.fonts.status === 'loading') {

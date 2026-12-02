@@ -151,7 +151,7 @@ export function WordExplanationPopover({ selection, result, loading, error, sign
                 : saveStatus === 'saved'
                   ? 'Đã lưu'
                   : saveStatus === 'duplicate'
-                    ? 'Đã có trong thư viện'
+                    ? 'Đã có trong Từ khó'
                     : 'Lưu từ'}
           </button>
         </div>
@@ -187,7 +187,7 @@ export function WordExplanationPopover({ selection, result, loading, error, sign
       )}
       {saveStatus === 'duplicate' && (
         <p role="status" className="mt-3 text-xs font-semibold" style={{ color: theme.secondaryText }}>
-          Từ đã có trong thư viện
+          Từ đã có trong Từ khó
         </p>
       )}
 
