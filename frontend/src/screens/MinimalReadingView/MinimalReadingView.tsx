@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useReadingAnchor } from './useReadingAnchor';
+import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
@@ -62,7 +63,7 @@ const RAIL_TOOLS: ToolRailItem[] = TOOLS.map(({ key, label, icon }) => ({ key, l
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
-  const { document: doc, clearDocument } = useDocument();
+  const { document: doc, clearDocument, toggleHighlight } = useDocument();
   const { user, logout } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
 
@@ -748,6 +749,8 @@ export const MinimalReadingView: React.FC = () => {
                       <ReadingText
                         blocks={blocks}
                         activeBoundary={speech.activeBoundary}
+                        wordSelection={wordSelection}
+                        savedHighlights={doc.highlights}
                         staticHighlights={summaryHighlights}
                         highlightedBlockIds={activeSummaryItem?.sources}
                         onWordSelection={chooseWord}
@@ -759,6 +762,9 @@ export const MinimalReadingView: React.FC = () => {
                       />
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
+                        highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
+                        onToggleHighlight={() => toggleHighlight(doc.id, wordSelection)}
+                        readingAreaRef={mainRef}
                         result={wordResult}
                         loading={wordLoading}
                         error={wordError}
@@ -767,7 +773,7 @@ export const MinimalReadingView: React.FC = () => {
                         saveStatus={wordSave.status}
                         saveError={wordSave.error}
                         onExplain={explainWord}
-                        onSave={wordSave.save}
+                        onSave={() => { void wordSave.save(wordResult); }}
                         onRead={speech.readSelection}
                         speechSupported={isSpeechSupported()}
                         onClose={closeWord}

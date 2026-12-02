@@ -74,6 +74,22 @@
   border-radius: 0.25rem;
 }
 
+.reader-saved-highlight {
+  background-color: var(--reader-highlight-bg, #F9E37A);
+  color: var(--reader-highlight-fg, #211B00);
+  border-radius: 0.15em;
+  box-decoration-break: clone;
+}
+
+.reader-selection-active {
+  box-shadow: inset 0 -2px 0 var(--reader-accent, #094CB2);
+}
+
+.reader-word-active .reader-saved-highlight {
+  background-color: transparent;
+  color: inherit;
+}
+
 .reader-summary-sentence {
   background-color: var(--reader-accent-soft, #D9E2FF);
   color: var(--reader-fg, #1B1C1D);

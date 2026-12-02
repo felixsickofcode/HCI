@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import type { ReadingBlock } from '../../lib/document';
+import type { DocumentHighlight, ReadingBlock } from '../../lib/document';
 import type { SpeechBoundaryEvent } from '../../lib/speech';
 import type { WordSelection } from '../../lib/assist';
 import { clickedWord, selectedRange } from '../../lib/text-selection';
@@ -14,6 +14,8 @@ export interface StaticHighlight {
 export interface ReadingTextProps {
   blocks: ReadingBlock[];
   activeBoundary: SpeechBoundaryEvent | null;
+  wordSelection?: WordSelection | null;
+  savedHighlights?: DocumentHighlight[];
   staticHighlights?: Record<string, StaticHighlight[]>;
   highlightedBlockIds?: string[];
   figureSlot?: React.ReactNode;
@@ -73,21 +75,46 @@ function renderInline(
   staticHighlights: StaticHighlight[] | undefined,
   selectable: boolean,
   mirrorLetters: boolean,
+  wordSelection: WordSelection | null,
+  savedHighlights: DocumentHighlight[],
 ): React.ReactNode {
   const tokens = tokenize(block.text);
   const highlights = findHighlightRanges(block.text, staticHighlights);
   const isActiveBlock = activeBoundary?.segmentId === block.id;
+  const selection = wordSelection?.segmentId === block.id
+    && block.text.slice(wordSelection.start, wordSelection.end) === wordSelection.selectedText ? wordSelection : null;
+  const saved = savedHighlights.filter(h => h.segmentId === block.id);
 
   return tokens.map((token, tokenIndex) => {
     const tokenEnd = token.offset + token.text.length;
+    const content = (mirror: boolean) => {
+      const cuts = new Set([token.offset, tokenEnd]);
+      for (const range of [...saved, ...(selection ? [selection] : [])]) {
+        if (range.start < tokenEnd && range.end > token.offset) {
+          cuts.add(Math.max(token.offset, range.start));
+          cuts.add(Math.min(tokenEnd, range.end));
+        }
+      }
+      const offsets = [...cuts].sort((a, b) => a - b);
+      return offsets.slice(0, -1).map((start, i) => {
+        const end = offsets[i + 1];
+        const selected = selection && start >= selection.start && end <= selection.end;
+        const marked = saved.some(h => start >= h.start && end <= h.end);
+        const text = renderMirrorText(block.text.slice(start, end), mirror);
+        return marked
+          ? <mark key={start} className={`reader-saved-highlight${selected ? ' reader-selection-active' : ''}`}>{text}</mark>
+          : selected ? <span key={start} className="reader-selection-active">{text}</span>
+          : <React.Fragment key={start}>{text}</React.Fragment>;
+      });
+    };
     if (!token.isWord) {
       const wsHighlight = highlights.find(
         (range) => token.offset >= range.start && tokenEnd <= range.end,
       );
       if (wsHighlight) {
-        return <mark key={tokenIndex} className={wsHighlight.className}>{token.text}</mark>;
+        return <mark key={tokenIndex} className={wsHighlight.className}>{content(false)}</mark>;
       }
-      return <span key={tokenIndex}>{token.text}</span>;
+      return <span key={tokenIndex}>{content(false)}</span>;
     }
     const active = Boolean(isActiveBlock && activeBoundary && isOverlapping(token.offset, tokenEnd, activeBoundary));
     const selectionProps = selectable ? {
@@ -105,28 +132,29 @@ function renderInline(
           className="reader-word-active px-0.5 focus-visible:outline-2"
           {...selectionProps}
         >
-          {token.text}
+          {content(false)}
         </span>
       );
     }
-    const content = renderMirrorText(token.text, mirrorLetters);
     const highlight = highlights.find(
       (range) => token.offset >= range.start && tokenEnd <= range.end,
     );
     if (highlight) {
       return (
         <mark key={tokenIndex} className={`${highlight.className} focus-visible:outline-2 focus-visible:outline-primary`} {...selectionProps}>
-          {content}
+          {content(mirrorLetters)}
         </mark>
       );
     }
-    return <span key={tokenIndex} className={selectable ? 'focus-visible:outline-2 focus-visible:outline-primary' : undefined} {...selectionProps}>{content}</span>;
+    return <span key={tokenIndex} className={selectable ? 'focus-visible:outline-2 focus-visible:outline-primary' : undefined} {...selectionProps}>{content(mirrorLetters)}</span>;
   });
 }
 
 export const ReadingText: React.FC<ReadingTextProps> = ({
   blocks,
   activeBoundary,
+  wordSelection = null,
+  savedHighlights = [],
   staticHighlights = {},
   highlightedBlockIds = [],
   figureSlot,
@@ -138,6 +166,7 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
   onSegmentClick,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
+  const rangeClickHandled = useRef(false);
   const highlightedSet = new Set(highlightedBlockIds);
   const selectionAttributes = (block: ReadingBlock) => (onWordSelection || onSegmentClick) &&
     ['paragraph', 'heading', 'listItem', 'quote'].includes(block.type)
@@ -200,7 +229,7 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
           >
             {items.map((item) => (
               <li key={item.id} className="whitespace-pre-line" {...selectionAttributes(item)}>
-                {renderInline(item, activeBoundary, staticHighlights[item.id], Boolean(onWordSelection), mirrorLetters)}
+                {renderInline(item, activeBoundary, staticHighlights[item.id], Boolean(onWordSelection), mirrorLetters, wordSelection, savedHighlights)}
               </li>
             ))}
           </ListTag>,
@@ -215,6 +244,8 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
       staticHighlights[block.id],
       Boolean(onWordSelection && ['paragraph', 'heading', 'listItem', 'quote'].includes(block.type)),
       mirrorLetters,
+      wordSelection,
+      savedHighlights,
     );
 
     if (block.type === 'snapshot' && block.imageSrc) {
@@ -323,17 +354,22 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
       ref={rootRef}
       className={`reading-body text-left ${className}`}
       style={style}
+      onPointerDown={() => { rangeClickHandled.current = false; }}
       onMouseUp={() => {
         if (!rootRef.current || !onWordSelection) return;
         const next = selectedRange(rootRef.current);
-        if (next) onWordSelection(next);
+        if (next) {
+          rangeClickHandled.current = true;
+          onWordSelection(next);
+        }
       }}
       onClick={(event) => {
         if (!rootRef.current) return;
-        if (onWordSelection) {
+        if (onWordSelection && !rangeClickHandled.current) {
           const next = clickedWord(event.target, rootRef.current);
           if (next) onWordSelection(next);
         }
+        rangeClickHandled.current = false;
         if (onSegmentClick) {
           const segment = (event.target as HTMLElement).closest<HTMLElement>('[data-segment-id]');
           if (segment?.dataset.segmentId) onSegmentClick(segment.dataset.segmentId);

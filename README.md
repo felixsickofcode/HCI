@@ -213,6 +213,14 @@ npx playwright test e2e/docx-import.spec.ts
 
 Ca tích hợp này chỉ chạy khi đặt `DOCX_API_URL`; các ca frontend còn lại không cần bật backend chỉ vì có thêm tính năng DOCX.
 
+### 4.7. Highlight và popup chọn từ
+
+Trong trang đọc, bấm một từ hoặc bôi chọn cụm từ trong cùng một đoạn, rồi bấm **Highlight** trong popup. Chọn lại phần đã đánh dấu để **Bỏ highlight**. Thao tác này dùng được khi chưa đăng nhập và không gọi Groq. **Lưu từ** là thao tác riêng để thêm vào sổ Từ khó.
+
+Dấu highlight giữ đúng vị trí đã chọn, kể cả từ lặp lại hoặc đoạn có emoji. Dấu được giữ khi đóng popup, đổi font/màu hoặc chuyển giữa trang đọc và Từ khó. Hiện dấu thuộc tài liệu đang mở trong `DocumentProvider`; tải lại trang, mở tài liệu mới hoặc bỏ tài liệu sẽ kết thúc phiên tài liệu này. Chưa có đồng bộ highlight lên backend.
+
+Popup tự chọn phía trên/dưới theo khoảng trống và chiều cao nội dung thực tế, đo lại khi có kết quả hoặc đổi kích thước cửa sổ. Tiêu đề và nút thao tác giữ cố định; nghĩa/ví dụ cuộn riêng, có gợi ý khi còn nội dung bên dưới. Khi lưu từ, giữ nguyên nghĩa đã tải. Phần triển khai và kiểm tra giao diện này tập trung vào máy tính.
+
 ## 5. Cơ sở dữ liệu và migration
 
 Hiện có hai bảng:

@@ -40,6 +40,13 @@ export interface ReadingBlock {
   fontSizeRatio?: number;
 }
 
+export interface DocumentHighlight {
+  segmentId: string;
+  /** UTF-16 offsets into the immutable block text, matching DOM selections. */
+  start: number;
+  end: number;
+}
+
 export interface ReadingDocument {
   id: string;
   title: string;
@@ -54,6 +61,7 @@ export interface ReadingDocument {
   blocks: ReadingBlock[];
   warnings: string[];
   skippedOcrPages: number[];
+  highlights?: DocumentHighlight[];
 }
 
 export const MAX_UPLOAD_MB = 10;
