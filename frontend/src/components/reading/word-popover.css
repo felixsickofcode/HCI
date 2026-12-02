@@ -1,2 +1,15 @@
 .word-popover-scroll-hint { visibility: hidden; }
 .word-explanation-popover[data-more-below="true"] .word-popover-scroll-hint { visibility: visible; }
+
+.word-popover-tool {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.word-popover-tool:hover:not(:disabled) {
+  background-color: var(--word-popover-hover-bg);
+}
+
+.word-explanation-popover :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--word-popover-focus);
+  outline-offset: 2px;
+}
