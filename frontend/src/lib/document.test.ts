@@ -5,6 +5,7 @@ import {
   buildPastedDocument,
   parseTextBlocks,
   toExtractErrorMessage,
+  validateFile,
 } from './document';
 import type { EmphasisRange } from './document';
 import { ApiError } from './api';
@@ -70,6 +71,23 @@ describe('parseTextBlocks', () => {
 });
 
 describe('build documents', () => {
+  it('accepts DOCX and preserves Word blocks instead of guessing headings from short lines', () => {
+    const word = new File(['word package'], 'Bài đọc.DOCX', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    expect(validateFile(word)).toBeNull();
+    expect(validateFile(new File(['old word'], 'Bài đọc.doc'))).toContain('lưu thành .docx');
+    const document = buildFileDocument(word, {
+      text: 'ignored', source: 'word', pageCount: null, ocrUsed: false,
+      blocks: [
+        { id: 'word-1', type: 'paragraph', text: 'Xin chào mọi người' },
+        { id: 'word-2', type: 'table', text: 'A | B', rows: [['A', 'B']], hasHeader: false },
+      ],
+    });
+    expect(document.source).toBe('word');
+    expect(document.title).toBe('Bài đọc');
+    expect(document.blocks[0].type).toBe('paragraph');
+    expect(document.blocks[1].hasHeader).toBe(false);
+    expect(document.pageCount).toBeNull();
+  });
   it('giữ snapshot không có text và chỉ nhận PNG nội tuyến', () => {
     const result = buildFileDocument(file, {
       text: '', source: 'pdf', pageCount: 1, ocrUsed: false,

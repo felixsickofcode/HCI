@@ -50,7 +50,6 @@ export function useWordExplanation(documentId: string | undefined, blocks: Readi
     setLoading(true);
     setError('');
     setNeedsLogin(false);
-    setResult(null);
     const promise = (async (): Promise<ExplanationResponse | null> => {
     try {
       const version = await contentVersion(blocks);

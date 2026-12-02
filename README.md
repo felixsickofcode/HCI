@@ -178,6 +178,49 @@ python -m uvicorn app.main:app --reload
 
 > Nếu PowerShell báo `alembic`/`uvicorn` "is not recognized", hãy dùng dạng `python -m alembic ...` và `python -m uvicorn ...`, rồi kiểm tra lại bước kích hoạt venv (xem [mục 10](#10-khắc-phục-sự-cố)).
 
+### 4.6. Nhập tài liệu Word DOCX
+
+Trang chủ hỗ trợ tải `.docx` qua nút **Tải file** hoặc kéo thả vào ô nhập, bên cạnh PDF/ảnh. Backend đọc trực tiếp chữ và cấu trúc Word; không cần Groq, Tesseract, Microsoft Word hoặc LibreOffice cho luồng này.
+
+Nếu vừa pull mã về và đã có venv, cài dependency mới rồi khởi động lại backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install python-docx==1.2.0
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Dependency cũng có trong `requirements.txt`. Không cần thêm biến môi trường hoặc migration database cho DOCX.
+
+- Giữ thứ tự đoạn, tiêu đề, danh sách, bảng đơn giản và ảnh nhúng. Câu ngắn thông thường không bị đoán thành tiêu đề; ngắt dòng thủ công được giữ, văn bản tự dàn lại khi đổi font/độ rộng.
+- Nguồn tài liệu và từ lưu vào sổ Từ khó có giá trị `word`. Số trang để trống vì không render trang Word gốc.
+- Ảnh được giữ để xem, chưa OCR chữ trong ảnh. Bảng gộp ô chuyển thành văn bản theo hàng; bảng lồng chuyển thành chữ trong ô, kèm cảnh báo. Danh sách nhiều cấp được làm phẳng; kiểu số đặc biệt được chuẩn hóa.
+- Chưa hỗ trợ `.doc` cũ, textbox, công thức và đối tượng nhúng. Lưu thành `.docx` không có mật khẩu trước khi tải. Header/footer, chú thích chân trang và bố cục trang gốc chưa được đưa vào chế độ đọc. Với tracked changes, lấy phần chữ mới, bỏ phần chữ đã xóa và có thông báo; thay đổi cấu trúc/bảng chưa được tái hiện đầy đủ.
+- TTS/popup/thước đọc dùng được trên các đoạn chữ; highlight/chọn từ theo ô bảng chưa được bổ sung trong bản nhập này.
+- Giới hạn tải tệp vẫn là `MAX_UPLOAD_MB` (mặc định 10 MB); DOCX có thêm giới hạn giải nén 50 MB, 2048 thành phần, 200.000 ký tự và 5.000 block để tránh tài liệu quá lớn.
+
+Kiểm tra parser và HTTP DOCX (không cần database):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_docx_extraction.py -q
+```
+
+Kiểm thử Chrome có backend thật: chạy backend trước, rồi trong `frontend`:
+
+```powershell
+$env:DOCX_API_URL='http://127.0.0.1:8000'
+npx playwright test e2e/docx-import.spec.ts
+```
+
+Ca tích hợp này chỉ chạy khi đặt `DOCX_API_URL`; các ca frontend còn lại không cần bật backend chỉ vì có thêm tính năng DOCX.
+
+### 4.7. Highlight và popup chọn từ
+
+Trong trang đọc, bấm một từ hoặc bôi chọn cụm từ trong cùng một đoạn, rồi bấm **Highlight** trong popup. Chọn lại phần đã đánh dấu để **Bỏ highlight**. Thao tác này dùng được khi chưa đăng nhập và không gọi Groq. **Lưu từ** là thao tác riêng để thêm vào sổ Từ khó.
+
+Dấu highlight giữ đúng vị trí đã chọn, kể cả từ lặp lại hoặc đoạn có emoji. Dấu được giữ khi đóng popup, đổi font/màu hoặc chuyển giữa trang đọc và Từ khó. Hiện dấu thuộc tài liệu đang mở trong `DocumentProvider`; tải lại trang, mở tài liệu mới hoặc bỏ tài liệu sẽ kết thúc phiên tài liệu này. Chưa có đồng bộ highlight lên backend.
+
+Popup tự chọn phía trên/dưới theo khoảng trống và chiều cao nội dung thực tế, đo lại khi có kết quả hoặc đổi kích thước cửa sổ. Tiêu đề và nút thao tác giữ cố định; nghĩa/ví dụ cuộn riêng, có gợi ý khi còn nội dung bên dưới. Khi lưu từ, giữ nguyên nghĩa đã tải. Phần triển khai và kiểm tra giao diện này tập trung vào máy tính.
+
 ## 5. Cơ sở dữ liệu và migration
 
 Hiện có hai bảng:

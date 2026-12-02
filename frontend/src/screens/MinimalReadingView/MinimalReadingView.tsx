@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useReadingAnchor } from './useReadingAnchor';
+import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
@@ -37,6 +38,7 @@ const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
   pdf: 'Tệp PDF',
   image: 'Ảnh chụp',
+  word: 'Tệp Word',
 };
 
 const overlayQuery = '(max-width: 767px)';
@@ -61,7 +63,7 @@ const RAIL_TOOLS: ToolRailItem[] = TOOLS.map(({ key, label, icon }) => ({ key, l
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
-  const { document: doc, clearDocument } = useDocument();
+  const { document: doc, clearDocument, toggleHighlight } = useDocument();
   const { user, logout } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
 
@@ -638,8 +640,8 @@ export const MinimalReadingView: React.FC = () => {
               </div>
             ) : (
               <article
-                className="mx-auto w-full px-1 sm:px-2"
-                style={{ maxWidth: articleWidth }}
+                className="reader-paper mx-auto w-full px-1 sm:px-2"
+                style={{ maxWidth: articleWidth, fontFamily: readingTypography.fontFamily }}
               >
                 {showingSummaryView && summary.result ? (
                   <SummaryReadingSection
@@ -676,11 +678,14 @@ export const MinimalReadingView: React.FC = () => {
                 ) : (
                   <>
                     <div style={rulerEnabled ? { minHeight: anchorCqh } : undefined}>
-                      {/* Tiêu đề và thông tin bài theo mẫu: overline / h1 serif / meta hairline */}
+                      {/* Tiêu đề tài liệu dùng cùng phông chữ người đọc đã chọn. */}
                       <div className="font-label text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
                         {SOURCE_LABEL[doc.source]}
                       </div>
-                      <h1 className="mb-5 mt-4 break-words font-headline text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]">
+                      <h1
+                        className="mb-5 mt-4 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+                        style={{ fontFamily: readingTypography.fontFamily }}
+                      >
                         {doc.title}
                       </h1>
                       <div
@@ -744,6 +749,8 @@ export const MinimalReadingView: React.FC = () => {
                       <ReadingText
                         blocks={blocks}
                         activeBoundary={speech.activeBoundary}
+                        wordSelection={wordSelection}
+                        savedHighlights={doc.highlights}
                         staticHighlights={summaryHighlights}
                         highlightedBlockIds={activeSummaryItem?.sources}
                         onWordSelection={chooseWord}
@@ -755,6 +762,9 @@ export const MinimalReadingView: React.FC = () => {
                       />
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
+                        highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
+                        onToggleHighlight={() => toggleHighlight(doc.id, wordSelection)}
+                        readingAreaRef={mainRef}
                         result={wordResult}
                         loading={wordLoading}
                         error={wordError}
@@ -763,7 +773,7 @@ export const MinimalReadingView: React.FC = () => {
                         saveStatus={wordSave.status}
                         saveError={wordSave.error}
                         onExplain={explainWord}
-                        onSave={wordSave.save}
+                        onSave={() => { void wordSave.save(wordResult); }}
                         onRead={speech.readSelection}
                         speechSupported={isSpeechSupported()}
                         onClose={closeWord}

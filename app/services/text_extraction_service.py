@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class ExtractionResult:
     text: str
-    source: str  # pdf or image
+    source: str  # pdf, image or word
     page_count: int | None
     ocr_used: bool
     source_text: str
@@ -53,6 +53,9 @@ class ExtractionResult:
 def detect_file_kind(data: bytes) -> str | None:
     if data.startswith(b"%PDF-"):
         return "pdf"
+    if data.startswith(b"PK\x03\x04"):
+        # DOCX is an OPC ZIP package; its contents are validated by the importer.
+        return "word"
     if (
         data.startswith(b"\x89PNG\r\n\x1a\n")
         or data.startswith(b"\xff\xd8\xff")
@@ -87,7 +90,22 @@ class TextExtractionService:
             return self._extract_pdf(data)
         if kind == "image":
             return self._extract_image(data)
+        if kind == "word":
+            return self._extract_word(data)
         raise UnsupportedFileTypeError()
+
+    def _extract_word(self, data: bytes) -> ExtractionResult:
+        try:
+            from app.services.docx_extraction import extract_docx
+        except ImportError:
+            from app.core.exceptions import DocxUnavailableError
+            raise DocxUnavailableError() from None
+        blocks, warnings = extract_docx(data)
+        text = blocks_to_text(blocks)
+        return ExtractionResult(
+            text=text, source="word", page_count=None, ocr_used=False,
+            source_text=text, blocks=blocks, warnings=warnings, skipped_ocr_pages=[],
+        )
 
     def _extract_pdf(self, data: bytes) -> ExtractionResult:
         try:

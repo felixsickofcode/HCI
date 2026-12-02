@@ -50,7 +50,7 @@ export function VocabularyEmptyState({
           <span className="material-symbols-outlined text-[28px]">bookmark_added</span>
         </div>
 
-        <h2 className="mt-5 font-headline text-2xl sm:text-[28px] font-semibold leading-snug" style={{ color: theme.fg }}>
+        <h2 className="mt-5 text-2xl sm:text-[28px] font-semibold leading-snug" style={{ color: theme.fg }}>
           Bắt đầu từ một từ{' '}
           <em className="italic font-normal" style={{ color: theme.activeFg }}>
             bạn muốn nhớ
@@ -121,7 +121,7 @@ export function VocabularyEmptyState({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="font-headline text-lg font-semibold" style={{ color: theme.activeFg }}>
+          <span className="vocabulary-reading-text font-semibold" style={{ color: theme.activeFg }}>
             phát quang sinh học
           </span>
           <span

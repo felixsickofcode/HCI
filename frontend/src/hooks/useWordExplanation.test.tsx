@@ -19,6 +19,19 @@ const second: WordSelection = {
 };
 
 describe('useWordExplanation', () => {
+  it('keeps the displayed result when the same explanation is requested again', async () => {
+    vi.mocked(contentVersion).mockResolvedValue('hash-1');
+    vi.mocked(explainWord).mockReset().mockResolvedValue({
+      documentId: 'doc-1', contentVersion: 'hash-1', segmentId: 'block-1',
+      start: 0, end: 8, term: 'sinh học', meaning: 'Nghĩa đã tải', example: 'Ví dụ', cached: false,
+    });
+    const { result } = renderHook(() => useWordExplanation('doc-1', blocks));
+    act(() => result.current.choose(first));
+    await act(async () => { await result.current.explain(); });
+    await act(async () => { await result.current.explain(); });
+    expect(result.current.result?.meaning).toBe('Nghĩa đã tải');
+    expect(explainWord).toHaveBeenCalledOnce();
+  });
   it('ignores a response from a previous selection', async () => {
     let resolveOld!: (value: ExplanationResponse) => void;
     vi.mocked(contentVersion).mockResolvedValue('hash-1');

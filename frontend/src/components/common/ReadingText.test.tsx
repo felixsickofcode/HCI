@@ -12,6 +12,21 @@ const blocks: ReadingBlock[] = [
 ];
 
 describe('ReadingText', () => {
+  it('keeps exact saved ranges, punctuation and TTS boundaries without changing source text', () => {
+    const text = '🌱 sinh học; sinh học.';
+    const start = text.lastIndexOf('sinh học');
+    const { container, rerender } = render(<ReadingText
+      blocks={[{ id: 'p1', type: 'paragraph', text }]}
+      activeBoundary={{ segmentId: 'p1', segmentIndex: 0, charIndex: start, charLength: 4 }}
+      savedHighlights={[{ segmentId: 'p1', start, end: start + 8 }]}
+    />);
+    expect([...container.querySelectorAll('.reader-saved-highlight')].map(el => el.textContent).join('')).toBe('sinh học');
+    expect(container.querySelector('[aria-current="true"]')).toHaveTextContent('sinh');
+    expect(container.querySelector('p')?.textContent).toBe(text);
+    rerender(<ReadingText blocks={[{ id: 'p1', type: 'paragraph', text }]} activeBoundary={null} savedHighlights={[{ segmentId: 'p1', start: start + 1, end: start + 3 }]} />);
+    expect(container.querySelector('.reader-saved-highlight')).toHaveTextContent('in');
+    expect(container.querySelector('p')?.textContent).toBe(text);
+  });
   it('render đúng thẻ ngữ nghĩa cho heading, paragraph, list và quote', () => {
     const { container } = render(<ReadingText blocks={blocks} activeBoundary={null} />);
 

@@ -1,11 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ReadingNav } from '../MinimalReadingView/components/ReadingNav';
 import { buildReaderShellVars } from '../MinimalReadingView/reader-theme';
+import { AppearancePanel } from '../MinimalReadingView/components/AppearancePanel';
+import { ReadingPanel } from '../MinimalReadingView/components/ReadingPanel';
+import { ToolRail } from '../MinimalReadingView/components/ToolRail';
 import '../MinimalReadingView/reader-layout.css';
+import './vocabulary.css';
 import { useAuth, useDocument } from '../../context';
 import {
   FONT_STACKS,
+  DEFAULTS,
+  ASSIST_DEFAULTS,
+  columnChToPx,
   useDisplaySettings,
 } from '../../context/DisplaySettingsProvider';
 import { useVocabulary } from '../../hooks/useVocabulary';
@@ -23,12 +30,27 @@ import { VocabularyPagination } from '../../components/vocabulary/VocabularyPagi
 import { resolveVocabularyTheme } from '../../components/vocabulary/vocabulary-theme';
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
+const OVERLAY_QUERY = '(max-width: 767px)';
+const isOverlay = () => window.matchMedia(OVERLAY_QUERY).matches;
+function subscribeOverlay(listener: () => void) {
+  const query = window.matchMedia(OVERLAY_QUERY);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+const APPEARANCE_TOOLS = [{ key: 'appearance', label: 'Giao diện', icon: 'palette' }];
 
 export function Vocabulary() {
   const { document: currentDoc } = useDocument();
   const { user, logout } = useAuth();
-  const { settings } = useDisplaySettings();
+  const { settings, assist, update, updateAssist } = useDisplaySettings();
   const theme = resolveVocabularyTheme(settings.theme);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const narrow = useSyncExternalStore(subscribeOverlay, isOverlay);
+  const modal = narrow && appearanceOpen;
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const railRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const focusAfterToggle = useRef(false);
   const [navCollapsed, setNavCollapsed] = useState(() => {
     try {
       const saved = localStorage.getItem(NAV_STORAGE_KEY);
@@ -38,17 +60,67 @@ export function Vocabulary() {
     }
     return window.innerWidth < 1024;
   });
-  const toggleNavCollapsed = () => {
-    setNavCollapsed(current => {
-      const next = !current;
-      try {
-        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        // Navigation remains usable without persisted preferences.
-      }
-      return next;
-    });
+  const changeNavCollapsed = (collapsed: boolean) => {
+    setNavCollapsed(collapsed);
+    try {
+      localStorage.setItem(NAV_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      // Navigation remains usable without persisted preferences.
+    }
   };
+  const toggleNavCollapsed = () => {
+    if (navCollapsed) setAppearanceOpen(false);
+    changeNavCollapsed(!navCollapsed);
+  };
+  const toggleAppearance = () => {
+    focusAfterToggle.current = true;
+    if (!appearanceOpen) changeNavCollapsed(true);
+    setAppearanceOpen(!appearanceOpen);
+  };
+  const closeAppearance = () => {
+    focusAfterToggle.current = true;
+    setAppearanceOpen(false);
+  };
+
+  useLayoutEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    if (appearanceOpen) closeRef.current?.focus({ preventScroll: true });
+    else (narrow ? mobileTriggerRef.current : railRefs.current.appearance)?.focus({ preventScroll: true });
+  }, [appearanceOpen, narrow]);
+
+  useEffect(() => {
+    if (!appearanceOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('[role="dialog"]:not(#vocabulary-display-settings)')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        focusAfterToggle.current = true;
+        setAppearanceOpen(false);
+      }
+      if (modal && event.key === 'Tab') {
+        const controls = closeRef.current?.closest('aside')?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [appearanceOpen, modal]);
+
+  const readingStyle = {
+    fontFamily: FONT_STACKS[settings.fontFamily],
+    '--vocabulary-font-family': FONT_STACKS[settings.fontFamily],
+    '--vocabulary-font-size': `${settings.fontSize}px`,
+    '--vocabulary-line-height': settings.lineHeight,
+    '--vocabulary-letter-spacing': `${settings.letterSpacing}em`,
+    '--vocabulary-word-spacing': `${assist.wordSpacing}em`,
+  } as CSSProperties;
 
   const { filters, updateFilters, resetFilters, pageIndex, setPageIndex, queryFilters, dateError } = useVocabularyFilters();
   const library = useVocabulary(queryFilters, { includeSources: false, loadAll: true });
@@ -72,21 +144,39 @@ export function Vocabulary() {
       className="reader-shell antialiased flex h-screen overflow-hidden relative isolate"
       style={buildReaderShellVars(theme)}
     >
-      <ReadingNav
-        collapsed={navCollapsed}
-        onToggleCollapsed={toggleNavCollapsed}
-        theme={theme}
-        user={user}
-        onLogout={logout}
-      />
+      <div className="flex h-full shrink-0" inert={modal}>
+        <ReadingNav
+          collapsed={navCollapsed}
+          onToggleCollapsed={toggleNavCollapsed}
+          theme={theme}
+          user={user}
+          onLogout={logout}
+        />
+      </div>
 
-      <div className="flex h-full min-w-0 flex-1 overflow-hidden font-body">
+      <div className="flex h-full min-w-0 flex-1 overflow-hidden font-body" inert={modal}>
         <main
           aria-label="Danh sách từ khó"
           className="min-w-0 flex-1 overflow-y-auto"
-          style={{ fontFamily: FONT_STACKS[settings.fontFamily] }}
+          style={readingStyle}
         >
-          <div className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-8 sm:pt-10">
+          <div className="mx-auto px-4 pb-16 pt-8 sm:px-8 sm:pt-10" style={{ maxWidth: columnChToPx(settings.columnWidth) }}>
+            {narrow && (
+              <div className="mb-4 flex justify-end">
+                <button
+                  ref={mobileTriggerRef}
+                  type="button"
+                  aria-label="Giao diện"
+                  aria-controls="vocabulary-display-settings"
+                  aria-expanded={appearanceOpen}
+                  onClick={toggleAppearance}
+                  className="reader-surface-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-label text-sm"
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">palette</span>
+                  Giao diện
+                </button>
+              </div>
+            )}
             {/* Editorial Header chuẩn DESIGN.md */}
             <VocabularyHeader
               total={page?.libraryTotal ?? 0}
@@ -265,6 +355,56 @@ export function Vocabulary() {
           </div>
         </main>
       </div>
+
+      {modal && (
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/30" onClick={closeAppearance} />
+      )}
+      <ReadingPanel
+        id="vocabulary-display-settings"
+        title="Giao diện"
+        theme={theme}
+        modal={narrow}
+        open={appearanceOpen}
+        onClose={closeAppearance}
+        closeRef={closeRef}
+        footer={(
+          <button
+            type="button"
+            className="min-h-11 w-full rounded-xl font-label text-[13px]"
+            style={{ color: theme.secondaryText }}
+            onClick={() => {
+              update({
+                fontFamily: DEFAULTS.fontFamily,
+                fontSize: DEFAULTS.fontSize,
+                lineHeight: DEFAULTS.lineHeight,
+                letterSpacing: DEFAULTS.letterSpacing,
+                theme: DEFAULTS.theme,
+                columnWidth: DEFAULTS.columnWidth,
+              });
+              updateAssist({ wordSpacing: ASSIST_DEFAULTS.wordSpacing });
+            }}
+          >
+            Đặt lại mặc định
+          </button>
+        )}
+      >
+        <AppearancePanel
+          settings={settings}
+          assist={assist}
+          theme={theme}
+          onChange={update}
+          onAssistChange={updateAssist}
+        />
+      </ReadingPanel>
+      {!narrow && (
+        <ToolRail
+          tools={APPEARANCE_TOOLS}
+          activeKey={appearanceOpen ? 'appearance' : null}
+          onPick={toggleAppearance}
+          theme={theme}
+          buttonRefs={railRefs}
+        />
+      )}
     </div>
   );
 }

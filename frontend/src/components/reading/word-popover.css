@@ -1,0 +1,2 @@
+.word-popover-scroll-hint { visibility: hidden; }
+.word-explanation-popover[data-more-below="true"] .word-popover-scroll-hint { visibility: visible; }

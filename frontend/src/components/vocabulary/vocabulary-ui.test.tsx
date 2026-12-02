@@ -21,6 +21,12 @@ const guest = {
 
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })));
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute('open', '');
   };
@@ -31,6 +37,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -76,7 +83,7 @@ it('renders clean empty state without filter clutter when no words are saved', a
   expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('aria-current', 'page');
   expect(screen.queryByRole('button', { name: 'Cài đặt hiển thị' })).toBeNull();
-  expect(screen.queryByRole('toolbar', { name: 'Công cụ đọc' })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Giao diện$/ })).toBeTruthy();
 });
 
 it('searches personal notes beyond the first 100 saved words', async () => {

@@ -65,6 +65,7 @@ class TextBlock:
     emphasis: list[EmphasisRange] | None = None
     align: BlockAlign | None = None
     font_size_ratio: float | None = None
+    has_header: bool | None = None
 
 
 def normalize_source_text(text: str) -> str:

@@ -15,7 +15,7 @@ def extract_text(
         service: TextExtractionServiceDep,
         gamification: GamificationServiceDep,
         current_user: OptionalCurrentUser,
-        file: Annotated[UploadFile, File(description="PDF, PNG, JPEG hoặc WebP")],
+        file: Annotated[UploadFile, File(description="Word DOCX, PDF, PNG, JPEG hoặc WebP")],
 ):
     max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
     data = file.file.read(max_bytes + 1)
@@ -26,7 +26,7 @@ def extract_text(
     pdf_upload_count = None
     new_achievements: list[str] = []
     awarded_xp = 0
-    if current_user and file.filename and file.filename.lower().endswith(".pdf"):
+    if current_user and result.source == "pdf":
         pdf_upload_count, new_achievements, awarded_xp = gamification.record_pdf_upload(current_user.id)
     return ExtractedTextRead(
         text=result.text,
@@ -60,6 +60,7 @@ def extract_text(
                 ),
                 align=block.align,
                 font_size_ratio=block.font_size_ratio,
+                has_header=block.has_header,
             )
             for block in result.blocks
         ],
