@@ -76,7 +76,7 @@ export function WordCard({
 
   return (
     <li
-      className="rounded-3xl p-5 sm:p-6 transition-shadow duration-200"
+      className="vocabulary-word-card rounded-3xl p-5 sm:p-6 transition-shadow duration-200"
       style={{
         backgroundColor: theme.panelBg,
         border: `1px solid ${theme.border}`,
@@ -89,7 +89,7 @@ export function WordCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <h2
-            className="break-words font-headline text-xl sm:text-[23px] font-semibold leading-snug"
+            className="vocabulary-reading-text vocabulary-word-title min-w-0 break-words font-semibold"
             style={{ color: theme.activeFg }}
           >
             {item.term}
@@ -226,8 +226,8 @@ export function WordCard({
       </div>
 
       {/* Thân thẻ 2 cột: Trái = Câu ngữ cảnh gặp từ | Phải = Nghĩa theo ngữ cảnh + Ghi chú cá nhân */}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <div className="vocabulary-word-body mt-4 grid gap-4">
+        <div>
           <WordContext
             entry={item}
             theme={theme}
@@ -237,7 +237,7 @@ export function WordCard({
           />
         </div>
 
-        <div className="flex flex-col gap-3 lg:col-span-6">
+        <div className="flex min-w-0 flex-col gap-3">
           <div
             className="rounded-2xl p-4"
             style={{ backgroundColor: theme.surfaceBg }}
@@ -249,7 +249,7 @@ export function WordCard({
               Nghĩa theo ngữ cảnh
             </p>
             {item.meaning ? (
-              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed" style={{ color: theme.fg }}>
+              <p className="vocabulary-reading-text mt-1.5 whitespace-pre-wrap break-words" style={{ color: theme.fg }}>
                 {item.meaning}
               </p>
             ) : (
@@ -260,7 +260,7 @@ export function WordCard({
 
             {item.example && (
               <p
-                className="mt-2.5 whitespace-pre-wrap break-words pt-2 text-xs leading-relaxed"
+                className="vocabulary-reading-text mt-2.5 whitespace-pre-wrap break-words pt-2"
                 style={{
                   borderTop: `1px solid ${theme.border}`,
                   color: theme.secondaryText,

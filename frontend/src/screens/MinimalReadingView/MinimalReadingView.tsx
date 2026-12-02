@@ -37,6 +37,7 @@ const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
   pdf: 'Tệp PDF',
   image: 'Ảnh chụp',
+  word: 'Tệp Word',
 };
 
 const overlayQuery = '(max-width: 767px)';
@@ -638,8 +639,8 @@ export const MinimalReadingView: React.FC = () => {
               </div>
             ) : (
               <article
-                className="mx-auto w-full px-1 sm:px-2"
-                style={{ maxWidth: articleWidth }}
+                className="reader-paper mx-auto w-full px-1 sm:px-2"
+                style={{ maxWidth: articleWidth, fontFamily: readingTypography.fontFamily }}
               >
                 {showingSummaryView && summary.result ? (
                   <SummaryReadingSection
@@ -676,11 +677,14 @@ export const MinimalReadingView: React.FC = () => {
                 ) : (
                   <>
                     <div style={rulerEnabled ? { minHeight: anchorCqh } : undefined}>
-                      {/* Tiêu đề và thông tin bài theo mẫu: overline / h1 serif / meta hairline */}
+                      {/* Tiêu đề tài liệu dùng cùng phông chữ người đọc đã chọn. */}
                       <div className="font-label text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
                         {SOURCE_LABEL[doc.source]}
                       </div>
-                      <h1 className="mb-5 mt-4 break-words font-headline text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]">
+                      <h1
+                        className="mb-5 mt-4 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+                        style={{ fontFamily: readingTypography.fontFamily }}
+                      >
                         {doc.title}
                       </h1>
                       <div

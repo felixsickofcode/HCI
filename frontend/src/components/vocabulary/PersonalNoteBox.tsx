@@ -71,7 +71,7 @@ export function PersonalNoteBox({
 
       {!editing ? (
         note ? (
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed" style={{ color: theme.fg }}>
+          <p className="vocabulary-reading-text mt-2 whitespace-pre-wrap break-words" style={{ color: theme.fg }}>
             {note}
           </p>
         ) : (
@@ -108,7 +108,7 @@ export function PersonalNoteBox({
               disabled={disabled}
               placeholder="Ví dụ: liên tưởng gốc từ, từ trái nghĩa hoặc mẹo dễ nhớ…"
               onChange={(event) => setDraft(event.target.value)}
-              className="mt-1 block w-full rounded-xl px-3 py-2 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="vocabulary-reading-text mt-1 block w-full rounded-xl px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.panelBg,
                 border: `1px solid ${theme.borderStrong}`,

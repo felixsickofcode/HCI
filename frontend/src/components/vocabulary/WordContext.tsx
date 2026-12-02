@@ -50,7 +50,7 @@ export function WordContext({
             >
               Câu ngữ cảnh gặp từ
             </p>
-            <blockquote className="whitespace-pre-wrap break-words leading-relaxed">{text}</blockquote>
+            <blockquote className="vocabulary-reading-text whitespace-pre-wrap break-words">{text}</blockquote>
           </div>
           {speechSupported && onSpeakSentence && (
             <div className="mt-3 flex items-center justify-between pt-1 text-xs font-label">
@@ -108,7 +108,7 @@ export function WordContext({
         >
           Câu ngữ cảnh gặp từ
         </p>
-        <blockquote>{text.slice(left, validStart)}{highlight}{text.slice(validEnd, right).trimEnd()}</blockquote>
+        <blockquote className="vocabulary-reading-text">{text.slice(left, validStart)}{highlight}{text.slice(validEnd, right).trimEnd()}</blockquote>
       </div>
 
       {(hasFullParagraph || (speechSupported && onSpeakSentence)) && (
@@ -138,7 +138,7 @@ export function WordContext({
                   Xem cả đoạn
                 </summary>
                 <blockquote
-                  className="mt-2.5 rounded-xl p-3 text-left font-body text-sm leading-relaxed"
+                  className="vocabulary-reading-text mt-2.5 rounded-xl p-3 text-left"
                   style={{
                     backgroundColor: theme.controlBg,
                     border: `1px solid ${theme.border}`,

@@ -18,7 +18,7 @@ export function validateDraft(draft: VocabularyDraft): void {
       throw new Error('Văn bản chứa ký tự không hợp lệ.');
     }
   }
-  if (draft.sourceKind != null && !['paste', 'pdf', 'image'].includes(draft.sourceKind)) throw new Error('Nguồn không hợp lệ.');
+  if (draft.sourceKind != null && !['paste', 'pdf', 'image', 'word'].includes(draft.sourceKind)) throw new Error('Nguồn không hợp lệ.');
   if (draft.contentVersion != null && !/^[a-f0-9]{64}$/.test(draft.contentVersion)) throw new Error('Phiên bản nội dung không hợp lệ.');
   if ([draft.segmentId, draft.start, draft.end].some(v => v != null)) {
     const { start, end } = draft;

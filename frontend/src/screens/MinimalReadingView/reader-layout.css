@@ -7,6 +7,12 @@
   box-shadow: 0 0 0 2px var(--reader-bg, #F9F8F5);
 }
 
+/* All text on the reading paper follows the selected font, including metadata,
+   contents, captions and summary controls. Keep the icon font intact. */
+.reader-paper :not(.material-symbols-outlined) {
+  font-family: inherit;
+}
+
 /* Thanh bên trái: hover nền dịu; mục đang chọn giữ nền accent (inline style). */
 .reader-nav a:hover,
 .reader-nav button:hover {

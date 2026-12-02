@@ -230,7 +230,7 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
           key={block.id}
           id={`reader-${block.id}`}
           {...selectionAttributes(block)}
-          className={`font-headline font-semibold whitespace-pre-line leading-[1.4] ${
+          className={`font-semibold whitespace-pre-line leading-[1.4] ${
             block.headingLevel === 3
               ? 'text-[1.1em] mt-8 mb-3'
               : 'text-[1.25em] mt-12 mb-4'
@@ -266,7 +266,8 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
     }
 
     if (block.type === 'table' && block.rows?.length) {
-      const [header, ...rows] = block.rows;
+      const header = block.hasHeader === false ? undefined : block.rows[0];
+      const rows = block.hasHeader === false ? block.rows : block.rows.slice(1);
       rendered.push(
         <div
           key={block.id}
@@ -277,11 +278,11 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
         >
           <table className="w-full min-w-max border-collapse text-left text-[0.82em] leading-relaxed">
             {block.caption && <caption className="caption-top px-4 py-3 text-left font-semibold">{block.caption}</caption>}
-            <thead>
+            {header && <thead>
               <tr>{header.map((cell, cellIndex) => (
                 <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-semibold last:border-r-0">{cell}</th>
               ))}</tr>
-            </thead>
+            </thead>}
             <tbody>
               {rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>

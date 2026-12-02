@@ -41,7 +41,7 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
         </p>
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="font-headline text-3xl sm:text-4xl font-semibold tracking-tight" style={{ color: theme.fg }}>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight" style={{ color: theme.fg }}>
             Từ khó
           </h1>
           {total > 0 && (

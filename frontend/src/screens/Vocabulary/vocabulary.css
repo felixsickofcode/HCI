@@ -1,0 +1,32 @@
+/* Reading preferences apply to word content; controls keep their own typography. */
+.vocabulary-reading-text {
+  font-family: var(--vocabulary-font-family, inherit);
+  font-size: var(--vocabulary-font-size, 1rem);
+  line-height: var(--vocabulary-line-height, 1.7);
+  letter-spacing: var(--vocabulary-letter-spacing, normal);
+  word-spacing: var(--vocabulary-word-spacing, normal);
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-word-title {
+  font-size: calc(var(--vocabulary-font-size, 1rem) * 1.15);
+}
+
+/* Use the available card width, including when the settings drawer is open. */
+.vocabulary-word-card {
+  container-type: inline-size;
+}
+
+.vocabulary-word-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vocabulary-word-body > * {
+  min-width: 0;
+}
+
+@container (min-width: 600px) {
+  .vocabulary-word-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

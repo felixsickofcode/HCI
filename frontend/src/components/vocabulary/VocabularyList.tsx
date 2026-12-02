@@ -30,7 +30,7 @@ export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_V
           >
             search_off
           </span>
-          <h2 className="mt-3 font-headline text-xl font-semibold" style={{ color: theme.fg }}>
+          <h2 className="mt-3 text-xl font-semibold" style={{ color: theme.fg }}>
             Chưa tìm thấy từ phù hợp
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
