@@ -46,7 +46,7 @@ export function ReadingPanel({ id, title, theme, modal, open, onClose, closeRef,
           : {
               width: open ? 320 : 0,
               backgroundColor: theme.panelBg,
-              borderLeft: `1px solid ${open ? theme.hair : 'transparent'}`,
+              borderLeft: open ? `1px solid ${theme.hair}` : 'none',
               color: theme.fg,
             }
       }

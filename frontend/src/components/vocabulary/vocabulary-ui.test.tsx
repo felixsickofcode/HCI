@@ -74,7 +74,7 @@ it('renders clean empty state without filter clutter when no words are saved', a
   expect(screen.queryByRole('searchbox')).toBeNull();
   expect(screen.queryByText('Quản lý danh sách')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Thư viện từ khó' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('aria-current', 'page');
   expect(screen.queryByRole('button', { name: 'Cài đặt hiển thị' })).toBeNull();
   expect(screen.queryByRole('toolbar', { name: 'Công cụ đọc' })).toBeNull();
 });

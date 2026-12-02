@@ -73,7 +73,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         isCollapsed ? 'w-16 overflow-hidden' : 'w-72'
       } ${className}`}
     >
-      <div className="px-4 pt-4 pb-2">
+      <div className={`pt-4 pb-2 ${isCollapsed ? 'px-2' : 'px-4'}`}>
         <div className="flex items-center justify-between min-h-10">
           {!isCollapsed && (
             <Link
@@ -99,35 +99,70 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
         {!isCollapsed && (
           <div className="mt-3 flex items-center justify-between gap-2">
-            <Link
-              to="/reading"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-medium transition-colors"
-            >
-              <span className="material-symbols-outlined text-[15px] text-primary">hearing</span>
-              <span>Hỗ trợ đọc</span>
-            </Link>
+            <nav aria-label="Chuyển trang" className="flex items-center gap-1.5">
+              <Link
+                to="/reading"
+                onClick={onCloseMobile}
+                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-medium transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">hearing</span>
+                <span>Hỗ trợ đọc</span>
+              </Link>
+              <Link
+                to="/vocabulary"
+                onClick={onCloseMobile}
+                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-medium transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">library_books</span>
+                <span>Từ khó</span>
+              </Link>
+            </nav>
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="w-8 h-8 inline-flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface transition-colors"
+              className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface transition-colors"
               aria-label="Thu gọn thanh bên"
               title="Thu gọn thanh bên"
+              aria-expanded="true"
             >
-              <span className="material-symbols-outlined text-[18px]">keyboard_double_arrow_left</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_double_arrow_left</span>
             </button>
           </div>
         )}
 
         {isCollapsed && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="mt-3 mx-auto w-8 h-8 flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface"
-            aria-label="Mở rộng thanh bên"
-            title="Mở rộng thanh bên"
-          >
-            <span className="material-symbols-outlined text-[18px]">keyboard_double_arrow_right</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="mt-3 mx-auto w-8 h-8 flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface"
+              aria-label="Mở rộng thanh bên"
+              title="Mở rộng thanh bên"
+              aria-expanded="false"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_double_arrow_right</span>
+            </button>
+            <nav aria-label="Chuyển trang" className="mt-3 flex flex-col items-center gap-1.5">
+              <Link
+                to="/reading"
+                onClick={onCloseMobile}
+                aria-label="Hỗ trợ đọc"
+                title="Hỗ trợ đọc"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-primary hover:bg-surface-container-high transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">hearing</span>
+              </Link>
+              <Link
+                to="/vocabulary"
+                onClick={onCloseMobile}
+                aria-label="Từ khó"
+                title="Từ khó"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-primary hover:bg-surface-container-high transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">library_books</span>
+              </Link>
+            </nav>
+          </>
         )}
       </div>
 

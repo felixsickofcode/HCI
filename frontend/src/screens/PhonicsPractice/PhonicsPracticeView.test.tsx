@@ -179,6 +179,8 @@ describe('PhonicsPracticeView', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Thu gọn thanh bên' }));
     expect(screen.getByRole('button', { name: 'Mở rộng thanh bên' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hỗ trợ đọc' })).toHaveAttribute('href', '/reading');
+    expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('href', '/vocabulary');
   });
 });
 
