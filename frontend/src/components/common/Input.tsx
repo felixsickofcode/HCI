@@ -48,7 +48,7 @@ export interface DropZoneInputProps {
 export const DropZoneInput: React.FC<DropZoneInputProps> = ({
   value,
   onChange,
-  placeholder = 'Dán văn bản vào đây, hoặc kéo thả tệp PDF, ảnh...',
+  placeholder = 'Dán văn bản vào đây, hoặc kéo thả tệp Word DOCX, PDF, ảnh...',
   onFileSelect,
   onSubmit,
   onCancel,
@@ -109,7 +109,7 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
             placeholder={placeholder}
             disabled={isLoading}
             aria-label="Văn bản cần đọc"
-            className="w-full resize-none bg-transparent text-sm sm:text-base text-on-surface placeholder:text-outline/70 focus:outline-none font-body py-2"
+            className="w-full resize-none bg-transparent text-sm text-on-surface placeholder:text-outline/70 focus:outline-none font-body py-2"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end pr-1 pb-1 sm:pb-0">
@@ -120,7 +120,7 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
                 type="file"
                 accept={ACCEPT_ATTR}
                 hidden
-                aria-label="Chọn tệp PDF hoặc ảnh"
+                aria-label="Chọn tệp Word DOCX, PDF hoặc ảnh"
                 onChange={(e) => {
                   pickFile(e.target.files?.[0]);
                   e.target.value = '';

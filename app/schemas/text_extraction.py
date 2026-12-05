@@ -28,11 +28,12 @@ class ReadingBlockRead(CamelModel):
     emphasis: list[EmphasisRangeRead] | None = None
     align: Literal["left", "center", "right"] | None = None
     font_size_ratio: float | None = None
+    has_header: bool | None = None
 
 
 class ExtractedTextRead(CamelModel):
     text: str
-    source: Literal["pdf", "image"]
+    source: Literal["pdf", "image", "word"]
     page_count: int | None = None
     char_count: int
     ocr_used: bool

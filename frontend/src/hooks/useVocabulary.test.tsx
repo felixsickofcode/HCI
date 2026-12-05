@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { AuthContext } from '../context/auth-context';
 import type { AuthContextValue } from '../context/auth-context';
 import { useVocabulary } from './useVocabulary';
-import { readGuestVocabulary, saveGuestVocabulary } from '../lib/vocabulary';
+import { readGuestVocabulary, saveGuestVocabulary } from '../lib/vocabulary-guest-storage';
 
 const draft = { term: 'sinh học', contextText: 'Em học sinh học.' };
 const user = (id: number) => ({ id, email: `user${id}@example.com`, fullName: 'Test', isActive: true, createdAt: '' });
@@ -60,7 +60,9 @@ it('reports an expired session without falling back to guest storage', async () 
   localStorage.setItem('token', 'expired');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"detail":"expired"}', { status: 401 })));
   const { result } = renderHook(() => useVocabulary(), { wrapper: Wrapper });
-  await act(async () => { expect(await result.current.save(draft)).toBeNull(); });
+  await act(async () => {
+    expect(await result.current.save(draft)).toEqual({ ok: false, message: expect.stringContaining('hết hạn') });
+  });
   expect(result.current.error).toContain('hết hạn');
   expect(readGuestVocabulary()).toEqual([]);
 });
@@ -76,7 +78,7 @@ it('does not report a save as successful after logout', async () => {
   auth = { ...emptyAuth }; localStorage.removeItem('token'); rerender();
   await act(async () => {
     resolveSave(new Response(JSON.stringify(page('sinh học').items[0])));
-    expect(await pending).toBeNull();
+    expect(await pending).toMatchObject({ ok: false, cancelled: true });
   });
   expect(result.current.busy).toBe(false);
   expect(readGuestVocabulary()).toEqual([]);

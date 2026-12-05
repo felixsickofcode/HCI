@@ -131,7 +131,10 @@ export function SummaryReadingSection({
           </button>
         </div>
 
-        <h1 className="mb-2 break-words font-headline text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]">
+        <h1
+          className="mb-2 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+          style={{ fontFamily: typography.fontFamily }}
+        >
           {doc.title}
         </h1>
         <p className="mb-6 font-label text-xs sm:text-sm" style={{ color: theme.secondaryText }}>
@@ -147,7 +150,7 @@ export function SummaryReadingSection({
         className="reading-body relative w-full text-left"
         style={{ ...typography, backgroundColor: theme.bg, color: theme.fg }}
       >
-        <div className="space-y-4 font-body break-words" role="list" aria-label="Các ý tóm tắt">
+        <div className="space-y-4 break-words" role="list" aria-label="Các ý tóm tắt">
           {items.map((item, idx) => {
             let offset = 0;
             const segmentId = `summary-${item.id}`;

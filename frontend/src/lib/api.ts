@@ -163,7 +163,7 @@ export const saveDisplaySettings = (display: DisplaySettings) =>
 
 export interface ExtractedText {
   text: string;
-  source: "pdf" | "image";
+  source: "pdf" | "image" | "word";
   pageCount: number | null;
   charCount: number;
   ocrUsed: boolean;

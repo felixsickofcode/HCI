@@ -11,6 +11,8 @@ import {
 import type { ReadingDocument } from '../lib/document';
 import { DocumentContext } from './document-context';
 import { AuthContext } from './auth-context';
+import { toggleDocumentHighlight } from '../lib/document-highlights';
+import type { WordSelection } from '../lib/assist';
 
 export interface DocumentProviderProps {
   children: React.ReactNode;
@@ -76,6 +78,10 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
     setDocument(null);
   }, []);
 
+  const toggleHighlight = useCallback((documentId: string, selection: WordSelection) => {
+    setDocument(current => current?.id === documentId ? toggleDocumentHighlight(current, selection) : current);
+  }, []);
+
   const value = useMemo(
     () => ({
       document,
@@ -83,8 +89,9 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
       submitArticle,
       submitFile,
       clearDocument,
+      toggleHighlight,
     }),
-    [document, submitPastedText, submitArticle, submitFile, clearDocument],
+    [document, submitPastedText, submitArticle, submitFile, clearDocument, toggleHighlight],
   );
 
   return <DocumentContext.Provider value={value}>{children}</DocumentContext.Provider>;

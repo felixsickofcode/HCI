@@ -6,9 +6,9 @@ import { buildPastedDocument } from '../lib/document';
 import type { ExplanationResponse, WordSelection } from '../lib/assist';
 import { useSaveSelectedWord } from './useSaveSelectedWord';
 
-const mocks = vi.hoisted(() => ({ save: vi.fn(), edit: vi.fn() }));
+const mocks = vi.hoisted(() => ({ save: vi.fn(), updateMeaning: vi.fn() }));
 vi.mock('./useVocabulary', () => ({
-  useVocabulary: () => ({ scope: 'user:1:token-a', ready: true, error: undefined, save: mocks.save, edit: mocks.edit }),
+  useVocabulary: () => ({ scope: 'user:1:token-a', ready: true, error: undefined, save: mocks.save, updateMeaning: mocks.updateMeaning }),
 }));
 
 const auth = {
@@ -28,10 +28,10 @@ const explanation: ExplanationResponse = {
 };
 const wrapper = ({ children }: { children: ReactNode }) => <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 
-beforeEach(() => { mocks.save.mockReset(); mocks.edit.mockReset(); });
+beforeEach(() => { mocks.save.mockReset(); mocks.updateMeaning.mockReset(); });
 
 it('saves the selected occurrence with its explanation and document provenance', async () => {
-  mocks.save.mockResolvedValue({ created: true, entry: { term: 'sinh học', meaning: explanation.meaning } });
+  mocks.save.mockResolvedValue({ ok: true, data: { created: true, entry: { term: 'sinh học', meaning: explanation.meaning } } });
   const explain = vi.fn().mockResolvedValue(explanation);
   const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
   await act(async () => result.current.save());
@@ -45,14 +45,14 @@ it('saves the selected occurrence with its explanation and document provenance',
 });
 
 it('supplements a duplicate without a meaning and stops when the selection changes while explaining', async () => {
-  mocks.save.mockResolvedValue({ created: false, entry: { id: 7, term: 'sinh học', meaning: null } });
-  mocks.edit.mockResolvedValue({ id: 7, term: 'sinh học', meaning: explanation.meaning });
+  mocks.save.mockResolvedValue({ ok: true, data: { created: false, entry: { id: 7, term: 'sinh học', meaning: null } } });
+  mocks.updateMeaning.mockResolvedValue({ ok: true, data: { id: 7, term: 'sinh học', meaning: explanation.meaning } });
   const { result, rerender } = renderHook(({ current, explain }) => useSaveSelectedWord(doc, current, explain), {
     initialProps: { current: selection, explain: () => Promise.resolve(explanation) }, wrapper,
   });
   await act(async () => result.current.save());
   await waitFor(() => expect(result.current.status).toBe('duplicate'));
-  expect(mocks.edit).toHaveBeenCalledWith(7, explanation.meaning);
+  expect(mocks.updateMeaning).toHaveBeenCalledWith(7, explanation.meaning);
 
   let resolve!: (value: ExplanationResponse) => void;
   const explain = () => new Promise<ExplanationResponse>((done) => { resolve = done; });
@@ -65,8 +65,23 @@ it('supplements a duplicate without a meaning and stops when the selection chang
   expect(mocks.save).toHaveBeenCalledOnce();
 });
 
+it('returns the current mutation failure instead of a stale render error and allows retry', async () => {
+  mocks.save.mockResolvedValueOnce({ ok: false, message: 'Bộ nhớ đã đầy.' });
+  const explain = vi.fn().mockResolvedValue(explanation);
+  const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
+  await act(async () => result.current.save());
+  expect(result.current.error).toBe('Bộ nhớ đã đầy.');
+  expect(result.current.status).toBe('idle');
+
+  mocks.save.mockResolvedValueOnce({ ok: true, data: { created: false, entry: { id: 7, meaning: 'Nghĩa đã lưu' } } });
+  await act(async () => result.current.save());
+  expect(result.current.status).toBe('duplicate');
+  expect(result.current.error).toBe('');
+  expect(mocks.updateMeaning).not.toHaveBeenCalled();
+});
+
 it('reuses the explanation already on screen instead of asking the model again', async () => {
-  mocks.save.mockResolvedValue({ created: true, entry: { id: 9, term: 'sinh học', meaning: explanation.meaning } });
+  mocks.save.mockResolvedValue({ ok: true, data: { created: true, entry: { id: 9, term: 'sinh học', meaning: explanation.meaning } } });
   const explain = vi.fn().mockResolvedValue(explanation);
   const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
   await act(async () => result.current.save(explanation));
@@ -76,7 +91,7 @@ it('reuses the explanation already on screen instead of asking the model again',
 });
 
 it('asks the model when the explanation on screen belongs to another selection', async () => {
-  mocks.save.mockResolvedValue({ created: true, entry: { term: 'sinh học', meaning: explanation.meaning } });
+  mocks.save.mockResolvedValue({ ok: true, data: { created: true, entry: { term: 'sinh học', meaning: explanation.meaning } } });
   const explain = vi.fn().mockResolvedValue(explanation);
   const { result } = renderHook(() => useSaveSelectedWord(doc, selection, explain), { wrapper });
   await act(async () => result.current.save({ ...explanation, start: 0, end: 2, term: 'Em' }));

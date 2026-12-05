@@ -15,7 +15,7 @@ class VocabularyWrite(CamelModel):
     context_text: str = Field(min_length=1, max_length=4000)
     source_document_id: str | None = Field(default=None, min_length=1, max_length=200)
     source_title: str | None = Field(default=None, min_length=1, max_length=300)
-    source_kind: Literal["paste", "pdf", "image"] | None = None
+    source_kind: Literal["paste", "pdf", "image", "word"] | None = None
     content_version: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     segment_id: str | None = Field(default=None, min_length=1, max_length=100)
     start: int | None = Field(default=None, ge=0, strict=True)

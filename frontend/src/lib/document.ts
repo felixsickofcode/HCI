@@ -1,6 +1,6 @@
 import { ApiError } from './api';
 
-export type DocumentSource = 'paste' | 'pdf' | 'image';
+export type DocumentSource = 'paste' | 'pdf' | 'image' | 'word';
 export type BlockType = 'paragraph' | 'heading' | 'listItem' | 'quote' | 'table' | 'snapshot';
 export type ListKind = 'ordered' | 'unordered';
 export type EmphasisKind = 'bold' | 'italic' | 'mono';
@@ -28,6 +28,7 @@ export interface ReadingBlock {
   headingLevel?: HeadingLevel;
   listKind?: ListKind;
   rows?: string[][];
+  hasHeader?: boolean;
   caption?: string;
   imageSrc?: string;
   imageWidth?: number;
@@ -37,6 +38,13 @@ export interface ReadingBlock {
   emphasis?: EmphasisRange[];
   align?: BlockAlign;
   fontSizeRatio?: number;
+}
+
+export interface DocumentHighlight {
+  segmentId: string;
+  /** UTF-16 offsets into the immutable block text, matching DOM selections. */
+  start: number;
+  end: number;
 }
 
 export interface ReadingDocument {
@@ -53,15 +61,19 @@ export interface ReadingDocument {
   blocks: ReadingBlock[];
   warnings: string[];
   skippedOcrPages: number[];
+  highlights?: DocumentHighlight[];
 }
 
 export const MAX_UPLOAD_MB = 10;
 export const MAX_PASTE_CHARS = 200_000;
-export const ACCEPT_ATTR = '.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp';
+export const ACCEPT_ATTR = '.docx,.pdf,.png,.jpg,.jpeg,.webp,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/png,image/jpeg,image/webp';
 
 export function validateFile(file: File): string | null {
-  if (!/\.(pdf|png|jpe?g|webp)$/i.test(file.name)) {
-    return 'Chỉ hỗ trợ tệp PDF, PNG, JPEG hoặc WebP.';
+  if (/\.doc$/i.test(file.name)) {
+    return 'Tệp Word .doc cũ chưa được hỗ trợ. Hãy mở bằng Word và lưu thành .docx.';
+  }
+  if (!/\.(docx|pdf|png|jpe?g|webp)$/i.test(file.name)) {
+    return 'Chỉ hỗ trợ tệp Word DOCX, PDF, PNG, JPEG hoặc WebP.';
   }
   if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
     return `Tệp quá lớn. Vui lòng chọn tệp nhỏ hơn ${MAX_UPLOAD_MB} MB.`;
@@ -241,7 +253,7 @@ export function buildArticleDocument(title: string, raw: string): ReadingDocumen
 
 interface FileExtractionResult {
   text: string;
-  source: 'pdf' | 'image';
+  source: 'pdf' | 'image' | 'word';
   pageCount: number | null;
   ocrUsed: boolean;
   sourceText?: string;
@@ -314,6 +326,7 @@ function sanitizeBlocks(blocks: ReadingBlock[]): ReadingBlock[] {
       ...((type === 'table' || type === 'snapshot') && Array.isArray(block.rows)
         ? { rows: block.rows.map((row) => row.map(String)) }
         : {}),
+      ...(type === 'table' && typeof block.hasHeader === 'boolean' ? { hasHeader: block.hasHeader } : {}),
       ...((type === 'table' || type === 'snapshot') && typeof block.caption === 'string'
         ? { caption: block.caption }
         : {}),
@@ -343,11 +356,13 @@ export function toExtractErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     switch (error.status) {
       case 413:
+        if (/word|docx/i.test(error.message)) return error.message;
         return `Tệp quá lớn. Vui lòng chọn tệp nhỏ hơn ${MAX_UPLOAD_MB} MB.`;
       case 415:
-        return 'Chỉ hỗ trợ tệp PDF, PNG, JPEG hoặc WebP.';
+        return 'Chỉ hỗ trợ tệp Word DOCX, PDF, PNG, JPEG hoặc WebP. Với Word, hãy chọn tệp .docx hợp lệ.';
       case 422: {
         const detail = error.message.toLowerCase();
+        if (detail.includes('docx')) return error.message;
         if (detail.includes('password protected')) {
           return 'Tệp PDF được bảo vệ bằng mật khẩu. Vui lòng bỏ mật khẩu rồi thử lại.';
         }
@@ -355,11 +370,12 @@ export function toExtractErrorMessage(error: unknown): string {
           return 'Tệp không có chữ có thể đọc được. Với tài liệu scan, hãy dùng ảnh rõ hơn hoặc bật OCR trên máy chủ.';
         }
         if (detail.includes('could not read') || detail.includes('could not process')) {
-          return 'Tệp bị hỏng hoặc không đúng định dạng PDF/ảnh. Vui lòng mở lại và lưu tệp rồi thử lại.';
+          return 'Tệp bị hỏng hoặc không đúng định dạng Word/PDF/ảnh. Vui lòng mở lại và lưu tệp rồi thử lại.';
         }
         return 'Không đọc được chữ trong tệp này. Tệp có thể bị khóa mật khẩu, bị hỏng hoặc không có chữ.';
       }
       case 503:
+        if (error.message.includes('python-docx')) return error.message;
         return 'Máy chủ chưa bật được chức năng nhận dạng chữ. Vui lòng thử lại sau.';
       default:
         return error.message;

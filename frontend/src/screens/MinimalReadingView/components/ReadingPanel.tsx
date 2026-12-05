@@ -86,7 +86,7 @@ export function ReadingPanel({
           : {
               width: open ? resolvedWidth : 0,
               backgroundColor: theme.panelBg,
-              borderLeft: `1px solid ${open ? theme.hair : 'transparent'}`,
+              borderLeft: open ? `1px solid ${theme.hair}` : 'none',
               color: theme.fg,
             }
       }

@@ -7,6 +7,12 @@
   box-shadow: 0 0 0 2px var(--reader-bg, #F9F8F5);
 }
 
+/* All text on the reading paper follows the selected font, including metadata,
+   contents, captions and summary controls. Keep the icon font intact. */
+.reader-paper :not(.material-symbols-outlined) {
+  font-family: inherit;
+}
+
 /* Thanh bên trái: hover nền dịu; mục đang chọn giữ nền accent (inline style). */
 .reader-nav a:hover,
 .reader-nav button:hover {
@@ -66,6 +72,22 @@
   color: var(--reader-highlight-fg, #211B00);
   outline: 1.5px solid var(--reader-highlight-outline, #6D5E00);
   border-radius: 0.25rem;
+}
+
+.reader-saved-highlight {
+  background-color: var(--reader-highlight-bg, #F9E37A);
+  color: var(--reader-highlight-fg, #211B00);
+  border-radius: 0.15em;
+  box-decoration-break: clone;
+}
+
+.reader-selection-active {
+  box-shadow: inset 0 -2px 0 var(--reader-accent, #094CB2);
+}
+
+.reader-word-active .reader-saved-highlight {
+  background-color: transparent;
+  color: inherit;
 }
 
 .reader-summary-sentence {

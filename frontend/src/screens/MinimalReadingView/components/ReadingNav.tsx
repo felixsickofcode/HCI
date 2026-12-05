@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { phonicsCurriculum } from '../../../data/lessons/phonicsCurriculum';
 import type { ThemePalette } from '../../../context/DisplaySettingsProvider';
 import type { AuthUser } from '../../../lib/api';
 
@@ -22,16 +21,15 @@ interface ProfileMenuPos {
   bottom: number;
 }
 
-// Thanh điều hướng trái theo mẫu "LexiEase Trang đọc": 288px mở rộng / 80px thu gọn,
+// Thanh điều hướng trái theo mẫu "LexiEase Trang đọc": 288px mở rộng / 64px thu gọn,
 // hiệu ứng pop tương tự AppSidebar (transition-all 300ms), logo chip kiểu trang đa giác quan.
 // Nút đăng xuất tích hợp trong ô profile: bấm ô profile mở menu tài khoản.
 export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout }: ReadingNavProps) {
-  const [lessonsOpen, setLessonsOpen] = useState(true);
+  const { pathname } = useLocation();
+  const sectionLabel = pathname.startsWith('/vocabulary') ? 'Từ khó' : 'Hỗ trợ đọc';
   const [profileMenu, setProfileMenu] = useState<ProfileMenuPos | null>(null);
   const profileRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
-  const onPhonics = location.pathname.startsWith('/phonics');
 
   const navItemClass = `flex min-h-[48px] shrink-0 items-center gap-3 rounded-[14px] px-[14px] font-label text-[15px] font-semibold text-left transition-colors ${
     collapsed ? 'justify-center px-0' : ''
@@ -108,28 +106,31 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
         data-collapsed={collapsed}
         className="reader-nav flex shrink-0 flex-col overflow-hidden transition-all duration-300 ease-in-out"
         style={{
-          width: collapsed ? 80 : 288,
+          width: collapsed ? 64 : 288,
           backgroundColor: theme.sidebarBg,
           borderRight: `1px solid ${theme.hair}`,
           color: theme.fg,
         }}
       >
-        {/* Khi thu gọn: chỉ ☰. Khi mở: ☰ + logo chip + "LexiEase" (logo kiểu trang đa giác quan). */}
+        {/* Nút mũi tên luôn hiển thị để thu gọn hoặc mở rộng thanh bên. */}
         <div
-          className={`flex shrink-0 items-center gap-2 pb-3 pt-4 ${
-            collapsed ? 'justify-center px-0' : 'pl-3 pr-4'
+          className={`flex shrink-0 items-center pb-3 pt-4 ${
+            collapsed ? 'flex-col gap-3 px-2' : 'gap-2 pl-3 pr-4'
           }`}
         >
-          <button
-            type="button"
-            onClick={handleToggleCollapsed}
-            aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
-            style={{ color: theme.secondaryText }}
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
-          </button>
+          {collapsed && (
+            <div className="flex min-h-10 w-full items-center justify-center">
+              <Link
+                to="/"
+                aria-label="LexiEase — Trang chủ"
+                title="LexiEase — Trang chủ"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                style={{ backgroundColor: theme.brandBadgeBg, color: theme.brandBadgeFg }}
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
+              </Link>
+            </div>
+          )}
           {!collapsed && (
             <Link
               to="/"
@@ -151,84 +152,58 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                   className="block whitespace-nowrap font-label text-[9px] font-semibold uppercase tracking-wider"
                   style={{ color: theme.brandDot }}
                 >
-                  Hỗ trợ đọc
+                  {sectionLabel}
                 </span>
               </span>
             </Link>
           )}
+          <button
+            type="button"
+            onClick={handleToggleCollapsed}
+            aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            aria-expanded={!collapsed}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
+            style={{ color: theme.secondaryText }}
+          >
+            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+              {collapsed ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left'}
+            </span>
+          </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-[14px] py-2">
+        <div className={`flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-2 ${collapsed ? 'px-2' : 'px-[14px]'}`}>
           <NavLink
             to="/reading"
             className={navItemClass}
             style={({ isActive }) => navItemStyle(isActive)}
             title="Hỗ trợ đọc"
+            aria-label="Hỗ trợ đọc"
           >
             <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">menu_book</span>
             {!collapsed && <span className="whitespace-nowrap">Hỗ trợ đọc</span>}
           </NavLink>
 
-          {collapsed ? (
-            <NavLink
-              to="/phonics"
-              className={navItemClass}
-              style={({ isActive }) => navItemStyle(isActive || onPhonics)}
-              title="Học đa giác quan"
-            >
-              <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">graphic_eq</span>
-            </NavLink>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setLessonsOpen((open) => !open)}
-                aria-expanded={lessonsOpen}
-                className={navItemClass}
-                style={navItemStyle(onPhonics)}
-              >
-                <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">graphic_eq</span>
-                <span className="flex-1 whitespace-nowrap text-left">Học đa giác quan</span>
-                <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">
-                  {lessonsOpen ? 'expand_less' : 'expand_more'}
-                </span>
-              </button>
-              {lessonsOpen && phonicsCurriculum.map((chapter) => (
-                <div key={chapter.id}>
-                  <div className="whitespace-nowrap pb-1 pl-[46px] pt-2.5 font-label text-[13px] font-bold" style={{ color: theme.fg }}>
-                    {chapter.title}
-                  </div>
-                  {chapter.lessons.map((lesson) => (
-                    <NavLink
-                      key={lesson.id}
-                      to={`/phonics/${lesson.id}`}
-                      className={({ isActive }) =>
-                        `flex min-h-[40px] shrink-0 items-center rounded-xl pl-[46px] pr-[14px] font-label text-[14px] text-left transition-colors ${
-                          isActive ? 'whitespace-nowrap font-semibold' : ''
-                        }`
-                      }
-                      style={({ isActive }) =>
-                        isActive
-                          ? { color: theme.activeFg, backgroundColor: theme.activeBg }
-                          : { color: theme.secondaryText }
-                      }
-                    >
-                      {lesson.title}
-                    </NavLink>
-                  ))}
-                </div>
-              ))}
-            </>
-          )}
-
           <NavLink
             to="/vocabulary"
             className={navItemClass}
             style={({ isActive }) => navItemStyle(isActive)}
-            title="Thư viện từ khó"
+            title="Từ khó"
+            aria-label="Từ khó"
           >
             <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">library_books</span>
-            {!collapsed && <span className="whitespace-nowrap">Thư viện từ khó</span>}
+            {!collapsed && <span className="whitespace-nowrap">Từ khó</span>}
+          </NavLink>
+
+          <NavLink
+            to="/phonics"
+            className={navItemClass}
+            style={({ isActive }) => navItemStyle(isActive)}
+            title="Học đa giác quan"
+            aria-label="Học đa giác quan"
+          >
+            <span className="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">graphic_eq</span>
+            {!collapsed && <span className="whitespace-nowrap">Học đa giác quan</span>}
           </NavLink>
         </div>
 

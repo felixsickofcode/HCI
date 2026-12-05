@@ -86,7 +86,7 @@ export const HeroSection: React.FC = () => {
             <span className="material-symbols-outlined text-[15px] text-tertiary">
               verified_user
             </span>{' '}
-            Định dạng hỗ trợ: PDF, PNG, JPEG, WebP hoặc văn bản dán
+            Định dạng hỗ trợ: Word DOCX, PDF, PNG, JPEG, WebP hoặc văn bản dán
           </span>
           <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-surface-container-highest" />
           <span>Tệp chỉ dùng để trích xuất chữ, không được lưu lại</span>

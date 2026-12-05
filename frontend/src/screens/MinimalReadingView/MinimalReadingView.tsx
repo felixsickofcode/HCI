@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useReadingAnchor } from './useReadingAnchor';
+import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
@@ -37,6 +38,7 @@ const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
   pdf: 'Tệp PDF',
   image: 'Ảnh chụp',
+  word: 'Tệp Word',
 };
 
 const overlayQuery = '(max-width: 767px)';
@@ -61,7 +63,7 @@ const RAIL_TOOLS: ToolRailItem[] = TOOLS.map(({ key, label, icon }) => ({ key, l
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
-  const { document: doc, clearDocument } = useDocument();
+  const { document: doc, clearDocument, toggleHighlight } = useDocument();
   const { user, logout } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
 
@@ -255,16 +257,23 @@ export const MinimalReadingView: React.FC = () => {
   const { capture, rememberWord } = useReadingAnchor(mainRef, bodyRef, rulerEnabled);
   const modal = narrow && showSettingsPanel;
 
+  function changeNavCollapsed(collapsed: boolean) {
+    setNavCollapsed(collapsed);
+    try {
+      localStorage.setItem(NAV_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* bỏ qua nếu localStorage bị chặn */
+    }
+  }
+
   function toggleNavCollapsed() {
-    setNavCollapsed((collapsed) => {
-      const next = !collapsed;
-      try {
-        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        /* bỏ qua nếu localStorage bị chặn */
-      }
-      return next;
-    });
+    capture();
+    if (navCollapsed) {
+      // Giữ focus ở mũi tên vừa bấm khi mở thanh trái và đóng bảng phải.
+      focusAfterToggle.current = false;
+      setPanelOpen(false);
+    }
+    changeNavCollapsed(!navCollapsed);
   }
 
   function pickTool(key: string) {
@@ -277,6 +286,7 @@ export const MinimalReadingView: React.FC = () => {
       setPanelOpen(false);
       return;
     }
+    changeNavCollapsed(true);
     setTab(tool.tab);
     setPanelOpen(true);
   }
@@ -403,6 +413,8 @@ export const MinimalReadingView: React.FC = () => {
     if (!summary.result) return;
     const item = summary.result.items.find((candidate) => candidate.sources.includes(segmentId));
     if (!item) return;
+    capture();
+    changeNavCollapsed(true);
     summary.setActiveItemId(item.id);
     setSummaryNavigationRevision((rev) => rev + 1);
     setPanelOpen(true);
@@ -494,6 +506,7 @@ export const MinimalReadingView: React.FC = () => {
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
   const shellVars = buildReaderShellVars(theme);
+  const isSwappedSummary = Boolean(swappedSummaryLayout && summary.result);
 
   const viewModeSwitcher = hasOriginal ? (
     <div
@@ -666,8 +679,8 @@ export const MinimalReadingView: React.FC = () => {
               </div>
             ) : (
               <article
-                className="mx-auto w-full px-1 sm:px-2"
-                style={{ maxWidth: articleWidth }}
+                className="reader-paper mx-auto w-full px-1 sm:px-2"
+                style={{ maxWidth: articleWidth, fontFamily: readingTypography.fontFamily }}
               >
                 {showingSummaryView && summary.result ? (
                   <SummaryReadingSection
@@ -704,11 +717,14 @@ export const MinimalReadingView: React.FC = () => {
                 ) : (
                   <>
                     <div style={rulerEnabled ? { minHeight: anchorCqh } : undefined}>
-                      {/* Tiêu đề và thông tin bài theo mẫu: overline / h1 serif / meta hairline */}
+                      {/* Tiêu đề tài liệu dùng cùng phông chữ người đọc đã chọn. */}
                       <div className="font-label text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
                         {SOURCE_LABEL[doc.source]}
                       </div>
-                      <h1 className="mb-5 mt-4 break-words font-headline text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]">
+                      <h1
+                        className="mb-5 mt-4 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+                        style={{ fontFamily: readingTypography.fontFamily }}
+                      >
                         {doc.title}
                       </h1>
                       <div
@@ -726,7 +742,7 @@ export const MinimalReadingView: React.FC = () => {
                         ) : null}
                       </div>
 
-                      {!(swappedSummaryLayout && summary.result) && (
+                      {!isSwappedSummary && (
                         <TableOfContents
                           blocks={blocks}
                           open={tocOpen}
@@ -772,24 +788,29 @@ export const MinimalReadingView: React.FC = () => {
                       style={{ ...readingTypography, backgroundColor: theme.bg, color: theme.fg }}
                     >
                       <div
-                        key={swappedSummaryLayout && summary.result ? 'swapped-summary' : 'original-doc'}
+                        key={isSwappedSummary ? 'swapped-summary' : 'original-doc'}
                         className="reader-content-swap"
                       >
                         <ReadingText
-                          blocks={swappedSummaryLayout && summary.result ? mergedSummaryBlocks : blocks}
+                          blocks={isSwappedSummary ? mergedSummaryBlocks : blocks}
                           activeBoundary={speech.activeBoundary}
-                        staticHighlights={summaryHighlights}
-                        highlightedBlockIds={activeSummaryItem?.sources}
-                        onWordSelection={chooseWord}
-                        onSegmentClick={selectSummaryForSourceBlock}
-                        mirrorLetters={assist.mirrorLetters}
-                        paragraphCards={assist.paragraphCards}
-                        className="font-body break-words"
-                        style={readingTypography}
+                          wordSelection={wordSelection}
+                          savedHighlights={isSwappedSummary ? undefined : doc.highlights}
+                          staticHighlights={summaryHighlights}
+                          highlightedBlockIds={activeSummaryItem?.sources}
+                          onWordSelection={chooseWord}
+                          onSegmentClick={selectSummaryForSourceBlock}
+                          mirrorLetters={assist.mirrorLetters}
+                          paragraphCards={assist.paragraphCards}
+                          className="font-body break-words"
+                          style={readingTypography}
                         />
                       </div>
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
+                        highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
+                        onToggleHighlight={() => toggleHighlight(doc.id, wordSelection)}
+                        readingAreaRef={mainRef}
                         result={wordResult}
                         loading={wordLoading}
                         error={wordError}
@@ -798,7 +819,7 @@ export const MinimalReadingView: React.FC = () => {
                         saveStatus={wordSave.status}
                         saveError={wordSave.error}
                         onExplain={explainWord}
-                        onSave={wordSave.save}
+                        onSave={() => { void wordSave.save(wordResult); }}
                         onRead={speech.readSelection}
                         speechSupported={isSpeechSupported()}
                         onClose={closeWord}

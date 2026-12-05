@@ -1,5 +1,5 @@
 import type { ReadingDocument } from './document';
-import type { VocabularyDraft } from './vocabulary';
+import type { VocabularyDraft } from '../types/vocabulary';
 
 export function readVocabularySelection(root: HTMLElement, doc: ReadingDocument): VocabularyDraft | null {
   const selection = window.getSelection();

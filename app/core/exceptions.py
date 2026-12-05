@@ -29,7 +29,12 @@ class DisplaySettingsNotFoundError(NotFoundError):
 
 class UnsupportedFileTypeError(AppError):
     status_code = 415
-    message = "Unsupported file type. Only PDF, PNG, JPEG and WebP are accepted"
+    message = "Unsupported file type. Only DOCX, PDF, PNG, JPEG and WebP are accepted"
+
+
+class DocxUnavailableError(AppError):
+    status_code = 503
+    message = "Máy chủ chưa có thư viện đọc Word. Hãy cài python-docx từ requirements.txt rồi khởi động lại backend."
 
 
 class FileTooLargeError(AppError):
