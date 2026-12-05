@@ -108,7 +108,7 @@ export const MinimalReadingView: React.FC = () => {
   // FR-08 Tóm tắt hợp nhất: hỗ trợ cả extractive/llm, độ dài ngắn/vừa/dài,
   // chế độ xem tóm tắt riêng, bookmark/copy/nguồn/xuất, tô sáng câu gốc & Nghe ý chính.
   const summary = useDocumentSummary(doc?.id, blocks, user?.id);
-  const [summaryView, setSummaryView] = useState(false);
+  const [, setSummaryView] = useState(false);
   const [summaryNavigationRevision, setSummaryNavigationRevision] = useState(0);
   const [sourcesItemId, setSourcesItemId] = useState<string | null>(null);
   const [pendingSummarySourceId, setPendingSummarySourceId] = useState<string | null>(null);
@@ -117,6 +117,7 @@ export const MinimalReadingView: React.FC = () => {
   const [copiedSummaryId, setCopiedSummaryId] = useState<string | null>(null);
   const [summaryCopyError, setSummaryCopyError] = useState('');
   const [summaryPreviewOpen, setSummaryPreviewOpen] = useState(false);
+  const [swappedSummaryLayout, setSwappedSummaryLayout] = useState(false);
 
   const resetSummaryUi = useCallback(() => {
     setSummaryView(false);
@@ -127,6 +128,7 @@ export const MinimalReadingView: React.FC = () => {
     setCopiedSummaryId(null);
     setSummaryCopyError('');
     setSummaryPreviewOpen(false);
+    setSwappedSummaryLayout(false);
   }, []);
 
   useEffect(() => resetSummaryUi, [doc?.id, user?.id, resetSummaryUi]);
@@ -143,11 +145,7 @@ export const MinimalReadingView: React.FC = () => {
     }
     return map;
   }, [activeSummaryItem]);
-  const segmentOrder = useMemo(() => {
-    const order = new Map<string, number>();
-    summary.segments.forEach((seg, idx) => order.set(seg.id, idx + 1));
-    return order;
-  }, [summary.segments]);
+
   const segments: ReadingSegment[] = useMemo(
     () =>
       blocks
@@ -159,6 +157,57 @@ export const MinimalReadingView: React.FC = () => {
         })),
     [blocks],
   );
+  const segmentOrder = useMemo(() => {
+    const order = new Map<string, number>();
+    const visibleTextBlocks = blocks.filter((block) => block.text.trim().length > 0);
+    let chunkCounter = 0;
+    let i = 0;
+    while (i < visibleTextBlocks.length) {
+      const block = visibleTextBlocks[i];
+      if (block.type === 'heading') {
+        i += 1;
+        continue;
+      }
+      chunkCounter += 1;
+      if (block.type === 'listItem') {
+        const listKind = block.listKind ?? 'unordered';
+        while (
+          i < visibleTextBlocks.length &&
+          visibleTextBlocks[i].type === 'listItem' &&
+          (visibleTextBlocks[i].listKind ?? 'unordered') === listKind
+        ) {
+          order.set(visibleTextBlocks[i].id, chunkCounter);
+          i += 1;
+        }
+      } else {
+        order.set(block.id, chunkCounter);
+        i += 1;
+      }
+    }
+    return order;
+  }, [blocks]);
+
+  const mergedSummaryBlocks = useMemo(() => {
+    if (!summary.result) return [];
+    const groups = summary.result.items.reduce<{ segNum: number | undefined; texts: string[] }[]>(
+      (acc, item) => {
+        const segNum = segmentOrder.get(item.sources[0]);
+        const last = acc[acc.length - 1];
+        if (last && last.segNum === segNum) {
+          last.texts.push(item.text);
+        } else {
+          acc.push({ segNum, texts: [item.text] });
+        }
+        return acc;
+      },
+      [],
+    );
+    return groups.map((group, idx) => ({
+      id: `merged-summary-${idx + 1}`,
+      type: 'paragraph' as const,
+      text: group.texts.join(' '),
+    }));
+  }, [segmentOrder, summary.result]);
   const summaryReadingSegments: ReadingSegment[] = useMemo(
     () => (summary.result?.items ?? []).map((item) => ({
       id: `summary-${item.id}`,
@@ -168,7 +217,8 @@ export const MinimalReadingView: React.FC = () => {
     [summary.result],
   );
   const sourcePreview = doc?.blocks.find((block) => block.text.trim())?.text ?? doc?.text ?? '';
-  const showingSummaryView = summaryView && Boolean(summary.result);
+  // Luôn giữ tài liệu gốc ở cột trái để đối chiếu song song (Split-View) với panel Tóm tắt bên phải.
+  const showingSummaryView = false;
 
   // --- Giọng đọc (máy trạng thái tách trong useReaderSpeech) ---------------
   const speech = useReaderSpeech({
@@ -456,6 +506,7 @@ export const MinimalReadingView: React.FC = () => {
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
   const shellVars = buildReaderShellVars(theme);
+  const isSwappedSummary = Boolean(swappedSummaryLayout && summary.result);
 
   const viewModeSwitcher = hasOriginal ? (
     <div
@@ -561,7 +612,10 @@ export const MinimalReadingView: React.FC = () => {
         />
       </div>
 
-      <main className="flex h-full min-w-0 flex-1 flex-col" inert={modal}>
+      <main
+        className="flex h-full min-w-0 flex-1 flex-col transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        inert={modal}
+      >
         <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
           <Link
             to="/"
@@ -603,21 +657,6 @@ export const MinimalReadingView: React.FC = () => {
           )}
 
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            {summary.result && !showingSummaryView && viewMode === 'reading' && (
-              <button
-                type="button"
-                onClick={enterSummaryView}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-label text-xs font-semibold transition-colors"
-                style={{
-                  backgroundColor: theme.accentSoft,
-                  border: `1px solid ${theme.accent}`,
-                  color: theme.activeFg,
-                }}
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">summarize</span>
-                Quay lại tóm tắt
-              </button>
-            )}
             {viewModeSwitcher}
           </div>
         </header>
@@ -703,13 +742,15 @@ export const MinimalReadingView: React.FC = () => {
                         ) : null}
                       </div>
 
-                      <TableOfContents
-                        blocks={blocks}
-                        open={tocOpen}
-                        onToggle={() => setTocOpen((open) => !open)}
-                        onJump={(blockId) => scrollToSourceSegment(blockId)}
-                        theme={theme}
-                      />
+                      {!isSwappedSummary && (
+                        <TableOfContents
+                          blocks={blocks}
+                          open={tocOpen}
+                          onToggle={() => setTocOpen((open) => !open)}
+                          onJump={(blockId) => scrollToSourceSegment(blockId)}
+                          theme={theme}
+                        />
+                      )}
 
                       {/* Ghi chú OCR & Cảnh báo */}
                       {doc.ocrUsed && (
@@ -746,20 +787,25 @@ export const MinimalReadingView: React.FC = () => {
                       className="reading-body relative mt-7 w-full text-left"
                       style={{ ...readingTypography, backgroundColor: theme.bg, color: theme.fg }}
                     >
-                      <ReadingText
-                        blocks={blocks}
-                        activeBoundary={speech.activeBoundary}
-                        wordSelection={wordSelection}
-                        savedHighlights={doc.highlights}
-                        staticHighlights={summaryHighlights}
-                        highlightedBlockIds={activeSummaryItem?.sources}
-                        onWordSelection={chooseWord}
-                        onSegmentClick={selectSummaryForSourceBlock}
-                        mirrorLetters={assist.mirrorLetters}
-                        paragraphCards={assist.paragraphCards}
-                        className="font-body break-words"
-                        style={readingTypography}
-                      />
+                      <div
+                        key={isSwappedSummary ? 'swapped-summary' : 'original-doc'}
+                        className="reader-content-swap"
+                      >
+                        <ReadingText
+                          blocks={isSwappedSummary ? mergedSummaryBlocks : blocks}
+                          activeBoundary={speech.activeBoundary}
+                          wordSelection={wordSelection}
+                          savedHighlights={isSwappedSummary ? undefined : doc.highlights}
+                          staticHighlights={summaryHighlights}
+                          highlightedBlockIds={activeSummaryItem?.sources}
+                          onWordSelection={chooseWord}
+                          onSegmentClick={selectSummaryForSourceBlock}
+                          mirrorLetters={assist.mirrorLetters}
+                          paragraphCards={assist.paragraphCards}
+                          className="font-body break-words"
+                          style={readingTypography}
+                        />
+                      </div>
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
                         highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
@@ -865,6 +911,8 @@ export const MinimalReadingView: React.FC = () => {
             open={panelOpen}
             onClose={closePanel}
             closeRef={closeRef}
+            width={tab === 'Tóm tắt' ? 'min(56vw, 720px)' : 320}
+            resizable={tab === 'Tóm tắt'}
             footer={tab !== 'Tóm tắt' ? (
               <button
                 type="button"
@@ -901,18 +949,28 @@ export const MinimalReadingView: React.FC = () => {
                 user={user}
                 showingSummaryView={showingSummaryView}
                 bookmarkedIds={bookmarkedSummaryIds}
+                copiedId={copiedSummaryId}
+                swappedLayout={swappedSummaryLayout}
+                originalBlocks={blocks}
+                onToggleSwapLayout={() => setSwappedSummaryLayout((prev) => !prev)}
                 speechSupported={isSpeechSupported()}
                 segmentOrder={segmentOrder}
                 onEnterSummaryView={enterSummaryView}
                 onExitSummaryView={() => exitSummaryView(false)}
                 onGenerate={handleGenerateSummary}
                 onReadSummary={speech.readSummary}
+                onReadItem={handleReadSummaryItem}
+                onCopyItem={(itemId, text) => void copySummaryItem(itemId, text)}
+                onToggleBookmark={toggleBookmarkedSummary}
                 onFocusItem={focusSummaryItem}
                 onMethodChange={(method) => {
                   speech.stop();
                   speech.clearBoundary();
-                  resetSummaryUi();
+                  setOpenSummaryMenuId(null);
+                  setCopiedSummaryId(null);
+                  setSummaryCopyError('');
                   summary.setMethod(method);
+                  setSummaryNavigationRevision((rev) => rev + 1);
                 }}
                 onLengthChange={(length) => {
                   summary.selectLength(length);
