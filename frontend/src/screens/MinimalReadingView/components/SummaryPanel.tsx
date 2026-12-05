@@ -197,7 +197,10 @@ export function SummaryPanel({
           className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-label text-xs font-semibold transition-opacity disabled:opacity-60"
           style={{ backgroundColor: theme.accent, color: theme.accentFg }}
         >
-          <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined text-[17px] ${summary.loading ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          >
             {summary.loading ? 'progress_activity' : 'auto_awesome'}
           </span>
           <span>

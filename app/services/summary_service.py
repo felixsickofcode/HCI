@@ -94,4 +94,29 @@ class SummaryService:
     async def _summarize_llm(self, segments: list[SegmentIn]) -> list[SummaryItem]:
         if self._llm_provider is None:
             raise LLMUnavailableError("Tóm tắt bằng AI chưa được cấu hình trên máy chủ")
-        return await run_in_threadpool(self._llm_provider.summarize, segments)
+
+        chunk_max_chars = 3500
+        total_chars = sum(utf16_len(s.text) for s in segments)
+        if total_chars <= chunk_max_chars:
+            return await run_in_threadpool(self._llm_provider.summarize, segments)
+
+        chunks: list[list[SegmentIn]] = []
+        current_chunk: list[SegmentIn] = []
+        current_chars = 0
+        for seg in segments:
+            seg_len = utf16_len(seg.text)
+            if current_chunk and current_chars + seg_len > chunk_max_chars:
+                chunks.append(current_chunk)
+                current_chunk = [seg]
+                current_chars = seg_len
+            else:
+                current_chunk.append(seg)
+                current_chars += seg_len
+        if current_chunk:
+            chunks.append(current_chunk)
+
+        merged_items: list[SummaryItem] = []
+        for chunk in chunks:
+            chunk_items = await run_in_threadpool(self._llm_provider.summarize, chunk)
+            merged_items.extend(chunk_items)
+        return merged_items
