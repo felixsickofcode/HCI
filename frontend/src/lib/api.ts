@@ -98,6 +98,16 @@ export const register = (email: string, full_name: string | null, password: stri
 
 export const getMe = () => apiFetch<AuthUser>("/auth/me");
 
+/** Sửa hồ sơ của chính mình (backend chỉ cho sửa tài khoản đang đăng nhập). */
+export const updateUser = (userId: number, changes: { fullName?: string }) =>
+  apiFetch<AuthUser>(`/users/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+
+/** Xoá vĩnh viễn tài khoản đang đăng nhập. */
+export const deleteUser = (userId: number) => apiFetch<void>(`/users/${userId}`, { method: "DELETE" });
+
 export interface AchievementProgress {
   xp: number;
   level: number;
@@ -137,6 +147,14 @@ export interface FocusSettings {
   lineCount: 1 | 2 | 3;
 }
 
+export interface SpeechSettings {
+  /** voiceURI của Web Speech API; rỗng = trình duyệt tự chọn giọng tiếng Việt. */
+  voiceUri: string;
+  rate: number;
+  /** Âm lượng 0–1 cho mọi âm thanh của app. */
+  volume: number;
+}
+
 export interface DisplaySettings {
   fontFamily: FontFamily;
   fontSize: number;
@@ -145,6 +163,9 @@ export interface DisplaySettings {
   theme: ThemeName;
   columnWidth: number;
   focus: FocusSettings;
+  /** true: luôn tắt hiệu ứng chuyển động; false: theo cài đặt của thiết bị. */
+  reduceMotion: boolean;
+  speech: SpeechSettings;
 }
 
 export interface DisplaySettingsRead {

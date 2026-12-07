@@ -19,6 +19,15 @@ export const MOTION = {
 
 export const ALLOW_MOTION = '(prefers-reduced-motion: no-preference)';
 
+/** Lớp trên <html> khi người dùng chọn "Luôn giảm chuyển động" trong Cài đặt. */
+export const REDUCE_MOTION_CLASS = 'reduce-motion';
+
+/** Được chạy hiệu ứng không: thiết bị không bật giảm chuyển động VÀ người dùng không bật trong Cài đặt. */
+export function motionAllowed(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains(REDUCE_MOTION_CLASS)) return false;
+  return typeof window.matchMedia === 'function' && window.matchMedia(ALLOW_MOTION).matches;
+}
+
 export type RevealOrigin = { x: number; y: number } | null;
 
 /**
@@ -30,8 +39,7 @@ export function revealThemeChange(origin: RevealOrigin, commit: () => void) {
   const doc = document as Document & {
     startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
   };
-  const reduce = typeof window.matchMedia !== 'function' || !window.matchMedia(ALLOW_MOTION).matches;
-  if (!doc.startViewTransition || reduce) {
+  if (!doc.startViewTransition || !motionAllowed()) {
     commit();
     return;
   }

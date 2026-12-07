@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import type { GlyphFontStyle } from '../../data/phonics/glyphData';
+import { SPEC_FONT_LABELS, type GlyphFontStyle } from '../../data/phonics/glyphData';
 import { Button } from '../common';
 import { STROKE_COLORS } from '../../types/phonics';
 
@@ -56,12 +56,14 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
 
   if (!isOpen) return null;
 
-  const fontOptions: Array<{ style: GlyphFontStyle; label: string; selected: boolean }> = [
-    { style: 'sans', label: 'Sans Hiện Đại', selected: fontStyle === 'sans' || fontStyle === 'arial' },
-    { style: 'script', label: 'Script Bay Bổng', selected: fontStyle === 'script' || fontStyle === 'lexend' },
-    { style: 'italic', label: 'Italic Nghiêng', selected: fontStyle === 'italic' },
-    { style: 'mono', label: 'Mono Kỹ Thuật', selected: fontStyle === 'mono' || fontStyle === 'verdana' },
+  const fontOptions: Array<{ style: 'script' | 'sans' | 'mono'; label: string; selected: boolean }> = [
+    { style: 'script', label: SPEC_FONT_LABELS.script, selected: fontStyle === 'script' || fontStyle === 'lexend' },
+    { style: 'sans', label: SPEC_FONT_LABELS.sans, selected: fontStyle === 'sans' || fontStyle === 'arial' },
+    { style: 'mono', label: SPEC_FONT_LABELS.mono, selected: fontStyle === 'mono' || fontStyle === 'verdana' },
   ];
+
+  const speedFill = ((speed - 0.5) / 1.5) * 100;
+  const widthFill = ((strokeWidth - 8) / 16) * 100;
 
   return (
     <div
@@ -75,14 +77,14 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
           <div className="w-10 h-10 rounded-card bg-primary-fixed flex items-center justify-center text-primary shrink-0" aria-hidden="true">
             <span className="material-symbols-outlined text-[22px]">palette</span>
           </div>
-          <h3
+          <h2
             id="stroke-customizer-title"
             ref={headingRef}
             tabIndex={-1}
             className={`font-label font-strong text-xl text-on-surface leading-snug rounded-control ${FOCUS_RING}`}
           >
             Tuỳ chỉnh nét vẽ
-          </h3>
+          </h2>
         </div>
         <Button variant="icon" icon="close" onClick={onClose} aria-label="Đóng bảng tuỳ chỉnh nét" />
       </div>
@@ -109,7 +111,7 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
                   onClick={() => onChangeColor(palette.hex)}
                   title={palette.label}
                   style={{ backgroundColor: palette.hex }}
-                  className={`w-11 h-11 rounded-full flex items-center justify-center text-on-primary transition-ui active:scale-press ${FOCUS_RING} ${
+                  className={`w-11 h-11 rounded-full flex items-center justify-center text-white transition-ui active:scale-press ${FOCUS_RING} ${
                     isSelected
                       ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest'
                       : 'hover:ring-2 hover:ring-outline-variant hover:ring-offset-2 hover:ring-offset-surface-container-lowest'
@@ -139,7 +141,8 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
             step="0.5"
             value={speed}
             onChange={(e) => onChangeSpeed(parseFloat(e.target.value))}
-            className={`w-full h-11 accent-primary cursor-pointer rounded-control ${FOCUS_RING}`}
+            style={{ '--fill': `${speedFill}%` } as React.CSSProperties}
+            className={`range-slider mt-1 ${FOCUS_RING}`}
             aria-label="Tốc độ vẽ mẫu"
           />
           <div className={SCALE_LABELS}>
@@ -162,7 +165,8 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
             step="1"
             value={strokeWidth}
             onChange={(e) => onChangeStrokeWidth(parseInt(e.target.value, 10))}
-            className={`w-full h-11 accent-primary cursor-pointer rounded-control ${FOCUS_RING}`}
+            style={{ '--fill': `${widthFill}%` } as React.CSSProperties}
+            className={`range-slider mt-1 ${FOCUS_RING}`}
             aria-label="Độ dày nét bút"
           />
           <div className={SCALE_LABELS}>
@@ -175,7 +179,7 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
         {/* D. MENU 4 KIỂU FONT */}
         <div>
           <span className={`${SECTION_LABEL} block mb-2`}>Kiểu hiển thị chữ mẫu</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2" role="radiogroup" aria-label="Kiểu hiển thị chữ">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2" role="radiogroup" aria-label="Kiểu hiển thị chữ">
             {fontOptions.map((option) => (
               <button
                 key={option.style}
@@ -186,7 +190,7 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
                 className={`min-h-[44px] px-3 py-2 rounded-card flex items-center justify-between gap-2 font-label text-base text-left leading-snug transition-ui active:scale-press ${FOCUS_RING} ${
                   option.selected
                     ? 'bg-primary-fixed text-on-primary-fixed font-strong ring-2 ring-primary'
-                    : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                    : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container dark:hover:bg-white/[0.08] hover:text-on-surface'
                 }`}
               >
                 <span>{option.label}</span>

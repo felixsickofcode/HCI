@@ -1,4 +1,4 @@
-export type GlyphFontStyle = 'sans' | 'script' | 'italic' | 'mono' | 'lexend' | 'arial' | 'verdana';
+export type GlyphFontStyle = 'sans' | 'script' | 'mono' | 'lexend' | 'arial' | 'verdana';
 
 export interface GlyphStroke {
   d: string;
@@ -15,11 +15,10 @@ export const GLYPH_FONT_LABELS: Record<'lexend' | 'arial' | 'verdana', string> =
   verdana: 'Verdana',
 };
 
-export const SPEC_FONT_LABELS: Record<'sans' | 'script' | 'italic' | 'mono', string> = {
-  sans: 'Sans Hiện Đại',
-  script: 'Script Bay Bổng',
-  italic: 'Italic Nghiêng',
-  mono: 'Mono Kỹ Thuật',
+export const SPEC_FONT_LABELS: Record<'script' | 'sans' | 'mono', string> = {
+  script: 'Lexend',
+  sans: 'Không chân',
+  mono: 'Đều nét',
 };
 
 // Hệ tọa độ chuẩn: cao 100 (x-height ~ 45..85, baseline = 85, ascender = 20, descender = 98)
@@ -468,43 +467,6 @@ const MONO_GLYPHS: Record<string, GlyphDefinition> = Object.fromEntries(
   }),
 );
 
-const ITALIC_GLYPHS: Record<string, GlyphDefinition> = Object.fromEntries(
-  Object.entries(SANS_GLYPHS).map(([char, def]) => {
-    return [
-      char,
-      {
-        advance: def.advance,
-        strokes: def.strokes.map((stroke) => {
-          const tokens = stroke.d.match(/[A-Za-z]|[-+]?\d*\.?\d+/g) || [];
-          const shifted: string[] = [];
-          let pendingX: number | null = null;
-          for (const token of tokens) {
-            if (/^[A-Za-z]$/.test(token)) {
-              if (pendingX !== null) {
-                shifted.push(`${pendingX}`);
-                pendingX = null;
-              }
-              shifted.push(token);
-              continue;
-            }
-            const val = parseFloat(token);
-            if (pendingX === null) {
-              pendingX = val;
-            } else {
-              const y = val;
-              const x = +(pendingX + (85 - y) * 0.18).toFixed(1);
-              shifted.push(`${x}`, `${y}`);
-              pendingX = null;
-            }
-          }
-          if (pendingX !== null) shifted.push(`${pendingX}`);
-          return { d: shifted.join(' ') };
-        }),
-      },
-    ];
-  }),
-);
-
 // Hỗ trợ thêm chữ hoa cơ bản (tự động scale từ chữ thường nếu chưa định nghĩa riêng)
 function withUppercaseFallback(base: Record<string, GlyphDefinition>): Record<string, GlyphDefinition> {
   const full: Record<string, GlyphDefinition> = { ...base };
@@ -543,7 +505,6 @@ function withUppercaseFallback(base: Record<string, GlyphDefinition>): Record<st
 export const GLYPHS: Record<GlyphFontStyle, Record<string, GlyphDefinition>> = {
   sans: withUppercaseFallback(SANS_GLYPHS),
   script: withUppercaseFallback(SCRIPT_GLYPHS),
-  italic: withUppercaseFallback(ITALIC_GLYPHS),
   mono: withUppercaseFallback(MONO_GLYPHS),
   // Legacy aliases for backwards compatibility
   lexend: withUppercaseFallback(SCRIPT_GLYPHS),

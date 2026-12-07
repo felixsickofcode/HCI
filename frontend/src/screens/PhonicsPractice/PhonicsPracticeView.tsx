@@ -1,25 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppSidebar } from '../../components/layout';
-import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
-import type { ToastKind } from '../../components/common/ToastNotice';
+import { FeedbackBanner, ToastNotice } from '../../components/common';
+import { ReadingNav, SidebarTrigger } from '../../components/layout';
 import {
-  AudioButton,
-  LetterDisplay,
-  LessonStepper,
-  StrokeGuide,
-  Step1SubNav,
-  StrokeCustomizerModal,
-  ToneCardsDisplay,
-  GuidedBlendingGrid,
   ElkoninExercise,
+  type ElkoninExerciseHandle,
+  GuidedBlendingGrid,
+  LessonStepper,
+  Step1SubNav,
 } from '../../components/phonics';
-import type { GlyphFontStyle } from '../../data/phonics/glyphData';
-import { bai01Lesson } from '../../data/lessons/lessonCatalog';
-import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
-import { recordLearningEvent } from '../../lib/api';
 import { AuthContext } from '../../context/auth-context';
-import { DEFAULT_STROKE_COLOR, LESSON_FONT_CLASS } from '../../types/phonics';
+import { allPhonicsLessons, getPhonicsLessonById } from '../../data/lessons/allLessons';
+import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
+import { LessonUnavailableState } from './components/LessonUnavailableState';
+import { PhonicsFooterNav } from './components/PhonicsFooterNav';
+import { PhonicsHeader } from './components/PhonicsHeader';
+import { Step1MultisensorySection } from './components/Step1MultisensorySection';
+import { Step3HeaderBar } from './components/Step3HeaderBar';
+import { Step4QuizSection } from './components/Step4QuizSection';
+import { usePhonicsLessonState } from './usePhonicsLessonState';
+import { usePhonicsProgress } from './usePhonicsProgress';
+import type { PhonicsToast } from './usePhonicsTelemetry';
 
 // Khi một bảng hoặc ngăn kéo đóng lại, trả focus về nút đã mở nó (docs/design/DESIGN.md).
 const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonElement | null>) => {
@@ -36,8 +37,7 @@ const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonE
   }, [isOpen, triggerRef]);
 };
 
-const FOCUS_RING =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 const STEP_TITLES = [
   'Học đa giác quan',
@@ -49,704 +49,267 @@ const STEP_TITLES = [
 export const PhonicsPracticeView: React.FC = () => {
   const navigate = useNavigate();
   const { lessonId } = useParams<{ lessonId?: string }>();
-  const user = React.useContext(AuthContext)?.user ?? null;
+  const auth = React.useContext(AuthContext);
+  const user = auth?.user ?? null;
   const activeLessonId = lessonId || 'bai-01';
-  const lessonAvailable = !lessonId || lessonId === bai01Lesson.id;
-  const [currentStep, setCurrentStep] = useState(1);
-  const [step1Screen, setStep1Screen] = useState(0);
-  const [viewedStep1Tabs, setViewedStep1Tabs] = useState<number[]>([0]);
-  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
-  const [strokeColor, setStrokeColor] = useState<string>(DEFAULT_STROKE_COLOR);
-  const [strokeSpeed, setStrokeSpeed] = useState(1.0);
-  const [strokeWidth, setStrokeWidth] = useState(14);
-  const [strokeFontStyle, setStrokeFontStyle] = useState<GlyphFontStyle>('sans');
-  const [step2Example, setStep2Example] = useState(0);
-  const [step2Phase, setStep2Phase] = useState(-1);
-  const [step3Exercise, setStep3Exercise] = useState(0);
-  const [step3Ready, setStep3Ready] = useState(false);
-  const [step3Correct, setStep3Correct] = useState(false);
-  const [step3Completed, setStep3Completed] = useState<number[]>([]);
-  const step3ExerciseRef = useRef<import('../../components/phonics/ElkoninExercise').ElkoninExerciseHandle>(null);
-  const [step4Item, setStep4Item] = useState(0);
-  const [step4Choice, setStep4Choice] = useState<string | null>(null);
-  const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
-  const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
-  const [step4AwardedItems, setStep4AwardedItems] = useState<number[]>([]);
-  const [toast, setToast] = useState<{ kind: ToastKind; title: string; message: string; xpGained?: number } | null>(null);
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const timeoutRefs = useRef<number[]>([]);
-  const awardedStep3Ref = useRef<Set<number>>(new Set());
-  const completedRef = useRef(false);
-  const activeSinceRef = useRef(0);
-  const customizerButtonRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const activeLesson = getPhonicsLessonById(activeLessonId);
+  const lessonAvailable = Boolean(activeLesson);
+  const lessonData = activeLesson ?? allPhonicsLessons['bai-01'];
 
-  useReturnFocus(isCustomizerOpen, customizerButtonRef);
-  useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
+  const [toast, setToast] = useState<PhonicsToast | null>(null);
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(NAV_STORAGE_KEY);
+      if (saved !== null) return saved === '1';
+    } catch {
+      // Bỏ qua khi không truy cập được localStorage.
+    }
+    // Cùng mặc định với /reading, /vocabulary để chuyển trang không đổi độ rộng thanh bên.
+    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches;
+  });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const toggleNavCollapsed = useCallback(() => {
+    setNavCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Bỏ qua khi không truy cập được localStorage.
+      }
+      return next;
+    });
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    auth?.logout();
+    navigate('/');
+  }, [auth, navigate]);
+
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const step3ExerciseRef = useRef<ElkoninExerciseHandle>(null);
 
   const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
-  const clearTimeouts = useCallback(() => {
-    timeoutRefs.current.forEach((id) => window.clearTimeout(id));
-    timeoutRefs.current = [];
-  }, []);
+  const play = useCallback(
+    (url: string, slow = false, onEnded?: () => void) => {
+      clearNotification();
+      playAudio(url, { slow, onEnded });
+    },
+    [clearNotification, playAudio],
+  );
 
-  const handleStep3StateChange = useCallback((state: { isReady: boolean; isCorrect: boolean }) => {
-    setStep3Ready(state.isReady);
-    setStep3Correct(state.isCorrect);
-    if (state.isCorrect) {
-      setStep3Completed((current) =>
-        current.includes(step3Exercise) ? current : [...current, step3Exercise],
-      );
-      if (user && !awardedStep3Ref.current.has(step3Exercise)) {
-        awardedStep3Ref.current.add(step3Exercise);
-        void recordLearningEvent({ eventKey: `correct:${activeLessonId}:step3:${step3Exercise}`, eventType: 'correct_answer', lessonId: activeLessonId }).catch(() => undefined);
-      }
-    }
-  }, [activeLessonId, step3Exercise, user]);
-
-  const play = useCallback((url: string, slow = false, onEnded?: () => void) => {
-    clearNotification();
-    playAudio(url, { slow, onEnded });
-  }, [clearNotification, playAudio]);
-
-  const resetLesson = useCallback(() => {
-    clearTimeouts();
-    stop();
-    setCurrentStep(1);
-    setStep1Screen(0);
-    setViewedStep1Tabs([0]);
-    setIsCustomizerOpen(false);
-    setStep2Example(0);
-    setStep2Phase(-1);
-    setStep3Exercise(0);
-    setStep3Ready(false);
-    setStep3Correct(false);
-    setStep3Completed([]);
-    setStep4Item(0);
-    setStep4Choice(null);
-    setStep4Dimmed([]);
-    setStep4Feedback(null);
-  }, [clearTimeouts, stop]);
-
-  useEffect(() => () => clearTimeouts(), [clearTimeouts]);
-
-  useEffect(() => {
-    if (!user || !lessonAvailable) return;
-    let lastInteraction = Date.now();
-    activeSinceRef.current = lastInteraction;
-    const activity = () => { lastInteraction = Date.now(); };
-    const names = ['pointerdown', 'keydown', 'touchstart'];
-    names.forEach((name) => window.addEventListener(name, activity, { passive: true }));
-    const timer = window.setInterval(() => {
-      const now = Date.now();
-      const elapsed = Math.floor((now - lastInteraction) / 1000);
-      if (document.visibilityState === 'visible' && elapsed < 120) {
-        const minutes = Math.floor((now - activeSinceRef.current) / 60_000);
-        if (minutes > 0) {
-          activeSinceRef.current += minutes * 60_000;
-          void recordLearningEvent({ eventKey: `phonics:${activeLessonId}:${crypto.randomUUID()}`, eventType: 'phonics_time', lessonId: activeLessonId, durationSeconds: minutes * 60 }).catch(() => undefined);
-        }
-      } else {
-        activeSinceRef.current = now;
-      }
-    }, 15_000);
-    return () => {
-      window.clearInterval(timer);
-      names.forEach((name) => window.removeEventListener(name, activity));
-    };
-  }, [activeLessonId, lessonAvailable, user]);
-
-  useEffect(() => {
-    if (currentStep !== 4) return;
-    const item = bai01Lesson.step4.items[step4Item];
-    if (!item) return;
-    const id = window.setTimeout(() => play(item.audio), 350);
-    return () => window.clearTimeout(id);
-  }, [currentStep, step4Item, play]);
-
-  const goBack = () => {
-    if (currentStep === 1) {
-      if (step1Screen > 0) setStep1Screen((value) => value - 1);
-      return;
-    }
-    stop();
-    setCurrentStep((value) => value - 1);
-  };
-
-  const goNext = () => {
-    if (currentStep === 1) {
-      if (step1Screen < 4) {
-        stop();
-        const nextScreen = step1Screen + 1;
-        setStep1Screen(nextScreen);
-        setViewedStep1Tabs((prev) => (prev.includes(nextScreen) ? prev : [...prev, nextScreen]));
-        return;
-      }
-      stop();
-      setCurrentStep(2);
-      return;
-    }
-    if (currentStep < 4) {
-      stop();
-      setCurrentStep((value) => value + 1);
-    }
-  };
-
-  // Shortcut: Enter để qua âm kế tiếp khi ở Bước 1
-  useEffect(() => {
-    if (currentStep !== 1) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        const target = e.target as HTMLElement;
-        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.closest('button')) return;
-        goNext();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+  const lesson = usePhonicsLessonState({
+    lessonData,
+    user,
+    activeLessonId,
+    lessonAvailable,
+    play,
+    stop,
+    onToast: setToast,
   });
 
-  const runBlendingExample = (exampleIndex: number) => {
-    clearTimeouts();
-    setStep2Example(exampleIndex);
-    setStep2Phase(-1);
-    const example = bai01Lesson.step2.examples[exampleIndex];
-    if (!example) return;
-    if (example.parts) {
-      const first = example.parts[0];
-      const second = example.parts[1];
-      const firstSound = bai01Lesson.step1.sounds.find((sound) => sound.symbol === first);
-      const secondSound = bai01Lesson.step1.sounds.find((sound) => sound.symbol === second);
-      setStep2Phase(0);
-      play(firstSound?.audio.normal || '');
-      timeoutRefs.current.push(window.setTimeout(() => {
-        setStep2Phase(1);
-        play(secondSound?.audio.normal || '');
-      }, 900));
-      timeoutRefs.current.push(window.setTimeout(() => {
-        setStep2Phase(2);
-        play(example.audio);
-      }, 1800));
-    } else {
-      setStep2Phase(1);
-      play(bai01Lesson.step1.sounds.find((sound) => sound.symbol === 'a')?.audio.normal || '');
-      timeoutRefs.current.push(window.setTimeout(() => {
-        setStep2Phase(2);
-        play(example.audio);
-      }, 900));
-    }
+  const { completedLessonIds, markCompleted } = usePhonicsProgress(user);
+
+  // Câu cuối của bước 4 xong thì đánh dấu bài đã hoàn thành (dấu ✓ trong danh mục).
+  const handleAdvanceStep4 = () => {
+    if (lesson.step4Item >= lessonData.step4.items.length - 1) markCompleted(activeLessonId);
+    lesson.advanceStep4();
   };
 
-  const chooseStep4 = useCallback((option: string) => {
-    if (step4Choice === bai01Lesson.step4.items[step4Item].answer) return;
-    const item = bai01Lesson.step4.items[step4Item];
-    if (option === item.answer) {
-      setStep4Choice(option);
-      setStep4Feedback({ type: 'correct', message: `Đúng rồi!` });
-      setToast({ kind: 'success', title: 'Chính xác! 🎉', message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.', xpGained: user ? 5 : undefined });
-      play(item.audio);
-    } else {
-      setStep4Choice(null);
-      setStep4Dimmed((current) => current.includes(option) ? current : [...current, option]);
-      setStep4Feedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
-      setToast({ kind: 'encouragement', title: 'Chưa đúng lần này', message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!' });
-      play(item.audio);
-    }
-  }, [play, step4Choice, step4Item, user]);
+  useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
 
-  const awardStep4Answer = useCallback((itemIndex: number) => {
-    if (!user || step4AwardedItems.includes(itemIndex)) return;
-    setStep4AwardedItems((items) => items.includes(itemIndex) ? items : [...items, itemIndex]);
-    void recordLearningEvent({ eventKey: `correct:${activeLessonId}:step4:${itemIndex}`, eventType: 'correct_answer', lessonId: activeLessonId }).catch(() => undefined);
-  }, [activeLessonId, step4AwardedItems, user]);
+  // Như SidebarTrigger của shadcn: màn ≥ 1024px thì thu gọn/mở rộng, màn nhỏ hơn thì mở ngăn kéo.
+  const isDesktop = () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
+  const handleToggleSidebar = () => {
+    if (isDesktop()) toggleNavCollapsed();
+    else setMobileSidebarOpen(true);
+  };
+  const sidebarCollapsed = isDesktop() ? navCollapsed : !mobileSidebarOpen;
 
-  useEffect(() => {
-    if (currentStep !== 4 || step4Item !== 4 || completedRef.current || !user) return;
-    completedRef.current = true;
-    void recordLearningEvent({ eventKey: `lesson:${activeLessonId}:completed`, eventType: 'lesson_completed', lessonId: activeLessonId })
-      .then((result) => {
-        if (!result.accepted) return;
-        if (result.awardedXp > 50) {
-          setToast({ kind: 'achievement', title: 'Huy hiệu mới được mở khóa!', message: `Hoàn thành bài học và nhận tổng ${result.awardedXp} XP.`, xpGained: result.awardedXp });
-        } else {
-          setToast({ kind: 'success', title: 'Hoàn thành bài học!', message: `Bạn nhận được ${result.awardedXp} XP. Tự hào về nỗ lực của mình nhé!`, xpGained: result.awardedXp });
-        }
-      })
-      .catch(() => undefined);
-  }, [activeLessonId, currentStep, step4Item, user]);
-
-  useEffect(() => {
-    if (currentStep !== 4) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (!['1', '2', '3'].includes(event.key)) return;
-      if (step4Feedback?.type === 'correct') return;
-      const item = bai01Lesson.step4.items[step4Item];
-      const option = item.options[Number(event.key) - 1];
-      chooseStep4(option);
-      if (option === item.answer) awardStep4Answer(step4Item);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [activeLessonId, awardStep4Answer, chooseStep4, currentStep, step4Feedback?.type, step4Item, user]);
+  const handleSelectLesson = (id: string) => {
+    lesson.resetLesson();
+    setMobileSidebarOpen(false);
+    navigate(`/phonics/${id}`);
+  };
 
   if (!lessonAvailable) {
     return (
       <div className="min-h-screen flex text-on-surface">
         {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
-        <AppSidebar
-          currentScreen="multisensory"
-          isCollapsed={leftSidebarCollapsed}
-          onToggleCollapse={() => setLeftSidebarCollapsed((value) => !value)}
+        <ReadingNav
+          collapsed={navCollapsed}
+          onToggleCollapsed={toggleNavCollapsed}
+          user={user}
+          onLogout={handleLogout}
+          responsiveDrawer
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
-          activeLessonId={lessonId}
-          onSelectLesson={(id) => {
-            resetLesson();
-            navigate(`/phonics/${id}`);
-          }}
+          phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
         />
-        <main className="flex-1 flex items-center justify-center p-8">
-          <div role="status" className="rounded-panel border border-outline-variant bg-surface-container-lowest px-8 py-6 text-center animate-ui-enter">
-            <p className="font-label text-xl font-strong text-on-surface">Bài này sắp có</p>
-            <Button variant="primary-solid" size="lg" onClick={() => navigate('/phonics/bai-01')} className="mt-4">
-              Mở Bài 01
-            </Button>
-          </div>
-        </main>
+        <LessonUnavailableState
+          mobileMenuButtonRef={mobileMenuButtonRef}
+          sidebarCollapsed={sidebarCollapsed}
+            onToggleSidebar={handleToggleSidebar}
+          onOpenBai01={() => navigate('/phonics/bai-01')}
+        />
       </div>
     );
   }
 
-  const stepBackDisabled = currentStep === 1 && step1Screen === 0;
+  const isCompletedScreen = lesson.currentStep === 4 && lesson.step4Item >= lessonData.step4.items.length;
+  const lessonCode = String(lessonData.number).padStart(2, '0');
+  const learnedSummary = `${lessonData.step1.sounds.map((s) => s.symbol).join(', ')}; dấu ${lessonData.step1.tones.map((t) => t.name).join(', ')}`;
 
   return (
     <div className="min-h-screen xl:h-screen flex text-on-surface xl:overflow-hidden">
       {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
-      <AppSidebar
-        currentScreen="multisensory"
-        isCollapsed={leftSidebarCollapsed}
-        onToggleCollapse={() => setLeftSidebarCollapsed((value) => !value)}
+      <ReadingNav
+        collapsed={navCollapsed}
+        onToggleCollapsed={toggleNavCollapsed}
+        user={user}
+        onLogout={handleLogout}
+        responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        activeLessonId="bai-01"
-        onSelectLesson={(id) => {
-          resetLesson();
-          navigate(`/phonics/${id}`);
-        }}
+        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
       />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full xl:overflow-hidden justify-between">
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full justify-between">
+        {/* Nút thu gọn ở góc trên trái vùng nội dung (cách mép thanh bên 12px, lg 20px; cách trên 18px), như /reading và /vocabulary. */}
+        <div className="flex shrink-0">
+          <SidebarTrigger
+            ref={mobileMenuButtonRef}
+            collapsed={sidebarCollapsed}
+            onClick={handleToggleSidebar}
+            className="-ml-1 mt-0.5 sm:-ml-3"
+          />
+        </div>
         <div className="w-full max-w-6xl mx-auto shrink-0">
-          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Button
-                ref={mobileMenuButtonRef}
-                variant="icon"
-                icon="menu"
-                onClick={() => setMobileSidebarOpen(true)}
-                aria-label="Mở danh sách bài học"
-                className="lg:hidden"
-              />
-              <h1 className="font-headline text-4xl font-bold tracking-display text-on-surface leading-tight">Bài 01 – Âm và chữ</h1>
-              <span className="px-3 py-1 rounded-control bg-surface-container-high text-on-surface-variant text-sm font-label font-emphasis flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
-                Khoảng 40 phút
-              </span>
-            </div>
-            <span className="text-sm font-label text-on-surface-variant font-emphasis">
-              Tiến độ: {currentStep}/4 bước
-            </span>
-          </header>
-
-          <LessonStepper
-            currentStep={currentStep}
-            totalSteps={4}
-            stepTitles={STEP_TITLES}
-            onStepClick={(step) => {
-              stop();
-              setCurrentStep(step);
-            }}
+          <PhonicsHeader
+            title={`Bài ${lessonCode} – ${lessonData.title}`}
+            currentStep={lesson.currentStep}
+            totalSteps={STEP_TITLES.length}
           />
 
-          {currentStep === 1 && (
+          <LessonStepper
+            currentStep={lesson.currentStep}
+            totalSteps={STEP_TITLES.length}
+            stepTitles={STEP_TITLES}
+            onStepClick={lesson.selectStep}
+          />
+
+          {lesson.currentStep === 1 && (
             <Step1SubNav
-              sounds={bai01Lesson.step1.sounds}
-              activeIndex={step1Screen}
-              viewedTabs={viewedStep1Tabs}
-              onSelectTab={(idx) => {
-                stop();
-                setStep1Screen(idx);
-                setViewedStep1Tabs((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
-              }}
+              sounds={lessonData.step1.sounds}
+              activeIndex={lesson.step1Screen}
+              viewedTabs={lesson.viewedStep1Tabs}
+              lessonNumber={lessonData.number}
+              onSelectTab={lesson.selectStep1Tab}
             />
           )}
-          {currentStep === 3 && (
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5 shrink-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-label font-strong text-on-surface-variant mr-1">Bài tập thực hành:</span>
-                {bai01Lesson.step3.items.map((item, index) => (
-                  <button
-                    key={item.word}
-                    type="button"
-                    onClick={() => {
-                      setStep3Exercise(index);
-                      setStep3Ready(false);
-                      setStep3Correct(false);
-                      stop();
-                    }}
-                    aria-label={`Bài tập ${index + 1}${step3Completed.includes(index) ? ', đã đúng' : ''}${index === step3Exercise ? ', đang chọn' : ''}`}
-                    aria-current={index === step3Exercise ? 'step' : undefined}
-                    className={`min-w-[44px] h-11 rounded-card font-label text-base font-strong flex items-center justify-center transition-ui active:scale-press ${FOCUS_RING} ${
-                      index === step3Exercise
-                        ? 'bg-primary text-on-primary'
-                        : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-dim hover:text-on-surface'
-                    }`}
-                  >
-                    {step3Completed.includes(index) ? (
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
-                    ) : (
-                      index + 1
-                    )}
-                  </button>
-                ))}
-              </div>
-              <p className="flex items-center gap-2 text-sm font-label text-on-surface-variant">
-                <span className="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">hearing</span>
-                <span>Nghe kỹ âm mẫu, kéo hoặc bấm chọn âm tương ứng</span>
-              </p>
-            </div>
+
+          {lesson.currentStep === 3 && (
+            <Step3HeaderBar
+              items={lessonData.step3.items}
+              activeExercise={lesson.step3Exercise}
+              completedExercises={lesson.step3Completed}
+              onSelectExercise={lesson.selectStep3Exercise}
+            />
           )}
         </div>
 
-        {(lastNotification || step4Feedback) && (
+        {(lastNotification || lesson.step4Feedback) && (
           <div className="w-full max-w-6xl mx-auto my-1 flex justify-center shrink-0 animate-ui-enter">
             {lastNotification ? (
               <FeedbackBanner type="hint" message={lastNotification} />
-            ) : step4Feedback ? (
-              <FeedbackBanner type={step4Feedback.type} message={step4Feedback.message} />
+            ) : lesson.step4Feedback ? (
+              <FeedbackBanner type={lesson.step4Feedback.type} message={lesson.step4Feedback.message} />
             ) : null}
           </div>
         )}
 
-        <section className="w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 xl:overflow-hidden">
-          {currentStep === 1 && step1Screen < 4 && (() => {
-            const sound = bai01Lesson.step1.sounds[step1Screen];
-            return (
-              <div className="xl:h-full flex flex-col xl:flex-row gap-5 items-stretch min-h-0">
-                {/* CỘT TRÁI: 2/3 CHIỀU RỘNG (Trực quan hoá âm chữ và nút Phát lại duy nhất) */}
-                {/* key theo âm: đổi âm thì khối chữ hiện lại bằng fade, không nhảy giật. */}
-                <div key={sound.symbol} className="w-full xl:w-2/3 xl:h-full animate-ui-fade">
-                  <StrokeGuide
-                    symbol={sound.symbol}
-                    soundType={sound.type}
-                    fontStyle={strokeFontStyle}
-                    strokeColor={strokeColor}
-                    strokeWidth={strokeWidth}
-                    speed={strokeSpeed}
-                    onPlaySound={() => play(sound.audio.normal)}
-                  />
-                </div>
-
-                {/* CỘT PHẢI: 1/3 CHIỀU RỘNG (Khối hướng dẫn & Tuỳ chỉnh nét) */}
-                <div className="w-full xl:w-1/3 xl:h-full min-h-0 flex flex-col md:flex-row xl:flex-col gap-3 justify-between xl:overflow-y-auto">
-                  {/* Khối hướng dẫn giác quan trên */}
-                  <div className="bg-surface-container-lowest p-4 rounded-card border border-outline-variant shrink-0 md:flex-1 xl:flex-none">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0" aria-hidden="true">
-                        <span className="material-symbols-outlined text-[22px]">pan_tool_alt</span>
-                      </div>
-                      <div className="space-y-2">
-                        <p className="font-label text-base font-strong text-on-surface leading-relaxed">
-                          Bạn hãy vừa viết theo bằng tay, vừa đọc to âm{' '}
-                          <span key={sound.readAs} className={`rounded px-1 bg-tertiary-fixed text-on-tertiary-fixed font-bold text-lg animate-ui-fade ${LESSON_FONT_CLASS}`}>“{sound.readAs}”</span> nhé.
-                        </p>
-                        <p className="font-label text-sm text-on-surface-variant leading-relaxed flex items-start gap-1.5">
-                          <span className="material-symbols-outlined text-[20px] text-tertiary shrink-0" aria-hidden="true">hearing</span>
-                          <span>Ghi nhớ vận động cơ tay kết hợp phản xạ thanh quản</span>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Khối tuỳ chỉnh nét dưới: khi mở là modal/panel, khi đóng là nút mở */}
-                  {isCustomizerOpen ? (
-                    <StrokeCustomizerModal
-                      isOpen={isCustomizerOpen}
-                      onClose={() => setIsCustomizerOpen(false)}
-                      strokeColor={strokeColor}
-                      onChangeColor={setStrokeColor}
-                      speed={strokeSpeed}
-                      onChangeSpeed={setStrokeSpeed}
-                      strokeWidth={strokeWidth}
-                      onChangeStrokeWidth={setStrokeWidth}
-                      fontStyle={strokeFontStyle}
-                      onChangeFontStyle={setStrokeFontStyle}
-                    />
-                  ) : (
-                    <div className="flex-1 bg-surface-container-lowest p-5 rounded-card border border-outline-variant flex flex-col justify-between gap-4 animate-ui-fade">
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-card bg-primary-fixed flex items-center justify-center text-primary shrink-0" aria-hidden="true">
-                          <span className="material-symbols-outlined text-[22px]">palette</span>
-                        </div>
-                        <div>
-                          <h3 className="font-label font-strong text-xl text-on-surface leading-snug">Tuỳ chỉnh nét</h3>
-                          <p className="mt-1 font-label text-base text-on-surface-variant leading-relaxed">
-                            Chọn màu nét (5 sắc xanh), chỉnh tốc độ, độ dày nét và 4 kiểu font hiển thị.
-                          </p>
-                          <p className="mt-2 font-label text-sm text-on-surface-variant">
-                            Phông hiện tại: <span className="font-strong text-primary">Lexend</span>
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        ref={customizerButtonRef}
-                        variant="secondary"
-                        size="lg"
-                        icon="tune"
-                        iconPosition="left"
-                        onClick={() => setIsCustomizerOpen(true)}
-                        className="w-full text-primary"
-                      >
-                        Mở bảng tuỳ chỉnh nét
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
-
-          {currentStep === 1 && step1Screen === 4 && (
-            <div className="xl:h-full bg-surface-container-lowest rounded-card border border-outline-variant xl:overflow-y-auto animate-ui-fade">
-              <ToneCardsDisplay
-                tones={bai01Lesson.step1.tones}
-                onPlayTone={(url) => play(url)}
-                isPlaying={isPlaying}
-                activeUrl={activeUrl}
-              />
-            </div>
-          )}
-
-          {currentStep === 2 && (() => {
-            return (
-              <GuidedBlendingGrid
-                examples={bai01Lesson.step2.examples}
-                activeExample={step2Phase >= 0 ? step2Example : null}
-                activePhase={step2Phase}
-                activeUrl={activeUrl}
-                onPlayExample={runBlendingExample}
-              />
-            );
-          })()}
-
-          {currentStep === 3 && (
-            <ElkoninExercise
-              key={`step3-${step3Exercise}`}
-              ref={step3ExerciseRef}
-              item={bai01Lesson.step3.items[step3Exercise]}
-              exerciseIndex={step3Exercise}
-              onReplay={(audio) => play(audio)}
-              onStateChange={handleStep3StateChange}
-              onAnswerFeedback={(correct) => setToast(correct
-                ? { kind: 'success', title: 'Đúng rồi! 🎉', message: 'Bạn ghép âm rất chính xác.', xpGained: user ? 5 : undefined }
-                : { kind: 'encouragement', title: 'Chưa khớp lần này', message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.' })}
+        <section className="w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 xl:overflow-y-auto">
+          {lesson.currentStep === 1 && (
+            <Step1MultisensorySection
+              sounds={lessonData.step1.sounds}
+              tones={lessonData.step1.tones}
+              step1Screen={lesson.step1Screen}
+              strokeFontStyle={lesson.strokeFontStyle}
+              onChangeFontStyle={lesson.setStrokeFontStyle}
+              isPlaying={isPlaying}
+              activeUrl={activeUrl}
+              onPlayAudio={(url) => play(url)}
             />
           )}
 
-          {currentStep === 4 && (() => {
-            const item = bai01Lesson.step4.items[step4Item];
-            const isCorrect = step4Choice === item.answer;
-            return (
-              <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade">
-                {step4Item < 4 ? (
-                  <>
-                    <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
-                      Câu {step4Item + 1} / 4
-                    </p>
-                    <h2 className="mt-3 text-2xl font-label font-strong text-on-surface text-center leading-snug">Đọc tiếng và chọn cách viết đúng</h2>
-                    <AudioButton
-                      label="Nghe lại"
-                      variant="secondary"
-                      size="lg"
-                      isPlaying={isPlaying && activeUrl === item.audio}
-                      onClick={() => play(item.audio)}
-                      className="mt-3"
-                    />
-                    {/* key theo câu: sang câu mới thì các lựa chọn hiện lại bằng fade. */}
-                    <div key={step4Item} className="mt-5 grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-xl animate-ui-fade">
-                      {item.options.map((option, index) => {
-                        const isAnswerShown = isCorrect && option === item.answer;
-                        const isTried = !isAnswerShown && (step4Choice === option || step4Dimmed.includes(option));
-                        return (
-                          <button
-                            key={option}
-                            type="button"
-                            onClick={() => {
-                              const correct = option === item.answer;
-                              if (!isCorrect) {
-                                chooseStep4(option);
-                                if (correct) awardStep4Answer(step4Item);
-                              }
-                            }}
-                            disabled={isCorrect}
-                            aria-label={`Lựa chọn ${index + 1}: ${option}${isAnswerShown ? ', đúng rồi' : ''}${isTried ? ', đã thử' : ''}`}
-                            className={`relative min-h-[170px] rounded-panel border-2 flex flex-col items-center justify-center gap-1 pt-10 pb-3 transition-ui enabled:active:scale-press ${FOCUS_RING} ${
-                              isAnswerShown
-                                ? 'border-primary bg-primary-fixed'
-                                : isTried
-                                ? 'border-dashed border-outline bg-surface-container'
-                                : 'border-outline-variant bg-surface-container-lowest enabled:hover:border-primary enabled:hover:bg-surface-container-low enabled:hover:shadow-ui-hover'
-                            }`}
-                          >
-                            <span className="absolute top-3 left-3 w-8 h-8 rounded-control bg-surface-container-high font-label text-sm font-strong text-on-surface-variant flex items-center justify-center" aria-hidden="true">
-                              {index + 1}
-                            </span>
-                            <LetterDisplay letter={option} type={item.answer === option ? (bai01Lesson.step1.sounds.find((sound) => sound.symbol === 'o')?.type || 'vowel') : 'consonant'} size="lg" />
-                            {isAnswerShown ? (
-                              <span className="inline-flex items-center gap-1 font-label text-base font-strong text-on-primary-fixed" aria-hidden="true">
-                                <span className="material-symbols-outlined text-[20px] text-primary">check_circle</span>
-                                Đúng rồi
-                              </span>
-                            ) : isTried ? (
-                              <span className="inline-flex items-center gap-1 font-label text-base text-on-surface-variant" aria-hidden="true">
-                                <span className="material-symbols-outlined text-[20px]">history</span>
-                                Đã thử
-                              </span>
-                            ) : (
-                              <span className="font-label text-base text-on-surface-variant" aria-hidden="true">{option}</span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {isCorrect ? (
-                      step4Item < 3 ? (
-                        <Button
-                          variant="primary-solid"
-                          size="lg"
-                          icon="arrow_forward"
-                          onClick={() => { setStep4Item((value) => value + 1); setStep4Choice(null); setStep4Dimmed([]); setStep4Feedback(null); }}
-                          className="mt-5"
-                        >
-                          Câu tiếp theo
-                        </Button>
-                      ) : (
-                        <Button variant="primary-solid" size="lg" icon="flag" onClick={() => setStep4Item(4)} className="mt-5">
-                          Kết thúc bài
-                        </Button>
-                      )
-                    ) : (
-                      <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 font-label text-sm text-on-surface-variant">
-                        Bấm phím
-                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">1</kbd>
-                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">2</kbd>
-                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">3</kbd>
-                        để chọn
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <div className="w-full max-w-xl rounded-panel bg-surface-container-lowest p-6 sm:p-8 border border-outline-variant animate-ui-enter">
-                    <span className="w-14 h-14 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center" aria-hidden="true">
-                      <span className="material-symbols-outlined text-[32px]">celebration</span>
-                    </span>
-                    <h2 className="mt-4 text-3xl font-label font-strong text-on-surface leading-snug">Bạn đã hoàn thành bài học!</h2>
-                    <p className="mt-3 max-w-prose font-label text-lg text-on-surface-variant leading-relaxed">
-                      Hôm nay bạn đã học: âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng.
-                    </p>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      <Button variant="secondary" size="lg" icon="replay" iconPosition="left" onClick={resetLesson} className="border border-outline">
-                        Học lại
-                      </Button>
-                      <Button variant="primary-solid" size="lg" icon="home" iconPosition="left" onClick={() => navigate('/')}>
-                        Về trang chủ
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
+          {lesson.currentStep === 2 && (
+            <GuidedBlendingGrid
+              examples={lessonData.step2.examples}
+              activeExample={lesson.step2Phase >= 0 ? lesson.step2Example : null}
+              activePhase={lesson.step2Phase}
+              activeUrl={activeUrl}
+              onPlayExample={lesson.runBlendingExample}
+            />
+          )}
+
+          {lesson.currentStep === 3 && (
+            <ElkoninExercise
+              key={`step3-${activeLessonId}-${lesson.step3Exercise}`}
+              ref={step3ExerciseRef}
+              item={lessonData.step3.items[lesson.step3Exercise]}
+              exerciseIndex={lesson.step3Exercise}
+              onReplay={(audio) => play(audio)}
+              onStateChange={lesson.handleStep3StateChange}
+              onAnswerFeedback={(correct) =>
+                setToast(
+                  correct
+                    ? {
+                        kind: 'success',
+                        title: 'Đúng rồi!',
+                        message: 'Bạn ghép âm rất chính xác.',
+                        xpGained: user ? 5 : undefined,
+                      }
+                    : {
+                        kind: 'encouragement',
+                        title: 'Chưa khớp lần này',
+                        message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.',
+                      },
+                )
+              }
+            />
+          )}
+
+          {lesson.currentStep === 4 && (
+            <Step4QuizSection
+              items={lessonData.step4.items}
+              step4Item={lesson.step4Item}
+              step4Choice={lesson.step4Choice}
+              step4Dimmed={lesson.step4Dimmed}
+              learnedSummary={learnedSummary}
+              isPlaying={isPlaying}
+              activeUrl={activeUrl}
+              onPlayAudio={(url) => play(url)}
+              onChoose={lesson.chooseStep4}
+              onAdvance={handleAdvanceStep4}
+              onRestart={lesson.resetLesson}
+              onGoHome={() => navigate('/')}
+            />
+          )}
         </section>
 
-        {!(currentStep === 4 && step4Item === 4) && (
-          <nav className="w-full max-w-6xl mx-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none" aria-label="Điều hướng bài học">
-            <Button
-              variant="secondary"
-              size="lg"
-              icon="arrow_back"
-              iconPosition="left"
-              aria-label={currentStep === 3 ? 'Bài tập trước' : 'Quay lại'}
-              onClick={() => {
-                if (currentStep === 3 && step3Exercise > 0) {
-                  setStep3Exercise((value) => value - 1);
-                  setStep3Ready(false);
-                  setStep3Correct(false);
-                  stop();
-                } else {
-                  goBack();
-                }
-              }}
-              disabled={currentStep === 3 ? step3Exercise === 0 : stepBackDisabled}
-              className="border border-outline"
-            >
-              {currentStep === 3 ? 'Bài tập trước' : 'Quay lại'}
-            </Button>
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              {currentStep === 1 && (
-                <p className="hidden sm:flex items-center gap-1.5 font-label text-sm text-on-surface-variant">
-                  Phím tắt:
-                  <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">Enter</kbd>
-                  để qua âm kế tiếp
-                </p>
-              )}
-              {currentStep === 3 && (
-                <Button
-                  variant="primary-solid"
-                  size="lg"
-                  icon="spellcheck"
-                  iconPosition="left"
-                  aria-label="Kiểm tra"
-                  onClick={() => step3ExerciseRef.current?.checkAnswer()}
-                  disabled={!step3Ready}
-                >
-                  Kiểm tra
-                </Button>
-              )}
-              <Button
-                variant="primary-solid"
-                size="lg"
-                icon="arrow_forward"
-                aria-label={currentStep === 3
-                  ? (step3Exercise === 3 ? 'Sang bước 4' : 'Bài tập tiếp theo')
-                  : 'Tiếp tục'}
-                onClick={() => {
-                  if (currentStep === 3) {
-                    if (!step3Correct) return;
-                    if (step3Exercise < 3) {
-                      setStep3Exercise((value) => value + 1);
-                      setStep3Ready(false);
-                      setStep3Correct(false);
-                      stop();
-                    } else {
-                      stop();
-                      setCurrentStep(4);
-                    }
-                  } else {
-                    goNext();
-                  }
-                }}
-                disabled={currentStep === 3 && !step3Correct}
-              >
-                {currentStep === 3 ? (step3Exercise === 3 ? 'Sang bước 4' : 'Bài tập tiếp theo') : 'Tiếp tục'}
-              </Button>
-            </div>
-          </nav>
+        {!isCompletedScreen && (
+          <PhonicsFooterNav
+            currentStep={lesson.currentStep}
+            step3Exercise={lesson.step3Exercise}
+            step3Total={lessonData.step3.items.length}
+            step3Ready={lesson.step3Ready}
+            onBack={lesson.goBack}
+            onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
+            onNext={lesson.goNext}
+          />
         )}
       </main>
-      {/* TODO: gửi kết quả lên BE khi có API tiến độ. */}
     </div>
   );
 };

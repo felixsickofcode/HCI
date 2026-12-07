@@ -1,28 +1,53 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { PhonicsPracticeView } from './PhonicsPracticeView';
+import { PHONICS_GUEST_PROGRESS_KEY } from './usePhonicsProgress';
+import { AuthContext, type AuthContextValue } from '../../context/auth-context';
+import { DisplaySettingsProvider } from '../../context/DisplaySettingsProvider';
 import { GLYPH_FONT_LABELS, GLYPHS } from '../../data/phonics/glyphData';
 import { StrokeGuide } from '../../components/phonics/StrokeGuide';
 
+// Khách chưa đăng nhập: DisplaySettingsProvider gọi useAuth nên cần AuthContext.
+const guest: AuthContextValue = {
+  user: null,
+  token: null,
+  isLoading: false,
+  login: async () => {},
+  register: async () => {},
+  logout: () => {},
+};
+
+const renderPhonics = (initialEntry = '/phonics/bai-01') =>
+  render(
+    <AuthContext.Provider value={guest}>
+      <DisplaySettingsProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
+          </Routes>
+        </MemoryRouter>
+      </DisplaySettingsProvider>
+    </AuthContext.Provider>,
+  );
+
 describe('PhonicsPracticeView', () => {
+  beforeEach(() => {
+    localStorage.removeItem('reader-nav-collapsed');
+    localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
+  });
+
   it('renders four Elkonin exercises and the Step 3 footer controls', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderPhonics();
 
     for (let tab = 0; tab < 6; tab += 1) {
       fireEvent.click(screen.getByRole('button', { name: /Tiếp tục|Bài tập tiếp theo/ }));
     }
 
     expect(screen.getByText('Bài tập thực hành:', { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Bài tập trước' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Bài tập trước' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Bài tập tiếp theo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Bài tập tiếp theo' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Nghe lại âm thanh mẫu' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chip c' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chip a' })).toBeInTheDocument();
@@ -37,13 +62,7 @@ describe('PhonicsPracticeView', () => {
   });
 
   it('renders the Step 2 guided blending grid with four audio cards', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderPhonics();
 
     for (let tab = 0; tab < 5; tab += 1) {
       fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
@@ -58,13 +77,7 @@ describe('PhonicsPracticeView', () => {
   });
 
   it('renders the Bai 01 four-step shell', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderPhonics();
 
     expect(screen.getByText('Bài 01 – Âm và chữ')).toBeInTheDocument();
     expect(screen.getAllByText('Học đa giác quan').length).toBeGreaterThan(0);
@@ -73,40 +86,39 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('Tự đọc')).toBeInTheDocument();
   });
 
-  it('shows the coming-soon state for another lesson', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-28']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+  it('shows the coming-soon state for an unknown lesson', () => {
+    renderPhonics('/phonics/bai-99');
 
     expect(screen.getByText('Bài này sắp có')).toBeInTheDocument();
   });
 
-  it('offers the three stroke fonts and no acceleration control', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+  it('loads generated content for all 28 curriculum lessons', () => {
+    renderPhonics('/phonics/bai-28');
 
-    expect(screen.getByText('Tuỳ chỉnh nét')).toBeInTheDocument();
-    expect(screen.getByText('Lexend')).toBeInTheDocument();
+    expect(screen.getByText('Bài 28 – oai, oay, uây và vần ít gặp')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Âm oai/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Âm oay/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Âm uây/i })).toBeInTheDocument();
+  });
+
+  it('offers the three stroke fonts directly without speed, width, or color controls', () => {
+    renderPhonics();
+
+    expect(screen.getByText('Kiểu hiển thị chữ mẫu')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Lexend' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Không chân' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Đều nét' })).toBeInTheDocument();
+    expect(screen.queryByText('Tuỳ chỉnh nét')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tốc độ vẽ mẫu')).not.toBeInTheDocument();
+    expect(screen.queryByText('Độ dày nét bút')).not.toBeInTheDocument();
     expect(screen.queryByText('Gia tốc')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Không chân' }));
+    expect(screen.getByRole('radio', { name: 'Không chân' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('renders Step 1 sub-navigation with 5 tabs and switches to ToneCardsDisplay', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderPhonics();
 
     // Kiểm tra đủ 5 tab
     expect(screen.getByRole('tab', { name: /Âm c/i })).toBeInTheDocument();
@@ -130,57 +142,95 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('cọ')).toBeInTheDocument();
   });
 
-  it('opens and closes the stroke customizer modal', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+  it('allows toggling off a selected tone in Step 3 and completes Step 4 quiz', () => {
+    renderPhonics();
 
-    // Mở bảng tuỳ chỉnh
-    const openBtn = screen.getByRole('button', { name: /Mở bảng tuỳ chỉnh nét/i });
-    fireEvent.click(openBtn);
+    for (let tab = 0; tab < 6; tab += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /Tiếp tục|Bài tập tiếp theo/ }));
+    }
 
-    // Bảng tuỳ chỉnh hiện ra
-    expect(screen.getByText('Màu sắc nét')).toBeInTheDocument();
-    expect(screen.getByText('Tốc độ vẽ mẫu')).toBeInTheDocument();
-    expect(screen.getByText('Độ dày nét bút')).toBeInTheDocument();
-    expect(screen.getByText('Kiểu hiển thị chữ mẫu')).toBeInTheDocument();
+    // Chọn rồi bấm lại để bỏ dấu thanh ở Bước 3
+    const huyenBtn = screen.getByRole('button', { name: 'huyền' });
+    fireEvent.click(huyenBtn);
+    expect(huyenBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(huyenBtn);
+    expect(huyenBtn).toHaveAttribute('aria-pressed', 'false');
 
-    // Đóng bằng nút Hoàn tất
-    const closeBtn = screen.getByRole('button', { name: /Hoàn tất tuỳ chỉnh nét/i });
-    fireEvent.click(closeBtn);
+    // Chuyển sang bài tập 4 ("ca", không dấu) và hoàn thành để sang Bước 4
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 4' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô phụ âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô nguyên âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sang bước 4' }));
 
-    // Bảng đóng lại, quay về nút mở
-    expect(screen.getByRole('button', { name: /Mở bảng tuỳ chỉnh nét/i })).toBeInTheDocument();
+    // Bước 4: chọn sai hiện "Đã thử", chọn đúng hiện "Đúng rồi" và nút "Câu tiếp theo"
+    fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 1: cà' }));
+    expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, đã thử' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 2: cá' }));
+    expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đúng rồi' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Câu tiếp theo' })).toBeInTheDocument();
   });
 
-  it('renders the sidebar curriculum and supports search and collapse', () => {
-    render(
-      <MemoryRouter initialEntries={['/phonics/bai-01']}>
-        <Routes>
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+  it('renders the shared ReadingNav with the lesson tree and supports search and collapse', () => {
+    renderPhonics();
 
     expect(screen.getByRole('searchbox', { name: 'Tìm kiếm bài học' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Chương 1: Âm và chữ cơ bản/i })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /Chương 2 \(4 bài\)/i })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByText('Bài tiếp theo')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Bài tiếp theo')).not.toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login');
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm kiếm bài học' }), {
       target: { value: 'oay' },
     });
-    expect(screen.getByRole('button', { name: /Bài 28: oai, oay, uây và vần ít gặp/i })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Bài 28: oai, oay, uây và vần ít gặp/ })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm kiếm bài học' }), {
+      target: { value: 'zzz' },
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Không có bài nào khớp');
 
     fireEvent.click(screen.getByRole('button', { name: 'Thu gọn thanh bên' }));
     expect(screen.getByRole('button', { name: 'Mở rộng thanh bên' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Tìm kiếm bài học' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hỗ trợ đọc' })).toHaveAttribute('href', '/reading');
     expect(screen.getByRole('link', { name: 'Từ khó' })).toHaveAttribute('href', '/vocabulary');
+    expect(screen.getByRole('link', { name: 'Học đa giác quan' })).toHaveAttribute('href', '/phonics');
+  });
+
+  it('toggles the sidebar with Ctrl+B', () => {
+    renderPhonics();
+
+    fireEvent.keyDown(window, { key: 'b', ctrlKey: true });
+    expect(screen.getByRole('button', { name: 'Mở rộng thanh bên' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(window, { key: 'b', ctrlKey: true });
+    expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('moves through the lesson tree with arrow keys', () => {
+    renderPhonics();
+
+    const chapter2 = screen.getByRole('treeitem', { name: 'Chương 2' });
+    chapter2.focus();
+    fireEvent.keyDown(chapter2, { key: 'ArrowRight' });
+    expect(chapter2).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(chapter2, { key: 'ArrowRight' });
+    expect(screen.getByRole('treeitem', { name: /Bài 5/ })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' });
+    expect(chapter2).toHaveFocus();
+    fireEvent.keyDown(chapter2, { key: 'ArrowLeft' });
+    expect(chapter2).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows a check for lessons a guest has completed', () => {
+    localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01']));
+    renderPhonics();
+
+    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô, đã học xong' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'Bài 2: ơ, d, đ, e, ê, l' })).toBeInTheDocument();
   });
 });
 

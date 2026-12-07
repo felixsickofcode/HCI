@@ -36,9 +36,9 @@
   font-family: inherit;
 }
 
-/* Thanh bên trái: hover nền dịu; mục đang chọn giữ nền accent (inline style). */
-.reader-nav a:hover,
-.reader-nav button:hover {
+/* Thanh bên trái: hover nền dịu; mục đang chọn (aria-current) giữ nền surface-container-high. */
+.reader-nav a:not([aria-current]):hover,
+.reader-nav button:not([aria-current]):hover {
   background-color: var(--state-hover);
 }
 

@@ -31,7 +31,13 @@ export class VocabularyPronouncer {
     return isSpeechSupported();
   }
 
-  speak(entryId: string | number, text: string, mode: SpeakMode): void {
+  /** Giọng và tốc độ mặc định từ Cài đặt → Đọc to; "đọc chậm" = 0.75 lần tốc độ này. */
+  speak(
+    entryId: string | number,
+    text: string,
+    mode: SpeakMode,
+    preference: { voiceUri?: string; rate?: number } = {},
+  ): void {
     const clean = text.trim();
     if (!clean || !this.isSupported) return;
 
@@ -41,8 +47,9 @@ export class VocabularyPronouncer {
     }
 
     const voices = getSpeechVoices();
-    const preferredVoice = pickPreferredVoice(voices);
-    const rate = mode === 'slow' ? 0.75 : 1.0;
+    const preferredVoice = voices.find((voice) => voice.voiceURI === preference.voiceUri) ?? pickPreferredVoice(voices);
+    const baseRate = preference.rate ?? 1.0;
+    const rate = mode === 'slow' ? Math.round(baseRate * 0.75 * 100) / 100 : baseRate;
 
     this.current = { entryId, mode };
     this.onChange(this.current);

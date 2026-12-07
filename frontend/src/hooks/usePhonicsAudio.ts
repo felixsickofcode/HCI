@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getAppVolume } from '../lib/audio-volume';
 
 let globalAudio: HTMLAudioElement | null = null;
 
@@ -45,6 +46,7 @@ export const usePhonicsAudio = () => {
 
       globalAudio.src = url;
       globalAudio.playbackRate = slow ? 0.75 : 1;
+      globalAudio.volume = getAppVolume();
 
       const handleEnded = () => {
         setIsPlaying(false);
