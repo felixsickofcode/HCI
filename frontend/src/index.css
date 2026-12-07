@@ -205,3 +205,108 @@
     animation: none;
   }
 }
+
+@keyframes badge-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes badge-coin-flip {
+  0% {
+    transform: perspective(600px) rotateY(0deg) scale(0.9);
+  }
+  50% {
+    transform: perspective(600px) rotateY(180deg) scale(1.1);
+  }
+  100% {
+    transform: perspective(600px) rotateY(360deg) scale(1);
+  }
+}
+
+@keyframes badge-sparkle {
+  0%, 100% {
+    opacity: 0.4;
+    transform: translateY(0) scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.2) rotate(18deg);
+  }
+}
+
+@keyframes neon-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes neon-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes border-orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes click-ripple {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+}
+
+@keyframes badge-gentle-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes electric-arc {
+  0%, 100% {
+    opacity: 0.15;
+    filter: drop-shadow(0 0 2px rgb(var(--c-primary)));
+  }
+  12%, 28% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgb(var(--c-tertiary)));
+  }
+  20% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.1;
+  }
+  65%, 72% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 12px rgb(var(--c-primary)));
+  }
+}

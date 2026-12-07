@@ -115,7 +115,20 @@ export interface AchievementProgress {
 
 export interface LearningEventInput {
   eventKey: string;
-  eventType: "lesson_completed" | "correct_answer" | "phonics_time" | "vocab_saved";
+  eventType:
+    | "lesson_completed"
+    | "correct_answer"
+    | "phonics_time"
+    | "vocab_saved"
+    | "theme_changed"
+    | "font_changed"
+    | "ruler_used"
+    | "tts_used"
+    | "explain_used"
+    | "summary_used"
+    | "highlight_used"
+    | "library_visited"
+    | "feedback_sent";
   lessonId?: string;
   durationSeconds?: number;
 }

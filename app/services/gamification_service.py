@@ -29,6 +29,22 @@ class GamificationService:
     CORRECT_25_XP = 100
     STREAK_14_DAYS = 14
     STREAK_14_XP = 200
+    SINGLE_FEATURE_MILESTONES = {
+        "theme_changed": ("theme_custom", 25),
+        "font_changed": ("font_custom", 25),
+        "ruler_used": ("ruler_used", 25),
+        "tts_used": ("tts_first", 25),
+        "explain_used": ("explain_first", 25),
+        "summary_used": ("summary_first", 25),
+        "highlight_used": ("highlight_first", 25),
+        "library_visited": ("library_visit", 25),
+        "feedback_sent": ("feedback_sent", 50),
+    }
+    COUNT_FEATURE_MILESTONES = {
+        "tts_used": (10, "tts_10", 75),
+        "explain_used": (15, "explain_15", 100),
+        "summary_used": (10, "summary_10", 100),
+    }
     LEVEL_THRESHOLDS = (0, 25, 50, 75, 125, 200, 300, 450, 650, 900, 1200)
 
     def __init__(self, repository: GamificationRepository):
@@ -151,6 +167,23 @@ class GamificationService:
                 self.repository.add_event(LearningEvent(
                     user_id=user_id, event_key="milestone:vocab_20", event_type="milestone", xp=self.VOCAB_20_XP
                 ))
+        if event_type in self.SINGLE_FEATURE_MILESTONES:
+            m_key, m_xp = self.SINGLE_FEATURE_MILESTONES[event_type]
+            if not self.repository.get_event(user_id, f"milestone:{m_key}"):
+                profile.xp += m_xp
+                awarded_xp += m_xp
+                self.repository.add_event(LearningEvent(
+                    user_id=user_id, event_key=f"milestone:{m_key}", event_type="milestone", xp=m_xp
+                ))
+        if event_type in self.COUNT_FEATURE_MILESTONES:
+            target_count, m_key, m_xp = self.COUNT_FEATURE_MILESTONES[event_type]
+            current_count = sum(1 for event in self.repository.list_events(user_id) if event.event_type == event_type) + 1
+            if current_count >= target_count and not self.repository.get_event(user_id, f"milestone:{m_key}"):
+                profile.xp += m_xp
+                awarded_xp += m_xp
+                self.repository.add_event(LearningEvent(
+                    user_id=user_id, event_key=f"milestone:{m_key}", event_type="milestone", xp=m_xp
+                ))
         try:
             self.repository.commit()
         except IntegrityError:
@@ -186,6 +219,14 @@ class GamificationService:
             achievements.append("vocab_20")
         if sum(1 for e in events if e.event_type == "correct_answer") >= self.CORRECT_25_COUNT:
             achievements.append("correct_25")
+        for ev_type, (_, m_key) in self.SINGLE_FEATURE_MILESTONES.items():
+            if any(e.event_type == ev_type for e in events):
+                achievements.append(m_key)
+        for ev_type, (target_count, m_key, _) in self.COUNT_FEATURE_MILESTONES.items():
+            if sum(1 for e in events if e.event_type == ev_type) >= target_count:
+                achievements.append(m_key)
+        if len(achievements) >= 10:
+            achievements.append("all_rounder")
         for milestone, (_, key) in self.PDF_MILESTONES.items():
             if profile.pdf_upload_count >= milestone:
                 achievements.append(key)
