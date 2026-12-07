@@ -13,7 +13,7 @@ export function VocabularyPagination({ pageIndex, totalPages, busy, theme, onPag
   return (
     <nav
       aria-label="Phân trang danh sách từ khó"
-      className="mt-7 flex items-center justify-center gap-4 font-label text-xs font-strong"
+      className="mt-7 flex items-center justify-center gap-4 font-label text-sm font-strong"
     >
       <button
         type="button"

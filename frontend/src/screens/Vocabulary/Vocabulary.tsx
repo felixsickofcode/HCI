@@ -305,7 +305,7 @@ export function Vocabulary() {
             {/* Quản lý xóa toàn bộ: chỉ hiện khi có dữ liệu (hoặc lỗi kệ khách bị hỏng cần dọn) */}
             {canClear && (!isCompletelyEmpty || library.corruptShelf) && (
               <details
-                className="mt-8 pt-4 font-label text-xs"
+                className="mt-8 pt-4 font-label text-sm"
                 style={{ borderTop: `1px solid ${theme.border}`, color: theme.secondaryText }}
               >
                 <summary className="cursor-pointer select-none font-strong">

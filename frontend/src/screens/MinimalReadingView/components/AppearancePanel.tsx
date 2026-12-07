@@ -54,7 +54,7 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
               }}
             >
               <span className="text-[22px] leading-none">Ag</span>
-              <span className="font-label text-xs" style={{ color: theme.secondaryText }}>
+              <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
                 {FONT_LABELS[key]}
               </span>
             </button>

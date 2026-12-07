@@ -718,7 +718,7 @@ export const MinimalReadingView: React.FC = () => {
                   <>
                     <div style={rulerEnabled ? { minHeight: anchorCqh } : undefined}>
                       {/* Tiêu đề tài liệu dùng cùng phông chữ người đọc đã chọn. */}
-                      <div className="font-label text-xs font-strong uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
+                      <div className="font-label text-sm font-strong uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
                         {SOURCE_LABEL[doc.source]}
                       </div>
                       <h1
@@ -756,7 +756,7 @@ export const MinimalReadingView: React.FC = () => {
                       {doc.ocrUsed && (
                         <p
                           role="note"
-                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-xs leading-relaxed"
+                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-sm leading-relaxed"
                           style={{
                             backgroundColor: theme.surfaceBg,
                             border: `1px solid ${theme.border}`,
@@ -770,7 +770,7 @@ export const MinimalReadingView: React.FC = () => {
                       {doc.warnings.length > 0 && (
                         <div
                           role="alert"
-                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-xs leading-relaxed"
+                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-sm leading-relaxed"
                           style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
                         >
                           {doc.warnings.map((warning) => (
@@ -838,7 +838,7 @@ export const MinimalReadingView: React.FC = () => {
                         <Link
                           to="/"
                           onClick={clearDocument}
-                          className="reader-surface-btn flex select-none items-center gap-2.5 rounded-card px-5 py-3 font-label text-xs font-strong uppercase tracking-wider"
+                          className="reader-surface-btn flex select-none items-center gap-2.5 rounded-card px-5 py-3 font-label text-sm font-strong uppercase tracking-wider"
                         >
                           <span className="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
                           <span>Đọc văn bản khác</span>

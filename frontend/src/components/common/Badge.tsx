@@ -16,7 +16,7 @@ export const TagMarker: React.FC<TagMarkerProps> = ({
       className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant select-none ${className}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${dotColorClass}`} />
-      <span className="text-xs font-label uppercase tracking-wider text-on-surface-variant font-emphasis">
+      <span className="text-sm font-label uppercase tracking-wider text-on-surface-variant font-emphasis">
         {label}
       </span>
     </div>
@@ -31,7 +31,7 @@ export interface CategoryBadgeProps {
 export const CategoryBadge: React.FC<CategoryBadgeProps> = ({ label, className = '' }) => {
   return (
     <span
-      className={`px-3 py-1 rounded-full text-xs font-label font-emphasis bg-surface-container-lowest/90 backdrop-blur-md text-on-surface border border-outline-variant select-none ${className}`}
+      className={`px-3 py-1 rounded-full text-sm font-label font-emphasis bg-surface-container-lowest/90 backdrop-blur-md text-on-surface border border-outline-variant select-none ${className}`}
     >
       {label}
     </span>

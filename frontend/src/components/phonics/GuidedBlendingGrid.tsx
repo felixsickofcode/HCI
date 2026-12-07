@@ -18,7 +18,7 @@ export interface GuidedBlendingGridProps {
   onPlayExample: (index: number) => void;
 }
 
-// Màu âm vị lấy từ SOUND_COLORS (docs/ui.md mục 5); dấu thanh dùng token tertiary.
+// Màu âm vị lấy từ SOUND_COLORS (docs/design/DESIGN.md); dấu thanh dùng token tertiary.
 const consonantStyle = { color: SOUND_COLORS.consonant.text };
 const vowelStyle = { color: SOUND_COLORS.vowel.text };
 

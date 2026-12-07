@@ -42,7 +42,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             <span className="font-headline text-2xl font-bold tracking-tight text-primary transition-colors group-hover:text-primary-container">
               LexiEase
             </span>
-            <span className="hidden sm:inline-block font-label text-xs tracking-widest uppercase font-strong px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant">
+            <span className="hidden sm:inline-block font-label text-sm tracking-widest uppercase font-strong px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant">
               Studio
             </span>
           </Link>

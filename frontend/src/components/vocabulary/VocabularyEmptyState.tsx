@@ -90,7 +90,7 @@ export function VocabularyEmptyState({
             <h3 className="mt-1.5 text-sm font-strong" style={{ color: theme.fg }}>
               {step.title}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed" style={{ color: theme.secondaryText }}>
+            <p className="mt-1 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
               {step.desc}
             </p>
           </div>
@@ -108,12 +108,12 @@ export function VocabularyEmptyState({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="rounded-full px-2.5 py-0.5 font-label text-xs font-bold uppercase tracking-wider"
+            className="rounded-full px-2.5 py-0.5 font-label text-sm font-bold uppercase tracking-wider"
             style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
           >
             Ví dụ thẻ từ đã lưu
           </span>
-          <span className="font-label text-xs" style={{ color: theme.secondaryText }}>
+          <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
             Lưu hôm nay
           </span>
         </div>
@@ -123,7 +123,7 @@ export function VocabularyEmptyState({
             phát quang sinh học
           </span>
           <span
-            className="rounded-full px-2.5 py-0.5 font-label text-xs font-emphasis"
+            className="rounded-full px-2.5 py-0.5 font-label text-sm font-emphasis"
             style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
           >
             Thuật ngữ
@@ -147,7 +147,7 @@ export function VocabularyEmptyState({
           để giao tiếp.
         </p>
 
-        <p className="mt-1 text-xs leading-relaxed" style={{ color: theme.secondaryText }}>
+        <p className="mt-1 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
           Khả năng sinh vật tự phát sáng nhờ phản ứng hóa học trong cơ thể.
         </p>
       </div>

@@ -118,10 +118,10 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
         theme={theme}
       >
         <span className="mt-2 inline-flex items-center gap-1.5" aria-hidden="true">
-          <span className="reader-mirror-b px-1.5 py-0.5 text-xs">b</span>
-          <span className="reader-mirror-d px-1.5 py-0.5 text-xs">d</span>
-          <span className="reader-mirror-p px-1.5 py-0.5 text-xs">p</span>
-          <span className="reader-mirror-q px-1.5 py-0.5 text-xs">q</span>
+          <span className="reader-mirror-b px-1.5 py-0.5 text-sm">b</span>
+          <span className="reader-mirror-d px-1.5 py-0.5 text-sm">d</span>
+          <span className="reader-mirror-p px-1.5 py-0.5 text-sm">p</span>
+          <span className="reader-mirror-q px-1.5 py-0.5 text-sm">q</span>
         </span>
       </AssistSwitch>
 

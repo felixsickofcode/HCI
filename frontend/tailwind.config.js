@@ -93,6 +93,10 @@ export default {
         emphasis: "500",
         strong: "600",
       },
+      lineHeight: {
+        // Tiêu đề: tối thiểu 1.3 để dấu tiếng Việt hai dòng không chạm nhau
+        heading: "1.3",
+      },
       letterSpacing: {
         // Chỉ cho tiêu đề lớn (>= 32px); chữ đọc giữ 0 vì người dùng dyslexia
         display: "-0.03em",

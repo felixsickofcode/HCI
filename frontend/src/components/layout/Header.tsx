@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                 aria-expanded={menuOpen}
                 className="flex h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1 pr-1.5 transition-colors hover:border-outline/40 hover:bg-surface-container-low dark:hover:bg-white/[0.08] sm:pr-3"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-label font-strong text-on-primary">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-label font-strong text-on-primary">
                   {getInitials(user.fullName, user.email)}
                 </span>
                 <span className="hidden max-w-[130px] truncate text-[15px] font-label font-emphasis text-on-surface sm:block">
@@ -157,10 +157,10 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                   <div className="mx-1 mb-2 rounded-control border border-outline-variant bg-surface-container-low p-3.5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-emphasis uppercase tracking-wider text-on-surface-variant">Kinh nghiệm</p>
+                        <p className="text-sm font-emphasis uppercase tracking-wider text-on-surface-variant">Kinh nghiệm</p>
                         <p className="mt-1 text-2xl font-strong leading-none tracking-display text-primary">{progressLoading ? '…' : `${learningProgress?.xp ?? 0} XP`}</p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-tertiary-fixed-dim bg-tertiary-fixed px-2.5 py-1 text-xs font-strong text-on-tertiary-fixed-variant">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-tertiary-fixed-dim bg-tertiary-fixed px-2.5 py-1 text-sm font-strong text-on-tertiary-fixed-variant">
                         <span className="material-symbols-outlined text-[15px]" aria-hidden="true">stars</span>
                         LVL {learningProgress?.level ?? 0}
                       </span>
@@ -168,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-highest">
                       <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${learningProgress?.levelProgressPercent ?? 0}%` }} />
                     </div>
-                    <p className="mt-1.5 text-xs font-emphasis text-on-surface-variant">
+                    <p className="mt-1.5 text-sm font-emphasis text-on-surface-variant">
                       {progressLoading ? 'Đang tải tiến độ…' : learningProgress?.level === 10 ? 'Bạn đã đạt cấp tối đa' : learningProgress?.level ? `${learningProgress.xpToNextLevel} XP nữa để lên LVL ${learningProgress.level + 1}` : `${learningProgress?.xpToNextLevel ?? 25} XP để đạt LVL 1`}
                     </p>
                   </div>

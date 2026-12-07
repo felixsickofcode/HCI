@@ -106,7 +106,7 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
                     <button
                       type="button"
                       onClick={() => onGoToSource(sourceId)}
-                      className="rounded-control px-3 py-2 text-xs font-label font-strong transition-opacity hover:opacity-90"
+                      className="rounded-control px-3 py-2 text-sm font-label font-strong transition-opacity hover:opacity-90"
                       style={{
                         backgroundColor: theme.accentSoft,
                         border: `1px solid ${theme.accent}`,
@@ -241,7 +241,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
             borderBottom: `1px solid ${theme.border}`,
           }}
         >
-          <label className="flex flex-col gap-1 text-xs font-label font-emphasis">
+          <label className="flex flex-col gap-1 text-sm font-label font-emphasis">
             Cách trình bày
             <select
               value={previewFormat}
@@ -260,7 +260,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
               <option value="prose">Nối thành văn bản liền</option>
             </select>
           </label>
-          <label className="flex min-w-36 flex-col gap-1 text-xs font-label font-emphasis">
+          <label className="flex min-w-36 flex-col gap-1 text-sm font-label font-emphasis">
             Cỡ chữ xem trước: {previewFontSize}px
             <input
               type="range"
@@ -272,7 +272,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
               onChange={(event) => setPreviewFontSize(Number(event.target.value))}
             />
           </label>
-          <p className="ml-auto text-xs font-label" style={{ color: theme.secondaryText }}>
+          <p className="ml-auto text-sm font-label" style={{ color: theme.secondaryText }}>
             {previewItems.filter((item) => item.included).length}/{previewItems.length} ý được chọn
           </p>
         </div>
@@ -297,7 +297,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                   }}
                 >
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <label className="flex items-center gap-2 text-xs font-label font-emphasis">
+                    <label className="flex items-center gap-2 text-sm font-label font-emphasis">
                       <input
                         type="checkbox"
                         checked={item.included}
@@ -374,7 +374,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                 item.included && item.text.trim() ? (
                   <label key={item.id} className="block">
                     <span
-                      className="mb-1 flex items-center gap-2 text-xs font-label font-emphasis"
+                      className="mb-1 flex items-center gap-2 text-sm font-label font-emphasis"
                       style={{ color: theme.secondaryText }}
                     >
                       <input

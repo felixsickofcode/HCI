@@ -149,7 +149,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                   LexiEase
                 </span>
                 <span
-                  className="block whitespace-nowrap font-label text-xs font-strong uppercase tracking-wider"
+                  className="block whitespace-nowrap font-label text-sm font-strong uppercase tracking-wider"
                   style={{ color: theme.brandDot }}
                 >
                   {sectionLabel}
@@ -287,7 +287,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
             {profileAvatar(36, 12)}
             <span className="min-w-0">
               <span className="block truncate font-label text-sm font-bold">{user.fullName}</span>
-              <span className="block truncate font-label text-xs" style={{ color: theme.secondaryText }}>
+              <span className="block truncate font-label text-sm" style={{ color: theme.secondaryText }}>
                 {user.email}
               </span>
             </span>

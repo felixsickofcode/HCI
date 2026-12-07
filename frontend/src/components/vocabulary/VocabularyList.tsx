@@ -11,7 +11,7 @@ interface VocabularyListProps extends Omit<WordCardProps, 'item'> {
 export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_VOCABULARY_THEME, ...cardProps }: VocabularyListProps) {
   return (
     <>
-      <p className="my-4 font-label text-xs font-emphasis" style={{ color: theme.secondaryText }}>
+      <p className="my-4 font-label text-sm font-emphasis" style={{ color: theme.secondaryText }}>
         {total} từ/cụm từ phù hợp
       </p>
 
@@ -39,7 +39,7 @@ export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_V
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-5 rounded-full px-5 py-2 font-label text-xs font-strong"
+            className="mt-5 rounded-full px-5 py-2 font-label text-sm font-strong"
             style={{
               backgroundColor: theme.accentSoft,
               color: theme.activeFg,

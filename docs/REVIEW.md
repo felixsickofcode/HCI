@@ -2,6 +2,8 @@
 
 > Ngày review: 2026-12-01 · Commit: `217f6a1` (main) · Phạm vi: toàn repo, bỏ qua `node_modules`, `build`, `dist`.
 > Đây là báo cáo hiện trạng, **chưa sửa gì** trong code.
+>
+> **Cập nhật 12/2026 (nhánh `feature/ui-redesign-themes`):** đã xử lý phần thiếu design system và dark mode (6 theme cho toàn trang, một hệ màu token, `docs/design/DESIGN.md`), màu nền chỉ áp trong `/reading`, 7 component phonics không dùng (đã xóa), file Stitch trong `frontend/design/` (đã xóa). Các mục khác vẫn mở. Báo cáo giữ nguyên làm tư liệu.
 
 ## Mục lục
 

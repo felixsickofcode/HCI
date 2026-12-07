@@ -1,6 +1,6 @@
 # Trang đọc (`/reading`, `src/screens/MinimalReadingView/`)
 
-> Chỉ ghi phần riêng của trang đọc. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md).
+> Chỉ ghi phần riêng của trang đọc. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md). Đường dẫn `src/…` tính từ thư mục `frontend/`.
 > Trang Từ khó (`/vocabulary`) dùng chung khung `.reader-shell`, thanh trượt và bảng Giao diện với trang đọc nên áp cùng các quy định ở đây.
 
 ## 1. Màu
@@ -40,7 +40,7 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 | Khoảng cách từ | 0.08em | 0–0.4em |
 | Độ rộng cột | 75 ký tự (760px) | 45–75 ký tự |
 
-- Chữ giao diện quanh vùng đọc (nav, bảng, nhãn) theo DESIGN.md mục 3: Inter, tối thiểu 12px, nhãn 14px.
+- Chữ giao diện quanh vùng đọc (nav, bảng, nhãn) theo DESIGN.md mục 3: Inter, tối thiểu 14px.
 - Không giãn chữ âm, không in nghiêng trong vùng đọc.
 
 ## 4. Công cụ hỗ trợ đọc

@@ -66,14 +66,14 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({
           />
         )}
         <div className="absolute top-4 left-4">
-          <span className="px-3 py-1 rounded-full text-xs font-label font-emphasis bg-surface-container-lowest/90 backdrop-blur-md text-on-surface border border-outline-variant">
+          <span className="px-3 py-1 rounded-full text-sm font-label font-emphasis bg-surface-container-lowest/90 backdrop-blur-md text-on-surface border border-outline-variant">
             {category}
           </span>
         </div>
       </div>
       <div className="p-7 flex flex-col flex-1 justify-between">
         <div>
-          <div className="flex items-center gap-3 text-xs text-outline font-label mb-2">
+          <div className="flex items-center gap-3 text-sm text-outline font-label mb-2">
             <span className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[15px]">schedule</span> {readingTime}
             </span>

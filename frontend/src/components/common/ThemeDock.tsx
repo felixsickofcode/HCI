@@ -33,7 +33,7 @@ export const ThemeDock: React.FC<ThemeDockProps> = ({ value, onChange, labelledB
             {/* Tên màu hiện phía trên khi rê chuột / Tab tới */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-control bg-inverse-surface px-2 py-1 text-xs font-label font-emphasis text-inverse-on-surface opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+              className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-control bg-inverse-surface px-2 py-1 text-sm font-label font-emphasis text-inverse-on-surface opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
             >
               {THEMES[key].label}
             </span>

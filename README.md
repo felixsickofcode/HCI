@@ -15,7 +15,8 @@ Bài tập lớn môn **Tương tác người – máy (HCI)**: *Multi-Profile I
 |---|---|
 | `CLAUDE.md` | Quy tắc chung cho mọi AI và mọi người trong nhóm. Đọc trước khi code |
 | `AGENTS.md` | Điểm vào cho Antigravity, Codex, Cursor; trỏ về `CLAUDE.md` |
-| `docs/ui.md` | Quy tắc giao diện cho người dyslexia, token màu và chữ, component dùng chung |
+| `docs/design/DESIGN.md` | Quy định giao diện chung: 6 theme, màu, chữ, bo góc, bóng, chuyển động, component, quy tắc cho người dyslexia |
+| `docs/design/pages/` | Quy định riêng từng trang: trang chủ, trang đọc, luyện âm, thành tựu |
 | `docs/frontend.md` | Quy ước code frontend |
 | `docs/backend.md` | Quy ước code backend, API, migration, kiểm thử |
 
@@ -145,4 +146,4 @@ Popup tự chọn phía trên/dưới theo khoảng trống và chiều cao nộ
 | Thứ tự nét chữ | Cần kiểm tra toạ độ và thứ tự nét trong SVG của từng chữ |
 | Từ khoá cho mỗi âm | Ví dụ âm "m" dùng "mèo" hay "mẹ" |
 | Âm thanh bài học | Cần file thu âm người thật thay cho file tạm `silence.wav` |
-| Các phương án thiết kế chưa chốt | Font, theme, mặc định trang đọc, cỡ chữ nhỏ nhất: xem `docs/ui.md` mục 8 |
+| Mặc định trang đọc | Phông, giãn chữ, độ rộng cột mặc định ở frontend (`DEFAULTS`) và backend (`app/schemas/display_settings.py`) chưa khớp nhau |

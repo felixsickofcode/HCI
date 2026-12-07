@@ -186,7 +186,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
               <span className="h-1.5 w-1.5 rounded-full bg-tertiary-fixed" />
             </Link>
 
-            <h2 className="mt-16 max-w-md font-headline text-4xl leading-[1.2] text-inverse-on-surface">
+            <h2 className="mt-16 max-w-md font-headline text-4xl leading-heading text-inverse-on-surface">
               Mỗi trang sách,
               <br />
               <em className="text-tertiary-fixed">một nhịp thở.</em>
@@ -205,7 +205,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
               <p className="mt-3 font-headline text-lg italic leading-relaxed text-inverse-on-surface/90">
                 “Con chữ chỉ thực sự sống động khi tâm trí được phép nghỉ ngơi.”
               </p>
-              <p className="mt-4 text-xs font-label uppercase tracking-[0.24em] text-inverse-on-surface/45">
+              <p className="mt-4 text-sm font-label uppercase tracking-[0.24em] text-inverse-on-surface/45">
                 Tuyên ngôn LexiEase
               </p>
             </div>
@@ -218,7 +218,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                   </span>
                   <div>
                     <p className="text-sm font-emphasis text-inverse-on-surface">{benefit.title}</p>
-                    <p className="mt-0.5 text-xs font-normal leading-relaxed text-inverse-on-surface/55">
+                    <p className="mt-0.5 text-sm font-normal leading-relaxed text-inverse-on-surface/55">
                       {benefit.description}
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
             </ul>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between border-t border-inverse-on-surface/10 pt-5 text-xs font-label text-inverse-on-surface/45">
+          <div className="relative z-10 flex items-center justify-between border-t border-inverse-on-surface/10 pt-5 text-sm font-label text-inverse-on-surface/45">
             <span>© 2025 LexiEase</span>
             <span>Đọc chậm. Nghĩ sâu.</span>
           </div>
@@ -237,7 +237,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
           <div className="flex items-center justify-between">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs font-label uppercase tracking-[0.16em] text-on-surface-variant transition-colors hover:text-primary"
+              className="inline-flex items-center gap-2 text-sm font-label uppercase tracking-[0.16em] text-on-surface-variant transition-colors hover:text-primary"
             >
               <span className="material-symbols-outlined text-[18px]">arrow_back</span>
               Về trang chủ
@@ -251,12 +251,12 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
           <div className="flex flex-1 items-center justify-center py-10">
             <div className="w-full max-w-[430px]">
               <div className="rounded-panel border border-inverse-on-surface/70 bg-surface-container-lowest/95 p-7 shadow-editorial backdrop-blur-sm sm:p-9">
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-xs font-label font-strong uppercase tracking-[0.18em] text-primary">
+                <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-sm font-label font-strong uppercase tracking-[0.18em] text-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-tertiary" />
                   {mode === 'login' ? 'Chào mừng trở lại' : 'Bắt đầu hành trình'}
                 </div>
 
-                <h1 className="mt-5 font-headline text-3xl font-strong tracking-tight text-on-surface sm:text-[2rem]">
+                <h1 className="mt-5 font-headline text-3xl font-strong leading-heading tracking-tight text-on-surface sm:text-[2rem]">
                   {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
                 </h1>
                 <p className="mt-2 text-sm font-normal leading-relaxed text-on-surface-variant">
@@ -412,7 +412,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                 </p>
               </div>
 
-              <p className="mt-5 px-4 text-center text-xs font-label leading-relaxed text-outline">
+              <p className="mt-5 px-4 text-center text-sm font-label leading-relaxed text-outline">
                 Bằng việc tiếp tục, bạn đồng ý với điều khoản sử dụng và chính sách bảo mật của
                 LexiEase.
               </p>

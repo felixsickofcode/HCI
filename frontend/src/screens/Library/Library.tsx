@@ -81,7 +81,7 @@ export const Library: React.FC = () => {
         <header className="flex flex-col gap-6">
           <div>
             <TagMarker label="Tủ sách tuyển chọn" />
-            <h1 className="mt-5 font-headline text-3xl sm:text-4xl tracking-tight">
+            <h1 className="mt-5 font-headline text-3xl sm:text-4xl/heading leading-heading tracking-tight">
               Thư viện bài đọc
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-on-surface-variant">
@@ -92,7 +92,7 @@ export const Library: React.FC = () => {
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="w-full lg:max-w-sm">
-              <label htmlFor="library-search" className="text-xs font-label font-emphasis text-on-surface-variant">
+              <label htmlFor="library-search" className="text-sm font-label font-emphasis text-on-surface-variant">
                 Tìm bài đọc
               </label>
               <div className="mt-2 flex items-center gap-2 rounded-full border border-outline-variant/60 bg-surface-container-lowest px-4 py-2.5">
@@ -109,7 +109,7 @@ export const Library: React.FC = () => {
             </div>
 
             <div className="w-full sm:w-56">
-              <label htmlFor="library-sort" className="text-xs font-label font-emphasis text-on-surface-variant">
+              <label htmlFor="library-sort" className="text-sm font-label font-emphasis text-on-surface-variant">
                 Sắp xếp
               </label>
               <select
@@ -132,7 +132,7 @@ export const Library: React.FC = () => {
                 type="button"
                 aria-pressed={category === name}
                 onClick={() => setCategory(name)}
-                className={`rounded-full px-4 py-1.5 text-xs font-label transition-colors ${
+                className={`rounded-full px-4 py-1.5 text-sm font-label transition-colors ${
                   category === name
                     ? 'bg-primary text-on-primary'
                     : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
@@ -143,7 +143,7 @@ export const Library: React.FC = () => {
             ))}
           </div>
 
-          <p className="text-xs text-outline" role="status" aria-live="polite">
+          <p className="text-sm text-outline" role="status" aria-live="polite">
             {loading ? 'Đang tải thư viện…' : `${visible.length} bài đọc`}
             {!loading && catalog?.source === 'sample' && ' · dùng bộ bài đọc mẫu trên thiết bị'}
           </p>

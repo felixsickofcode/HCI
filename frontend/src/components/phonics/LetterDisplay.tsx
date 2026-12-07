@@ -53,7 +53,7 @@ export const LetterDisplay: React.FC<LetterDisplayProps> = ({
           : ''
       } ${className}`}
       style={{
-        // Màu âm vị lấy từ SOUND_COLORS theo docs/ui.md mục 5.
+        // Màu âm vị lấy từ SOUND_COLORS theo docs/design/DESIGN.md.
         color: color.text,
         borderColor: highlighted ? color.border : undefined,
       }}

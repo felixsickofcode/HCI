@@ -80,13 +80,13 @@ export function SummaryReadingSection({
             <button
               type="button"
               onClick={onBack}
-              className="reader-surface-btn mb-4 inline-flex items-center gap-2 rounded-card px-3 py-2 font-label text-xs font-strong"
+              className="reader-surface-btn mb-4 inline-flex items-center gap-2 rounded-card px-3 py-2 font-label text-sm font-strong"
             >
               <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
               Quay lại tài liệu
             </button>
             <div
-              className="w-fit rounded-full px-3 py-1 font-label text-xs font-strong uppercase tracking-[0.2em]"
+              className="w-fit rounded-full px-3 py-1 font-label text-sm font-strong uppercase tracking-[0.2em]"
               style={{ color: theme.badgeText, backgroundColor: theme.badgeBg }}
             >
               {summaryMethod === 'llm' ? 'Tóm tắt bằng AI' : 'Đọc ý chính'}
@@ -120,11 +120,11 @@ export function SummaryReadingSection({
               {sourcePreview.slice(0, 220)}
             </span>
             <span className="min-w-0 font-label">
-              <span className="block text-xs uppercase tracking-wider" style={{ color: theme.secondaryText }}>
+              <span className="block text-sm uppercase tracking-wider" style={{ color: theme.secondaryText }}>
                 Tài liệu gốc
               </span>
-              <span className="block truncate text-xs font-strong">{doc.title}</span>
-              <span className="block text-xs font-strong" style={{ color: theme.activeFg }}>
+              <span className="block truncate text-sm font-strong">{doc.title}</span>
+              <span className="block text-sm font-strong" style={{ color: theme.activeFg }}>
                 Bấm để quay lại
               </span>
             </span>
@@ -137,7 +137,7 @@ export function SummaryReadingSection({
         >
           {doc.title}
         </h1>
-        <p className="mb-6 font-label text-xs sm:text-sm" style={{ color: theme.secondaryText }}>
+        <p className="mb-6 font-label text-sm" style={{ color: theme.secondaryText }}>
           {items.length} ý chính ·{' '}
           {countWords(items.map((item) => item.text).join(' ')).toLocaleString('vi-VN')} từ
         </p>
@@ -206,7 +206,7 @@ export function SummaryReadingSection({
                   color: isBookmarked && !isSelected ? theme.warningFg : theme.fg,
                 }}
               >
-                <div className="mb-2 flex flex-wrap items-center gap-2 font-label text-xs">
+                <div className="mb-2 flex flex-wrap items-center gap-2 font-label text-sm">
                   <span
                     className="rounded-control px-2 py-0.5 font-bold"
                     style={{ backgroundColor: theme.controlBg, color: theme.activeFg }}
@@ -215,7 +215,7 @@ export function SummaryReadingSection({
                   </span>
                   {isBookmarked && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-strong"
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-strong"
                       style={{
                         backgroundColor: theme.warningBg,
                         border: `1px solid ${theme.warningBorder}`,
@@ -229,7 +229,7 @@ export function SummaryReadingSection({
                 </div>
                 <p className="whitespace-pre-line">{tokens}</p>
                 {copiedId === item.id && (
-                  <span role="status" className="mt-2.5 block font-label text-xs font-strong" style={{ color: theme.activeFg }}>
+                  <span role="status" className="mt-2.5 block font-label text-sm font-strong" style={{ color: theme.activeFg }}>
                     Đã sao chép ý này.
                   </span>
                 )}

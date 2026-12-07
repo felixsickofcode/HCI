@@ -1,9 +1,9 @@
 # LexiEase Design System
 
-> Nguồn đúng là code. Khi tài liệu và code lệch nhau, sửa tài liệu theo code:
+> Nguồn đúng là code. Khi tài liệu và code lệch nhau, sửa tài liệu theo code. Đường dẫn `src/…`, `tailwind.config.js` tính từ thư mục `frontend/`:
 > `src/theme.css` (màu từng theme) · `tailwind.config.js` (tên token, font, bo góc, bóng) · `src/index.css` (nền, chữ, focus, thanh trượt, view transition) · `src/lib/motion-core.ts` + `src/lib/motion.ts` (chuyển động) · `src/context/DisplaySettingsProvider.tsx` (vai trò màu `THEMES`).
 >
-> File này là **quy định chung cho mọi trang**. Phần riêng của từng trang nằm trong `pages/`: [homepage.md](pages/homepage.md) · [reading.md](pages/reading.md) · [phonics.md](pages/phonics.md) · [achievement.md](pages/achievement.md). File trang chỉ ghi phần khác và phần thêm, không chép lại token.
+> File này là **quy định giao diện chung cho mọi trang** (thay cho `docs/ui.md` cũ). Quy ước viết code: [docs/frontend.md](../frontend.md). Phần riêng của từng trang nằm trong `pages/`: [homepage.md](pages/homepage.md) · [reading.md](pages/reading.md) · [phonics.md](pages/phonics.md) · [achievement.md](pages/achievement.md). File trang chỉ ghi phần khác và phần thêm, không chép lại token.
 
 ---
 
@@ -32,6 +32,7 @@ Thiết kế cũ trên Google Stitch (chỉ để tham khảo lịch sử): [HCI
 
 - Có **6 theme**, trùng 6 màu nền của trang đọc: **Trắng** (mặc định), **Kem ấm**, **Bạc hà**, **Xanh êm** (sáng) và **Tối**, **Đen** (tối). Khóa kỹ thuật: `white`, `cream`, `mint`, `blue`, `dark`, `navy` (Đen vẫn dùng khóa `navy`).
 - Token màu trong `tailwind.config.js` có dạng `rgb(var(--c-<tên>) / <alpha-value>)`, nên dùng được `/opacity` (ví dụ `bg-primary/20`). Giá trị nằm trong `src/theme.css`, mỗi theme đủ 58 token, sinh bằng script.
+- Màu sinh bằng script `frontend/scripts/theme/gen_theme.py` (dữ liệu Kem ấm ở `cream.json` cạnh script). Không sửa tay `theme.css`.
 - Theme gắn bằng `data-theme` trên `<html>`. Theme tối thêm lớp `dark` và `color-scheme: dark`. Khối `:root` (Trắng) phải đứng **đầu** `theme.css`, vì `:root` và `[data-theme]` cùng độ ưu tiên, khối viết sau sẽ thắng.
 - Chỉ có **một nguồn** là `settings.theme` của cài đặt đọc (`DisplaySettingsProvider`): đổi ở mini trang đọc, trang đọc hay trang Từ khó đều đổi cả web, lưu localStorage và đồng bộ tài khoản. `index.html` gắn theme đã lưu trước khi React chạy để không nháy màu. Backend chấp nhận cả 6 khóa, mặc định `white`.
 - **Một hệ màu duy nhất.** Component chỉ dùng token, không ghi mã hex hay màu mặc định của Tailwind.
@@ -101,6 +102,11 @@ Câu trả lời sai trong bài luyện dùng tông vàng ấm (`tertiary-fixed`
 
 Mọi cặp chữ/nền chính ≥ 4.5:1. Ngoại lệ đã biết: chữ `primary` của theme Tối đặt trên `surface-container-high` chỉ khoảng 4.4:1, nên tránh đặt chữ màu nhấn lên lớp nền đó. `outline-variant` là viền trang trí, không cần đạt 4.5:1.
 
+Quy tắc màu khác:
+- Không dùng đen `#000` cho chữ; chữ chính luôn là `on-surface`.
+- Không truyền thông tin chỉ bằng màu: luôn kèm chữ hoặc icon (đúng/sai, đã đạt, loại âm…).
+- Không nền hoa văn, chấm bi hay ảnh phía sau chữ.
+
 ### 2.6 Vai trò màu cho style (`THEMES`)
 
 | Vai trò | Token | Vai trò | Token |
@@ -122,8 +128,25 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 ## 3. Typography
 
 - **Một họ chữ: Inter** (Google Fonts, trục độ đậm 300–700) cho `font-headline`, `font-display`, `font-body`, `font-label`. Không dùng serif ở giao diện.
-- **Phông trong trang đọc** do người dùng chọn (`FONT_STACKS`): Inter, Lexend, Atkinson Hyperlegible, Verdana, Arial, Merriweather, OpenDyslexic. Cả 7 phông đều hiển thị được: Inter, Atkinson Hyperlegible nạp từ Google Fonts trong `index.css`; Lexend (400/700), OpenDyslexic (400), Merriweather (400/700) nạp bằng `@fontsource` trong `main.tsx`; Verdana, Arial có sẵn trên máy. Bài luyện âm dùng cố định Lexend (`LESSON_FONT_CLASS`).
-- Không in nghiêng để nhấn mạnh; nhấn bằng màu `primary` hoặc độ đậm.
+- **Phông trong trang đọc** do người dùng chọn (`FONT_STACKS`), giữ đủ 7 phông: Inter, Lexend, Atkinson Hyperlegible, Verdana, Arial, Merriweather, OpenDyslexic. Inter, Atkinson Hyperlegible nạp từ Google Fonts trong `index.css`; Lexend (400/700), OpenDyslexic (400), Merriweather (400/700) nạp bằng `@fontsource` trong `main.tsx`; Verdana, Arial có sẵn trên máy. Bài luyện âm dùng cố định Lexend (`LESSON_FONT_CLASS`).
+  - Lưu ý: **OpenDyslexic và Atkinson Hyperlegible thiếu một số chữ có dấu tiếng Việt** (ă, ơ, ư, dấu thanh chồng…); chữ thiếu sẽ hiện bằng phông dự phòng. Nhóm vẫn giữ hai phông này để người dùng tự chọn.
+  - Thêm phông mới: nạp bằng `@fontsource` (có subset `vietnamese`, nạp cả 400 và 700 để không bị đậm giả), không thêm `@import` Google Fonts.
+
+**Kiểu chữ (bắt buộc ở mọi trang):**
+
+| Mục | Quy định |
+| :--- | :--- |
+| Căn lề | Căn trái. Cấm `text-justify`. Căn giữa chỉ cho tiêu đề, nút hoặc đoạn ≤ 2 dòng |
+| Nghiêng | Cấm `italic`, `<em>`, `<i>` ở mọi chữ, kể cả trích dẫn và khẩu hiệu. Nhấn bằng độ đậm, màu `primary` hoặc nền highlight `tertiary-fixed` |
+| Gạch chân | Chỉ cho link |
+| In hoa | Cấm in hoa cả câu, cả đoạn. Nhãn ≤ 3 từ được phép |
+| Độ đậm | ≥ 400. Cấm `font-light`, `font-thin`, `font-extralight` |
+| Làm mờ chữ | Cấm `text-…/NN`, `opacity-…` trên chữ, placeholder mờ. Chữ phụ dùng `on-surface-variant` hoặc `outline` |
+| Cỡ nhỏ nhất | **14px** (`text-sm`). Cấm `text-xs` và mọi `text-[9px]` … `text-[13px]` |
+| Dòng tiêu đề | Line-height tiêu đề **≥ 1.3** (`leading-heading`). Cỡ chữ theo màn hình phải kèm `/heading` (`sm:text-5xl/heading`), nếu không `sm:text-5xl` đặt lại line-height về 1. `leading-none` / `leading-tight` chỉ cho nhãn đúng một dòng |
+| Dòng đoạn văn | ≥ 1.5 (`leading-relaxed` trở lên); cách nhau giữa đoạn ≥ 1.5em |
+| Độ rộng đoạn văn | Ngoài trang đọc ≤ 70 ký tự (`max-w-prose`); trang đọc 45–75 ký tự theo cài đặt |
+| Chịu được giãn chữ | Bố cục không vỡ khi người dùng giãn chữ 0.2em, giãn từ 0.4em, dòng 2.6 |
 
 | Token | Giá trị | Ghi chú |
 | :--- | :--- | :--- |
@@ -131,18 +154,19 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | `font-emphasis` | 500 | Nút, nhãn, link navbar (Linear dùng 510; làm tròn để phông đọc khác không bị nhảy lên 700) |
 | `font-strong` | 600 | Nút lớn, tiêu đề nhỏ |
 | `font-bold` | 700 | Tiêu đề trang và mục |
-| `tracking-display` | -0.03em | **Chỉ** tiêu đề ≥ 24px; chữ đọc giữ 0 |
+| `tracking-display` | -0.03em | **Chỉ** tiêu đề ≥ 24px; chữ đọc và chữ giao diện giữ 0 |
+| `leading-heading` | 1.3 | Line-height của mọi tiêu đề (H1, H2, tiêu đề lớn trang chủ) |
 
 | Vai trò | Cỡ | Độ đậm | Dòng | Ở đâu |
 | :--- | :--- | :--- | :--- | :--- |
-| H1 trang | 36 → 48px (`text-4xl` → `sm:text-5xl`) | 700 | 1.08, `tracking-display` | Tiêu đề trang: Thành tựu, Trợ năng, Góp ý, mục lớn trang chủ |
+| H1 trang | 36 → 48px (`text-4xl` → `sm:text-5xl`) | 700 | 1.3 (`leading-heading`), `tracking-display` | Tiêu đề trang: Thành tựu, Trợ năng, Góp ý, mục lớn trang chủ |
 | H2 khối | 20 → 24px (`text-xl` / `text-2xl`) | 600 | 1.3 | Tiêu đề thẻ, khối trong trang |
 | Nhãn nhóm (eyebrow) | 14px, viết thường | 600, màu `tertiary` hoặc `primary` | — | Dòng nhỏ phía trên H1/H2 ("Hành trình của bạn"). Không in hoa cả câu |
 | Chữ thường | 16–18px | 400 | 1.6 | Đoạn văn, mô tả |
 | Navbar | 15px | 500 cho mọi mục | — | Link, Đọc tiếp, Đăng nhập, Đăng ký, tên tài khoản (mục đang chọn chỉ khác nền, không đổi độ đậm) |
 | Logo | 20px | 600 | — | "LexiEase" |
 | Nút | 14–16px | 500 (nút lớn 600) | — | `Button`, nút CTA |
-| Nhãn, metadata | 14px, tối thiểu 12px | 400–500 | 1.4 | Nhãn form, chip, tên màu, footer |
+| Nhãn, metadata | 14px (nhỏ nhất được phép) | 400–500 | 1.4 | Nhãn form, chip, tên màu, footer |
 
 ---
 
@@ -157,7 +181,7 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | Trang nội dung thường | `main` khung `max-w-7xl` (trang dài) hoặc `max-w-4xl` / `max-w-2xl` (trang đọc chữ, form), `pt-28`–`pt-32` |
 | Nhịp khoảng cách | Bội số của 4px |
 | Vùng bấm | ≥ 44 × 44px; giữa các vùng bấm ≥ 8px |
-| Điện thoại | Kiểm tra ở 375px: không cuộn ngang, chữ đọc ≥ 16px |
+| Điện thoại và phóng to | Dùng được ở màn rộng **360px** và khi phóng to **200%**: không cuộn ngang, chữ đọc ≥ 16px |
 
 ---
 
@@ -258,6 +282,17 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 
 ## 9. Components
 
+### 9.0 Quy tắc tương tác chung
+
+- Dùng thẻ đúng nghĩa: `<button>` để bấm, `<a>`/`<Link>` để chuyển trang. Mỗi trang đúng một `<h1>`, tiêu đề theo thứ tự.
+- Nút chỉ có icon phải có `aria-label` tiếng Việt. Icon trang trí có `aria-hidden="true"`.
+- Công tắc bật/tắt dùng `role="switch"` + `aria-checked`; nút chọn dùng `aria-pressed`.
+- Mô tả công dụng phải hiện thành chữ dưới nhãn. `title` chỉ để bổ sung (không hiện trên điện thoại).
+- Menu, popover, hộp thoại: đóng bằng Esc và khi bấm ra ngoài, trả focus về nút đã mở.
+- Báo lỗi bằng câu nói rõ cách sửa, đặt ngay dưới chỗ lỗi; không chỉ đổi màu viền.
+- Nội dung thay đổi tự động (kết quả tra từ, thông báo) đặt trong `role="status"` hoặc `aria-live="polite"`.
+- Có component dùng chung thì dùng, không tự viết nút, ô nhập, thẻ riêng. Còn thiếu (chưa có, cần thì báo nhóm để một người làm): `Switch` (công tắc), `SegmentedControl` (nhóm nút chọn một), `Menu` + hook `useDismiss` (menu, popover), `Avatar` (chữ viết tắt).
+
 ### 9.1 Dùng chung (`src/components/common/`)
 
 **Button**
@@ -334,13 +369,30 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 | :--- | :--- |
 | Dùng token (`bg-primary`, `text-on-surface`, `border-outline-variant`) | Ghi mã hex hoặc màu mặc định của Tailwind (`bg-white`, `text-stone-600`, `bg-blue-50`) trong component |
 | Kiểm tra cả 6 theme, nhất là 2 theme tối | Chỉ thử ở theme Trắng |
-| Chữ đọc ≥ 16px, tương phản ≥ 4.5:1 | Chữ < 12px, chữ mảnh 300, chữ xám nhạt trên nền xám |
-| `tracking-display` chỉ cho tiêu đề ≥ 24px | Giãn chữ âm cho đoạn văn; in nghiêng để nhấn |
+| Chữ đọc ≥ 16px, chữ nhỏ nhất 14px, tương phản ≥ 4.5:1 | `text-xs`, chữ < 14px, chữ mảnh 300, chữ bị làm mờ bằng opacity |
+| `tracking-display` chỉ cho tiêu đề ≥ 24px; tiêu đề `leading-heading` (1.3) | Giãn chữ âm cho đoạn văn; tiêu đề dòng sát (`leading-none`, `leading-tight`); in nghiêng, căn đều hai bên |
 | Vùng bấm ≥ 44px, focus luôn thấy được | Nút icon không có `aria-label` |
 | Viền 1px để phân lớp; bóng cho vật thể cần nổi | Viền dày, viền quanh mọi thứ, bóng đậm ở theme sáng |
 | Mọi nút bo tròn | Trộn nút bo tròn với nút bo vuông |
 | Hiệu ứng < 0.8s, chạy một lần, dùng `motion-core.ts` / `motion.ts`, tắt khi giảm chuyển động | Chữ chạy, xáo, mờ, nhấp nháy; nền chuyển động liên tục sau chữ (Aurora, Silk, Threads, Dot Grid); Lenis; tạo hệ thống chuyển động riêng |
 | Ô nhập và khung có kích thước cố định, cuộn bên trong | Ô tự nở ra làm xô lệch bố cục |
 | Ít chữ, icon kèm nhãn ngắn, thông tin thật | Câu quảng cáo, nhãn trang trí, link tới trang không tồn tại |
-| Khối `:root` (Trắng) đứng đầu `theme.css`; sửa màu bằng script sinh rồi chạy lại | Sửa tay một theme làm lệch 58 token; đặt khối theme khác trước `:root` |
+| Sửa màu bằng `frontend/scripts/theme/gen_theme.py` rồi chạy lại; khối `:root` (Trắng) luôn đứng đầu `theme.css` | Sửa tay `theme.css`; đặt khối theme khác trước `:root` |
 | Thêm phông vào trang đọc kèm việc tải phông đó | Đưa ra lựa chọn phông chưa được tải |
+
+### Checklist trước khi commit giao diện
+
+1. Không mã hex, không màu mặc định của Tailwind, không `style={{ color }}` mới (trừ ngoại lệ ở mục 2.1).
+2. Không chữ nhỏ hơn 14px, không `text-xs`.
+3. Không `italic`, `<em>`, `text-justify`, `font-light`; tiêu đề line-height ≥ 1.3.
+4. Không chữ bị làm mờ (`text-…/NN`, `opacity` trên chữ).
+5. Đoạn văn line-height ≥ 1.5, rộng ≤ 70 ký tự.
+6. Nút ≥ 44px, có vòng focus; nút icon có `aria-label`.
+7. Dùng component có sẵn (mục 9) thay vì tự viết.
+8. Đã thử bằng bàn phím, ở màn 360px, ở cả theme sáng và theme tối, và khi bật giảm chuyển động.
+
+Tự kiểm tra các dòng vừa thêm (chạy ở gốc repo, trong Git Bash; không in gì là đạt):
+
+```bash
+git diff -U0 main -- frontend/src | grep -nE '^\+.*(#[0-9A-Fa-f]{6}|text-xs|text-\[(9|1[0-3])px\]|italic|<em|text-justify|font-light|leading-(none|tight)|(stone|gray|slate|zinc|neutral|amber|sky|blue|red|green)-[0-9]{2,3}|text-[a-z-]+/[0-9]{2})'
+```

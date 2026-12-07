@@ -97,7 +97,7 @@ export function WordCard({
               aria-label={`Loại từ của ${item.term}`}
               value={item.resolvedWordType}
               onChange={(event) => onChangeWordType(item.id, event.target.value as WordType)}
-              className="cursor-pointer rounded-full px-2.5 py-1 font-label text-xs font-emphasis focus:outline-none"
+              className="cursor-pointer rounded-full px-2.5 py-1 font-label text-sm font-emphasis focus:outline-none"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -113,7 +113,7 @@ export function WordCard({
           </label>
 
           {speechSupported && onSpeak && (
-            <div className="inline-flex items-center gap-1.5 font-label text-xs">
+            <div className="inline-flex items-center gap-1.5 font-label text-sm">
               <button
                 type="button"
                 aria-label={`Nghe từ ${item.term}`}
@@ -149,7 +149,7 @@ export function WordCard({
           )}
 
           {savedDate && (
-            <span className="font-label text-xs" style={{ color: theme.secondaryText }}>
+            <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
               Lưu {savedDate}
             </span>
           )}
@@ -159,7 +159,7 @@ export function WordCard({
           <div
             role="group"
             aria-label={`Mức độ nhớ của ${item.term}`}
-            className="inline-flex items-center rounded-full p-0.5 font-label text-xs"
+            className="inline-flex items-center rounded-full p-0.5 font-label text-sm"
             style={{
               backgroundColor: theme.surfaceBg,
               border: `1px solid ${theme.border}`,
@@ -239,7 +239,7 @@ export function WordCard({
             style={{ backgroundColor: theme.surfaceBg }}
           >
             <p
-              className="font-label text-xs font-bold uppercase tracking-wider"
+              className="font-label text-sm font-bold uppercase tracking-wider"
               style={{ color: theme.secondaryText }}
             >
               Nghĩa theo ngữ cảnh
@@ -249,7 +249,7 @@ export function WordCard({
                 {item.meaning}
               </p>
             ) : (
-              <p className="mt-1.5 text-xs italic leading-relaxed" style={{ color: theme.secondaryText }}>
+              <p className="mt-1.5 text-sm italic leading-relaxed" style={{ color: theme.secondaryText }}>
                 Từ này chưa có giải nghĩa tự động kèm theo.
               </p>
             )}

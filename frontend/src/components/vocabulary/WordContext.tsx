@@ -45,7 +45,7 @@ export function WordContext({
         >
           <div>
             <p
-              className="mb-2 font-label text-xs font-bold uppercase tracking-wider"
+              className="mb-2 font-label text-sm font-bold uppercase tracking-wider"
               style={{ color: theme.secondaryText }}
             >
               Câu ngữ cảnh gặp từ
@@ -53,7 +53,7 @@ export function WordContext({
             <blockquote className="vocabulary-reading-text whitespace-pre-wrap break-words">{text}</blockquote>
           </div>
           {speechSupported && onSpeakSentence && (
-            <div className="mt-3 flex items-center justify-between pt-1 text-xs font-label">
+            <div className="mt-3 flex items-center justify-between pt-1 text-sm font-label">
               <button
                 type="button"
                 onClick={() => onSpeakSentence(text)}
@@ -103,7 +103,7 @@ export function WordContext({
     >
       <div>
         <p
-          className="mb-2 font-label text-xs font-bold uppercase tracking-wider"
+          className="mb-2 font-label text-sm font-bold uppercase tracking-wider"
           style={{ color: theme.secondaryText }}
         >
           Câu ngữ cảnh gặp từ
@@ -112,7 +112,7 @@ export function WordContext({
       </div>
 
       {(hasFullParagraph || (speechSupported && onSpeakSentence)) && (
-        <div className="mt-3 pt-1 font-label text-xs">
+        <div className="mt-3 pt-1 font-label text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {speechSupported && onSpeakSentence ? (
               <button
@@ -130,7 +130,7 @@ export function WordContext({
             ) : <span />}
 
             {hasFullParagraph && (
-              <details className="w-full text-xs">
+              <details className="w-full text-sm">
                 <summary
                   className="cursor-pointer select-none text-right font-strong"
                   style={{ color: theme.secondaryText }}

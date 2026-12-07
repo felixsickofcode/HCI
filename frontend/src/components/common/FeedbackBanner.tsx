@@ -10,7 +10,7 @@ export interface FeedbackBannerProps {
   actionLabel?: string;
 }
 
-// Màu chỉ từ token. "Thử lại" dùng tông vàng ấm, không đỏ (docs/ui.md mục 5).
+// Màu chỉ từ token. "Thử lại" dùng tông vàng ấm, không đỏ (docs/design/DESIGN.md).
 const typeConfig: Record<FeedbackType, { surface: string; icon: string; iconColor: string }> = {
   correct: { surface: 'bg-success-container text-on-success-container border-success/40', icon: 'check_circle', iconColor: 'text-success' },
   tryAgain: { surface: 'bg-tertiary-fixed text-on-tertiary-fixed border-tertiary/40', icon: 'hearing', iconColor: 'text-tertiary' },

@@ -111,7 +111,7 @@ export function ReadingPanel({
       {/* Bọc w-full để nội dung co giãn mượt theo width được truyền vào. */}
       <div className="flex h-full w-full flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 px-6 pt-[22px]">
-          <h2 className="m-0 font-headline text-[19px] font-normal leading-tight">{title}</h2>
+          <h2 className="m-0 font-headline text-[19px] font-normal leading-heading">{title}</h2>
           <button
             type="button"
             ref={closeRef}

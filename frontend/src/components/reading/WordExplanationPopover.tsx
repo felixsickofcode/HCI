@@ -112,10 +112,10 @@ export function WordExplanationPopover({ selection, result, loading, error, sign
       <div ref={bodyRef} tabIndex={0} role="region" aria-label="Nội dung giải nghĩa" className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-offset-[-2px]" style={{ scrollbarGutter: 'stable' }}>
         <div ref={contentRef} className="space-y-4 break-words px-4 py-3">
           {!result && !loading && !error && <p className="text-base leading-[1.7]" style={{ color: theme.secondaryText }}>Giải nghĩa từ này theo câu bạn đang đọc.</p>}
-          {!speechSupported && <p className="text-xs" style={{ color: theme.secondaryText }}>Trình duyệt không hỗ trợ giọng đọc.</p>}
-          {loading && <p role="status" className="text-xs font-emphasis" style={{ color: theme.secondaryText }}>Đang giải nghĩa…</p>}
-          {error && <p role="alert" className="rounded-control px-2.5 py-1.5 text-xs font-emphasis" style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}>{error}</p>}
-          {saveError && <p role="alert" className="rounded-control px-2.5 py-1.5 text-xs font-emphasis" style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}>{saveError}</p>}
+          {!speechSupported && <p className="text-sm" style={{ color: theme.secondaryText }}>Trình duyệt không hỗ trợ giọng đọc.</p>}
+          {loading && <p role="status" className="text-sm font-emphasis" style={{ color: theme.secondaryText }}>Đang giải nghĩa…</p>}
+          {error && <p role="alert" className="rounded-control px-2.5 py-1.5 text-sm font-emphasis" style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}>{error}</p>}
+          {saveError && <p role="alert" className="rounded-control px-2.5 py-1.5 text-sm font-emphasis" style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}>{saveError}</p>}
           {result && (
             <div className="space-y-4">
               <p className="text-[17px] leading-[1.65]">{result.meaning}</p>
@@ -135,13 +135,13 @@ export function WordExplanationPopover({ selection, result, loading, error, sign
       </div>
 
       <div className="shrink-0 px-4 pb-3 pt-1" style={{ borderTop: `1px solid ${theme.border}` }}>
-        <p className="word-popover-scroll-hint mb-0.5 h-3.5 text-center text-xs" style={{ color: theme.secondaryText }}>Cuộn để xem thêm ↓</p>
+        <p className="word-popover-scroll-hint mb-0.5 h-3.5 text-center text-sm" style={{ color: theme.secondaryText }}>Cuộn để xem thêm ↓</p>
         {authenticated ? (
           <button type="button" onClick={onSave} disabled={disabled || saved} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 font-emphasis disabled:opacity-70" style={{ backgroundColor: saved ? theme.accentSoft : theme.accent, color: saved ? theme.activeFg : theme.accentFg }}>
             <span className="material-symbols-outlined w-[18px] shrink-0 overflow-hidden text-[18px] leading-none" aria-hidden="true">{saved ? 'bookmark_added' : 'bookmark_add'}</span>{saveLabel}
           </button>
         ) : <Link to="/login" state={{ from: '/reading' }} className="flex min-h-11 w-full items-center justify-center rounded-[10px] px-3 py-2.5 text-center font-emphasis" style={{ backgroundColor: theme.accent, color: theme.accentFg }}>Đăng nhập để tiếp tục</Link>}
-        <p role={saved ? 'status' : undefined} className="mt-2 text-xs leading-[1.55]" style={{ color: theme.secondaryText }}>
+        <p role={saved ? 'status' : undefined} className="mt-2 text-sm leading-[1.55]" style={{ color: theme.secondaryText }}>
           {saveStatus === 'saved' ? 'Đã lưu từ và nghĩa' : saveStatus === 'duplicate' ? 'Từ đã có trong Từ khó' : result ? 'Giải thích bằng AI · Đối chiếu với ngữ cảnh khi cần.' : 'Giải nghĩa sẽ gửi từ và câu ngữ cảnh tới dịch vụ AI.'}
         </p>
       </div>

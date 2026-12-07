@@ -10,7 +10,7 @@ export interface ToastNoticeProps {
   onClose: () => void;
 }
 
-// Màu chỉ từ token (docs/ui.md mục 2). eyebrow viết thường, không in hoa cả câu.
+// Màu chỉ từ token (docs/design/DESIGN.md). eyebrow viết thường, không in hoa cả câu.
 const styles: Record<ToastKind, { icon: string; accent: string; iconSurface: string; eyebrow: string }> = {
   achievement: { icon: 'workspace_premium', accent: 'bg-tertiary', iconSurface: 'bg-tertiary-fixed text-on-tertiary-fixed', eyebrow: 'Thành tựu mới' },
   success: { icon: 'celebration', accent: 'bg-primary', iconSurface: 'bg-primary-fixed text-on-primary-fixed', eyebrow: 'Tuyệt vời' },

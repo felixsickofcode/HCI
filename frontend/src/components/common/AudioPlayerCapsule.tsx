@@ -116,7 +116,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
           onChange={(event) => onVoiceChange(event.target.value)}
           disabled={disabledControls || voices.length === 0}
           title="Chọn giọng đọc (đổi tốc độ hoặc giọng sẽ đọc lại từ vị trí hiện tại)"
-          className="min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-xs font-emphasis transition-colors sm:max-w-[168px] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-sm font-emphasis transition-colors sm:max-w-[168px] disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             backgroundColor: 'rgb(var(--c-surface-container-low))',
             border: '1px solid rgb(var(--c-outline-variant))',
@@ -161,7 +161,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
 
         {rightLabel && (
           <span
-            className="hidden shrink-0 text-[12px] sm:block"
+            className="hidden shrink-0 text-sm sm:block"
             style={{ color: 'rgb(var(--c-on-surface-variant))' }}
           >
             {rightLabel}
@@ -174,7 +174,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
           disabled={disabledControls}
           aria-label={`Đổi tốc độ đọc, hiện tại ${rate.toFixed(2)} lần`}
           title="Bấm để đổi tốc độ đọc (đọc lại từ vị trí hiện tại)"
-          className="min-h-9 shrink-0 rounded-full px-2 text-[13px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-9 shrink-0 rounded-full px-2 text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ color: 'rgb(var(--c-on-surface))' }}
         >
           {rate}x
@@ -185,7 +185,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
         <span
           role="status"
           title="Không tìm thấy giọng tiếng Việt (vi-VN) — đang dùng giọng mặc định của trình duyệt."
-          className="rounded-lg px-2 py-1 text-center font-label text-xs font-strong"
+          className="rounded-lg px-2 py-1 text-center font-label text-sm font-strong"
           style={{
             backgroundColor: 'rgb(var(--c-tertiary-fixed))',
             color: 'rgb(var(--c-on-tertiary-fixed-variant))',
@@ -199,7 +199,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
       {showBoundaryWarning && (
         <p
           role="status"
-          className="rounded-lg px-2.5 py-1.5 text-center font-label text-xs"
+          className="rounded-lg px-2.5 py-1.5 text-center font-label text-sm"
           style={{
             backgroundColor: 'rgb(var(--c-error-container))',
             color: 'rgb(var(--c-on-error-container))',
@@ -212,7 +212,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
       {status === 'unsupported' && (
         <p
           role="alert"
-          className="rounded-lg px-2.5 py-1.5 text-center font-label text-xs"
+          className="rounded-lg px-2.5 py-1.5 text-center font-label text-sm"
           style={{
             backgroundColor: 'rgb(var(--c-error-container))',
             color: 'rgb(var(--c-on-error-container))',
@@ -225,7 +225,7 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
       {status === 'error' && errorMessage && (
         <p
           role="alert"
-          className="rounded-lg px-2.5 py-1.5 text-center font-label text-xs"
+          className="rounded-lg px-2.5 py-1.5 text-center font-label text-sm"
           style={{
             backgroundColor: 'rgb(var(--c-error-container))',
             color: 'rgb(var(--c-on-error-container))',

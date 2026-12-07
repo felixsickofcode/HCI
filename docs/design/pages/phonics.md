@@ -1,6 +1,6 @@
 # Trang Học đa giác quan (`/phonics`, `/phonics/:lessonId`, `src/screens/PhonicsPractice/`)
 
-> Chỉ ghi phần riêng của trang luyện âm. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md).
+> Chỉ ghi phần riêng của trang luyện âm. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md). Đường dẫn `src/…` tính từ thư mục `frontend/`.
 > Tài liệu này mô tả trang đúng như code hiện tại.
 
 ## 1. Mục đích
@@ -72,7 +72,7 @@ Quy tắc chung của các bước:
 | Chữ trong ô ghép và thẻ âm | 36–48px, đậm 700; kết quả ghép đúng màu `primary` |
 | H1 tên bài | 36px, 700, `tracking-display` (chuẩn H1 chung, giữ cỡ nhỏ nhất vì màn bài học phải vừa một màn hình) |
 | H2 trong bước | 24px, 600 (màn hoàn thành 30px) |
-| Chữ hướng dẫn | 16px (`text-base`), nhãn phụ 14px, tối thiểu 12px |
+| Chữ hướng dẫn | 16px (`text-base`), nhãn phụ 14px (tối thiểu) |
 
 
 ## 6. Hình khối, nút và tương tác
@@ -93,6 +93,9 @@ Quy tắc chung của các bước:
 - Xưng "bạn", câu ngắn, khích lệ nhẹ: "Đúng rồi!", "Chưa khớp lần này", "Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé."
 - Hướng dẫn nói rõ hành động: "Chọn hoặc kéo thẻ âm vào ô tương ứng", "Đọc tiếng và chọn cách viết đúng".
 - Không chê, không đếm số lần sai. Lựa chọn đã thử chỉ ghi "Đã thử".
+- Khi chọn sai: không màu đỏ, không dấu X, không âm báo lỗi; làm mờ nhẹ lựa chọn đã thử và cho thử lại không giới hạn.
+- Không chấm điểm %, không có màn hình "thua". Lời khen ngắn, ấm áp.
+- Quy định cho bài mới (bài 01 chưa có): hiện gợi ý sau 2 lần chọn sai liên tiếp.
 
 ## 8. Component
 

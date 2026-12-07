@@ -46,7 +46,7 @@ export function PersonalNoteBox({
     >
       <div className="flex items-center justify-between gap-2">
         <span
-          className="font-label text-xs font-bold uppercase tracking-wider"
+          className="font-label text-sm font-bold uppercase tracking-wider"
           style={{ color: theme.secondaryText }}
         >
           Ghi chú cá nhân
@@ -60,7 +60,7 @@ export function PersonalNoteBox({
               setLocalError('');
               setDraft(note ?? '');
             }}
-            className="inline-flex items-center gap-1 font-label text-xs font-strong transition-opacity hover:opacity-85 disabled:opacity-50"
+            className="inline-flex items-center gap-1 font-label text-sm font-strong transition-opacity hover:opacity-85 disabled:opacity-50"
             style={{ color: theme.activeFg }}
           >
             <span className="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
@@ -75,7 +75,7 @@ export function PersonalNoteBox({
             {note}
           </p>
         ) : (
-          <p className="mt-1.5 text-xs leading-relaxed" style={{ color: theme.secondaryText }}>
+          <p className="mt-1.5 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
             Chưa có ghi chú riêng. Bấm “Thêm ghi chú” để viết mẹo nhớ theo cách hiểu của bạn.
           </p>
         )
@@ -98,7 +98,7 @@ export function PersonalNoteBox({
             }
           }}
         >
-          <label className="block text-xs font-label" style={{ color: theme.secondaryText }}>
+          <label className="block text-sm font-label" style={{ color: theme.secondaryText }}>
             <span className="sr-only">Ghi chú cho “{term}”</span>
             <textarea
               ref={inputRef}
@@ -117,11 +117,11 @@ export function PersonalNoteBox({
             />
           </label>
           {localError && (
-            <p role="alert" className="text-xs font-label font-emphasis" style={{ color: theme.errorFg }}>
+            <p role="alert" className="text-sm font-label font-emphasis" style={{ color: theme.errorFg }}>
               {localError}
             </p>
           )}
-          <div className="flex items-center gap-2.5 font-label text-xs">
+          <div className="flex items-center gap-2.5 font-label text-sm">
             <button
               type="submit"
               disabled={disabled}

@@ -22,7 +22,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   className = '',
   disabled = false,
 }) => {
-  // Nút nghe trong bài học: vùng bấm ≥ 48px, chữ ≥ 16px (docs/ui.md mục 1, 4).
+  // Nút nghe trong bài học: vùng bấm ≥ 48px, chữ ≥ 16px (docs/design/DESIGN.md).
   const sizeStyles = {
     md: 'min-h-[48px] px-5 py-2.5 text-base font-emphasis gap-2',
     lg: 'min-h-[48px] px-7 py-3 text-base font-strong gap-2.5',

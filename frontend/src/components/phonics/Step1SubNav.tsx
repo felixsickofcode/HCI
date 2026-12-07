@@ -12,7 +12,7 @@ export interface Step1SubNavProps {
 const TAB_BASE =
   'relative min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center gap-1.5 transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
-// Dấu "đã xem": icon nhỏ, không chỉ báo bằng màu (docs/ui.md mục 2). Viền 1px thay cho bóng.
+// Dấu "đã xem": icon nhỏ, không chỉ báo bằng màu (docs/design/DESIGN.md). Viền 1px thay cho bóng.
 const ViewedMark: React.FC = () => (
   <span
     className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center ring-1 ring-outline-variant"

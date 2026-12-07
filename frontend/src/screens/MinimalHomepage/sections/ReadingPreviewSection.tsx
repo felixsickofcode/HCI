@@ -98,7 +98,7 @@ export const ReadingPreviewSection: React.FC = () => {
       <h2
         data-reveal
         id="reading-preview-title"
-        className="max-w-3xl font-headline text-4xl sm:text-5xl font-bold leading-[1.08] tracking-display text-on-surface"
+        className="max-w-3xl font-headline text-4xl sm:text-5xl/heading font-bold leading-heading tracking-display text-on-surface"
       >
         Chỉnh trang đọc cho vừa mắt bạn.
       </h2>

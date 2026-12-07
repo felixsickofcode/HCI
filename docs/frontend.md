@@ -1,6 +1,6 @@
 # Quy ước code frontend
 
-Đọc khi viết code trong `frontend/`. Màu, chữ, component giao diện: xem `docs/ui.md`.
+Đọc khi viết code trong `frontend/`. Màu, chữ, component giao diện: xem `docs/design/DESIGN.md` (chung) và `docs/design/pages/` (từng trang).
 
 Quy ước dưới đây lấy theo cách đang dùng nhiều nhất trong code. Chỗ nào đổi so với code cũ thì có ghi rõ.
 
@@ -21,6 +21,7 @@ Chạy trong `frontend/`:
 Biến môi trường (đặt trong `frontend/.env.local`, không commit):
 - `VITE_API_URL`: địa chỉ backend, mặc định `http://localhost:8000`.
 - `VITE_API_PREFIX`: mặc định `/api/v1`.
+- `VITE_FEEDBACK_EMAIL`: địa chỉ nhận góp ý của trang `/gop-y` (để trống thì nút Gửi bị khóa).
 
 Backend phải cho phép `http://localhost:5173` trong `BACKEND_CORS_ORIGINS` (file `.env` ở gốc).
 
@@ -31,6 +32,7 @@ frontend/src/
 ├── App.tsx                 # khai báo mọi route
 ├── main.tsx                # gắn Provider, nạp font
 ├── index.css               # Tailwind + style nền chung
+├── theme.css               # màu 6 theme, sinh bằng scripts/theme/gen_theme.py, không sửa tay
 ├── screens/<Ten>/          # mỗi màn hình một thư mục
 │   ├── <Ten>.tsx           # component màn hình
 │   ├── sections/           # các phần của trang dài (trang chủ)
@@ -39,6 +41,7 @@ frontend/src/
 │   ├── common/             # UI dùng chung, không biết nghiệp vụ (Button, Card, Input…)
 │   ├── layout/             # khung trang, điều hướng (Header, Footer, AppSidebar)
 │   └── <miền>/             # component theo nghiệp vụ: phonics/, reading/, vocabulary/
+├── config/                 # thông tin chung (ghi công, thành viên nhóm, email góp ý)
 ├── context/                # Provider dùng chung
 ├── hooks/                  # hook dùng ở nhiều màn
 ├── lib/                    # logic thuần, gọi API, không JSX
@@ -95,8 +98,8 @@ export const WordChip: React.FC<WordChipProps> = ({ word, selected = false, onSe
 - Class có điều kiện viết bằng template string; chưa dùng `clsx`.
 - Thư mục có `index.ts` (`components/common`, `components/layout`, `components/phonics`, `context`, `screens`) thì thêm export vào đó và import qua thư mục.
 - Màn hình dài hơn 400 dòng thì tách hook (logic) hoặc section (giao diện).
-- Không tạo file CSS mới. Style viết bằng class Tailwind; style chung thật sự cần CSS thì báo nhóm để thêm vào `index.css`.
-- **Đổi so với hiện tại:** không truyền prop `theme` xuống component con như trong `screens/MinimalReadingView/`. Component mới trong trang đọc lấy màu từ biến `--reader-*` (xem `docs/ui.md` mục 2).
+- Không tạo file CSS mới. Style viết bằng class Tailwind; style chung thật sự cần CSS thì báo nhóm để thêm vào `index.css`. Ngoại lệ: `src/theme.css` do `frontend/scripts/theme/gen_theme.py` sinh ra, không sửa tay.
+- Màu dùng class token (`bg-surface-container-low`, `text-on-surface`…). Trang đọc, Từ khó còn code cũ tô màu bằng `style={{ color: theme.x }}` theo vai trò `THEMES` (mỗi vai trò trỏ về token, xem `docs/design/DESIGN.md` mục 2.6); code mới không viết thêm kiểu này, không truyền prop `theme` mới.
 
 ## 5. State và dữ liệu
 
@@ -139,7 +142,6 @@ export const WordChip: React.FC<WordChipProps> = ({ word, selected = false, onSe
 ## 10. Code không dùng nữa
 
 Các file sau không màn hình nào dùng. Không import, không sửa thêm; sẽ xoá ở bước dọn code:
-- `components/phonics/`: `ListenAndChoose`, `SoundBoxes`, `KeywordCard`, `LearningToolbar`, `MultisensoryOptionCard`, `VisualLetterCard`, `AudioWaveformPlayer`.
 - `components/layout/StudioHeader.tsx`.
 - `src/stories/` (mẫu mặc định của Storybook).
 - `data/lessons/am-m.json` và object `lessonCatalog`: màn hình Phonics chỉ dùng `bai01Lesson` (`bai-01.json`).

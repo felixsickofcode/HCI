@@ -10,12 +10,12 @@ Cả nhóm 4 người, mỗi người một AI (Claude Code, Antigravity…), c�
 
 | Khi làm | Đọc trước |
 |---|---|
-| Bất cứ thứ gì người dùng nhìn thấy: màu, chữ, khoảng cách, component | `docs/ui.md` |
+| Bất cứ thứ gì người dùng nhìn thấy: màu, chữ, khoảng cách, component | `docs/design/DESIGN.md`, và `docs/design/pages/<trang>.md` nếu sửa trang đó |
 | Viết code trong `frontend/` | `docs/frontend.md` |
 | Sửa `app/`, `alembic/`, `tests/`, API, database | `docs/backend.md` |
 | Cài máy mới, chạy dự án lần đầu | `README.md` |
 
-Việc giao diện trong frontend thì đọc cả `docs/ui.md` và `docs/frontend.md`.
+Việc giao diện trong frontend thì đọc cả `docs/design/DESIGN.md` và `docs/frontend.md`.
 
 ## Lệnh
 
@@ -32,13 +32,13 @@ Backend, chạy ở gốc sau khi kích hoạt `.venv`:
 
 1. Style chỉ bằng class Tailwind dùng token trong `frontend/tailwind.config.js`. Cấm mã hex (`bg-[#FAF7F2]`), cấm màu mặc định của Tailwind (`stone-*`, `gray-*`, `amber-*`…), cấm `style={{ color: … }}`. `style` chỉ dành cho giá trị tính lúc chạy (width %, transform, biến CSS).
 2. Có component trong `frontend/src/components/common/` thì dùng, không tự viết nút, ô nhập, thẻ với style riêng. Thiếu component thì báo nhóm, rồi thêm vào `common/` kèm story.
-3. Chữ: không nghiêng, không căn đều hai bên, không in hoa cả câu, không nhỏ hơn cỡ tối thiểu, không `font-light`, không làm mờ chữ bằng opacity (`text-…/60`). Số cụ thể ở `docs/ui.md`.
+3. Chữ: không nghiêng, không căn đều hai bên, không in hoa cả câu, không nhỏ hơn cỡ tối thiểu, không `font-light`, không làm mờ chữ bằng opacity (`text-…/60`). Số cụ thể ở `docs/design/DESIGN.md`.
 4. Trang mới theo cài đặt hiển thị của người dùng (`useDisplaySettings`), không cố định font hay màu nền.
 5. Gọi backend qua `frontend/src/lib/api.ts`. Route chỉ khai báo trong `frontend/src/App.tsx`.
 6. Chữ trên giao diện: tiếng Việt có dấu. Tên biến, hàm, file: tiếng Anh.
 7. Làm đúng phạm vi việc được giao. Không tự refactor, đổi tên, di chuyển hay xoá file ngoài phạm vi. Code cũ trái quy tắc chỉ sửa khi đang sửa đúng chỗ đó.
 8. Báo nhóm trước khi sửa file chung dễ xung đột (`frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/components/common/`, `frontend/src/App.tsx`, `frontend/src/context/`, `app/api/deps.py`, `app/api/v1/router.py`, `app/models/__init__.py`, `alembic/versions/`, `docs/`, file này) và trước khi thêm thư viện npm hoặc pip.
-9. Trước khi commit: chạy lệnh kiểm tra ở mục Lệnh cho phần đã sửa; với giao diện, chạy thêm checklist cuối `docs/ui.md`.
+9. Trước khi commit: chạy lệnh kiểm tra ở mục Lệnh cho phần đã sửa; với giao diện, chạy thêm checklist cuối `docs/design/DESIGN.md`.
 10. Không commit `.env`, `CLAUDE.local.md`, thư mục `.claude/`, `.agents/`.
 
 ## Git
