@@ -42,7 +42,7 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-sources-title"
-        className="relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-2xl p-5 shadow-2xl sm:max-w-2xl sm:p-6"
+        className="relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-card p-5 shadow-ui-float sm:max-w-2xl sm:p-6"
         style={{
           backgroundColor: theme.panelBg,
           color: theme.fg,
@@ -54,7 +54,7 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
           style={{ borderBottom: `1px solid ${theme.border}` }}
         >
           <div>
-            <h2 id="summary-sources-title" className="font-headline text-lg font-semibold">
+            <h2 id="summary-sources-title" className="font-headline text-lg font-strong">
               Nguồn hỗ trợ ý này
             </h2>
             <p className="mt-2 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
@@ -65,7 +65,7 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
             type="button"
             aria-label="Đóng nguồn"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control transition-colors"
             style={{
               backgroundColor: theme.surfaceBg,
               border: `1px solid ${theme.border}`,
@@ -83,13 +83,13 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
               <details
                 key={sourceId}
                 open
-                className="overflow-hidden rounded-xl"
+                className="overflow-hidden rounded-card"
                 style={{
                   backgroundColor: theme.controlBg,
                   border: `1px solid ${theme.border}`,
                 }}
               >
-                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-strong">
                   Đoạn nguồn {index + 1}
                 </summary>
                 <blockquote
@@ -106,7 +106,7 @@ export const SummarySourcesDialog: React.FC<SummarySourcesDialogProps> = ({
                     <button
                       type="button"
                       onClick={() => onGoToSource(sourceId)}
-                      className="rounded-lg px-3 py-2 text-xs font-label font-semibold transition-opacity hover:opacity-90"
+                      className="rounded-control px-3 py-2 text-xs font-label font-strong transition-opacity hover:opacity-90"
                       style={{
                         backgroundColor: theme.accentSoft,
                         border: `1px solid ${theme.accent}`,
@@ -200,7 +200,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="summary-preview-title"
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-card shadow-ui-float"
         style={{
           backgroundColor: theme.panelBg,
           color: theme.fg,
@@ -212,7 +212,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
           style={{ borderBottom: `1px solid ${theme.border}` }}
         >
           <div>
-            <h2 id="summary-preview-title" className="font-headline text-xl font-semibold">
+            <h2 id="summary-preview-title" className="font-headline text-xl font-strong">
               Bản tóm tắt hoàn chỉnh
             </h2>
             <p className="mt-1 text-sm" style={{ color: theme.secondaryText }}>
@@ -223,7 +223,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
             type="button"
             aria-label="Đóng bản xem trước"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control transition-colors"
             style={{
               backgroundColor: theme.surfaceBg,
               border: `1px solid ${theme.border}`,
@@ -241,7 +241,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
             borderBottom: `1px solid ${theme.border}`,
           }}
         >
-          <label className="flex flex-col gap-1 text-xs font-label font-medium">
+          <label className="flex flex-col gap-1 text-xs font-label font-emphasis">
             Cách trình bày
             <select
               value={previewFormat}
@@ -249,7 +249,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                 setPreviewFormat(event.target.value as 'list' | 'prose');
                 setPreviewCopied(false);
               }}
-              className="rounded-lg px-3 py-2 text-sm"
+              className="rounded-control px-3 py-2 text-sm"
               style={{
                 backgroundColor: theme.controlBg,
                 border: `1px solid ${theme.border}`,
@@ -260,7 +260,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
               <option value="prose">Nối thành văn bản liền</option>
             </select>
           </label>
-          <label className="flex min-w-36 flex-col gap-1 text-xs font-label font-medium">
+          <label className="flex min-w-36 flex-col gap-1 text-xs font-label font-emphasis">
             Cỡ chữ xem trước: {previewFontSize}px
             <input
               type="range"
@@ -290,14 +290,14 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
               {previewItems.map((item, index) => (
                 <li
                   key={item.id}
-                  className={`rounded-xl p-3 transition-opacity ${item.included ? '' : 'opacity-60'}`}
+                  className={`rounded-card p-3 transition-opacity ${item.included ? '' : 'opacity-60'}`}
                   style={{
                     backgroundColor: item.included ? theme.controlBg : theme.surfaceBg,
                     border: `1px solid ${theme.border}`,
                   }}
                 >
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <label className="flex items-center gap-2 text-xs font-label font-medium">
+                    <label className="flex items-center gap-2 text-xs font-label font-emphasis">
                       <input
                         type="checkbox"
                         checked={item.included}
@@ -358,7 +358,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                       )));
                     }}
                     rows={Math.max(2, Math.min(6, Math.ceil(item.text.length / 100)))}
-                    className="w-full resize-y rounded-lg px-3 py-2 leading-relaxed focus:outline-none"
+                    className="w-full resize-y rounded-control px-3 py-2 leading-relaxed focus:outline-none"
                     style={{
                       backgroundColor: theme.bg,
                       border: `1px solid ${theme.border}`,
@@ -374,7 +374,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                 item.included && item.text.trim() ? (
                   <label key={item.id} className="block">
                     <span
-                      className="mb-1 flex items-center gap-2 text-xs font-label font-medium"
+                      className="mb-1 flex items-center gap-2 text-xs font-label font-emphasis"
                       style={{ color: theme.secondaryText }}
                     >
                       <input
@@ -400,7 +400,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
                         )));
                       }}
                       rows={Math.max(2, Math.min(6, Math.ceil(item.text.length / 100)))}
-                      className="w-full resize-y rounded-lg px-3 py-2 leading-relaxed focus:outline-none"
+                      className="w-full resize-y rounded-control px-3 py-2 leading-relaxed focus:outline-none"
                       style={{
                         backgroundColor: theme.controlBg,
                         border: `1px solid ${theme.border}`,
@@ -414,14 +414,14 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
           )}
 
           {previewCopied && (
-            <p role="status" className="mt-4 text-sm font-label font-medium" style={{ color: theme.activeFg }}>
+            <p role="status" className="mt-4 text-sm font-label font-emphasis" style={{ color: theme.activeFg }}>
               Đã sao chép toàn bộ bản tóm tắt.
             </p>
           )}
           {previewError && (
             <p
               role="alert"
-              className="mt-4 rounded-xl px-3 py-2 text-sm"
+              className="mt-4 rounded-card px-3 py-2 text-sm"
               style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
             >
               {previewError}
@@ -436,7 +436,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-label font-medium"
+            className="rounded-control px-4 py-2 text-sm font-label font-emphasis"
             style={{
               backgroundColor: theme.surfaceBg,
               border: `1px solid ${theme.border}`,
@@ -449,7 +449,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
             type="button"
             onClick={() => void copySummaryPreview()}
             disabled={!previewText}
-            className="rounded-lg px-4 py-2 text-sm font-label font-semibold disabled:opacity-40"
+            className="rounded-control px-4 py-2 text-sm font-label font-strong disabled:opacity-40"
             style={{
               backgroundColor: theme.accentSoft,
               border: `1px solid ${theme.accent}`,
@@ -462,7 +462,7 @@ export const SummaryPreviewDialog: React.FC<SummaryPreviewDialogProps> = ({
             type="button"
             onClick={downloadSummaryText}
             disabled={!previewText}
-            className="rounded-lg px-4 py-2 text-sm font-label font-semibold disabled:opacity-40"
+            className="rounded-control px-4 py-2 text-sm font-label font-strong disabled:opacity-40"
             style={{
               backgroundColor: theme.accent,
               color: theme.accentFg,

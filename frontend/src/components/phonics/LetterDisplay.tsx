@@ -1,5 +1,5 @@
 import React from 'react';
-import { SOUND_COLORS, type SoundType } from '../../types/phonics';
+import { LESSON_FONT_CLASS, SOUND_COLORS, type SoundType } from '../../types/phonics';
 
 export interface LetterDisplayProps {
   letter: string;
@@ -40,21 +40,21 @@ export const LetterDisplay: React.FC<LetterDisplayProps> = ({
       onClick={onClick}
       disabled={Component === 'button' && !interactive && !onClick}
       aria-label={ariaLabel || `Chữ cái ${letter}, loại ${type === 'consonant' ? 'phụ âm' : 'nguyên âm'}`}
-      className={`inline-flex items-center justify-center font-bold tracking-tight rounded-3xl transition-all duration-300 ${
+      className={`inline-flex items-center justify-center font-bold rounded-panel transition-ui ${LESSON_FONT_CLASS} ${
         sizeClasses[size]
       } ${
         interactive
-          ? 'cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-4'
+          ? 'cursor-pointer hover:bg-surface-container-low active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
           : ''
       } ${
+        // Đang nhấn mạnh: nền nhạt và bóng rất nhẹ, không phóng to, không phát sáng.
         highlighted
-          ? 'scale-105 shadow-lg'
+          ? 'bg-surface-container-low shadow-ui-hover'
           : ''
       } ${className}`}
       style={{
+        // Màu âm vị lấy từ SOUND_COLORS theo docs/ui.md mục 5.
         color: color.text,
-        fontFamily: "'Lexend', sans-serif",
-        boxShadow: highlighted ? `0 0 24px ${color.glow}` : undefined,
         borderColor: highlighted ? color.border : undefined,
       }}
     >

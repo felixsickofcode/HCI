@@ -81,7 +81,7 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChange({ focus: { lineCount: count } })}
-                    className="min-h-10 flex-1 rounded-xl font-label text-sm transition-colors"
+                    className="min-h-10 flex-1 rounded-card font-label text-sm transition-colors"
                     style={{
                       backgroundColor: active ? theme.accentSoft : theme.surfaceBg,
                       border: `1.5px solid ${active ? theme.accent : theme.border}`,
@@ -101,9 +101,6 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
               min={50}
               max={80}
               step={5}
-              accent={theme.accent}
-              muted={theme.secondaryText}
-              ink={theme.fg}
               ariaLabel="Độ mờ vùng ngoài thước"
               ariaValueText={`${Math.round(s.focus.dimOpacity * 100)}%`}
               onChange={(v) => onChange({ focus: { dimOpacity: v / 100 } })}

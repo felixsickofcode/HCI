@@ -100,13 +100,13 @@ export function SummaryPanel({
               type="button"
               aria-pressed={swappedLayout}
               onClick={onToggleSwapLayout}
-              className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-[11px] font-semibold"
+              className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-xs font-strong"
               style={
                 swappedLayout
                   ? {
                       backgroundColor: theme.accent,
                       color: theme.accentFg,
-                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+                      boxShadow: 'var(--shadow-hover)',
                     }
                   : {
                       backgroundColor: theme.controlBg,
@@ -115,7 +115,7 @@ export function SummaryPanel({
                     }
               }
             >
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">swap_horiz</span>
+              <span className="material-symbols-outlined text-sm" aria-hidden="true">swap_horiz</span>
               <span>{swappedLayout ? 'Đang hoán đổi' : 'Hoán đổi khung'}</span>
             </button>
           )}
@@ -123,7 +123,7 @@ export function SummaryPanel({
             <button
               type="button"
               onClick={onClearHighlight}
-              className="shrink-0 font-label text-[11px] font-semibold underline-offset-2 hover:underline"
+              className="shrink-0 font-label text-xs font-strong underline-offset-2 hover:underline"
               style={{ color: theme.activeFg }}
             >
               Bỏ tô sáng
@@ -133,17 +133,17 @@ export function SummaryPanel({
       </div>
 
       <div
-        className="relative grid grid-cols-2 rounded-xl p-1"
+        className="relative grid grid-cols-2 rounded-card p-1"
         role="radiogroup"
         aria-label="Phương pháp tóm tắt"
         style={{ backgroundColor: theme.controlBg, border: `1px solid ${theme.border}` }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-control transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             backgroundColor: theme.surfaceBg,
-            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+            boxShadow: 'var(--shadow-hover)',
             transform: summary.method === 'llm' ? 'translateX(100%)' : 'translateX(0%)',
           }}
         />
@@ -160,7 +160,7 @@ export function SummaryPanel({
               aria-checked={active}
               disabled={summary.loading}
               onClick={() => onMethodChange(option.value)}
-              className="relative z-10 rounded-lg px-2.5 py-2 text-center font-label text-xs font-semibold transition-colors duration-200 disabled:opacity-60"
+              className="relative z-10 rounded-control px-2.5 py-2 text-center font-label text-xs font-strong transition-colors duration-200 disabled:opacity-60"
               style={{
                 backgroundColor: 'transparent',
                 color: active ? theme.activeFg : theme.secondaryText,
@@ -174,7 +174,7 @@ export function SummaryPanel({
 
       {!user || summary.needsLogin ? (
         <div
-          className="space-y-2.5 rounded-2xl p-3.5"
+          className="space-y-2.5 rounded-card p-3.5"
           style={{ backgroundColor: theme.surfaceBg, border: `1px solid ${theme.border}` }}
         >
           <p className="font-label text-xs leading-relaxed" style={{ color: theme.secondaryText }}>
@@ -183,7 +183,7 @@ export function SummaryPanel({
           <Link
             to="/login"
             state={{ from: '/reading' }}
-            className="inline-flex w-full items-center justify-center rounded-xl px-3.5 py-2.5 font-label text-xs font-semibold transition-opacity hover:opacity-95"
+            className="inline-flex w-full items-center justify-center rounded-card px-3.5 py-2.5 font-label text-xs font-strong transition-opacity hover:opacity-95"
             style={{ backgroundColor: theme.accent, color: theme.accentFg }}
           >
             Đăng nhập
@@ -194,7 +194,7 @@ export function SummaryPanel({
           type="button"
           disabled={summary.loading}
           onClick={() => onGenerate(Boolean(summary.result))}
-          className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-label text-xs font-semibold transition-opacity disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-card px-4 py-2.5 font-label text-xs font-strong transition-opacity disabled:opacity-60"
           style={{ backgroundColor: theme.accent, color: theme.accentFg }}
         >
           <span
@@ -216,7 +216,7 @@ export function SummaryPanel({
       {summary.error && !summary.needsLogin && (
         <div
           role="alert"
-          className="rounded-xl px-3 py-2.5 font-label text-xs font-medium leading-snug"
+          className="rounded-card px-3 py-2.5 font-label text-xs font-emphasis leading-snug"
           style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
         >
           {summary.error}
@@ -225,17 +225,17 @@ export function SummaryPanel({
 
       {summary.result?.method === 'extractive' && summary.result.variants?.length ? (
         <div
-          className="relative grid grid-cols-3 rounded-xl p-1"
+          className="relative grid grid-cols-3 rounded-card p-1"
           role="radiogroup"
           aria-label="Độ dài tóm tắt"
           style={{ backgroundColor: theme.controlBg, border: `1px solid ${theme.border}` }}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333%-2.67px)] rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333%-2.67px)] rounded-control transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: theme.surfaceBg,
-              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+              boxShadow: 'var(--shadow-hover)',
               transform:
                 summary.length === 'short'
                   ? 'translateX(0%)'
@@ -257,7 +257,7 @@ export function SummaryPanel({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onLengthChange(len)}
-                className="relative z-10 rounded-lg px-2 py-1.5 text-center font-label text-xs font-semibold transition-colors duration-200"
+                className="relative z-10 rounded-control px-2 py-1.5 text-center font-label text-xs font-strong transition-colors duration-200"
                 style={{
                   backgroundColor: 'transparent',
                   color: active ? theme.activeFg : theme.secondaryText,
@@ -273,10 +273,10 @@ export function SummaryPanel({
       {summary.result && (
         <div className="flex flex-col gap-3">
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5 font-label"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-card px-3 py-2.5 font-label"
             style={{ backgroundColor: theme.surfaceBg, border: `1px solid ${theme.border}` }}
           >
-            <span className="text-xs font-semibold" style={{ color: theme.fg }}>
+            <span className="text-xs font-strong" style={{ color: theme.fg }}>
               {summary.result.items.length} ý chính
             </span>
             <div className="flex items-center gap-1.5">
@@ -284,7 +284,7 @@ export function SummaryPanel({
                 type="button"
                 aria-pressed={mergedView}
                 onClick={() => setMergedView((prev) => !prev)}
-                className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-[11px] font-semibold"
+                className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-xs font-strong"
                 style={
                   mergedView
                     ? {
@@ -299,7 +299,7 @@ export function SummaryPanel({
                       }
                 }
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">
                   {mergedView ? 'view_agenda' : 'merge_type'}
                 </span>
                 <span>{mergedView ? 'Tách ý' : 'Ghép ý'}</span>
@@ -308,10 +308,10 @@ export function SummaryPanel({
                 <button
                   type="button"
                   onClick={onReadSummary}
-                  className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-[11px] font-semibold hover:opacity-95"
+                  className="reader-btn-tactile inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label text-xs font-strong hover:opacity-95"
                   style={{ backgroundColor: theme.accent, color: theme.accentFg }}
                 >
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">play_arrow</span>
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">play_arrow</span>
                   <span>Nghe ý chính</span>
                 </button>
               )}
@@ -326,7 +326,7 @@ export function SummaryPanel({
           >
             <div className="overflow-hidden">
               <div
-                className="rounded-2xl p-4 shadow-sm"
+                className="rounded-card p-4 shadow-card-subtle"
                 style={{
                   backgroundColor: theme.surfaceBg,
                   border: `1.5px solid ${theme.accent}`,
@@ -334,16 +334,16 @@ export function SummaryPanel({
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-label text-xs font-bold" style={{ color: theme.activeFg }}>
-                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">article</span>
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">article</span>
                     Bản ghép liền mạch
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyMerged}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-label text-[11px] font-semibold transition-all duration-150 hover:bg-black/5 active:scale-95"
+                    className="inline-flex items-center gap-1 rounded-control px-2 py-1 font-label text-xs font-strong transition-all duration-150 hover:bg-black/5 active:scale-95"
                     style={{ color: copiedMerged ? theme.activeFg : theme.secondaryText }}
                   >
-                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    <span className="material-symbols-outlined text-sm" aria-hidden="true">
                       {copiedMerged ? 'check' : 'content_copy'}
                     </span>
                     <span>{copiedMerged ? 'Đã chép' : 'Sao chép'}</span>
@@ -362,7 +362,7 @@ export function SummaryPanel({
             <button
               type="button"
               onClick={onOpenPreview}
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-label text-xs font-semibold transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded-card px-3 py-2 font-label text-xs font-strong transition-colors"
               style={{
                 backgroundColor: theme.controlBg,
                 border: `1px solid ${theme.border}`,
@@ -381,7 +381,7 @@ export function SummaryPanel({
           </div>
 
           <div
-            className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5"
+            className="flex items-center justify-between gap-2 rounded-card px-3.5 py-2.5"
             style={{
               backgroundColor: theme.accentSoft,
               border: `1px solid ${theme.accent}`,
@@ -395,7 +395,7 @@ export function SummaryPanel({
                 {summary.result.items.length} ý chính nổi bật
               </span>
             </div>
-            <span className="font-label text-[11px] font-medium" style={{ color: theme.activeFg }}>
+            <span className="font-label text-xs font-emphasis" style={{ color: theme.activeFg }}>
               {summary.method === 'llm' ? 'AI tóm tắt' : 'Đọc ý chính'}
             </span>
           </div>
@@ -403,15 +403,15 @@ export function SummaryPanel({
           {swappedLayout ? (
             <div
               key={`orig-${summary.method}-${summary.length}`}
-              className="reader-content-swap space-y-3 rounded-2xl p-4"
+              className="reader-content-swap space-y-3 rounded-card p-4"
               style={{ backgroundColor: theme.surfaceBg, border: `1px solid ${theme.border}` }}
             >
               <div className="flex items-center justify-between gap-2 border-b pb-2" style={{ borderColor: theme.hair }}>
                 <span className="inline-flex items-center gap-1.5 font-label text-xs font-bold" style={{ color: theme.activeFg }}>
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">menu_book</span>
                   Văn bản gốc (đối chiếu)
                 </span>
-                <span className="font-label text-[11px]" style={{ color: theme.secondaryText }}>
+                <span className="font-label text-xs" style={{ color: theme.secondaryText }}>
                   Tóm tắt đang ở khung chính
                 </span>
               </div>
@@ -439,7 +439,7 @@ export function SummaryPanel({
               return (
                 <li
                   key={item.id}
-                  className="group rounded-2xl p-4 transition-all duration-200"
+                  className="group rounded-card p-4 transition-all duration-200"
                   style={{
                     backgroundColor: bookmarked
                       ? theme.warningBg
@@ -456,7 +456,7 @@ export function SummaryPanel({
                       : active
                         ? `4px solid ${theme.accent}`
                         : `1px solid ${theme.border}`,
-                    boxShadow: active ? '0 4px 14px rgba(0, 0, 0, 0.06)' : undefined,
+                    boxShadow: active ? 'var(--shadow-hover)' : undefined,
                     color: theme.fg,
                   }}
                 >
@@ -469,27 +469,27 @@ export function SummaryPanel({
                       style={{ color: bookmarked ? theme.warningFg : theme.activeFg }}
                     >
                       <span
-                        className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md px-1.5 text-[11px] font-bold"
+                        className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-control px-1.5 text-xs font-bold"
                         style={{
                           backgroundColor: bookmarked
                             ? theme.warningBorder
                             : active
                               ? theme.accent
                               : theme.controlBg,
-                          color: bookmarked || active ? '#ffffff' : theme.fg,
+                          color: bookmarked || active ? theme.accentFg : theme.fg,
                         }}
                       >
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       {bookmarked && (
                         <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide"
                           style={{
                             backgroundColor: theme.warningBorder,
-                            color: '#ffffff',
+                            color: theme.accentFg,
                           }}
                         >
-                          <span className="material-symbols-outlined text-[12px]" aria-hidden="true">flag</span>
+                          <span className="material-symbols-outlined text-xs" aria-hidden="true">flag</span>
                           Đã đánh dấu
                         </span>
                       )}
@@ -505,10 +505,10 @@ export function SummaryPanel({
                           title="Nghe ý này"
                           aria-label={`Nghe ý ${idx + 1}`}
                           onClick={() => onReadItem(item.id)}
-                          className="reader-btn-tactile flex h-7 w-7 items-center justify-center rounded-lg hover:bg-black/5"
+                          className="reader-btn-tactile flex h-7 w-7 items-center justify-center rounded-control hover:bg-black/5"
                           style={{ color: theme.secondaryText }}
                         >
-                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">volume_up</span>
+                          <span className="material-symbols-outlined text-base" aria-hidden="true">volume_up</span>
                         </button>
                       )}
                       <button
@@ -516,10 +516,10 @@ export function SummaryPanel({
                         title={copied ? 'Đã sao chép' : 'Sao chép'}
                         aria-label={`Sao chép ý ${idx + 1}`}
                         onClick={() => onCopyItem(item.id, item.text)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 hover:bg-black/5 active:scale-90"
+                        className="flex h-7 w-7 items-center justify-center rounded-control transition-all duration-150 hover:bg-black/5 active:scale-90"
                         style={{ color: copied ? theme.activeFg : theme.secondaryText }}
                       >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">
                           {copied ? 'check' : 'content_copy'}
                         </span>
                       </button>
@@ -529,10 +529,10 @@ export function SummaryPanel({
                         aria-label={`Đánh dấu ý ${idx + 1}`}
                         aria-pressed={bookmarked}
                         onClick={() => onToggleBookmark(item.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 hover:bg-black/5 active:scale-90"
+                        className="flex h-7 w-7 items-center justify-center rounded-control transition-all duration-150 hover:bg-black/5 active:scale-90"
                         style={{ color: bookmarked ? theme.warningFg : theme.secondaryText }}
                       >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">flag</span>
                       </button>
                     </div>
                   </div>

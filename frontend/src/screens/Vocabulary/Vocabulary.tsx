@@ -142,7 +142,7 @@ export function Vocabulary() {
   return (
     <div
       className="reader-shell antialiased flex h-screen overflow-hidden relative isolate"
-      style={buildReaderShellVars(theme)}
+      style={buildReaderShellVars()}
     >
       <div className="flex h-full shrink-0" inert={modal}>
         <ReadingNav
@@ -170,7 +170,7 @@ export function Vocabulary() {
                   aria-controls="vocabulary-display-settings"
                   aria-expanded={appearanceOpen}
                   onClick={toggleAppearance}
-                  className="reader-surface-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-label text-sm"
+                  className="reader-surface-btn inline-flex min-h-11 items-center gap-2 rounded-card px-3 font-label text-sm"
                 >
                   <span className="material-symbols-outlined" aria-hidden="true">palette</span>
                   Giao diện
@@ -189,7 +189,7 @@ export function Vocabulary() {
             {/* Thanh hoàn tác xóa từ gần nhất (hiển thị kể cả khi vừa xóa từ cuối cùng) */}
             {page?.lastRemoved && (
               <div
-                className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3 font-label text-sm"
+                className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card px-4 py-3 font-label text-sm"
                 style={{
                   backgroundColor: theme.panelBg,
                   border: `1px solid ${theme.border}`,
@@ -199,7 +199,7 @@ export function Vocabulary() {
                 <button
                   type="button"
                   disabled={busy}
-                  className="font-semibold underline underline-offset-4 disabled:opacity-50"
+                  className="font-strong underline underline-offset-4 disabled:opacity-50"
                   style={{ color: theme.activeFg }}
                   onClick={async () => {
                     const word = page.lastRemoved!;
@@ -215,13 +215,13 @@ export function Vocabulary() {
             )}
 
             {notice?.scope === scope && (
-              <p role={notice.kind === 'error' ? 'alert' : 'status'} className="mt-4 font-label text-sm font-medium" style={{ color: notice.kind === 'error' ? theme.errorFg : theme.activeFg }}>
+              <p role={notice.kind === 'error' ? 'alert' : 'status'} className="mt-4 font-label text-sm font-emphasis" style={{ color: notice.kind === 'error' ? theme.errorFg : theme.activeFg }}>
                 {notice.text}
               </p>
             )}
 
             {dateError && (
-              <p role="alert" className="mt-5 font-label text-sm font-medium" style={{ color: theme.errorFg }}>
+              <p role="alert" className="mt-5 font-label text-sm font-emphasis" style={{ color: theme.errorFg }}>
                 {dateError}
               </p>
             )}
@@ -229,11 +229,11 @@ export function Vocabulary() {
             {error && (
               <div
                 role="alert"
-                className="mt-5 rounded-2xl p-4 text-sm"
+                className="mt-5 rounded-card p-4 text-sm"
                 style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
               >
                 <p>{error}</p>
-                <div className="mt-2 flex gap-4 font-label font-semibold">
+                <div className="mt-2 flex gap-4 font-label font-strong">
                   <button type="button" onClick={library.refresh} className="underline">
                     Thử lại
                   </button>
@@ -308,7 +308,7 @@ export function Vocabulary() {
                 className="mt-8 pt-4 font-label text-xs"
                 style={{ borderTop: `1px solid ${theme.border}`, color: theme.secondaryText }}
               >
-                <summary className="cursor-pointer select-none font-semibold">
+                <summary className="cursor-pointer select-none font-strong">
                   Quản lý danh sách
                 </summary>
                 <p className="mt-2.5 leading-relaxed">
@@ -321,7 +321,7 @@ export function Vocabulary() {
                     library.refresh();
                     setConfirmation({ scope, total: page?.libraryTotal });
                   }}
-                  className="mt-2 rounded-lg px-2.5 py-1.5 font-semibold text-error transition-colors hover:bg-error/10 disabled:opacity-40"
+                  className="mt-2 rounded-control px-2.5 py-1.5 font-strong text-error transition-colors hover:bg-error/10 disabled:opacity-40"
                 >
                   Xóa toàn bộ từ khó
                 </button>
@@ -370,7 +370,7 @@ export function Vocabulary() {
         footer={(
           <button
             type="button"
-            className="min-h-11 w-full rounded-xl font-label text-[13px]"
+            className="min-h-11 w-full rounded-card font-label text-sm"
             style={{ color: theme.secondaryText }}
             onClick={() => {
               update({

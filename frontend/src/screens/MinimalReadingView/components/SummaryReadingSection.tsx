@@ -80,13 +80,13 @@ export function SummaryReadingSection({
             <button
               type="button"
               onClick={onBack}
-              className="reader-surface-btn mb-4 inline-flex items-center gap-2 rounded-xl px-3 py-2 font-label text-xs font-semibold"
+              className="reader-surface-btn mb-4 inline-flex items-center gap-2 rounded-card px-3 py-2 font-label text-xs font-strong"
             >
               <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
               Quay lại tài liệu
             </button>
             <div
-              className="w-fit rounded-full px-3 py-1 font-label text-[11px] font-semibold uppercase tracking-[0.2em]"
+              className="w-fit rounded-full px-3 py-1 font-label text-xs font-strong uppercase tracking-[0.2em]"
               style={{ color: theme.badgeText, backgroundColor: theme.badgeBg }}
             >
               {summaryMethod === 'llm' ? 'Tóm tắt bằng AI' : 'Đọc ý chính'}
@@ -96,7 +96,7 @@ export function SummaryReadingSection({
           <button
             type="button"
             onClick={onBackToTop}
-            className="flex max-w-[min(100%,16rem)] items-center gap-3 rounded-xl p-2 text-left transition-colors"
+            className="flex max-w-[min(100%,16rem)] items-center gap-3 rounded-card p-2 text-left transition-colors"
             style={{
               backgroundColor: theme.surfaceBg,
               border: `1px solid ${theme.border}`,
@@ -106,7 +106,7 @@ export function SummaryReadingSection({
           >
             <span
               aria-hidden="true"
-              className="h-14 w-11 shrink-0 overflow-hidden rounded-md p-1.5 text-[4px] leading-[1.45] opacity-80"
+              className="h-14 w-11 shrink-0 overflow-hidden rounded-control p-1.5 text-[4px] leading-[1.45] opacity-80"
               style={{
                 backgroundColor: theme.controlBg,
                 border: `1px solid ${theme.border}`,
@@ -120,11 +120,11 @@ export function SummaryReadingSection({
               {sourcePreview.slice(0, 220)}
             </span>
             <span className="min-w-0 font-label">
-              <span className="block text-[10px] uppercase tracking-wider" style={{ color: theme.secondaryText }}>
+              <span className="block text-xs uppercase tracking-wider" style={{ color: theme.secondaryText }}>
                 Tài liệu gốc
               </span>
-              <span className="block truncate text-xs font-semibold">{doc.title}</span>
-              <span className="block text-[10px] font-semibold" style={{ color: theme.activeFg }}>
+              <span className="block truncate text-xs font-strong">{doc.title}</span>
+              <span className="block text-xs font-strong" style={{ color: theme.activeFg }}>
                 Bấm để quay lại
               </span>
             </span>
@@ -132,7 +132,7 @@ export function SummaryReadingSection({
         </div>
 
         <h1
-          className="mb-2 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+          className="mb-2 break-words text-[clamp(26px,4.5vw,40px)] font-strong leading-[1.35] tracking-[-0.02em]"
           style={{ fontFamily: typography.fontFamily }}
         >
           {doc.title}
@@ -191,7 +191,7 @@ export function SummaryReadingSection({
                     onSelectItem(item);
                   }
                 }}
-                className="relative cursor-pointer rounded-2xl p-4 pr-14 transition-colors sm:p-5"
+                className="relative cursor-pointer rounded-card p-4 pr-14 transition-colors sm:p-5"
                 style={{
                   backgroundColor: isSelected
                     ? theme.accentSoft
@@ -208,28 +208,28 @@ export function SummaryReadingSection({
               >
                 <div className="mb-2 flex flex-wrap items-center gap-2 font-label text-xs">
                   <span
-                    className="rounded-md px-2 py-0.5 font-bold"
+                    className="rounded-control px-2 py-0.5 font-bold"
                     style={{ backgroundColor: theme.controlBg, color: theme.activeFg }}
                   >
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   {isBookmarked && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-strong"
                       style={{
                         backgroundColor: theme.warningBg,
                         border: `1px solid ${theme.warningBorder}`,
                         color: theme.warningFg,
                       }}
                     >
-                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">flag</span>
+                      <span className="material-symbols-outlined text-sm" aria-hidden="true">flag</span>
                       Đã đánh dấu để xem lại
                     </span>
                   )}
                 </div>
                 <p className="whitespace-pre-line">{tokens}</p>
                 {copiedId === item.id && (
-                  <span role="status" className="mt-2.5 block font-label text-xs font-semibold" style={{ color: theme.activeFg }}>
+                  <span role="status" className="mt-2.5 block font-label text-xs font-strong" style={{ color: theme.activeFg }}>
                     Đã sao chép ý này.
                   </span>
                 )}
@@ -245,7 +245,7 @@ export function SummaryReadingSection({
                     aria-haspopup="menu"
                     aria-expanded={openMenuId === item.id}
                     onClick={() => onOpenMenuChange(openMenuId === item.id ? null : item.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors"
+                    className="flex h-9 w-9 items-center justify-center rounded-control transition-colors"
                     style={{ backgroundColor: theme.controlBg, color: theme.secondaryText }}
                   >
                     <span className="material-symbols-outlined">more_horiz</span>
@@ -254,7 +254,7 @@ export function SummaryReadingSection({
                     <div
                       role="menu"
                       aria-label="Tùy chọn ý tóm tắt"
-                      className="absolute right-0 top-10 z-30 w-56 rounded-xl p-1.5 font-label text-sm shadow-xl"
+                      className="absolute right-0 top-10 z-30 w-56 rounded-card p-1.5 font-label text-sm shadow-ui-float"
                       style={{
                         backgroundColor: theme.panelBg,
                         border: `1px solid ${theme.border}`,
@@ -266,7 +266,7 @@ export function SummaryReadingSection({
                         type="button"
                         disabled={!speechSupported}
                         onClick={() => onReadItem(item.id)}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors disabled:opacity-50"
+                        className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left transition-colors disabled:opacity-50"
                         style={{ color: theme.fg }}
                       >
                         <span className="material-symbols-outlined text-base" style={{ color: theme.activeFg }}>volume_up</span>
@@ -276,7 +276,7 @@ export function SummaryReadingSection({
                         role="menuitem"
                         type="button"
                         onClick={() => onCopyItem(item.id, item.text)}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors"
+                        className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left transition-colors"
                         style={{ color: theme.fg }}
                       >
                         <span className="material-symbols-outlined text-base" style={{ color: theme.activeFg }}>content_copy</span>
@@ -286,7 +286,7 @@ export function SummaryReadingSection({
                         role="menuitem"
                         type="button"
                         onClick={() => onToggleBookmark(item.id)}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors"
+                        className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left transition-colors"
                         style={{ color: theme.fg }}
                       >
                         <span className="material-symbols-outlined text-base" style={{ color: theme.activeFg }}>
@@ -298,7 +298,7 @@ export function SummaryReadingSection({
                         role="menuitem"
                         type="button"
                         onClick={() => onOpenSources(item.id)}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors"
+                        className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left transition-colors"
                         style={{ color: theme.fg }}
                       >
                         <span className="material-symbols-outlined text-base" style={{ color: theme.activeFg }}>format_list_bulleted</span>
@@ -314,7 +314,7 @@ export function SummaryReadingSection({
         {copyError && (
           <p
             role="alert"
-            className="mt-3 rounded-xl px-3 py-2 font-label text-sm"
+            className="mt-3 rounded-card px-3 py-2 font-label text-sm"
             style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
           >
             {copyError}

@@ -10,6 +10,14 @@ export interface FeedbackBannerProps {
   actionLabel?: string;
 }
 
+// Màu chỉ từ token. "Thử lại" dùng tông vàng ấm, không đỏ (docs/ui.md mục 5).
+const typeConfig: Record<FeedbackType, { surface: string; icon: string; iconColor: string }> = {
+  correct: { surface: 'bg-success-container text-on-success-container border-success/40', icon: 'check_circle', iconColor: 'text-success' },
+  tryAgain: { surface: 'bg-tertiary-fixed text-on-tertiary-fixed border-tertiary/40', icon: 'hearing', iconColor: 'text-tertiary' },
+  info: { surface: 'bg-surface-container-low text-on-surface border-outline-variant', icon: 'info', iconColor: 'text-secondary' },
+  hint: { surface: 'bg-primary-fixed/50 text-on-surface border-primary/30', icon: 'lightbulb', iconColor: 'text-primary' },
+};
+
 export const FeedbackBanner: React.FC<FeedbackBannerProps> = ({
   message,
   type = 'info',
@@ -19,26 +27,28 @@ export const FeedbackBanner: React.FC<FeedbackBannerProps> = ({
 }) => {
   if (!message) return null;
 
-  const typeConfig: Record<FeedbackType, { bg: string; text: string; border: string; icon: string }> = {
-    correct: { bg: 'bg-emerald-50', text: 'text-emerald-900', border: 'border-emerald-300', icon: 'check_circle' },
-    tryAgain: { bg: 'bg-amber-50', text: 'text-amber-950', border: 'border-amber-200', icon: 'hearing' },
-    info: { bg: 'bg-surface-container-low', text: 'text-on-surface', border: 'border-outline-variant/40', icon: 'info' },
-    hint: { bg: 'bg-blue-50', text: 'text-blue-950', border: 'border-blue-200', icon: 'lightbulb' },
-  };
   const config = typeConfig[type];
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-3 px-5 py-3 rounded-2xl border transition-all duration-300 shadow-sm animate-fade-in ${config.bg} ${config.text} ${config.border} ${className}`}
+      className={`inline-flex items-center gap-3 px-4 py-3 rounded-card border ${config.surface} ${className}`}
     >
-      <span className="material-symbols-outlined text-[22px] shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>
+      <span
+        className={`material-symbols-outlined text-[24px] shrink-0 ${config.iconColor}`}
+        style={{ fontVariationSettings: "'FILL' 1" }}
+        aria-hidden="true"
+      >
         {config.icon}
       </span>
-      <span className="text-sm font-label font-medium leading-relaxed">{message}</span>
+      <span className="text-base font-label font-emphasis leading-relaxed">{message}</span>
       {onActionClick && actionLabel && (
-        <button type="button" onClick={onActionClick} className="ml-2 underline font-semibold text-xs hover:opacity-80">
+        <button
+          type="button"
+          onClick={onActionClick}
+          className="ml-2 min-h-[44px] px-4 rounded-full border border-outline-variant bg-surface-container-lowest text-base font-label font-emphasis text-primary hover:bg-surface-container-low dark:hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
           {actionLabel}
         </button>
       )}

@@ -1,169 +1,346 @@
-# Hệ Thống Thiết Kế LexiEase (LexiEase Design System)
-> **Tài liệu đặc tả phong cách giao diện trích xuất từ Stitch Project "HCI"**  
-> Dự án đang dùng: **[HCI trên Google Stitch](https://stitch.google.com/projects/6505256836065510605)**<br>
-> Nguồn bản xuất ban đầu: `projects/8818153691167113130`<br>
-> Nền tảng: **Desktop / Web Responsive**  
-> Phong cách: **Auralis Architecture & Visual Scaffolding** (Tối giản êm dịu, công thái học nhận thức - Dyslexia-friendly, texture giấy cổ điển & glassmorphism nhẹ)
+# LexiEase Design System
+
+> Nguồn đúng là code. Khi tài liệu và code lệch nhau, sửa tài liệu theo code:
+> `src/theme.css` (màu từng theme) · `tailwind.config.js` (tên token, font, bo góc, bóng) · `src/index.css` (nền, chữ, focus, thanh trượt, view transition) · `src/lib/motion-core.ts` + `src/lib/motion.ts` (chuyển động) · `src/context/DisplaySettingsProvider.tsx` (vai trò màu `THEMES`).
+>
+> File này là **quy định chung cho mọi trang**. Phần riêng của từng trang nằm trong `pages/`: [homepage.md](pages/homepage.md) · [reading.md](pages/reading.md) · [phonics.md](pages/phonics.md) · [achievement.md](pages/achievement.md). File trang chỉ ghi phần khác và phần thêm, không chép lại token.
 
 ---
 
-## 1. Bảng Màu (Color Palette)
+## 1. Overview (Brand & Style)
 
-Hệ màu tuân theo chuẩn Material You / Material Design 3 kết hợp với thẩm mỹ trang giấy tự nhiên (*Paper Texture & Warm Neutral*), giảm thiểu chói sáng và áp lực thị giác cho người đọc.
+**LexiEase** là ứng dụng hỗ trợ đọc cho người khó đọc (dyslexia): dán văn bản hoặc tải tệp, app trình bày lại để đọc dễ hơn, có đọc to, giải nghĩa từ khó, tóm tắt và luyện âm.
 
-### 1.1 Màu Nền & Giấy (Canvas & Background)
-| Tên Biến | Giá Trị Hex | Mô Tả & Ứng Dụng |
-| :--- | :--- | :--- |
-| `paper-texture` | `#FAF7F2` | Nền giấy ấm áp toàn trang kèm họa tiết vi hạt chấm mờ (radial-gradient) |
-| `background` | `#FAF9FA` | Nền chuẩn cơ sở |
-| `on-background` | `#1B1C1D` | Màu chữ chính tương phản trên nền |
-| `selection-bg` | `#F9E37A` | Màu nền khi bôi đen văn bản (`selection:bg-tertiary-fixed`) |
-| `selection-text` | `#211B00` | Màu chữ khi bôi đen (`selection:text-on-tertiary-fixed`) |
+**Phong cách:** tối giản, nhiều khoảng trống, ít chữ. Lấy cảm hứng từ hai trang, chỉ mượn phong cách, không dùng logo, nội dung hay thương hiệu của họ:
+- **linear.app**: một họ chữ Inter, viền mảnh thay cho bóng đậm, nút viên thuốc, hover bằng nền bo tròn, dark mode thật.
+- **notion.com**: ô nhập kiểu ô hỏi (ô chữ + thanh icon), dải kêu gọi hành động nền xám rất nhạt, bóng nhiều lớp rất nhẹ.
 
-### 1.2 Nhóm Mặt Phẳng & Khối (Surface Containers)
-| Tên Biến | Giá Trị Hex | Ứng Dụng |
-| :--- | :--- | :--- |
-| `surface-container-lowest` | `#FFFFFF` | Nền thẻ bài viết, trang giấy đọc chính (manuscript card), ô nhập liệu nổi |
-| `surface-container-low` | `#F5F3F4` | Khối thẻ phụ, thanh nghe audio capsule, badge nền nhạt |
-| `surface-container` | `#EFEDEE` | Khối trung gian, lớp giấy lót dưới, divider |
-| `surface-container-high` | `#E9E8E9` | Khối nổi bật nhẹ |
-| `surface-container-highest`| `#E3E2E3` | Divider, đường kẻ phân cách, thanh tiến trình |
-| `surface-bright` | `#FAF9FA` | Bề mặt sáng |
-| `surface-dim` | `#DBDADB` | Bề mặt trầm |
-| `surface-variant` | `#E3E2E3` | Khối biến thể |
-| `on-surface` | `#1B1C1D` | Màu chữ và icon tiêu chuẩn |
-| `on-surface-variant` | `#434653` | Màu chữ phụ (phụ đề, mô tả, nhãn) |
-| `outline` | `#737784` | Viền, placeholder input, icon phụ |
-| `outline-variant` | `#C3C6D5` | Viền rất nhạt, dấu chấm phân tách metadata |
+**Nguyên tắc:**
+1. **Đọc trước, đẹp sau.** Chữ đọc ≥ 16px, tương phản ≥ 4.5:1, không in nghiêng để nhấn, không giãn chữ âm cho đoạn văn.
+2. **Người dùng chọn nền.** 6 theme; theme của cả trang web đi theo màu nền trang đọc.
+3. **Viền trước, bóng sau.** Phân lớp bằng viền 1px; bóng chỉ để làm nổi vật thể cần chú ý.
+4. **Ít chữ, nhiều icon có nhãn.** Không câu quảng cáo, không chữ trang trí.
+5. **Chuyển động ngắn, chạy một lần, tắt được.**
 
-### 1.3 Nhóm Màu Chủ Đạo (Primary - Deep Sapphire / Indigo)
-| Tên Biến | Giá Trị Hex | Ứng Dụng |
-| :--- | :--- | :--- |
-| `primary` | `#094CB2` | Nút bấm chính, chữ nhấn italic, liên kết |
-| `primary-container` | `#3366CC` | Nửa chuyển sắc (gradient stop) của nút bấm chính |
-| `primary-fixed` | `#D9E2FF` | Nền sáng chứa sắc lam, bóng mờ ambient backdrop |
-| `primary-fixed-dim` | `#B1C5FF` | Sắc lam nhạt cố định |
-| `on-primary` | `#FFFFFF` | Màu chữ/icon trên nền primary |
-| `on-primary-container`| `#E7EBFF` | Màu chữ trên nền primary-container |
-| `on-primary-fixed` | `#001946` | Màu chữ đậm trên nền primary-fixed |
-| `on-primary-fixed-variant` | `#00419D` | Sắc thái biến thể |
-
-### 1.4 Nhóm Màu Điểm Nhấn (Tertiary - Warm Ochre / Amber)
-| Tên Biến | Giá Trị Hex | Ứng Dụng |
-| :--- | :--- | :--- |
-| `tertiary` | `#6D5E00` | Điểm nhấn triết lý, chấm tròn tiêu điểm, hoa văn kết bài (❦) |
-| `tertiary-container` | `#BFAB49` | Khối nhấn màu vàng ấm |
-| `tertiary-fixed` | `#F9E37A` | Highlight đánh dấu từ khóa, bóng sáng ambient vàng ấm |
-| `tertiary-fixed-dim` | `#DCC661` | Sắc vàng mờ |
-| `on-tertiary` | `#FFFFFF` | Chữ trên nền tertiary |
-| `on-tertiary-container` | `#4A3F00` | Chữ trên nền tertiary container |
-| `on-tertiary-fixed` | `#211B00` | Chữ đọc trên nền highlight |
-
-### 1.5 Nhóm Màu Thứ Cấp & Báo Lỗi (Secondary & Error)
-| Tên Biến | Giá Trị Hex | Ứng Dụng |
-| :--- | :--- | :--- |
-| `secondary` | `#5A5F63` | Sắc xám trung tính cho icon phụ |
-| `secondary-container` | `#DFE3E8` | Nền khối thứ cấp |
-| `on-secondary` | `#FFFFFF` | Chữ trên nền thứ cấp |
-| `error` | `#BA1A1A` | Cảnh báo / lỗi |
-| `error-container` | `#FFDAD6` | Khối chứa lỗi |
-| `on-error` | `#FFFFFF` | Chữ trên nền lỗi |
+Thiết kế cũ trên Google Stitch (chỉ để tham khảo lịch sử): [HCI trên Stitch](https://stitch.google.com/projects/6505256836065510605).
 
 ---
 
-## 2. Hệ Thống Kiểu Chữ (Typography)
+## 2. Colors
 
-Sử dụng 3 bộ font Google Fonts bổ trợ lẫn nhau nhằm tối ưu cho sự thoải mái của mắt khi đọc lâu và thẩm mỹ xuất bản tinh tế:
+### 2.1 Cách hoạt động
 
-1. **`headline` / `display`:** `Noto Serif` (Serif cổ điển, thanh lịch, mang cảm xúc văn học và tri thức)
-2. **`body`:** `Inter` (Sans-serif công thái học cao, chân đế cân bằng, hạn chế nhầm lẫn ký tự b/d/p/q)
-3. **`label`:** `Public Sans` (Sans-serif kỹ thuật, sắc sảo cho nhãn, nút, metadata)
+- Có **6 theme**, trùng 6 màu nền của trang đọc: **Trắng** (mặc định), **Kem ấm**, **Bạc hà**, **Xanh êm** (sáng) và **Tối**, **Đen** (tối). Khóa kỹ thuật: `white`, `cream`, `mint`, `blue`, `dark`, `navy` (Đen vẫn dùng khóa `navy`).
+- Token màu trong `tailwind.config.js` có dạng `rgb(var(--c-<tên>) / <alpha-value>)`, nên dùng được `/opacity` (ví dụ `bg-primary/20`). Giá trị nằm trong `src/theme.css`, mỗi theme đủ 58 token, sinh bằng script.
+- Theme gắn bằng `data-theme` trên `<html>`. Theme tối thêm lớp `dark` và `color-scheme: dark`. Khối `:root` (Trắng) phải đứng **đầu** `theme.css`, vì `:root` và `[data-theme]` cùng độ ưu tiên, khối viết sau sẽ thắng.
+- Chỉ có **một nguồn** là `settings.theme` của cài đặt đọc (`DisplaySettingsProvider`): đổi ở mini trang đọc, trang đọc hay trang Từ khó đều đổi cả web, lưu localStorage và đồng bộ tài khoản. `index.html` gắn theme đã lưu trước khi React chạy để không nháy màu. Backend chấp nhận cả 6 khóa, mặc định `white`.
+- **Một hệ màu duy nhất.** Component chỉ dùng token, không ghi mã hex hay màu mặc định của Tailwind.
+  - Dùng class Tailwind (`bg-primary`, `text-on-surface`…) là cách chính.
+  - Khi phải tô màu bằng `style` (trang đọc, Từ khó, thanh phát âm), lấy theo **vai trò** từ `THEMES[theme]` trong `DisplaySettingsProvider`. Mỗi vai trò chỉ là tham chiếu tới token, giống nhau ở mọi theme (bảng 2.6).
+  - Ngoại lệ duy nhất: `THEMES[key].swatch` là mã hex thật, chỉ để vẽ mẫu màu của theme **khác** trong ô chọn màu (ThemeDock).
+  - Màu phân biệt b/d/p/q (hỗ trợ "chữ gương") là bộ màu riêng có chủ đích, khai báo trong `reader-layout.css` (bộ sáng mặc định, bộ tối theo lớp `dark`).
 
-### 2.1 Thang Kích Thước & Ứng Dụng
-| Phân Loại | Font Family | Size (px/rem) | Weight | Line Height | Letter Spacing | Ví Dụ Sử Dụng |
+### 2.2 Primary (màu nhấn): mỗi theme một màu
+
+Dùng cho nút chính, link, vòng focus, chữ nhấn, thanh trượt, chấm đánh dấu.
+
+| Token | Trắng | Kem ấm | Bạc hà | Xanh êm | Tối | Đen |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Hero Title** | Noto Serif | 36px - 60px (4xl - 6xl) | 400 (Normal) | 1.18 | -0.025em (tight) | Tiêu đề chính trang chủ |
-| **Manuscript Title** | Noto Serif | 30px - 42px (3xl - 4xl) | 600 (Semibold) | 1.3 | -0.025em (tight) | Tiêu đề tác phẩm đọc |
-| **Section H2** | Noto Serif | 30px - 36px (3xl - 4xl) | 400 (Normal) | 1.35 | normal | Tiêu đề các mục lớn |
-| **Card H3** | Noto Serif / Inter | 20px - 24px (xl - 2xl) | 500 - 600 | 1.4 | normal | Tiêu đề thẻ bài viết, thẻ giá trị |
-| **Reading Body** | Inter | 17.5px - 19px | 400 (Normal) | 2.1 (thoáng rộng) | 0.035em | Nội dung đọc văn bản chính |
-| **Body Standard** | Inter | 15px - 16px (base) | 300 - 400 | 1.6 - 1.7 | normal | Đoạn văn mô tả trang chủ |
-| **Label / Meta** | Public Sans | 12px - 14px (xs - sm) | 500 - 600 | 1.0 - 1.4 | 0.05em | Nút bấm, thời gian đọc, tên tác giả |
-| **Folio / Overline** | Public Sans | 11px - 12px (xs) | 600 (Semibold) | 1.0 | 0.2em - 0.25em | Nhãn phân loại chữ in hoa trên cùng |
+| `primary` | `#0070D6` xanh | `#A3471F` đất nung | `#1F6B45` xanh rừng | `#5A3E9E` tím | `#E08463` cam đất | `#828FFF` chàm |
+| `primary-container` (hover nút) | `#005BAD` | `#86391A` | `#185737` | `#4A3285` | `#E99A7D` | `#9CA6FF` |
+| `on-primary` (chữ trên nút) | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | `#1A1513` | `#08090A` |
+| `primary-fixed` (nền nhạt màu nhấn) | `#E3F0FC` | `#F8E1D3` | `#D4EBDD` | `#E7E0F6` | `#4A2E24` | `#18182F` |
+| `primary-fixed-dim` | `#B9D8F5` | `#EFC2A8` | `#A9D3B9` | `#CDBFEE` | `#6B3F30` | `#2A2A55` |
+| `on-primary-fixed` | `#002A52` | `#3A1405` | `#0B2E1C` | `#22124A` | `#F7D9CD` | `#D6D9FF` |
+| `on-primary-fixed-variant` | `#005BAD` | `#86391A` | `#1A5A3A` | `#4A3285` | `#F0B9A5` | `#B4BAFF` |
+| `inverse-primary` | `#9CC8F2` | `#F2B08F` | `#8FD1AC` | `#CDBFEE` | `#B4533A` | `#5E6AD2` |
+
+Cảm hứng: Trắng giống Notion (trắng–đen–xanh) · Kem ấm "giấy vàng" · Tối giống Claude · Đen giống Linear.
+
+### 2.3 Nền, chữ, viền
+
+| Token | Trắng | Kem ấm | Bạc hà | Xanh êm | Tối | Đen | Dùng cho |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `background` / `surface` | `#FFFFFF` | `#FBF6EA` | `#E8F3EB` | `#E6F1FA` | `#262624` | `#08090A` | Nền trang |
+| `surface-container-lowest` | `#FFFFFF` | `#FFFCF5` | `#F6FBF7` | `#F5FAFE` | `#30302E` | `#111213` | Thẻ, ô nhập |
+| `surface-container-low` | `#F7F7F7` | `#F5EEDD` | `#E2EEE5` | `#DFEBF6` | `#2B2B29` | `#0F1011` | Khối phụ, chip, hover (theme sáng), dải CTA |
+| `surface-container` | `#F1F1F1` | `#F0E7D3` | `#DBE9DF` | `#D8E6F3` | `#30302E` | `#141516` | Hover của chip, disabled |
+| `surface-container-high` | `#EBEBEB` | `#E9DFC8` | `#D3E4D8` | `#D0E1EF` | `#3A3A37` | `#1C1C1F` | Mục đang chọn trên navbar, rãnh thanh trượt |
+| `surface-container-highest` | `#E4E4E4` | `#E2D6BD` | `#CADDCF` | `#C6DAEA` | `#44443F` | `#232326` | Thanh tiến trình |
+| `on-surface` | `#191919` | `#2A2118` | `#17211A` | `#14202B` | `#F5F4EF` | `#F7F8F8` | Chữ chính, icon |
+| `on-surface-variant` | `#4A4A4A` | `#594C3D` | `#3B4A40` | `#3A4856` | `#C2C0B6` | `#D0D6E0` | Chữ phụ, mô tả, nhãn |
+| `outline` | `#666666` | `#6B5E4E` | `#536559` | `#536373` | `#A8A69E` | `#8A8F98` | Placeholder, metadata, icon phụ |
+| `outline-variant` | `#E6E6E6` | `#E6DCC6` | `#C6D9CB` | `#C3D5E5` | `#3E3E3A` | `#23252A` | Viền 1px của header, ô nhập, divider |
+| `inverse-surface` / `inverse-on-surface` | `#191919` / `#FFFFFF` | `#2A2118` / `#FBF6EA` | `#17211A` / `#E8F3EB` | `#14202B` / `#E6F1FA` | `#F5F4EF` / `#262624` | `#F7F8F8` / `#08090A` | Tooltip (tên màu ở ThemeDock), cột trái trang đăng nhập |
+
+Tên cũ vẫn dùng được và trỏ về cùng giá trị: `paper-cream`, `parchment-floor` = `background`; `parchment-sidebar` = `surface-container-low`; `parchment-border` = `outline-variant`; `stone-dark` = `on-surface`; `blue-link` = `primary-container`.
+
+### 2.4 Trạng thái và điểm nhấn phụ
+
+| Token | 4 theme sáng | 2 theme tối | Dùng cho |
+| :--- | :--- | :--- | :--- |
+| `success` / `success-container` / `on-success-container` | `#1A7432` / `#E2F4E6` / `#145A27` | `#86D69B` / `#1E3A27` / `#B7EBC3` | Đúng, hoàn thành (`FeedbackBanner type="correct"`) |
+| `error` / `error-container` / `on-error-container` | `#C4302F` / `#FDE5E3` / `#8A1C1C` | `#FFB4AB` / `#472126` / `#FFC7CC` | Lỗi hệ thống, lỗi nhập liệu |
+| `tertiary` | `#7A5C00` | `#E6C65C` | Icon nhấn màu vàng |
+| `tertiary-container` | `#F0BF00` | `#F0BF00` | Khối vàng đậm |
+| `tertiary-fixed` / `on-tertiary-fixed` | `#FBEAA8` / `#2A2000` | `#4A3F10` / `#F9E37A` | Highlight, vùng bôi đen chữ (`::selection`), phản hồi "Thử lại" |
+| `secondary` | Trắng `#5E5E5E`, Kem `#6B5E4E`, Bạc hà `#53605A`, Xanh êm `#525E6A` | Tối `#B5B3AA`, Đen `#8A8F98` | Icon phụ |
+
+Câu trả lời sai trong bài luyện dùng tông vàng ấm (`tertiary-fixed`), không dùng đỏ.
+
+### 2.5 Tương phản (WCAG)
+
+| Theme | Chữ chính / nền | Chữ phụ / nền | `outline` / nền | `primary` / nền | Chữ trên nút |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Trắng | 17.6 | 8.9 | 5.7 | 4.9 | 4.9 |
+| Kem ấm | 14.6 | 7.7 | 5.8 | 5.6 | 6.0 |
+| Bạc hà | 14.5 | 8.2 | 5.5 | 5.7 | 6.5 |
+| Xanh êm | 14.4 | 8.2 | 5.4 | 7.0 | 8.0 |
+| Tối | 13.8 | 8.3 | 6.2 | 5.5 | 6.6 |
+| Đen | 18.7 | 13.6 | 6.1 | 6.9 | 6.9 |
+
+Mọi cặp chữ/nền chính ≥ 4.5:1. Ngoại lệ đã biết: chữ `primary` của theme Tối đặt trên `surface-container-high` chỉ khoảng 4.4:1, nên tránh đặt chữ màu nhấn lên lớp nền đó. `outline-variant` là viền trang trí, không cần đạt 4.5:1.
+
+### 2.6 Vai trò màu cho style (`THEMES`)
+
+| Vai trò | Token | Vai trò | Token |
+| :--- | :--- | :--- | :--- |
+| `bg` | `background` | `border` | `outline-variant` |
+| `fg` | `on-surface` | `borderStrong` | `outline` |
+| `secondaryText`, `badgeText` | `on-surface-variant` | `accent`, `activeFg`, `brandBadgeBg` | `primary` |
+| `card`, `panelBg`, `controlBg` | `surface-container-lowest` | `accentFg`, `brandBadgeFg` | `on-primary` |
+| `surfaceBg`, `sidebarBg`, `badgeBg` | `surface-container-low` | `accentSoft` | `primary-fixed` |
+| `activeBg` | `surface-container-high` | `highlightBg` / `highlightFg` / `highlightOutline` | `tertiary-fixed` / `on-tertiary-fixed` / `tertiary` |
+| `hoverBg` | `--state-hover` (sáng: `surface-container`; tối: trắng 8%) | `warningBg` / `warningFg` / `warningBorder` | `tertiary-fixed` / `on-tertiary-fixed-variant` / `tertiary-fixed-dim` |
+| `hair` | `on-surface` mờ 8% | `errorBg` / `errorFg` | `error-container` / `on-error-container` |
+| `brandDot` | `tertiary` | `tooltipBg` / `tooltipFg` | `inverse-surface` / `inverse-on-surface` |
+
+Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-float)`.
 
 ---
 
-## 3. Bo Góc (Border Radius)
+## 3. Typography
 
-| Tên Lớp | Giá Trị | Ứng Dụng Thực Tế Trong Giao Diện |
+- **Một họ chữ: Inter** (Google Fonts, trục độ đậm 300–700) cho `font-headline`, `font-display`, `font-body`, `font-label`. Không dùng serif ở giao diện.
+- **Phông trong trang đọc** do người dùng chọn (`FONT_STACKS`): Inter, Lexend, Atkinson Hyperlegible, Verdana, Arial, Merriweather, OpenDyslexic. Cả 7 phông đều hiển thị được: Inter, Atkinson Hyperlegible nạp từ Google Fonts trong `index.css`; Lexend (400/700), OpenDyslexic (400), Merriweather (400/700) nạp bằng `@fontsource` trong `main.tsx`; Verdana, Arial có sẵn trên máy. Bài luyện âm dùng cố định Lexend (`LESSON_FONT_CLASS`).
+- Không in nghiêng để nhấn mạnh; nhấn bằng màu `primary` hoặc độ đậm.
+
+| Token | Giá trị | Ghi chú |
 | :--- | :--- | :--- |
-| `rounded-sm` | `0.125rem` (2px) | Highlight ký tự (`mark`), chỉ mục nhỏ |
-| `rounded` / `rounded-md` | `0.25rem` - `0.375rem` (4px - 6px) | Nút chọn tốc độ đọc (1.0x), thẻ chip nhỏ |
-| `rounded-lg` | `0.5rem` (8px) | Thanh audio player capsule, nút chuyển chương |
-| `rounded-xl` | `0.75rem` (12px) | Khung ảnh bài đọc, mục điều hướng trên header |
-| `rounded-2xl` | `1rem` (16px) | Khung bài đọc giấy trung tâm (Manuscript Page) |
-| `rounded-3xl` | `1.5rem` (24px) | Thẻ tuyển tập bài đọc (Reading Cards), thẻ trụ cột |
-| `rounded-full` | `9999px` | Thanh tìm kiếm & nạp file, nút bấm chính (Button), nhãn tag marker |
+| `font-normal` | 400 | Chữ thường. Không dùng 300 |
+| `font-emphasis` | 500 | Nút, nhãn, link navbar (Linear dùng 510; làm tròn để phông đọc khác không bị nhảy lên 700) |
+| `font-strong` | 600 | Nút lớn, tiêu đề nhỏ |
+| `font-bold` | 700 | Tiêu đề trang và mục |
+| `tracking-display` | -0.03em | **Chỉ** tiêu đề ≥ 24px; chữ đọc giữ 0 |
+
+| Vai trò | Cỡ | Độ đậm | Dòng | Ở đâu |
+| :--- | :--- | :--- | :--- | :--- |
+| H1 trang | 36 → 48px (`text-4xl` → `sm:text-5xl`) | 700 | 1.08, `tracking-display` | Tiêu đề trang: Thành tựu, Trợ năng, Góp ý, mục lớn trang chủ |
+| H2 khối | 20 → 24px (`text-xl` / `text-2xl`) | 600 | 1.3 | Tiêu đề thẻ, khối trong trang |
+| Nhãn nhóm (eyebrow) | 14px, viết thường | 600, màu `tertiary` hoặc `primary` | — | Dòng nhỏ phía trên H1/H2 ("Hành trình của bạn"). Không in hoa cả câu |
+| Chữ thường | 16–18px | 400 | 1.6 | Đoạn văn, mô tả |
+| Navbar | 15px | 500 cho mọi mục | — | Link, Đọc tiếp, Đăng nhập, Đăng ký, tên tài khoản (mục đang chọn chỉ khác nền, không đổi độ đậm) |
+| Logo | 20px | 600 | — | "LexiEase" |
+| Nút | 14–16px | 500 (nút lớn 600) | — | `Button`, nút CTA |
+| Nhãn, metadata | 14px, tối thiểu 12px | 400–500 | 1.4 | Nhãn form, chip, tên màu, footer |
 
 ---
 
-## 4. Đổ Bóng & Chiều Sâu (Elevation & Shadows)
+## 4. Layout & Spacing
 
-Không dùng bóng đổ gắt; hệ thống sử dụng bóng khuyếch tán đa tầng (diffused layered shadows) kết hợp với `backdrop-blur` để tạo hiệu ứng giấy bay bổng nhẹ nhàng:
+| Thành phần | Quy định |
+| :--- | :--- |
+| Khung trang | `max-w-7xl`, lề `px-6 lg:px-12` |
+| Khoảng cách giữa các mục | `py-16 lg:py-24` |
+| Header | Cố định trên cùng, cao **72px**, khung `max-w-7xl`, lề `px-4 sm:px-6 lg:px-8`. `main` của mọi trang chừa chỗ cho header (`pt-20` trở lên) |
+| Footer | Viền trên 1px, `py-10`. Trái là ghi công và thành viên (2 cột từ 640px), phải là link phụ |
+| Trang nội dung thường | `main` khung `max-w-7xl` (trang dài) hoặc `max-w-4xl` / `max-w-2xl` (trang đọc chữ, form), `pt-28`–`pt-32` |
+| Nhịp khoảng cách | Bội số của 4px |
+| Vùng bấm | ≥ 44 × 44px; giữa các vùng bấm ≥ 8px |
+| Điện thoại | Kiểm tra ở 375px: không cuộn ngang, chữ đọc ≥ 16px |
 
-| Tên Quy Chuẩn | Cấu Hình CSS | Ứng Dụng |
+---
+
+## 5. Elevation & Depth
+
+**Viền 1px `outline-variant` là cách phân lớp chính.** Bóng dùng khi cần nổi lên: popup, toast, thẻ khi rê chuột, trang đọc mini.
+
+**Bóng đi theo theme** (biến trong `theme.css`, mọi token bóng đều dùng):
+
+| Biến | Theme sáng | Theme tối |
 | :--- | :--- | :--- |
-| `shadow-ambient-header` | `0 1px 12px rgba(27,28,29, 0.03)` | Header cố định trên cùng (`backdrop-blur-xl`) |
-| `shadow-ambient-footer` | `0 -2px 16px rgba(27,28,29, 0.02)` | Footer chân trang (`backdrop-blur-md`) |
-| `shadow-input-drop` | `0 20px 40px -15px rgba(27,28,29, 0.06)` | Thanh nạp file / nhập link trang chủ |
-| `shadow-card-subtle` | `0 12px 30px -15px rgba(27,28,29, 0.05)` | Trạng thái tĩnh của thẻ bài viết / tuyển tập |
-| `shadow-card-hover` | `0 24px 45px -18px rgba(27,28,29, 0.10)` | Trạng thái hover của thẻ bài viết (kèm `scale-105` ảnh) |
-| `shadow-manuscript` | `0 4px 30px rgba(27,28,29,0.03), 0 18px 60px rgba(27,28,29,0.06), 0 1px 2px rgba(27,28,29,0.02)` | Tờ giấy đọc chính trong phòng đọc (3 lớp bóng vật lý) |
+| `--shadow-ink` | `31 32 36` (xám đậm) | `0 0 0` (đen) |
+| `--shadow-k` (hệ số độ đậm) | 1 | 4 |
+| `--shadow-ring` | không có | `0 0 0 1px rgb(255 255 255 / 0.07)`: viền sáng mảnh kiểu Linear |
+
+| Token | Thành phần (độ đậm ở theme sáng) | Dùng cho |
+| :--- | :--- | :--- |
+| `shadow-card-subtle` | `0 1px 2px` 4% | Thẻ tĩnh, ô nhập tài liệu |
+| `shadow-card-hover` | `0 1px 2px` 5% + `0 6px 16px -6px` 10% | Thẻ khi rê chuột |
+| `shadow-soft` | 4 lớp kiểu Notion, lớp ngoài `0 4px 18px` 8% | Cửa sổ nhẹ trong thẻ |
+| `shadow-lift` | viền 1px 4% + `0 2px 4px` 6% + `0 12px 32px -8px` 18% | Trang đọc mini (vật thể cần nổi rõ) |
+| `shadow-ui-float` | viền 1px 6% + `0 4px 8px` 5% + `0 12px 28px` 10% | Thẻ mini trang đọc khi rê chuột, toast, menu, popup |
+| `shadow-ui-hover` | `0 1px 2px` 6% + `0 2px 6px` 6% | Phản hồi rê chuột nhỏ |
+| `shadow-drop-zone`, `shadow-editorial`, `shadow-manuscript` | bóng mềm dài | Giữ cho các trang cũ |
+| `shadow-ambient-header` / `-footer` | đường 1px | Không còn dùng (header và footer dùng viền) |
+
+**Hover (nền khi rê chuột):**
+- Theme sáng: nền bo tròn `surface-container-low` (với chip đang có nền sẵn thì lên `surface-container`).
+- Theme tối: kiểu Linear `dark:hover:bg-white/[0.08]` + chữ sáng lên `on-surface`.
+
+**Thẻ mini trang đọc:** đứng yên không có bóng; hiện `shadow-ui-float` khi rê chuột hoặc khi focus bằng bàn phím bên trong (`has-[:focus-visible]`), bấm chuột không làm bóng dính lại.
 
 ---
 
-## 5. Khoảng Cách & Bố Cục (Spacing & Grid Layout)
+## 6. Shapes
 
-* **Khung chứa tối đa:**
-  * Toàn trang: `max-w-7xl` (1280px)
-  * Khối thông điệp & CTA: `max-w-5xl` (1024px)
-  * Ô nạp bài viết: `max-w-2xl` (672px)
-  * Trang sách đọc tập trung: `max-w-[760px]` (chuẩn tỉ lệ vàng cho độ dài dòng văn bản)
-* **Khoảng đệm phân đoạn (Section Spacing):**
-  * `py-16 lg:py-24` (khoảng cách lớn tạo độ thở cho mắt)
-  * Lề hai bên: `px-6 lg:px-12` (màn lớn), `px-4 sm:px-6` (di động)
-* **Lưới nội dung:**
-  * Lưới 3 cột: `grid grid-cols-1 md:grid-cols-3 gap-8` (Tuyển tập bài đọc & 3 trụ cột giá trị)
-  * Lưới 12 cột: `grid grid-cols-1 lg:grid-cols-12 gap-8` (Tuyên ngôn thiết kế)
+| Lớp | Giá trị | Dùng cho |
+| :--- | :--- | :--- |
+| `rounded-sm` | 2px | Highlight ký tự (`mark`) |
+| `rounded-md` | 6px | Chip nhỏ trong trang cũ |
+| `rounded-control` | 8px | Ô nhập một dòng, tooltip, ô icon trong toast |
+| `rounded-card` | 12px | Card, banner, toast, menu, trang đọc mini, ô nội dung góp ý |
+| `rounded-panel` | 16px | Khối lớn: ô nhập tài liệu, thẻ mini trang đọc, modal |
+| `rounded-full` | 9999px | **Mọi nút** (gồm nút CTA, chip "Thử với", nút phông, nút loại góp ý), mẫu màu ThemeDock, avatar, chấm |
+
+Không dùng `rounded-2xl`, `rounded-3xl`, `rounded-[2rem]`. Không trộn nút bo tròn với nút bo vuông trên cùng một trang.
 
 ---
 
-## 6. Các Thành Phần Tái Sử Dụng (Common Components)
+## 7. Motion & Micro-interaction
 
-Dựa trên cấu trúc lặp lại trong `design/html/`:
+### 7.1 Giới hạn cho người khó đọc
 
-1. **Button (Nút bấm):**
-   * `variant="primary"`: Gradient `from-primary to-primary-container`, chữ trắng, bo tròn `rounded-full`, hiệu ứng bóng đổ và `active:scale-[0.98]`.
-   * `variant="secondary"` / `ghost`: Chữ xám đậm, nền `bg-surface-container-low` hoặc hover đổi nền, bo tròn `rounded-full` hoặc `rounded-lg`.
-   * `variant="icon"`: Nút tròn 32px - 36px chứa icon Material Symbol.
-2. **Input / DropZone (Thanh nhập & nạp tập tin):**
-   * Thanh tìm kiếm dạng tờ giấy xếp lớp (Layered Paper Sheet), bao gồm icon `auto_stories`, input trong suốt, nút Tải file và nút Đọc ngay.
-3. **Card (Thẻ bài):**
-   * `ReadingCard`: Ảnh đại diện tỉ lệ chuẩn, badge chuyên mục phủ kính mờ, thời gian đọc, độ dịu mắt (100%), tên tác giả và nút mũi tên chuyển trang.
-   * `PillarCard`: Khối giá trị với icon hình học, thanh tiến trình màu nhận diện (Primary / Tertiary / Neutral).
-   * `ManuscriptCanvas`: Khung trang sách đọc tập trung với dải ribbon chương mục, thông tin tác giả, bài đọc và điều hướng chương.
-4. **Badge & Marker (Huy hiệu & Nhãn):**
-   * Tag marker: Chấm màu vàng hổ phách (`bg-tertiary`) + chữ in hoa tracking rộng.
-   * Pill tag: Nền trắng mờ `backdrop-blur-md` trên nền ảnh.
-5. **AudioPlayerCapsule (Thanh phát thanh AI):**
-   * Trình điều khiển đọc bằng giọng nói mini gồm nút Play/Pause gradient, bộ đếm thời gian, sóng âm mô phỏng nhịp điệu và nút chuyển tốc độ đọc (1.0x).
+- Mỗi chuyển động **dưới 0.8s**, chạy **một lần** khi xuất hiện hoặc khi bấm, xong thì đứng yên.
+- **Không** làm chữ rung, tách, xáo, mờ hay nhấp nháy; **không** có gì chuyển động liên tục sau chữ; **không** đổi số chạy.
+- **Tắt hết** khi người dùng bật `prefers-reduced-motion`: nội dung hiện sẵn, đổi theme ngay, không phóng to.
+- **Không dùng Lenis** (cuộn mượt): cuộn phải dừng đúng chỗ người đọc dừng tay.
+- Dùng chung hệ thống: `MOTION` và `revealThemeChange` trong `src/lib/motion-core.ts` (không phụ thuộc GSAP), `useReveal` và GSAP trong `src/lib/motion.ts`. Không tạo hệ thống song song.
 
-## 7. Trang chủ mở tài liệu
+### 7.2 Token
 
-Người đọc có thể dán văn bản, chọn PDF hoặc ảnh, hoặc mở đoạn đọc mẫu từ trang chủ. Nút **Đọc ngay** nằm cùng ô nhập. Mẫu đọc bên cạnh cho thấy cỡ chữ, khoảng cách dòng và cách đánh dấu của trang đọc. Trên điện thoại, ô nhập đứng trước bài mẫu. Hai lối tắt cuối trang dẫn đến thư viện bài đọc và bài luyện âm.
+| Token | Giá trị |
+| :--- | :--- |
+| `MOTION.duration` | 0.5s |
+| `MOTION.ease` | `power2.out` (CSS tương đương `cubic-bezier(0.5, 1, 0.89, 1)`) |
+| `MOTION.start` | `top 85%` (mép trên khối chạm 85% chiều cao màn hình) |
+| `MOTION.themeReveal` | 0.6s |
+| `--motion-duration` / `--motion-ease` | 150ms / `ease-out` (về 0ms khi giảm chuyển động) |
+| `--motion-press-scale` | 0.98 (về 1 khi giảm chuyển động) |
+| Hover nền và màu | `transition-colors` 150ms |
 
-- [Bản xem trước tương tác](html/04-homepage-open-document.html)
-- [Ảnh desktop](screens/04-homepage-open-document.png)
-- [Ảnh điện thoại](screens/04-homepage-open-document-mobile.png)
+### 7.3 Hiệu ứng dùng chung
 
-Bản xem trước minh họa đọc văn bản dán, mở bài mẫu và chọn tệp. Tệp chọn trong bản xem trước chỉ hiện tên. Ứng dụng React có luồng trích xuất và đọc thành tiếng riêng.
+Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
+
+| Ở đâu | Khi nào | Người dùng thấy gì | Thời lượng |
+| :--- | :--- | :--- | :--- |
+| Đổi theme | Bấm một màu | Theme mới lan ra bằng hình tròn từ chỗ bấm (bấm bằng bàn phím thì lan từ giữa nút), trang cũ tối dần (độ sáng 1 → 0.86) cho mép hình tròn rõ. Dùng View Transitions API; trình duyệt chưa hỗ trợ thì đổi ngay | 0.6s |
+| Ô chọn màu (ThemeDock) | Rê chuột / Tab tới | Riêng ô đó to lên 1.25 lần và nhích lên 6px; tên màu hiện phía trên | 150ms |
+| Nút | Nhấn | Thu nhỏ 0.98 | 150ms |
+| Toast | Xuất hiện | Rơi xuống 20px + hiện dần | 360ms |
+| Thanh trượt | Rê chuột / focus | Vòng mờ 4px màu `primary` quanh núm | 150ms |
+
+---
+
+## 8. Voice & Content Strategy
+
+- **Ngôn ngữ:** tiếng Việt, xưng "bạn".
+- **Câu ngắn, nói thẳng việc cần làm.** Ví dụ tốt: "Dán văn bản cần đọc…", "Đọc ngay", "Thử với". Mỗi mô tả tối đa một câu.
+- **Không** viết câu quảng cáo hay câu trang trí kiểu AI ("không gian tĩnh tại", "nuôi dưỡng từng con chữ", "giải phóng áp lực thị giác"…). Không nhãn trang trí (badge "Accessible Reading", overline in hoa vô nghĩa).
+- **Icon có nhãn:** dùng icon thay câu dài nhưng luôn kèm chữ ngắn (Word · PDF · Ảnh · Văn bản dán · Không lưu tệp). Nút chỉ có icon thì phải có `aria-label` và `title`.
+- **Không thêm link, trang hay nút** khi chưa có yêu cầu. Mọi link phải trỏ tới trang có thật.
+- **Thông báo lỗi:** nói nguyên nhân và cách sửa, đặt ngay dưới chỗ lỗi, có `role="alert"` (ví dụ "Bạn hãy viết vài dòng góp ý trước khi gửi.").
+- **Trạng thái đang tải:** nói bằng chữ (tên tệp đang xử lý, "Tệp scan hoặc ảnh có thể mất vài chục giây"), không chỉ dùng màu hay vòng quay.
+- **Thông tin thật:** trang Trợ năng chỉ liệt kê tính năng có thật; văn bản mẫu ở Hero (`src/mocks/sampleTexts.ts`) là nội dung tự viết, không phải tin tức thật.
+
+---
+
+## 9. Components
+
+### 9.1 Dùng chung (`src/components/common/`)
+
+**Button**
+- Mọi variant bo tròn, cao tối thiểu 44px (`lg`: 48px). Cỡ chữ: `sm` 14px, `md`/`lg` 16px.
+- `primary` / `primary-solid`: nền `primary` phẳng, viền cùng màu; hover `primary-container`; nhấn thu 0.98.
+- `secondary`: nền `surface-container-lowest`, viền `outline-variant`, chữ `on-surface`; hover nền `surface-container-low` (tối: trắng 8%).
+- `ghost`: không nền; hover như `secondary`.
+- `icon`: tròn 44px, viền mảnh; hover chuyển sang nền `primary`.
+- Disabled: nền `surface-container`, chữ `on-surface-variant`, không viền, `cursor-not-allowed`. Focus: viền `primary` 2px, cách 2px.
+
+**Input:** cao 44px, `rounded-control`, nền `surface-container-lowest`, viền `outline-variant`; hover viền đậm hơn; focus viền `primary` + vòng `ring-primary/20`. Chữ 16px.
+
+**DropZoneInput** (ô nhập tài liệu, kiểu ô hỏi của Notion), kích thước cố định:
+- Khung `rounded-panel`, viền `outline-variant`, `shadow-card-subtle`.
+- Trên: ô chữ cao 76px, placeholder "Dán văn bản cần đọc…", dán dài thì cuộn bên trong, không nở ra.
+- Dưới, thanh icon:
+  - Trái: nút **+** tải tệp (DOCX, PDF, ảnh).
+  - Giữa: tên tệp đang xử lý, một dòng.
+  - Phải: nút tròn **↑** để đọc. Xám và khóa khi chưa có chữ, màu `primary` khi có chữ; đổi thành nút **dừng** khi đang xử lý.
+- Kéo thả tệp chỉ đổi viền/nền sang `primary`, không đổi kích thước.
+- Dòng trạng thái bên dưới giữ sẵn chỗ: lỗi (`text-error`, `role="alert"`) hoặc ghi chú khi đang xử lý.
+
+**ClickSpark:** chuyển từ React Bits *Click Spark*, viết lại cho Tailwind 3. Vẽ 8 tia ngắn trên canvas quanh chỗ bấm, 0.4s; màu `primary` của theme lúc bấm; tắt khi giảm chuyển động. Đang gắn vào nút gửi của DropZoneInput.
+
+**ThemeDock** (ô chọn màu nền, lấy cảm hứng từ React Bits *Dock*), dùng chung cho trang chủ, trang đọc, Từ khó:
+- 6 mẫu màu tròn 32px trong vùng bấm 44px, cách nhau 8px, không khay bọc, không viền, chỉ một bóng nhẹ phía dưới. Màu mẫu lấy từ `THEMES[key].swatch`.
+- Rê chuột hoặc Tab tới thì **riêng ô đó** to 1.25 lần và nhích lên 6px; tên màu hiện phía trên (nền `inverse-surface`).
+- Chấm nhỏ `on-surface` dưới ô đang dùng. Mỗi ô có `aria-label`, `aria-pressed`. Chọn là đổi theme cả trang (hình tròn lan ra).
+
+**AudioPlayerCapsule** (thanh phát âm): màu lấy từ token (nền `surface-container-lowest`, viền `outline-variant`, nút `primary`, lỗi `error-container`, cảnh báo `tertiary-fixed`), bóng `var(--shadow-float)`.
+
+**Card / ReadingCard / PillarCard:** nền `surface-container-lowest`, `rounded-card`, viền mảnh, `shadow-card-subtle`; hover thêm bóng và viền đậm. Nút mũi tên 44px.
+
+**FeedbackBanner:** `rounded-card`, viền 1px theo loại: `correct` xanh lá (`success`), `tryAgain` vàng ấm (`tertiary-fixed`), `info` xám, `hint` nền `primary-fixed` nhạt. Nút hành động bo tròn, viền mảnh.
+
+**ToastNotice:** `rounded-card`, viền mảnh, `shadow-ui-float`, dải màu trái 4px, icon trong ô `rounded-control`, tự đóng sau 4.3s, `aria-live="polite"`.
+
+**TagMarker / CategoryBadge:** viên thuốc nền trắng, viền mảnh (dùng ở trang Thư viện).
+
+### 9.2 Bố cục (`src/components/layout/`)
+
+**Header (navbar)**
+- Cố định, cao 72px, nền `background/80` + làm mờ 20px, chỉ một viền 1px phía dưới, không bóng.
+- Logo "LexiEase" chữ 20px/600, không chấm trang trí.
+- 4 mục: **Hỗ trợ đọc** (`/reading`) · Học đa giác quan (`/phonics`) · Từ khó (`/vocabulary`) · Thành tựu (`/achievement`). Mỗi mục bo tròn, cao 44px, chữ 15px/500. Mục đang mở có nền `surface-container-high` và `aria-current="page"`.
+- Bên phải: "Đọc tiếp" (khi đang có văn bản), Đăng nhập, Đăng ký (nút `primary`), hoặc avatar + menu tài khoản (XP, cấp, Thành tựu, Đăng xuất).
+- Dưới 768px: ẩn 4 mục, còn icon Từ khó.
+
+**Footer**
+- Viền trên 1px, không bóng, không khẩu hiệu.
+- Trái: "© {năm} LexiEase · Đồ án môn HCI" và 4 thành viên (họ tên · mã sinh viên). Lấy từ `PROJECT_CREDIT`, `TEAM_MEMBERS` trong `src/config/site.ts`.
+- Phải: **Trợ năng** · **Góp ý**.
+- Mặc định cách nội dung phía trên 96px; trang chủ truyền `mt-0` để nằm sát dải CTA.
+
+### 9.3 Trang phụ
+
+- **Trợ năng** (`/tro-nang`, `src/screens/Accessibility/`): 8 mục icon + một dòng (chỉnh chữ, phông dễ đọc, 6 màu nền, chế độ tập trung, nghe đọc to, giải nghĩa và tóm tắt, giảm chuyển động, dùng bằng bàn phím). Cuối trang có link sang Góp ý.
+- **Góp ý** (`/gop-y`, `src/screens/Feedback/`): chọn loại (Báo lỗi / Góp ý / Khác), ô nội dung (bắt buộc, báo lỗi ngay dưới ô), email để trả lời (không bắt buộc).
+  - Bấm Gửi mở ứng dụng email với nội dung điền sẵn, gửi tới `VITE_FEEDBACK_EMAIL` (đặt trong `frontend/.env`).
+  - Chưa đặt biến này thì nút Gửi bị khóa, kèm dòng thông báo.
+
+### 9.4 Thanh trượt (`.range-slider` trong `index.css`)
+
+Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để giữ bàn phím và trình đọc màn hình:
+- Rãnh 6px bo tròn, nền `surface-container-high`.
+- Phần đã kéo tô `primary` (biến `--fill` do component đặt).
+- Núm tròn 18px, nền `surface-container-lowest`, viền `primary` 2px; rê chuột hoặc focus thì hiện vòng mờ `primary/20` 4px.
+
+---
+
+## 10. Do's and Don'ts
+
+| Nên | Không nên |
+| :--- | :--- |
+| Dùng token (`bg-primary`, `text-on-surface`, `border-outline-variant`) | Ghi mã hex hoặc màu mặc định của Tailwind (`bg-white`, `text-stone-600`, `bg-blue-50`) trong component |
+| Kiểm tra cả 6 theme, nhất là 2 theme tối | Chỉ thử ở theme Trắng |
+| Chữ đọc ≥ 16px, tương phản ≥ 4.5:1 | Chữ < 12px, chữ mảnh 300, chữ xám nhạt trên nền xám |
+| `tracking-display` chỉ cho tiêu đề ≥ 24px | Giãn chữ âm cho đoạn văn; in nghiêng để nhấn |
+| Vùng bấm ≥ 44px, focus luôn thấy được | Nút icon không có `aria-label` |
+| Viền 1px để phân lớp; bóng cho vật thể cần nổi | Viền dày, viền quanh mọi thứ, bóng đậm ở theme sáng |
+| Mọi nút bo tròn | Trộn nút bo tròn với nút bo vuông |
+| Hiệu ứng < 0.8s, chạy một lần, dùng `motion-core.ts` / `motion.ts`, tắt khi giảm chuyển động | Chữ chạy, xáo, mờ, nhấp nháy; nền chuyển động liên tục sau chữ (Aurora, Silk, Threads, Dot Grid); Lenis; tạo hệ thống chuyển động riêng |
+| Ô nhập và khung có kích thước cố định, cuộn bên trong | Ô tự nở ra làm xô lệch bố cục |
+| Ít chữ, icon kèm nhãn ngắn, thông tin thật | Câu quảng cáo, nhãn trang trí, link tới trang không tồn tại |
+| Khối `:root` (Trắng) đứng đầu `theme.css`; sửa màu bằng script sinh rồi chạy lại | Sửa tay một theme làm lệch 58 token; đặt khối theme khác trước `:root` |
+| Thêm phông vào trang đọc kèm việc tải phông đó | Đưa ra lựa chọn phông chưa được tải |

@@ -75,7 +75,7 @@ export const Library: React.FC = () => {
   const filtered = Boolean(query.trim()) || category !== ALL;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F0] font-body text-on-surface flex flex-col">
+    <div className="min-h-screen bg-background font-body text-on-surface flex flex-col">
       <Header />
       <main className="w-full flex-1 mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-8">
         <header className="flex flex-col gap-6">
@@ -92,10 +92,10 @@ export const Library: React.FC = () => {
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="w-full lg:max-w-sm">
-              <label htmlFor="library-search" className="text-xs font-label font-medium text-on-surface-variant">
+              <label htmlFor="library-search" className="text-xs font-label font-emphasis text-on-surface-variant">
                 Tìm bài đọc
               </label>
-              <div className="mt-2 flex items-center gap-2 rounded-full border border-outline-variant/60 bg-[#FFFDF8] px-4 py-2.5">
+              <div className="mt-2 flex items-center gap-2 rounded-full border border-outline-variant/60 bg-surface-container-lowest px-4 py-2.5">
                 <span className="material-symbols-outlined text-[20px] text-outline" aria-hidden="true">search</span>
                 <input
                   id="library-search"
@@ -109,14 +109,14 @@ export const Library: React.FC = () => {
             </div>
 
             <div className="w-full sm:w-56">
-              <label htmlFor="library-sort" className="text-xs font-label font-medium text-on-surface-variant">
+              <label htmlFor="library-sort" className="text-xs font-label font-emphasis text-on-surface-variant">
                 Sắp xếp
               </label>
               <select
                 id="library-sort"
                 value={sort}
                 onChange={event => setSort(event.target.value as SortKey)}
-                className="mt-2 w-full rounded-full border border-outline-variant/60 bg-[#FFFDF8] px-4 py-2.5 text-sm focus:outline-primary"
+                className="mt-2 w-full rounded-full border border-outline-variant/60 bg-surface-container-lowest px-4 py-2.5 text-sm focus:outline-primary"
               >
                 {(Object.keys(SORT_LABEL) as SortKey[]).map(key => (
                   <option key={key} value={key}>{SORT_LABEL[key]}</option>
@@ -159,7 +159,7 @@ export const Library: React.FC = () => {
           {loading ? (
             <CatalogSkeleton />
           ) : error ? (
-            <div className="rounded-3xl border border-outline-variant/40 bg-[#FFFDF8] p-8 text-center">
+            <div className="rounded-panel border border-outline-variant/40 bg-surface-container-lowest p-8 text-center">
               <p className="font-headline text-lg">Chưa tải được thư viện</p>
               <p className="mt-2 text-sm text-on-surface-variant">{error}</p>
               <button
@@ -171,7 +171,7 @@ export const Library: React.FC = () => {
               </button>
             </div>
           ) : visible.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-outline-variant/60 bg-[#FFFDF8] p-10 text-center">
+            <div className="rounded-panel border border-dashed border-outline-variant/60 bg-surface-container-lowest p-10 text-center">
               <p className="font-headline text-lg">Không có bài đọc phù hợp</p>
               <p className="mt-2 text-sm text-on-surface-variant">
                 Thử từ khóa khác hoặc bỏ bộ lọc chủ đề.
@@ -203,7 +203,7 @@ export const Library: React.FC = () => {
                     className={openingId === article.id ? 'opacity-70' : ''}
                   />
                   {openingId === article.id && (
-                    <p className="absolute inset-0 grid place-items-center rounded-3xl bg-[#FFFDF8]/80 text-sm font-label text-primary">
+                    <p className="absolute inset-0 grid place-items-center rounded-panel bg-surface-container-lowest/80 text-sm font-label text-primary">
                       Đang mở bài đọc…
                     </p>
                   )}

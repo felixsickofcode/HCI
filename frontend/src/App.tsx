@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { MinimalHomepage, MinimalReadingView, Auth, Vocabulary, PhonicsPracticeView, Achievement, Library } from './screens';
+import { MinimalHomepage, MinimalReadingView, Auth, Vocabulary, PhonicsPracticeView, Achievement, Library, Accessibility, Feedback } from './screens';
 import { PdfReview } from './dev/pdf-review/PdfReview';
 import { ToastNotice } from './components/common';
 import type { ToastKind } from './components/common/ToastNotice';
@@ -37,6 +37,8 @@ function App() {
         <Route path="/phonics" element={<PhonicsPracticeView />} />
         <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
         <Route path="/achievement" element={<Achievement />} />
+        <Route path="/tro-nang" element={<Accessibility />} />
+        <Route path="/gop-y" element={<Feedback />} />
         {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
         <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
         <Route path="/login" element={<Auth key="login" initialMode="login" />} />

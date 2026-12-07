@@ -128,7 +128,7 @@ export const recordLearningEvent = (event: LearningEventInput) =>
   });
 
 export type FontFamily = "inter" | "lexend" | "atkinson" | "arial" | "verdana" | "opendyslexic" | "merriweather";
-export type ThemeName = "cream" | "mint" | "blue" | "dark" | "navy";
+export type ThemeName = "white" | "cream" | "mint" | "blue" | "dark" | "navy";
 
 export interface FocusSettings {
   enabled: boolean;

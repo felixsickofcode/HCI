@@ -38,7 +38,7 @@ export function PersonalNoteBox({
 
   return (
     <div
-      className="rounded-2xl p-4"
+      className="rounded-card p-4"
       style={{
         backgroundColor: theme.bg,
         border: `1px dashed ${theme.borderStrong}`,
@@ -46,7 +46,7 @@ export function PersonalNoteBox({
     >
       <div className="flex items-center justify-between gap-2">
         <span
-          className="font-label text-[11px] font-bold uppercase tracking-wider"
+          className="font-label text-xs font-bold uppercase tracking-wider"
           style={{ color: theme.secondaryText }}
         >
           Ghi chú cá nhân
@@ -60,7 +60,7 @@ export function PersonalNoteBox({
               setLocalError('');
               setDraft(note ?? '');
             }}
-            className="inline-flex items-center gap-1 font-label text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-50"
+            className="inline-flex items-center gap-1 font-label text-xs font-strong transition-opacity hover:opacity-85 disabled:opacity-50"
             style={{ color: theme.activeFg }}
           >
             <span className="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
@@ -108,7 +108,7 @@ export function PersonalNoteBox({
               disabled={disabled}
               placeholder="Ví dụ: liên tưởng gốc từ, từ trái nghĩa hoặc mẹo dễ nhớ…"
               onChange={(event) => setDraft(event.target.value)}
-              className="vocabulary-reading-text mt-1 block w-full rounded-xl px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="vocabulary-reading-text mt-1 block w-full rounded-card px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.panelBg,
                 border: `1px solid ${theme.borderStrong}`,
@@ -117,7 +117,7 @@ export function PersonalNoteBox({
             />
           </label>
           {localError && (
-            <p role="alert" className="text-xs font-label font-medium" style={{ color: theme.errorFg }}>
+            <p role="alert" className="text-xs font-label font-emphasis" style={{ color: theme.errorFg }}>
               {localError}
             </p>
           )}
@@ -125,7 +125,7 @@ export function PersonalNoteBox({
             <button
               type="submit"
               disabled={disabled}
-              className="rounded-full px-4 py-1.5 font-semibold transition-opacity hover:opacity-95 disabled:opacity-50"
+              className="rounded-full px-4 py-1.5 font-strong transition-opacity hover:opacity-95 disabled:opacity-50"
               style={{ backgroundColor: theme.accent, color: theme.accentFg }}
             >
               {disabled ? 'Đang lưu…' : 'Lưu thay đổi'}
@@ -134,7 +134,7 @@ export function PersonalNoteBox({
               type="button"
               disabled={disabled}
               onClick={closeEditor}
-              className="rounded-full px-3.5 py-1.5 font-medium transition-colors"
+              className="rounded-full px-3.5 py-1.5 font-emphasis transition-colors"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,

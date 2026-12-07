@@ -505,7 +505,7 @@ export const MinimalReadingView: React.FC = () => {
 
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
-  const shellVars = buildReaderShellVars(theme);
+  const shellVars = buildReaderShellVars();
   const isSwappedSummary = Boolean(swappedSummaryLayout && summary.result);
 
   const viewModeSwitcher = hasOriginal ? (
@@ -518,7 +518,7 @@ export const MinimalReadingView: React.FC = () => {
         type="button"
         aria-pressed={viewMode === 'reading'}
         onClick={() => setViewSelection({ documentId: doc.id, mode: 'reading' })}
-        className="flex min-h-[40px] items-center gap-2 rounded-xl px-[18px] font-label text-[14px] font-semibold transition-colors"
+        className="flex min-h-[40px] items-center gap-2 rounded-card px-[18px] font-label text-sm font-strong transition-colors"
         style={
           viewMode === 'reading'
             ? { backgroundColor: theme.accent, color: theme.accentFg }
@@ -538,7 +538,7 @@ export const MinimalReadingView: React.FC = () => {
           setSummaryView(false);
           setViewSelection({ documentId: doc.id, mode: 'original' });
         }}
-        className="flex min-h-[40px] items-center gap-2 rounded-xl px-[18px] font-label text-[14px] font-semibold transition-colors"
+        className="flex min-h-[40px] items-center gap-2 rounded-card px-[18px] font-label text-sm font-strong transition-colors"
         style={
           viewMode === 'original'
             ? { backgroundColor: theme.accent, color: theme.accentFg }
@@ -599,7 +599,7 @@ export const MinimalReadingView: React.FC = () => {
       <ReadingProgressBar
         scrollRef={mainRef}
         accent={theme.accent}
-        track={theme.isDark ? 'rgba(255, 255, 255, 0.12)' : '#E9E8E9'}
+        track="rgb(var(--c-surface-container-highest))"
       />
 
       <div className="flex h-full shrink-0" inert={modal}>
@@ -619,7 +619,7 @@ export const MinimalReadingView: React.FC = () => {
         <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
           <Link
             to="/"
-            className="flex min-h-[44px] items-center gap-2 font-label text-[15px] font-semibold transition-opacity hover:opacity-80"
+            className="flex min-h-[44px] items-center gap-2 font-label text-[15px] font-strong transition-opacity hover:opacity-80"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
             Trang chủ
@@ -638,7 +638,7 @@ export const MinimalReadingView: React.FC = () => {
                     aria-pressed={active}
                     aria-label={tool.label}
                     title={tool.label}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+                    className="flex h-10 w-10 items-center justify-center rounded-card transition-colors"
                     style={
                       active
                         ? { backgroundColor: theme.accent, color: theme.accentFg }
@@ -718,17 +718,17 @@ export const MinimalReadingView: React.FC = () => {
                   <>
                     <div style={rulerEnabled ? { minHeight: anchorCqh } : undefined}>
                       {/* Tiêu đề tài liệu dùng cùng phông chữ người đọc đã chọn. */}
-                      <div className="font-label text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
+                      <div className="font-label text-xs font-strong uppercase tracking-[0.16em]" style={{ color: theme.secondaryText }}>
                         {SOURCE_LABEL[doc.source]}
                       </div>
                       <h1
-                        className="mb-5 mt-4 break-words text-[clamp(26px,4.5vw,40px)] font-semibold leading-[1.35] tracking-[-0.02em]"
+                        className="mb-5 mt-4 break-words text-[clamp(26px,4.5vw,40px)] font-strong leading-[1.35] tracking-[-0.02em]"
                         style={{ fontFamily: readingTypography.fontFamily }}
                       >
                         {doc.title}
                       </h1>
                       <div
-                        className="border-b pb-7 font-label text-[14px]"
+                        className="border-b pb-7 font-label text-sm"
                         style={{ borderColor: theme.hair, color: theme.secondaryText }}
                       >
                         Khoảng {readingMinutes(doc.text)} phút đọc
@@ -756,7 +756,7 @@ export const MinimalReadingView: React.FC = () => {
                       {doc.ocrUsed && (
                         <p
                           role="note"
-                          className="mt-4 rounded-xl px-3.5 py-2.5 font-label text-xs leading-relaxed"
+                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-xs leading-relaxed"
                           style={{
                             backgroundColor: theme.surfaceBg,
                             border: `1px solid ${theme.border}`,
@@ -770,7 +770,7 @@ export const MinimalReadingView: React.FC = () => {
                       {doc.warnings.length > 0 && (
                         <div
                           role="alert"
-                          className="mt-4 rounded-xl px-3.5 py-2.5 font-label text-xs leading-relaxed"
+                          className="mt-4 rounded-card px-3.5 py-2.5 font-label text-xs leading-relaxed"
                           style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
                         >
                           {doc.warnings.map((warning) => (
@@ -838,7 +838,7 @@ export const MinimalReadingView: React.FC = () => {
                         <Link
                           to="/"
                           onClick={clearDocument}
-                          className="reader-surface-btn flex select-none items-center gap-2.5 rounded-xl px-5 py-3 font-label text-xs font-semibold uppercase tracking-wider"
+                          className="reader-surface-btn flex select-none items-center gap-2.5 rounded-card px-5 py-3 font-label text-xs font-strong uppercase tracking-wider"
                         >
                           <span className="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
                           <span>Đọc văn bản khác</span>
@@ -917,7 +917,7 @@ export const MinimalReadingView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { capture(); reset(); }}
-                className="min-h-[44px] w-full rounded-xl font-label text-[13px] transition-colors"
+                className="min-h-[44px] w-full rounded-card font-label text-sm transition-colors"
                 style={{ color: theme.secondaryText }}
               >
                 Đặt lại mặc định

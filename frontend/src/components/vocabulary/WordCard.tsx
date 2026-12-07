@@ -27,9 +27,7 @@ function masteryActiveStyle(level: MasteryLevel, theme: ThemePalette): React.CSS
       fontWeight: 700,
     };
   }
-  return theme.isDark
-    ? { backgroundColor: '#1B4332', color: '#86EFAC', fontWeight: 700 }
-    : { backgroundColor: '#DCFCE7', color: '#166534', fontWeight: 700 };
+  return { backgroundColor: 'rgb(var(--c-success-container))', color: 'rgb(var(--c-on-success-container))', fontWeight: 700 };
 }
 
 const formatSavedDate = (iso: string) => {
@@ -76,20 +74,18 @@ export function WordCard({
 
   return (
     <li
-      className="vocabulary-word-card rounded-3xl p-5 sm:p-6 transition-shadow duration-200"
+      className="vocabulary-word-card rounded-panel p-5 sm:p-6 transition-shadow duration-200"
       style={{
         backgroundColor: theme.panelBg,
         border: `1px solid ${theme.border}`,
-        boxShadow: theme.isDark
-          ? '0 10px 28px rgba(0, 0, 0, 0.28)'
-          : '0 12px 30px -15px rgba(27, 28, 29, 0.05)',
+        boxShadow: 'var(--shadow-hover)',
       }}
     >
       {/* Hàng tiêu đề thẻ: Từ khóa, Loại từ, Phát âm, Ngày lưu, Mức độ nhớ, Ghim, Xóa */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <h2
-            className="vocabulary-reading-text vocabulary-word-title min-w-0 break-words font-semibold"
+            className="vocabulary-reading-text vocabulary-word-title min-w-0 break-words font-strong"
             style={{ color: theme.activeFg }}
           >
             {item.term}
@@ -101,7 +97,7 @@ export function WordCard({
               aria-label={`Loại từ của ${item.term}`}
               value={item.resolvedWordType}
               onChange={(event) => onChangeWordType(item.id, event.target.value as WordType)}
-              className="cursor-pointer rounded-full px-2.5 py-1 font-label text-xs font-medium focus:outline-none"
+              className="cursor-pointer rounded-full px-2.5 py-1 font-label text-xs font-emphasis focus:outline-none"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -123,7 +119,7 @@ export function WordCard({
                 aria-label={`Nghe từ ${item.term}`}
                 aria-pressed={speakingNormal}
                 onClick={() => onSpeak(item.id, item.term, 'normal')}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold transition-transform active:scale-95"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-strong transition-transform active:scale-95"
                 style={{
                   backgroundColor: speakingNormal ? theme.accent : theme.accentSoft,
                   color: speakingNormal ? theme.accentFg : theme.activeFg,
@@ -140,7 +136,7 @@ export function WordCard({
                 aria-label={`Nghe chậm từ ${item.term}`}
                 aria-pressed={speakingSlow}
                 onClick={() => onSpeak(item.id, item.term, 'slow')}
-                className="inline-flex items-center rounded-full px-2.5 py-1 font-medium transition-transform active:scale-95"
+                className="inline-flex items-center rounded-full px-2.5 py-1 font-emphasis transition-transform active:scale-95"
                 style={{
                   backgroundColor: speakingSlow ? theme.accent : theme.surfaceBg,
                   color: speakingSlow ? theme.accentFg : theme.secondaryText,
@@ -239,11 +235,11 @@ export function WordCard({
 
         <div className="flex min-w-0 flex-col gap-3">
           <div
-            className="rounded-2xl p-4"
+            className="rounded-card p-4"
             style={{ backgroundColor: theme.surfaceBg }}
           >
             <p
-              className="font-label text-[11px] font-bold uppercase tracking-wider"
+              className="font-label text-xs font-bold uppercase tracking-wider"
               style={{ color: theme.secondaryText }}
             >
               Nghĩa theo ngữ cảnh
@@ -266,7 +262,7 @@ export function WordCard({
                   color: theme.secondaryText,
                 }}
               >
-                <strong className="font-semibold" style={{ color: theme.fg }}>Ví dụ:</strong> {item.example}
+                <strong className="font-strong" style={{ color: theme.fg }}>Ví dụ:</strong> {item.example}
               </p>
             )}
           </div>

@@ -19,7 +19,7 @@ DEFAULTS = {
     "fontSize": 20,
     "lineHeight": 1.8,
     "letterSpacing": 0.02,
-    "theme": "cream",
+    "theme": "white",
     "columnWidth": 60,
     "focus": {"enabled": False, "dimOpacity": 0.6, "followPointer": False, "lineCount": 1},
 }
@@ -214,7 +214,7 @@ def test_every_font_offered_by_frontend_is_accepted(client, create_user, font):
     assert response.json()["display"]["fontFamily"] == font
 
 
-@pytest.mark.parametrize("theme", ["cream", "mint", "blue", "dark", "navy"])
+@pytest.mark.parametrize("theme", ["white", "cream", "mint", "blue", "dark", "navy"])
 def test_every_theme_offered_by_frontend_is_accepted(client, create_user, theme):
     _, headers = create_user()
     response = client.put(URL, json={"display": {"theme": theme}}, headers=headers)

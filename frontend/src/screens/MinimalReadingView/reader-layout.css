@@ -1,10 +1,33 @@
+/* Màu phân biệt b/d/p/q (hỗ trợ đọc "chữ gương"): bộ sáng mặc định, bộ tối khi <html> có lớp dark. */
+.reader-shell {
+  --reader-mirror-b-fg: #001946;
+  --reader-mirror-b-bg: #D9E2FF;
+  --reader-mirror-d-fg: #4A2000;
+  --reader-mirror-d-bg: #FFD9B8;
+  --reader-mirror-p-fg: #45216E;
+  --reader-mirror-p-bg: #EDE2F7;
+  --reader-mirror-q-fg: #211B00;
+  --reader-mirror-q-bg: #F9E37A;
+}
+
+.dark .reader-shell {
+  --reader-mirror-b-fg: #8CC2FF;
+  --reader-mirror-b-bg: rgba(140, 194, 255, 0.16);
+  --reader-mirror-d-fg: #7CE3AE;
+  --reader-mirror-d-bg: rgba(124, 227, 174, 0.16);
+  --reader-mirror-p-fg: #D9B3FF;
+  --reader-mirror-p-bg: rgba(217, 179, 255, 0.16);
+  --reader-mirror-q-fg: #FFC085;
+  --reader-mirror-q-bg: rgba(255, 192, 133, 0.16);
+}
+
 /* LexiEase — Trang đọc: lớp bề ngoài theo mẫu "LexiEase Trang đọc".
    Màu sắc truyền qua biến --reader-* đặt trên .reader-shell từ ThemePalette. */
 
 .reader-shell :is(a, button, input, select, main):focus-visible {
-  outline: 2px solid var(--reader-accent, #094CB2);
+  outline: 2px solid rgb(var(--c-primary));
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--reader-bg, #F9F8F5);
+  box-shadow: 0 0 0 2px rgb(var(--c-background));
 }
 
 /* All text on the reading paper follows the selected font, including metadata,
@@ -16,13 +39,13 @@
 /* Thanh bên trái: hover nền dịu; mục đang chọn giữ nền accent (inline style). */
 .reader-nav a:hover,
 .reader-nav button:hover {
-  background-color: var(--reader-hover-bg, #EFEDEE);
+  background-color: var(--state-hover);
 }
 
 /* Mục "Đăng xuất" trong menu tài khoản: hover đỏ như AppSidebar. */
 .reader-profile-item:hover {
-  background-color: var(--reader-hover-bg, #EFEDEE);
-  color: var(--reader-error-fg, #93000A);
+  background-color: var(--state-hover);
+  color: rgb(var(--c-on-error-container));
 }
 
 /* Vùng cuộn tài liệu: thanh cuộn mảnh theo mẫu thiết kế. */
@@ -34,55 +57,55 @@
   margin: 12px 0;
 }
 .doc::-webkit-scrollbar-thumb {
-  background: rgba(115, 119, 132, 0.28);
+  background: rgb(var(--c-outline) / 0.28);
   border-radius: 999px;
   border: 4px solid transparent;
   background-clip: padding-box;
 }
 .doc::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(9, 76, 178, 0.65);
+  background-color: rgb(var(--c-primary) / 0.65);
   border-width: 3px;
 }
 @supports not selector(::-webkit-scrollbar) {
   .doc {
     scrollbar-width: thin;
-    scrollbar-color: rgba(115, 119, 132, 0.35) transparent;
+    scrollbar-color: rgb(var(--c-outline) / 0.35) transparent;
   }
 }
 
 .reader-surface-btn {
-  background-color: var(--reader-control-bg, #FFFFFF);
-  border: 1px solid var(--reader-border, #C3C6D5);
-  color: var(--reader-fg, #1B1C1D);
+  background-color: rgb(var(--c-surface-container-lowest));
+  border: 1px solid rgb(var(--c-outline-variant));
+  color: rgb(var(--c-on-surface));
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .reader-surface-btn:hover:not(:disabled) {
-  background-color: var(--reader-hover-bg, #EFEDEE);
-  border-color: var(--reader-border-strong, #737784);
+  background-color: var(--state-hover);
+  border-color: rgb(var(--c-outline));
 }
 .reader-surface-btn[aria-checked="true"],
 .reader-surface-btn[aria-pressed="true"] {
-  background-color: var(--reader-accent-soft, #D9E2FF);
-  border-color: var(--reader-accent, #094CB2);
-  color: var(--reader-active-fg, #094CB2);
+  background-color: rgb(var(--c-primary-fixed));
+  border-color: rgb(var(--c-primary));
+  color: rgb(var(--c-primary));
 }
 
 .reader-word-active {
-  background-color: var(--reader-highlight-bg, #F9E37A);
-  color: var(--reader-highlight-fg, #211B00);
-  outline: 1.5px solid var(--reader-highlight-outline, #6D5E00);
+  background-color: rgb(var(--c-tertiary-fixed));
+  color: rgb(var(--c-on-tertiary-fixed));
+  outline: 1.5px solid rgb(var(--c-tertiary));
   border-radius: 0.25rem;
 }
 
 .reader-saved-highlight {
-  background-color: var(--reader-highlight-bg, #F9E37A);
-  color: var(--reader-highlight-fg, #211B00);
+  background-color: rgb(var(--c-tertiary-fixed));
+  color: rgb(var(--c-on-tertiary-fixed));
   border-radius: 0.15em;
   box-decoration-break: clone;
 }
 
 .reader-selection-active {
-  box-shadow: inset 0 -2px 0 var(--reader-accent, #094CB2);
+  box-shadow: inset 0 -2px 0 rgb(var(--c-primary));
 }
 
 .reader-word-active .reader-saved-highlight {
@@ -91,47 +114,47 @@
 }
 
 .reader-summary-sentence {
-  background-color: var(--reader-accent-soft, #D9E2FF);
-  color: var(--reader-fg, #1B1C1D);
-  border-bottom: 2px solid var(--reader-accent, #094CB2);
+  background-color: rgb(var(--c-primary-fixed));
+  color: rgb(var(--c-on-surface));
+  border-bottom: 2px solid rgb(var(--c-primary));
   padding-block: 0.08em;
   border-radius: 0.18rem;
 }
 
 .reader-summary-block {
-  border-left: 3.5px solid var(--reader-accent, #094CB2);
+  border-left: 3.5px solid rgb(var(--c-primary));
   padding-left: 0.85rem;
   border-radius: 0.25rem;
 }
 
 .reader-quote {
-  background-color: var(--reader-surface-bg, #F5F3F4);
-  border-left: 3px solid var(--reader-accent, #094CB2);
-  color: var(--reader-secondary-text, #434653);
+  background-color: rgb(var(--c-surface-container-low));
+  border-left: 3px solid rgb(var(--c-primary));
+  color: rgb(var(--c-on-surface-variant));
 }
 
 /* Mirror-letter tinting (b / d / p / q) — màu theo bảng LETTERS của mẫu thiết kế. */
 .reader-mirror-b {
-  color: var(--reader-mirror-b-fg, #001946);
-  background-color: var(--reader-mirror-b-bg, #D9E2FF);
+  color: var(--reader-mirror-b-fg);
+  background-color: var(--reader-mirror-b-bg);
   border-radius: 2px;
   font-weight: 700;
 }
 .reader-mirror-d {
-  color: var(--reader-mirror-d-fg, #4A2000);
-  background-color: var(--reader-mirror-d-bg, #FFD9B8);
+  color: var(--reader-mirror-d-fg);
+  background-color: var(--reader-mirror-d-bg);
   border-radius: 2px;
   font-weight: 700;
 }
 .reader-mirror-p {
-  color: var(--reader-mirror-p-fg, #45216E);
-  background-color: var(--reader-mirror-p-bg, #EDE2F7);
+  color: var(--reader-mirror-p-fg);
+  background-color: var(--reader-mirror-p-bg);
   border-radius: 2px;
   font-weight: 700;
 }
 .reader-mirror-q {
-  color: var(--reader-mirror-q-fg, #211B00);
-  background-color: var(--reader-mirror-q-bg, #F9E37A);
+  color: var(--reader-mirror-q-fg);
+  background-color: var(--reader-mirror-q-bg);
   border-radius: 2px;
   font-weight: 700;
 }
@@ -142,29 +165,29 @@
   border-radius: 16px;
   padding: 16px 20px;
   margin-bottom: 28px;
-  background-color: var(--reader-surface-bg, #F5F3F4);
-  border: 1px solid var(--reader-hair, rgba(27, 28, 29, 0.08));
+  background-color: rgb(var(--c-surface-container-low));
+  border: 1px solid rgb(var(--c-on-surface) / 0.08);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 .reader-chunk-speaking {
-  border-color: var(--reader-accent, #094CB2);
-  box-shadow: 0 6px 20px rgba(9, 76, 178, 0.10);
+  border-color: rgb(var(--c-primary));
+  box-shadow: 0 6px 20px rgb(var(--c-primary) / 0.10);
 }
 .reader-chunk-num {
   display: block;
   margin-bottom: 8px;
-  font-family: var(--font-label, 'Public Sans', sans-serif);
+  font-family: var(--font-label, 'Inter', sans-serif);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.16em;
   word-spacing: normal;
-  color: var(--reader-secondary-text, #434653);
+  color: rgb(var(--c-on-surface-variant));
   user-select: none;
   pointer-events: none;
 }
 .reader-chunk-speaking .reader-chunk-num {
-  color: var(--reader-active-fg, #094CB2);
+  color: rgb(var(--c-primary));
 }
 
 @keyframes reader-btn-wiggle {

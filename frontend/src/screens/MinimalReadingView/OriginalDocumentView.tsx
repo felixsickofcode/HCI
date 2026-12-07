@@ -27,12 +27,12 @@ export function OriginalDocumentView({ file, source }: OriginalDocumentViewProps
   return (
     <div className="flex h-full min-h-[480px] flex-col bg-[#e8e8e8]">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-white px-4 py-3 text-sm text-[#222]">
-        <span className="min-w-0 truncate font-medium" title={file.name}>{file.name}</span>
+        <span className="min-w-0 truncate font-emphasis" title={file.name}>{file.name}</span>
         <a
           href={objectUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-lg border border-black/15 px-3 py-1.5 font-medium hover:bg-black/5"
+          className="shrink-0 rounded-control border border-black/15 px-3 py-1.5 font-emphasis hover:bg-black/5"
         >
           Mở bản gốc ở tab mới
         </a>
@@ -48,7 +48,7 @@ export function OriginalDocumentView({ file, source }: OriginalDocumentViewProps
           <img
             src={objectUrl}
             alt={`Bản gốc của ${file.name}`}
-            className="mx-auto block h-auto max-w-full bg-white shadow-lg"
+            className="mx-auto block h-auto max-w-full bg-white shadow-ui-float"
           />
         </div>
       )}

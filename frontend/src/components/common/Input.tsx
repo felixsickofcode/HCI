@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ACCEPT_ATTR } from '../../lib/document';
+import { ClickSpark } from './ClickSpark';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: string;
@@ -14,7 +15,7 @@ export const Input: React.FC<InputProps> = ({
 }) => {
   return (
     <div
-      className={`flex items-center gap-3 px-4 py-2.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 focus-within:border-primary transition-colors ${containerClassName}`}
+      className={`flex items-center gap-3 px-3.5 min-h-[44px] rounded-control bg-surface-container-lowest border border-outline-variant hover:border-outline/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-colors ${containerClassName}`}
     >
       {icon && (
         <span className="material-symbols-outlined text-outline text-[20px] select-none">
@@ -22,7 +23,7 @@ export const Input: React.FC<InputProps> = ({
         </span>
       )}
       <input
-        className={`w-full bg-transparent text-sm text-on-surface placeholder:text-outline/70 focus:outline-none font-body ${className}`}
+        className={`w-full bg-transparent text-base text-on-surface placeholder:text-outline focus:outline-none font-body disabled:cursor-not-allowed disabled:text-on-surface-variant ${className}`}
         {...props}
       />
     </div>
@@ -48,7 +49,7 @@ export interface DropZoneInputProps {
 export const DropZoneInput: React.FC<DropZoneInputProps> = ({
   value,
   onChange,
-  placeholder = 'Dán văn bản vào đây, hoặc kéo thả tệp Word DOCX, PDF, ảnh...',
+  placeholder = 'Dán văn bản cần đọc…',
   onFileSelect,
   onSubmit,
   onCancel,
@@ -60,28 +61,22 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
   className = '',
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
-  const textRef = useRef<HTMLTextAreaElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-
-  useEffect(() => {
-    const el = textRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [value]);
 
   const pickFile = (file?: File) => {
     if (file && onFileSelect) onFileSelect(file);
   };
 
-  return (
-    <div className={`relative w-full max-w-2xl group ${className}`}>
-      {/* Underlaid paper sheet 2 */}
-      <div className="absolute inset-x-5 -bottom-3 h-20 bg-surface-container rounded-full opacity-60 transition-transform duration-500 group-hover:translate-y-1 pointer-events-none" />
-      {/* Underlaid paper sheet 1 */}
-      <div className="absolute inset-x-2 -bottom-1.5 h-20 bg-surface-container-low rounded-full opacity-80 transition-transform duration-300 group-hover:translate-y-0.5 pointer-events-none" />
+  const canSubmit = !isLoading && (value ?? '').trim().length > 0;
+  // Nút tròn 36px nằm giữa vùng bấm 44px (kiểu ô hỏi của Notion: ít chữ, chỉ icon).
+  const iconButton =
+    'group grid h-11 w-11 shrink-0 place-items-center rounded-full disabled:cursor-not-allowed';
+  const iconFace = 'grid h-9 w-9 place-items-center rounded-full transition-colors';
 
-      {/* Main Input Card */}
+  return (
+    <div className={`relative w-full max-w-2xl ${className}`}>
+      {/* Ô nhập kích thước cố định: ô chữ ở trên, thanh icon ở dưới. Dán dài thì cuộn bên trong;
+          kéo thả tệp chỉ đổi màu viền/nền, không đổi kích thước. */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -93,26 +88,23 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
           setIsDragging(false);
           if (!isLoading) pickFile(e.dataTransfer.files[0]);
         }}
-        className={`relative bg-surface-container-lowest rounded-[2rem] p-2.5 sm:p-3 shadow-drop-zone flex flex-col sm:flex-row items-center gap-3 transition-shadow ${
-          isDragging ? 'ring-2 ring-primary' : ''
+        className={`rounded-panel border bg-surface-container-lowest shadow-card-subtle transition-colors ${
+          isDragging
+            ? 'border-primary bg-primary-fixed/30'
+            : 'border-outline-variant hover:border-outline/40 focus-within:border-primary'
         }`}
       >
-        <div className="flex items-start gap-3.5 pl-4 sm:pl-5 flex-1 w-full text-left">
-          <span className="material-symbols-outlined text-outline text-[22px] select-none mt-2">
-            auto_stories
-          </span>
-          <textarea
-            ref={textRef}
-            rows={1}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            disabled={isLoading}
-            aria-label="Văn bản cần đọc"
-            className="w-full resize-none bg-transparent text-sm text-on-surface placeholder:text-outline/70 focus:outline-none font-body py-2"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end pr-1 pb-1 sm:pb-0">
+        <textarea
+          rows={2}
+          value={value}
+          onChange={onChange}
+          placeholder={isDragging ? 'Thả tệp vào đây…' : placeholder}
+          disabled={isLoading}
+          aria-label="Văn bản cần đọc"
+          className="block h-[76px] w-full resize-none overflow-y-auto bg-transparent px-4 pt-3.5 font-body text-base leading-6 text-on-surface placeholder:text-outline focus:outline-none disabled:cursor-not-allowed"
+        />
+
+        <div className="flex items-center gap-1 px-1.5 pb-1.5">
           {onFileSelect && (
             <>
               <input
@@ -130,38 +122,58 @@ export const DropZoneInput: React.FC<DropZoneInputProps> = ({
                 type="button"
                 disabled={isLoading}
                 onClick={() => fileRef.current?.click()}
-                className="px-4 py-2.5 text-xs font-label text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 rounded-full hover:bg-surface-container-low select-none disabled:opacity-50"
+                aria-label={`${uploadText}: Word DOCX, PDF hoặc ảnh`}
+                title={`${uploadText} (DOCX, PDF, ảnh)`}
+                className={iconButton}
               >
-                <span className="material-symbols-outlined text-[18px]">upload_file</span>
-                <span>{uploadText}</span>
+                <span className={`${iconFace} text-on-surface-variant group-hover:bg-surface-container dark:group-hover:bg-white/[0.08] group-hover:text-on-surface group-disabled:opacity-50`}>
+                  <span className="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+                </span>
               </button>
             </>
           )}
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={isLoading}
-            className="px-6 py-2.5 bg-gradient-to-r from-primary to-primary-container text-on-primary font-label text-xs sm:text-sm font-medium rounded-full shadow-sm hover:shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap select-none disabled:opacity-60"
-          >
-            <span>{submitText}</span>
-            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-          </button>
+
+          {/* Giữa thanh: tên tệp đang xử lý (một dòng, không làm ô cao lên) */}
+          <p className="min-w-0 flex-1 truncate px-1 text-sm font-label text-on-surface-variant" title={isLoading && fileName ? fileName : undefined}>
+            {isLoading ? `Đang xử lý${fileName ? ` “${fileName}”` : ''}…` : ''}
+          </p>
+
+          {isLoading && onCancel ? (
+            <button type="button" onClick={onCancel} aria-label="Hủy xử lý tệp" title="Hủy" className={iconButton}>
+              <span className={`${iconFace} bg-surface-container-high text-on-surface group-hover:bg-surface-container-highest`}>
+                <span className="material-symbols-outlined text-[18px] [font-variation-settings:'FILL'_1]" aria-hidden="true">stop</span>
+              </span>
+            </button>
+          ) : (
+            // Bấm gửi: vài tia sáng ngắn bắn ra quanh nút (0.4s, tắt khi giảm chuyển động).
+            <ClickSpark>
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={!canSubmit}
+                aria-label={submitText}
+                title={submitText}
+                className={iconButton}
+              >
+                <span
+                  className={`${iconFace} ${
+                    canSubmit
+                      ? 'bg-primary text-on-primary group-hover:bg-primary-container group-active:scale-[0.96]'
+                      : 'bg-surface-container-high text-outline'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+                </span>
+              </button>
+            </ClickSpark>
+          )}
         </div>
       </div>
 
-      {/* Status line: loading / error / chosen file */}
-      <div aria-live="polite" className="relative mt-5 min-h-[1.25rem] text-center text-xs font-label">
+      {/* Dòng trạng thái: chỉ dùng cho lỗi; giữ sẵn một dòng để không đẩy nội dung bên dưới */}
+      <div aria-live="polite" className="mt-2 min-h-6 text-center text-sm font-label">
         {isLoading ? (
-          <span className="inline-flex items-center gap-3 text-on-surface-variant">
-            <span>
-              Đang xử lý{fileName ? ` “${fileName}”` : ''}... Tệp scan hoặc ảnh có thể mất vài chục giây.
-            </span>
-            {onCancel && (
-              <button type="button" onClick={onCancel} className="underline hover:text-primary">
-                Hủy
-              </button>
-            )}
-          </span>
+          <span className="text-on-surface-variant">Tệp scan hoặc ảnh có thể mất vài chục giây.</span>
         ) : error ? (
           <span role="alert" className="text-error">
             {error}

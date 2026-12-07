@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppSidebar } from '../../components/layout';
-import { FeedbackBanner, ToastNotice } from '../../components/common';
+import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
 import type { ToastKind } from '../../components/common/ToastNotice';
 import {
+  AudioButton,
   LetterDisplay,
   LessonStepper,
   StrokeGuide,
@@ -18,6 +19,25 @@ import { bai01Lesson } from '../../data/lessons/lessonCatalog';
 import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
 import { recordLearningEvent } from '../../lib/api';
 import { AuthContext } from '../../context/auth-context';
+import { DEFAULT_STROKE_COLOR, LESSON_FONT_CLASS } from '../../types/phonics';
+
+// Khi một bảng hoặc ngăn kéo đóng lại, trả focus về nút đã mở nó (docs/ui.md mục 4).
+const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonElement | null>) => {
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [isOpen, triggerRef]);
+};
+
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 const STEP_TITLES = [
   'Học đa giác quan',
@@ -36,7 +56,7 @@ export const PhonicsPracticeView: React.FC = () => {
   const [step1Screen, setStep1Screen] = useState(0);
   const [viewedStep1Tabs, setViewedStep1Tabs] = useState<number[]>([0]);
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
-  const [strokeColor, setStrokeColor] = useState('#094cb2');
+  const [strokeColor, setStrokeColor] = useState<string>(DEFAULT_STROKE_COLOR);
   const [strokeSpeed, setStrokeSpeed] = useState(1.0);
   const [strokeWidth, setStrokeWidth] = useState(14);
   const [strokeFontStyle, setStrokeFontStyle] = useState<GlyphFontStyle>('sans');
@@ -59,6 +79,11 @@ export const PhonicsPracticeView: React.FC = () => {
   const awardedStep3Ref = useRef<Set<number>>(new Set());
   const completedRef = useRef(false);
   const activeSinceRef = useRef(0);
+  const customizerButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useReturnFocus(isCustomizerOpen, customizerButtonRef);
+  useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
 
   const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
@@ -268,7 +293,7 @@ export const PhonicsPracticeView: React.FC = () => {
 
   if (!lessonAvailable) {
     return (
-      <div className="min-h-screen flex bg-[#FAF8F5]">
+      <div className="min-h-screen flex text-on-surface">
         {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
         <AppSidebar
           currentScreen="multisensory"
@@ -283,11 +308,11 @@ export const PhonicsPracticeView: React.FC = () => {
           }}
         />
         <main className="flex-1 flex items-center justify-center p-8">
-          <div role="status" className="rounded-3xl border border-[#E8E4DD] bg-white px-8 py-6 text-center shadow-card-subtle">
-            <p className="text-xl font-semibold">Bài này sắp có</p>
-            <button type="button" onClick={() => navigate('/phonics/bai-01')} className="mt-4 min-h-[48px] px-5 rounded-xl bg-primary text-white">
+          <div role="status" className="rounded-panel border border-outline-variant bg-surface-container-lowest px-8 py-6 text-center animate-ui-enter">
+            <p className="font-label text-xl font-strong text-on-surface">Bài này sắp có</p>
+            <Button variant="primary-solid" size="lg" onClick={() => navigate('/phonics/bai-01')} className="mt-4">
               Mở Bài 01
-            </button>
+            </Button>
           </div>
         </main>
       </div>
@@ -297,7 +322,7 @@ export const PhonicsPracticeView: React.FC = () => {
   const stepBackDisabled = currentStep === 1 && step1Screen === 0;
 
   return (
-    <div className="min-h-screen h-screen flex bg-[#FAF8F5] text-stone-900 overflow-hidden">
+    <div className="min-h-screen xl:h-screen flex text-on-surface xl:overflow-hidden">
       {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
       <AppSidebar
         currentScreen="multisensory"
@@ -312,21 +337,27 @@ export const PhonicsPracticeView: React.FC = () => {
         }}
       />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col h-full overflow-hidden justify-between">
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full xl:overflow-hidden justify-between">
         <div className="w-full max-w-6xl mx-auto shrink-0">
-          <header className="flex items-center justify-between pb-2">
-            <div className="flex items-center gap-3">
-              <h1 className="text-lg font-headline font-bold text-on-surface">Bài 01 – Âm và chữ</h1>
-              <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant text-[11px] font-label font-medium flex items-center gap-1">
-                <span className="material-symbols-outlined text-xs">schedule</span>
+          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Button
+                ref={mobileMenuButtonRef}
+                variant="icon"
+                icon="menu"
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-label="Mở danh sách bài học"
+                className="lg:hidden"
+              />
+              <h1 className="font-headline text-4xl font-bold tracking-display text-on-surface leading-tight">Bài 01 – Âm và chữ</h1>
+              <span className="px-3 py-1 rounded-control bg-surface-container-high text-on-surface-variant text-sm font-label font-emphasis flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
                 Khoảng 40 phút
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-label text-on-surface-variant font-medium">
-                Tiến độ: {currentStep}/4 bước
-              </span>
-            </div>
+            <span className="text-sm font-label text-on-surface-variant font-emphasis">
+              Tiến độ: {currentStep}/4 bước
+            </span>
           </header>
 
           <LessonStepper
@@ -352,9 +383,9 @@ export const PhonicsPracticeView: React.FC = () => {
             />
           )}
           {currentStep === 3 && (
-            <div className="flex items-center justify-between py-1.5 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-label font-semibold text-on-surface-variant mr-1">Bài tập thực hành:</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-label font-strong text-on-surface-variant mr-1">Bài tập thực hành:</span>
                 {bai01Lesson.step3.items.map((item, index) => (
                   <button
                     key={item.word}
@@ -365,32 +396,32 @@ export const PhonicsPracticeView: React.FC = () => {
                       setStep3Correct(false);
                       stop();
                     }}
-                    aria-label={`Bài tập ${index + 1}${index === step3Exercise ? ', đang chọn' : ''}`}
+                    aria-label={`Bài tập ${index + 1}${step3Completed.includes(index) ? ', đã đúng' : ''}${index === step3Exercise ? ', đang chọn' : ''}`}
                     aria-current={index === step3Exercise ? 'step' : undefined}
-                    className={`w-9 h-9 rounded-xl font-label text-sm flex items-center justify-center transition-transform ${
+                    className={`min-w-[44px] h-11 rounded-card font-label text-base font-strong flex items-center justify-center transition-ui active:scale-press ${FOCUS_RING} ${
                       index === step3Exercise
-                        ? 'bg-primary text-on-primary shadow-sm scale-105 font-bold'
-                        : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-dim font-semibold'
+                        ? 'bg-primary text-on-primary'
+                        : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-dim hover:text-on-surface'
                     }`}
                   >
                     {step3Completed.includes(index) ? (
-                      <span className="material-symbols-outlined text-[18px]" aria-label="Đã đúng">check</span>
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
                     ) : (
                       index + 1
                     )}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-2 text-xs font-label text-on-surface-variant">
-                <span className="inline-block w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim" />
+              <p className="flex items-center gap-2 text-sm font-label text-on-surface-variant">
+                <span className="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">hearing</span>
                 <span>Nghe kỹ âm mẫu, kéo hoặc bấm chọn âm tương ứng</span>
-              </div>
+              </p>
             </div>
           )}
         </div>
 
         {(lastNotification || step4Feedback) && (
-          <div className="w-full max-w-6xl mx-auto my-1 flex justify-center shrink-0">
+          <div className="w-full max-w-6xl mx-auto my-1 flex justify-center shrink-0 animate-ui-enter">
             {lastNotification ? (
               <FeedbackBanner type="hint" message={lastNotification} />
             ) : step4Feedback ? (
@@ -399,13 +430,14 @@ export const PhonicsPracticeView: React.FC = () => {
           </div>
         )}
 
-        <section className="w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 overflow-hidden">
+        <section className="w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 xl:overflow-hidden">
           {currentStep === 1 && step1Screen < 4 && (() => {
             const sound = bai01Lesson.step1.sounds[step1Screen];
             return (
-              <div className="h-full flex gap-5 items-stretch min-h-0">
+              <div className="xl:h-full flex flex-col xl:flex-row gap-5 items-stretch min-h-0">
                 {/* CỘT TRÁI: 2/3 CHIỀU RỘNG (Trực quan hoá âm chữ và nút Phát lại duy nhất) */}
-                <div className="w-2/3 h-full">
+                {/* key theo âm: đổi âm thì khối chữ hiện lại bằng fade, không nhảy giật. */}
+                <div key={sound.symbol} className="w-full xl:w-2/3 xl:h-full animate-ui-fade">
                   <StrokeGuide
                     symbol={sound.symbol}
                     soundType={sound.type}
@@ -418,21 +450,21 @@ export const PhonicsPracticeView: React.FC = () => {
                 </div>
 
                 {/* CỘT PHẢI: 1/3 CHIỀU RỘNG (Khối hướng dẫn & Tuỳ chỉnh nét) */}
-                <div className="w-1/3 h-full flex flex-col gap-3 justify-between">
+                <div className="w-full xl:w-1/3 xl:h-full min-h-0 flex flex-col md:flex-row xl:flex-col gap-3 justify-between xl:overflow-y-auto">
                   {/* Khối hướng dẫn giác quan trên */}
-                  <div className="bg-surface-container-lowest p-4 rounded-2xl shadow-xs border border-surface-container/60 shrink-0">
+                  <div className="bg-surface-container-lowest p-4 rounded-card border border-outline-variant shrink-0 md:flex-1 xl:flex-none">
                     <div className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[20px]">pan_tool_alt</span>
+                      <div className="w-10 h-10 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0" aria-hidden="true">
+                        <span className="material-symbols-outlined text-[22px]">pan_tool_alt</span>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-on-surface leading-snug">
+                      <div className="space-y-2">
+                        <p className="font-label text-base font-strong text-on-surface leading-relaxed">
                           Bạn hãy vừa viết theo bằng tay, vừa đọc to âm{' '}
-                          <span className="font-headline font-bold text-primary text-base">“{sound.readAs}”</span> nhé.
+                          <span key={sound.readAs} className={`rounded px-1 bg-tertiary-fixed text-on-tertiary-fixed font-bold text-lg animate-ui-fade ${LESSON_FONT_CLASS}`}>“{sound.readAs}”</span> nhé.
                         </p>
-                        <p className="text-[11px] text-outline font-label leading-relaxed flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[14px] text-tertiary">hearing</span>
-                          Ghi nhớ vận động cơ tay kết hợp phản xạ thanh quản
+                        <p className="font-label text-sm text-on-surface-variant leading-relaxed flex items-start gap-1.5">
+                          <span className="material-symbols-outlined text-[20px] text-tertiary shrink-0" aria-hidden="true">hearing</span>
+                          <span>Ghi nhớ vận động cơ tay kết hợp phản xạ thanh quản</span>
                         </p>
                       </div>
                     </div>
@@ -453,27 +485,32 @@ export const PhonicsPracticeView: React.FC = () => {
                       onChangeFontStyle={setStrokeFontStyle}
                     />
                   ) : (
-                    <div className="flex-1 bg-surface-container-lowest p-5 rounded-2xl shadow-xs border border-surface-container/60 flex flex-col justify-between items-center text-center">
-                      <div className="w-12 h-12 rounded-2xl bg-primary-fixed/30 flex items-center justify-center text-primary mt-2">
-                        <span className="material-symbols-outlined text-[26px]">palette</span>
-                      </div>
-                      <div>
-                        <h3 className="font-headline font-bold text-sm text-on-surface">Tuỳ chỉnh nét</h3>
-                        <p className="text-xs text-on-surface-variant mt-1.5 px-3 leading-relaxed">
-                          Chọn màu nét (5 sắc xanh), chỉnh tốc độ, độ dày nét và 4 kiểu font hiển thị.
-                        </p>
-                        <div className="mt-2 text-xs text-stone-500">
-                          Phông hiện tại: <span className="font-semibold text-primary">Lexend</span>
+                    <div className="flex-1 bg-surface-container-lowest p-5 rounded-card border border-outline-variant flex flex-col justify-between gap-4 animate-ui-fade">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-card bg-primary-fixed flex items-center justify-center text-primary shrink-0" aria-hidden="true">
+                          <span className="material-symbols-outlined text-[22px]">palette</span>
+                        </div>
+                        <div>
+                          <h3 className="font-label font-strong text-xl text-on-surface leading-snug">Tuỳ chỉnh nét</h3>
+                          <p className="mt-1 font-label text-base text-on-surface-variant leading-relaxed">
+                            Chọn màu nét (5 sắc xanh), chỉnh tốc độ, độ dày nét và 4 kiểu font hiển thị.
+                          </p>
+                          <p className="mt-2 font-label text-sm text-on-surface-variant">
+                            Phông hiện tại: <span className="font-strong text-primary">Lexend</span>
+                          </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
+                      <Button
+                        ref={customizerButtonRef}
+                        variant="secondary"
+                        size="lg"
+                        icon="tune"
+                        iconPosition="left"
                         onClick={() => setIsCustomizerOpen(true)}
-                        className="w-full py-2.5 px-4 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                        className="w-full text-primary"
                       >
-                        <span className="material-symbols-outlined text-[16px]">tune</span>
-                        <span>Mở bảng tuỳ chỉnh nét</span>
-                      </button>
+                        Mở bảng tuỳ chỉnh nét
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -482,7 +519,7 @@ export const PhonicsPracticeView: React.FC = () => {
           })()}
 
           {currentStep === 1 && step1Screen === 4 && (
-            <div className="h-full bg-surface-container-lowest border border-surface-container rounded-2xl shadow-xs overflow-hidden">
+            <div className="xl:h-full bg-surface-container-lowest rounded-card border border-outline-variant xl:overflow-y-auto animate-ui-fade">
               <ToneCardsDisplay
                 tones={bai01Lesson.step1.tones}
                 onPlayTone={(url) => play(url)}
@@ -522,65 +559,110 @@ export const PhonicsPracticeView: React.FC = () => {
             const item = bai01Lesson.step4.items[step4Item];
             const isCorrect = step4Choice === item.answer;
             return (
-              <div className="h-full px-6 py-4 flex flex-col items-center justify-center">
+              <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade">
                 {step4Item < 4 ? (
                   <>
-                    <p className="text-sm font-semibold text-primary">Câu {step4Item + 1} / 4</p>
-                    <h2 className="mt-2 text-xl sm:text-2xl font-bold">Đọc tiếng và chọn cách viết đúng</h2>
-                    <button type="button" onClick={() => play(item.audio)} className="mt-3 min-h-[48px] px-5 rounded-xl border border-primary/30 text-primary font-semibold">
-                      Nghe lại
-                    </button>
-                    <div className="mt-5 grid grid-cols-3 gap-4 w-full max-w-xl">
-                      {item.options.map((option, index) => (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => {
-                            const correct = option === item.answer;
-                            if (!isCorrect) {
-                              chooseStep4(option);
-                              if (correct) awardStep4Answer(step4Item);
-                            }
-                          }}
-                          disabled={isCorrect}
-                          aria-label={`Lựa chọn ${index + 1}: ${option}`}
-                          className={`relative min-h-[150px] rounded-3xl border-2 bg-white flex flex-col items-center justify-center ${
-                            isCorrect && option === item.answer
-                              ? 'border-emerald-500 bg-emerald-50'
-                              :                               step4Choice === option || step4Dimmed.includes(option)
-                              ? 'opacity-50'
-                              : 'border-outline-variant/40 hover:border-primary/50'
-                          }`}
-                        >
-                          <span className="absolute top-3 left-3 w-6 h-6 rounded-full bg-stone-100 text-xs flex items-center justify-center">{index + 1}</span>
-                          {isCorrect && option === item.answer && <span className="absolute top-3 right-3 material-symbols-outlined text-emerald-600">check_circle</span>}
-                          <LetterDisplay letter={option} type={item.answer === option ? (bai01Lesson.step1.sounds.find((sound) => sound.symbol === 'o')?.type || 'vowel') : 'consonant'} size="lg" />
-                          <span className="text-sm text-stone-600">{option}</span>
-                        </button>
-                      ))}
+                    <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
+                      Câu {step4Item + 1} / 4
+                    </p>
+                    <h2 className="mt-3 text-2xl font-label font-strong text-on-surface text-center leading-snug">Đọc tiếng và chọn cách viết đúng</h2>
+                    <AudioButton
+                      label="Nghe lại"
+                      variant="secondary"
+                      size="lg"
+                      isPlaying={isPlaying && activeUrl === item.audio}
+                      onClick={() => play(item.audio)}
+                      className="mt-3"
+                    />
+                    {/* key theo câu: sang câu mới thì các lựa chọn hiện lại bằng fade. */}
+                    <div key={step4Item} className="mt-5 grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-xl animate-ui-fade">
+                      {item.options.map((option, index) => {
+                        const isAnswerShown = isCorrect && option === item.answer;
+                        const isTried = !isAnswerShown && (step4Choice === option || step4Dimmed.includes(option));
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() => {
+                              const correct = option === item.answer;
+                              if (!isCorrect) {
+                                chooseStep4(option);
+                                if (correct) awardStep4Answer(step4Item);
+                              }
+                            }}
+                            disabled={isCorrect}
+                            aria-label={`Lựa chọn ${index + 1}: ${option}${isAnswerShown ? ', đúng rồi' : ''}${isTried ? ', đã thử' : ''}`}
+                            className={`relative min-h-[170px] rounded-panel border-2 flex flex-col items-center justify-center gap-1 pt-10 pb-3 transition-ui enabled:active:scale-press ${FOCUS_RING} ${
+                              isAnswerShown
+                                ? 'border-primary bg-primary-fixed'
+                                : isTried
+                                ? 'border-dashed border-outline bg-surface-container'
+                                : 'border-outline-variant bg-surface-container-lowest enabled:hover:border-primary enabled:hover:bg-surface-container-low enabled:hover:shadow-ui-hover'
+                            }`}
+                          >
+                            <span className="absolute top-3 left-3 w-8 h-8 rounded-control bg-surface-container-high font-label text-sm font-strong text-on-surface-variant flex items-center justify-center" aria-hidden="true">
+                              {index + 1}
+                            </span>
+                            <LetterDisplay letter={option} type={item.answer === option ? (bai01Lesson.step1.sounds.find((sound) => sound.symbol === 'o')?.type || 'vowel') : 'consonant'} size="lg" />
+                            {isAnswerShown ? (
+                              <span className="inline-flex items-center gap-1 font-label text-base font-strong text-on-primary-fixed" aria-hidden="true">
+                                <span className="material-symbols-outlined text-[20px] text-primary">check_circle</span>
+                                Đúng rồi
+                              </span>
+                            ) : isTried ? (
+                              <span className="inline-flex items-center gap-1 font-label text-base text-on-surface-variant" aria-hidden="true">
+                                <span className="material-symbols-outlined text-[20px]">history</span>
+                                Đã thử
+                              </span>
+                            ) : (
+                              <span className="font-label text-base text-on-surface-variant" aria-hidden="true">{option}</span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
-                    {isCorrect && (
+                    {isCorrect ? (
                       step4Item < 3 ? (
-                        <button type="button" onClick={() => { setStep4Item((value) => value + 1); setStep4Choice(null); setStep4Dimmed([]); setStep4Feedback(null); }} className="mt-4 min-h-[48px] px-6 rounded-xl bg-primary text-white font-semibold">
+                        <Button
+                          variant="primary-solid"
+                          size="lg"
+                          icon="arrow_forward"
+                          onClick={() => { setStep4Item((value) => value + 1); setStep4Choice(null); setStep4Dimmed([]); setStep4Feedback(null); }}
+                          className="mt-5"
+                        >
                           Câu tiếp theo
-                        </button>
+                        </Button>
                       ) : (
-                        <button type="button" onClick={() => setStep4Item(4)} className="mt-4 min-h-[48px] px-6 rounded-xl bg-primary text-white font-semibold">
+                        <Button variant="primary-solid" size="lg" icon="flag" onClick={() => setStep4Item(4)} className="mt-5">
                           Kết thúc bài
-                        </button>
+                        </Button>
                       )
+                    ) : (
+                      <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 font-label text-sm text-on-surface-variant">
+                        Bấm phím
+                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">1</kbd>
+                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">2</kbd>
+                        <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">3</kbd>
+                        để chọn
+                      </p>
                     )}
                   </>
                 ) : (
-                  <div className="text-center">
-                    <span className="material-symbols-outlined text-[72px] text-emerald-600" aria-hidden="true">celebration</span>
-                    <h2 className="mt-2 text-3xl font-bold">Bạn đã hoàn thành bài học!</h2>
-                    <p className="mt-3 text-lg text-stone-700">
+                  <div className="w-full max-w-xl rounded-panel bg-surface-container-lowest p-6 sm:p-8 border border-outline-variant animate-ui-enter">
+                    <span className="w-14 h-14 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center" aria-hidden="true">
+                      <span className="material-symbols-outlined text-[32px]">celebration</span>
+                    </span>
+                    <h2 className="mt-4 text-3xl font-label font-strong text-on-surface leading-snug">Bạn đã hoàn thành bài học!</h2>
+                    <p className="mt-3 max-w-prose font-label text-lg text-on-surface-variant leading-relaxed">
                       Hôm nay bạn đã học: âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng.
                     </p>
-                    <div className="mt-6 flex justify-center gap-3">
-                      <button type="button" onClick={resetLesson} className="min-h-[48px] px-6 rounded-xl border-2 border-primary/30 text-primary font-semibold">Học lại</button>
-                      <button type="button" onClick={() => navigate('/')} className="min-h-[48px] px-6 rounded-xl bg-primary text-white font-semibold">Về trang chủ</button>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <Button variant="secondary" size="lg" icon="replay" iconPosition="left" onClick={resetLesson} className="border border-outline">
+                        Học lại
+                      </Button>
+                      <Button variant="primary-solid" size="lg" icon="home" iconPosition="left" onClick={() => navigate('/')}>
+                        Về trang chủ
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -590,9 +672,12 @@ export const PhonicsPracticeView: React.FC = () => {
         </section>
 
         {!(currentStep === 4 && step4Item === 4) && (
-          <nav className="w-full max-w-6xl mx-auto pt-3 flex items-center justify-between shrink-0 select-none" aria-label="Điều hướng bài học">
-            <button
-              type="button"
+          <nav className="w-full max-w-6xl mx-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none" aria-label="Điều hướng bài học">
+            <Button
+              variant="secondary"
+              size="lg"
+              icon="arrow_back"
+              iconPosition="left"
               aria-label={currentStep === 3 ? 'Bài tập trước' : 'Quay lại'}
               onClick={() => {
                 if (currentStep === 3 && step3Exercise > 0) {
@@ -605,31 +690,35 @@ export const PhonicsPracticeView: React.FC = () => {
                 }
               }}
               disabled={currentStep === 3 ? step3Exercise === 0 : stepBackDisabled}
-              className="h-12 px-5 rounded-xl bg-surface-container-high text-on-surface font-label font-semibold text-sm hover:bg-surface-dim active:scale-95 transition-all flex items-center gap-2 disabled:opacity-40"
+              className="border border-outline"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-              <span>{currentStep === 3 ? 'Bài tập trước' : 'Quay lại'}</span>
-            </button>
-            <div className="flex items-center gap-3">
+              {currentStep === 3 ? 'Bài tập trước' : 'Quay lại'}
+            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-3">
               {currentStep === 1 && (
-                <span className="text-xs font-label text-outline hidden sm:inline">
-                  Phím tắt: Enter để qua âm kế tiếp
-                </span>
+                <p className="hidden sm:flex items-center gap-1.5 font-label text-sm text-on-surface-variant">
+                  Phím tắt:
+                  <kbd className="rounded-control border border-outline bg-surface-container-lowest px-2 font-label text-sm text-on-surface">Enter</kbd>
+                  để qua âm kế tiếp
+                </p>
               )}
               {currentStep === 3 && (
-                <button
-                  type="button"
+                <Button
+                  variant="primary-solid"
+                  size="lg"
+                  icon="spellcheck"
+                  iconPosition="left"
                   aria-label="Kiểm tra"
                   onClick={() => step3ExerciseRef.current?.checkAnswer()}
                   disabled={!step3Ready}
-                  className="h-12 px-8 rounded-xl bg-surface-container-highest text-outline font-label font-bold text-sm transition-all flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60 enabled:bg-primary enabled:text-on-primary"
                 >
-                  <span className="material-symbols-outlined text-lg">spellcheck</span>
                   Kiểm tra
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                variant="primary-solid"
+                size="lg"
+                icon="arrow_forward"
                 aria-label={currentStep === 3
                   ? (step3Exercise === 3 ? 'Sang bước 4' : 'Bài tập tiếp theo')
                   : 'Tiếp tục'}
@@ -650,11 +739,9 @@ export const PhonicsPracticeView: React.FC = () => {
                   }
                 }}
                 disabled={currentStep === 3 && !step3Correct}
-                className="h-12 px-5 rounded-xl bg-surface-container-highest text-outline font-label font-semibold text-sm transition-all flex items-center gap-2 disabled:cursor-not-allowed enabled:bg-primary enabled:text-on-primary"
               >
-                <span>{currentStep === 3 ? (step3Exercise === 3 ? 'Sang bước 4' : 'Bài tập tiếp theo') : 'Tiếp tục'}</span>
-                <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-              </button>
+                {currentStep === 3 ? (step3Exercise === 3 ? 'Sang bước 4' : 'Bài tập tiếp theo') : 'Tiếp tục'}
+              </Button>
             </div>
           </nav>
         )}

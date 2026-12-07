@@ -261,7 +261,7 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
           key={block.id}
           id={`reader-${block.id}`}
           {...selectionAttributes(block)}
-          className={`font-semibold whitespace-pre-line leading-[1.4] ${
+          className={`font-strong whitespace-pre-line leading-[1.4] ${
             block.headingLevel === 3
               ? 'text-[1.1em] mt-8 mb-3'
               : 'text-[1.25em] mt-12 mb-4'
@@ -308,10 +308,10 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
           className="my-8 max-w-full overflow-x-auto rounded-lg border border-current/20"
         >
           <table className="w-full min-w-max border-collapse text-left text-[0.82em] leading-relaxed">
-            {block.caption && <caption className="caption-top px-4 py-3 text-left font-semibold">{block.caption}</caption>}
+            {block.caption && <caption className="caption-top px-4 py-3 text-left font-strong">{block.caption}</caption>}
             {header && <thead>
               <tr>{header.map((cell, cellIndex) => (
-                <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-semibold last:border-r-0">{cell}</th>
+                <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-strong last:border-r-0">{cell}</th>
               ))}</tr>
             </thead>}
             <tbody>

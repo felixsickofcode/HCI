@@ -1,4 +1,5 @@
 import React from 'react';
+import { LESSON_FONT_CLASS } from '../../types/phonics';
 
 export interface ToneItem {
   name: string;
@@ -14,12 +15,13 @@ export interface ToneCardsDisplayProps {
   className?: string;
 }
 
+// Dấu thanh đặt trên vòng chấm "◌" (U+25CC) để dấu không đứng lơ lửng một mình.
 const TONE_SYMBOLS: Record<string, string> = {
-  huyền: '̀',
-  sắc: '́',
-  hỏi: '̉',
-  nặng: '̣',
-  ngã: '̃',
+  huyền: '◌̀',
+  sắc: '◌́',
+  hỏi: '◌̉',
+  nặng: '◌̣',
+  ngã: '◌̃',
 };
 
 export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
@@ -30,17 +32,17 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`h-full w-full flex flex-col justify-between p-6 select-none ${className}`}>
-      <div className="text-center mb-4">
-        <h2 className="text-xl font-headline font-bold text-on-surface">
+    <div className={`h-full w-full flex flex-col justify-between gap-4 p-5 sm:p-6 select-none ${className}`}>
+      <div>
+        <h2 className="text-2xl font-label font-strong text-on-surface leading-snug">
           Làm quen 4 dấu thanh tiếng Việt
         </h2>
-        <p className="text-xs font-label text-on-surface-variant mt-1">
+        <p className="mt-1 max-w-prose text-base font-label text-on-surface-variant leading-relaxed">
           Bấm vào từng thẻ để lắng nghe thanh điệu và cách phát âm của từ ví dụ.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 flex-1 items-stretch my-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 flex-1 items-stretch">
         {tones.map((tone) => {
           const isCurrentPlaying = isPlaying && activeUrl === tone.audio;
           const mark = TONE_SYMBOLS[tone.name] || '';
@@ -51,38 +53,41 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
               type="button"
               onClick={() => onPlayTone(tone.audio)}
               aria-label={`Nghe dấu thanh ${tone.name}, từ ví dụ ${tone.example}`}
-              className={`rounded-2xl border-2 p-5 flex flex-col items-center justify-between transition-all group text-center cursor-pointer ${
+              className={`rounded-card border-2 p-4 sm:p-5 flex flex-col items-center justify-between gap-3 text-center cursor-pointer transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isCurrentPlaying
-                  ? 'border-primary bg-primary-fixed/20 shadow-md scale-[1.02]'
-                  : 'border-surface-container-high bg-surface-container-lowest hover:border-primary/50 hover:shadow-sm'
+                  ? 'border-primary bg-primary-fixed'
+                  : 'border-outline-variant bg-surface-container-lowest hover:border-primary hover:bg-surface-container-low hover:shadow-ui-hover'
               }`}
             >
               {/* Ký hiệu dấu thanh */}
-              <div className="w-14 h-14 rounded-2xl bg-primary-fixed/30 flex items-center justify-center text-primary text-4xl font-bold">
+              <div
+                className={`w-16 h-16 rounded-card bg-surface-container-low flex items-center justify-center text-primary text-4xl ${LESSON_FONT_CLASS}`}
+                aria-hidden="true"
+              >
                 <span>{mark}</span>
               </div>
 
               {/* Tên dấu thanh */}
-              <div className="my-2">
-                <span className="text-xs uppercase font-label tracking-wider font-bold text-on-surface-variant">
+              <div>
+                <span className="block text-sm font-label font-strong text-on-surface-variant">
                   Thanh
                 </span>
-                <h3 className="text-lg font-headline font-bold text-primary capitalize">
+                <h3 className="text-xl font-label font-strong text-primary capitalize leading-snug">
                   {tone.name}
                 </h3>
               </div>
 
               {/* Từ ví dụ */}
-              <div className="w-full py-2 px-3 rounded-xl bg-surface-container-low flex flex-col items-center">
-                <span className="text-[11px] font-label text-outline">Ví dụ:</span>
-                <span className="text-2xl font-headline font-bold text-on-surface mt-0.5">
+              <div className="w-full py-2 px-3 rounded-card bg-surface-container-low flex flex-col items-center">
+                <span className="text-sm font-label text-on-surface-variant">Ví dụ:</span>
+                <span className={`text-3xl font-bold text-on-surface leading-snug ${LESSON_FONT_CLASS}`}>
                   {tone.example}
                 </span>
               </div>
 
               {/* Nút nghe */}
-              <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary group-hover:scale-105 transition-transform">
-                <span className="material-symbols-outlined text-[18px]">
+              <div className="flex items-center gap-2 font-label text-base font-strong text-primary">
+                <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
                   {isCurrentPlaying ? 'volume_up' : 'play_circle'}
                 </span>
                 <span>{isCurrentPlaying ? 'Đang phát...' : 'Nghe âm'}</span>
@@ -92,9 +97,10 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
         })}
       </div>
 
-      <div className="text-center text-xs text-outline font-label pt-2">
-        Mẹo: Dấu thanh làm thay đổi cao độ của âm tiết mà không tạo ra âm vị mới.
-      </div>
+      <p className="flex items-start gap-2 max-w-prose font-label text-sm text-on-surface-variant leading-relaxed">
+        <span className="material-symbols-outlined text-[20px] text-tertiary shrink-0" aria-hidden="true">lightbulb</span>
+        <span>Mẹo: Dấu thanh làm thay đổi cao độ của âm tiết mà không tạo ra âm vị mới.</span>
+      </p>
     </div>
   );
 };

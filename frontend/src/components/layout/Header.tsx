@@ -63,59 +63,71 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
     navigate('/');
   };
 
+  const isCurrentPath = (path: string) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+
   return (
+    // Kiểu Linear: nền ngà trong mờ + làm mờ phía sau, chỉ một đường viền 1px phía dưới, không bóng.
     <header
-      className={`fixed top-0 w-full z-50 bg-[#FAF7F2]/85 backdrop-blur-xl shadow-ambient-header transition-all duration-300 ${className}`}
+      className={`fixed top-0 w-full z-50 bg-background/80 backdrop-blur-[20px] border-b border-outline-variant ${className}`}
     >
-      <div className="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
-        <div className="flex items-center gap-12">
+      <div className="h-[72px] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
           {/* Logo */}
-          <Link to="/" className="group flex items-center gap-2 select-none">
-            <span className="font-headline text-2xl tracking-normal text-on-surface font-semibold group-hover:text-primary transition-colors">
+          <Link
+            to="/"
+            className="group flex h-11 items-center gap-2 rounded-full px-1 select-none"
+          >
+            <span className="font-label text-xl tracking-display text-on-surface font-strong transition-colors group-hover:text-primary">
               LexiEase
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-tertiary" />
           </Link>
 
-          {/* Nav links */}
-          <nav className="hidden md:flex items-center gap-1 select-none">
-            {mockHeaderNavLinks.map((link) => {
-              const isCurrent =
-                link.path === '/'
-                  ? location.pathname === '/'
-                  : location.pathname.startsWith(link.path);
-              return (
-                <Link
-                  key={link.label}
-                  to={link.path}
-                  className={`px-4 py-2 transition-all rounded-xl text-sm ${
-                    isCurrent
-                      ? 'text-on-surface font-semibold bg-surface-container/60'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/40'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+          {/* Nav links (desktop) */}
+          <nav aria-label="Điều hướng chính" className="hidden md:block select-none">
+            <ul className="flex items-center gap-1">
+              {mockHeaderNavLinks.map((link) => {
+                const isCurrent = isCurrentPath(link.path);
+                return (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={`inline-flex h-11 items-center rounded-full px-3.5 text-[15px] font-label font-emphasis transition-colors ${
+                        isCurrent
+                          ? 'text-on-surface bg-surface-container-high'
+                          : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
         </div>
 
         {/* Mobile entry: the desktop navigation is hidden below md. */}
-        <Link to="/vocabulary" aria-label="Từ khó" className="md:hidden rounded-full p-2 text-primary">
+        <Link
+          to="/vocabulary"
+          aria-label="Từ khó"
+          className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+        >
           <span className="material-symbols-outlined" aria-hidden>bookmarks</span>
         </Link>
         {/* Right actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {readingDocument && location.pathname !== '/vocabulary' && <Link
-            to="/reading"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-label font-medium rounded-xl text-primary hover:bg-primary/5 transition-all select-none"
-          >
-            Đọc tiếp
-          </Link>}
-
+        <div className="flex items-center gap-2">
+          {readingDocument && location.pathname !== '/vocabulary' && (
+            <Link
+              to="/reading"
+              className="hidden sm:inline-flex h-11 items-center justify-center rounded-full px-4 text-[15px] font-label font-emphasis text-primary transition-colors hover:bg-primary-fixed/50 select-none"
+            >
+              Đọc tiếp
+            </Link>
+          )}
           {isLoading ? (
-            <div className="h-9 w-9 animate-pulse rounded-full bg-surface-container" />
+            <div className="h-10 w-10 animate-pulse rounded-full bg-surface-container" />
           ) : user ? (
             <div className="relative" ref={menuRef}>
               <button
@@ -123,55 +135,55 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                 onClick={() => setMenuOpen((current) => !current)}
                 aria-label="Mở thực đơn tài khoản"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 rounded-full p-1 pr-1.5 transition-colors hover:bg-surface-container/70 sm:pr-2"
+                className="flex h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1 pr-1.5 transition-colors hover:border-outline/40 hover:bg-surface-container-low dark:hover:bg-white/[0.08] sm:pr-3"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-container text-xs font-label font-semibold text-on-primary shadow-sm">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-label font-strong text-on-primary">
                   {getInitials(user.fullName, user.email)}
                 </span>
-                <span className="hidden max-w-[130px] truncate text-sm font-medium text-on-surface sm:block">
+                <span className="hidden max-w-[130px] truncate text-[15px] font-label font-emphasis text-on-surface sm:block">
                   {user.fullName}
                 </span>
-                <span className="material-symbols-outlined hidden text-[18px] text-outline sm:block">
+                <span className="material-symbols-outlined hidden text-[18px] text-outline sm:block" aria-hidden="true">
                   expand_more
                 </span>
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-surface-container bg-surface-container-lowest p-2 shadow-card-hover">
+                <div className="absolute right-0 mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float">
                   <div className="px-3 py-2.5">
-                    <p className="truncate text-sm font-semibold text-on-surface">{user.fullName}</p>
-                    <p className="truncate text-xs text-on-surface-variant">{user.email}</p>
+                    <p className="truncate text-sm font-strong text-on-surface">{user.fullName}</p>
+                    <p className="truncate text-sm text-on-surface-variant">{user.email}</p>
                   </div>
-                  <div className="mx-2 mb-2 rounded-xl bg-gradient-to-br from-[#f0f4ff] to-[#fff8e8] p-3.5">
+                  <div className="mx-1 mb-2 rounded-control border border-outline-variant bg-surface-container-low p-3.5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary/70">Kinh nghiệm</p>
-                        <p className="mt-0.5 text-2xl font-extrabold leading-none text-primary">{progressLoading ? '…' : `${learningProgress?.xp ?? 0} XP`}</p>
+                        <p className="text-xs font-emphasis uppercase tracking-wider text-on-surface-variant">Kinh nghiệm</p>
+                        <p className="mt-1 text-2xl font-strong leading-none tracking-display text-primary">{progressLoading ? '…' : `${learningProgress?.xp ?? 0} XP`}</p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white/90 px-2.5 py-1 text-xs font-extrabold text-amber-800 shadow-sm">
-                        <span className="material-symbols-outlined text-[15px]">stars</span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-tertiary-fixed-dim bg-tertiary-fixed px-2.5 py-1 text-xs font-strong text-on-tertiary-fixed-variant">
+                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">stars</span>
                         LVL {learningProgress?.level ?? 0}
                       </span>
                     </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/90">
-                      <div className="h-full rounded-full bg-gradient-to-r from-primary to-[#7296ef] transition-all" style={{ width: `${learningProgress?.levelProgressPercent ?? 0}%` }} />
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-highest">
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${learningProgress?.levelProgressPercent ?? 0}%` }} />
                     </div>
-                    <p className="mt-1.5 text-[10px] font-medium text-on-surface-variant">
+                    <p className="mt-1.5 text-xs font-emphasis text-on-surface-variant">
                       {progressLoading ? 'Đang tải tiến độ…' : learningProgress?.level === 10 ? 'Bạn đã đạt cấp tối đa' : learningProgress?.level ? `${learningProgress.xpToNextLevel} XP nữa để lên LVL ${learningProgress.level + 1}` : `${learningProgress?.xpToNextLevel ?? 25} XP để đạt LVL 1`}
                     </p>
                   </div>
-                  <div className="my-1 h-px bg-surface-container" />
-                  <Link to="/achievement" onClick={() => setMenuOpen(false)} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5">
-                    <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
+                  <div className="my-1 h-px bg-outline-variant" />
+                  <Link to="/achievement" onClick={() => setMenuOpen(false)} className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]">
+                    <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">workspace_premium</span>
                     Thành tựu học tập
-                    <span className="material-symbols-outlined ml-auto text-[17px]">arrow_forward</span>
+                    <span className="material-symbols-outlined ml-auto text-[17px] text-outline" aria-hidden="true">arrow_forward</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-error transition-colors hover:bg-error-container/40"
+                    className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-error transition-colors hover:bg-error-container/50"
                   >
-                    <span className="material-symbols-outlined text-[18px]">logout</span>
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
                     Đăng xuất
                   </button>
                 </div>
@@ -182,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
               <Link
                 to="/login"
                 state={{ from: location.pathname }}
-                className="hidden sm:inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-label font-medium text-on-surface-variant transition-colors hover:bg-surface-container/60 hover:text-on-surface"
+                className="hidden sm:inline-flex h-11 items-center justify-center rounded-full px-4 text-[15px] font-label font-emphasis text-on-surface-variant transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:text-on-surface"
               >
                 Đăng nhập
               </Link>
@@ -190,22 +202,23 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                 to="/login"
                 state={{ from: location.pathname }}
                 aria-label="Đăng nhập"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container/60 hover:text-on-surface sm:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:text-on-surface sm:hidden"
               >
-                <span className="material-symbols-outlined text-[20px]">person</span>
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
               </Link>
               <Link
                 to="/register"
                 state={{ from: location.pathname }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-primary-container px-4 py-2 text-xs font-label font-medium text-on-primary shadow-sm transition-all hover:shadow-md active:scale-[0.98] sm:px-5 sm:text-sm"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-primary bg-primary px-4 text-[15px] font-label font-emphasis text-on-primary transition-colors hover:border-primary-container hover:bg-primary-container active:scale-[0.98] sm:px-5"
               >
-                <span className="material-symbols-outlined text-[17px] sm:hidden">person_add</span>
-                <span>Đăng ký</span>
+                Đăng ký
               </Link>
             </>
           )}
+
         </div>
       </div>
+
     </header>
   );
 };

@@ -11,13 +11,13 @@ interface VocabularyListProps extends Omit<WordCardProps, 'item'> {
 export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_VOCABULARY_THEME, ...cardProps }: VocabularyListProps) {
   return (
     <>
-      <p className="my-4 font-label text-xs font-medium" style={{ color: theme.secondaryText }}>
+      <p className="my-4 font-label text-xs font-emphasis" style={{ color: theme.secondaryText }}>
         {total} từ/cụm từ phù hợp
       </p>
 
       {total === 0 ? (
         <div
-          className="rounded-3xl px-6 py-12 text-center"
+          className="rounded-panel px-6 py-12 text-center"
           style={{
             backgroundColor: theme.panelBg,
             border: `1px dashed ${theme.borderStrong}`,
@@ -30,7 +30,7 @@ export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_V
           >
             search_off
           </span>
-          <h2 className="mt-3 text-xl font-semibold" style={{ color: theme.fg }}>
+          <h2 className="mt-3 text-xl font-strong" style={{ color: theme.fg }}>
             Chưa tìm thấy từ phù hợp
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
@@ -39,7 +39,7 @@ export function VocabularyList({ items, total, onResetFilters, theme = DEFAULT_V
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-5 rounded-full px-5 py-2 font-label text-xs font-semibold"
+            className="mt-5 rounded-full px-5 py-2 font-label text-xs font-strong"
             style={{
               backgroundColor: theme.accentSoft,
               color: theme.activeFg,

@@ -32,13 +32,11 @@ export function VocabularyEmptyState({
   return (
     <section
       aria-label="Hướng dẫn lưu từ khó đầu tiên"
-      className="mt-7 rounded-3xl p-6 sm:p-10"
+      className="mt-7 rounded-panel p-6 sm:p-10"
       style={{
         backgroundColor: theme.panelBg,
         border: `1px solid ${theme.border}`,
-        boxShadow: theme.isDark
-          ? '0 12px 32px rgba(0, 0, 0, 0.3)'
-          : '0 12px 30px -15px rgba(27, 28, 29, 0.05)',
+        boxShadow: 'var(--shadow-hover)',
       }}
     >
       <div className="mx-auto max-w-xl text-center">
@@ -50,7 +48,7 @@ export function VocabularyEmptyState({
           <span className="material-symbols-outlined text-[28px]">bookmark_added</span>
         </div>
 
-        <h2 className="mt-5 text-2xl sm:text-[28px] font-semibold leading-snug" style={{ color: theme.fg }}>
+        <h2 className="mt-5 text-2xl sm:text-[28px] font-strong leading-snug" style={{ color: theme.fg }}>
           Bắt đầu từ một từ{' '}
           <em className="italic font-normal" style={{ color: theme.activeFg }}>
             bạn muốn nhớ
@@ -63,11 +61,11 @@ export function VocabularyEmptyState({
 
         <Link
           to={hasActiveDocument ? '/reading' : '/'}
-          className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-label text-sm font-semibold shadow-sm transition-transform active:scale-[0.98]"
+          className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-label text-sm font-strong shadow-card-subtle transition-transform active:scale-[0.98]"
           style={{
             background: theme.isDark
               ? theme.accent
-              : `linear-gradient(90deg, ${theme.accent}, #3366CC)`,
+              : theme.accent,
             color: theme.accentFg,
           }}
         >
@@ -80,7 +78,7 @@ export function VocabularyEmptyState({
         {STEPS.map((step) => (
           <div
             key={step.num}
-            className="rounded-2xl p-4"
+            className="rounded-card p-4"
             style={{ backgroundColor: theme.surfaceBg }}
           >
             <span
@@ -89,7 +87,7 @@ export function VocabularyEmptyState({
             >
               {step.num}
             </span>
-            <h3 className="mt-1.5 text-sm font-semibold" style={{ color: theme.fg }}>
+            <h3 className="mt-1.5 text-sm font-strong" style={{ color: theme.fg }}>
               {step.title}
             </h3>
             <p className="mt-1 text-xs leading-relaxed" style={{ color: theme.secondaryText }}>
@@ -102,7 +100,7 @@ export function VocabularyEmptyState({
       {/* Thẻ mẫu xem trước (không phụ thuộc tên tài liệu nguồn) */}
       <div
         aria-hidden="true"
-        className="mt-6 rounded-2xl p-4 sm:p-5 select-none"
+        className="mt-6 rounded-card p-4 sm:p-5 select-none"
         style={{
           backgroundColor: theme.bg,
           border: `1px dashed ${theme.borderStrong}`,
@@ -110,7 +108,7 @@ export function VocabularyEmptyState({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="rounded-full px-2.5 py-0.5 font-label text-[10px] font-bold uppercase tracking-wider"
+            className="rounded-full px-2.5 py-0.5 font-label text-xs font-bold uppercase tracking-wider"
             style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
           >
             Ví dụ thẻ từ đã lưu
@@ -121,11 +119,11 @@ export function VocabularyEmptyState({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="vocabulary-reading-text font-semibold" style={{ color: theme.activeFg }}>
+          <span className="vocabulary-reading-text font-strong" style={{ color: theme.activeFg }}>
             phát quang sinh học
           </span>
           <span
-            className="rounded-full px-2.5 py-0.5 font-label text-[11px] font-medium"
+            className="rounded-full px-2.5 py-0.5 font-label text-xs font-emphasis"
             style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
           >
             Thuật ngữ
@@ -134,14 +132,14 @@ export function VocabularyEmptyState({
             className="inline-flex h-6 w-6 items-center justify-center rounded-full"
             style={{ backgroundColor: theme.accentSoft, color: theme.activeFg }}
           >
-            <span className="material-symbols-outlined text-[14px]">volume_up</span>
+            <span className="material-symbols-outlined text-sm">volume_up</span>
           </span>
         </div>
 
         <p className="mt-2 text-sm leading-relaxed" style={{ color: theme.fg }}>
           Nhiều loài sinh vật biển sâu có khả năng{' '}
           <span
-            className="rounded px-1 py-0.5 font-semibold"
+            className="rounded px-1 py-0.5 font-strong"
             style={{ backgroundColor: theme.highlightBg, color: theme.highlightFg }}
           >
             phát quang sinh học

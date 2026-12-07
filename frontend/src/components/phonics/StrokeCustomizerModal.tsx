@@ -1,13 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { GlyphFontStyle } from '../../data/phonics/glyphData';
+import { Button } from '../common';
+import { STROKE_COLORS } from '../../types/phonics';
 
-const BLUE_PALETTES = [
-  { id: 'sapphire', hex: '#094cb2', label: 'Sapphire đậm' },
-  { id: 'azure', hex: '#0284c7', label: 'Xanh da trời' },
-  { id: 'deep_ocean', hex: '#0f2e5c', label: 'Xanh biển sâu' },
-  { id: 'soft_blue', hex: '#3b82f6', label: 'Xanh lam tươi' },
-  { id: 'teal', hex: '#0d9488', label: 'Xanh ngọc bích' },
-];
+const BLUE_PALETTES = STROKE_COLORS;
 
 export interface StrokeCustomizerProps {
   isOpen: boolean;
@@ -22,6 +18,12 @@ export interface StrokeCustomizerProps {
   onChangeFontStyle: (style: GlyphFontStyle) => void;
 }
 
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+const SECTION_LABEL = 'font-label text-base font-strong text-on-surface';
+const SCALE_LABELS = 'flex justify-between gap-2 pt-1 font-label text-sm text-on-surface-variant';
+
 export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
   isOpen,
   onClose,
@@ -34,6 +36,8 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
   fontStyle,
   onChangeFontStyle,
 }) => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,47 +49,54 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Khi mở bảng, đưa focus vào tiêu đề để người dùng bàn phím bắt đầu từ đầu bảng.
+  useEffect(() => {
+    if (isOpen) headingRef.current?.focus();
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const fontOptions: Array<{ style: GlyphFontStyle; label: string; selected: boolean }> = [
+    { style: 'sans', label: 'Sans Hiện Đại', selected: fontStyle === 'sans' || fontStyle === 'arial' },
+    { style: 'script', label: 'Script Bay Bổng', selected: fontStyle === 'script' || fontStyle === 'lexend' },
+    { style: 'italic', label: 'Italic Nghiêng', selected: fontStyle === 'italic' },
+    { style: 'mono', label: 'Mono Kỹ Thuật', selected: fontStyle === 'mono' || fontStyle === 'verdana' },
+  ];
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
+      role="region"
       aria-labelledby="stroke-customizer-title"
-      className="flex-1 bg-surface-container-lowest p-4 rounded-2xl shadow-md flex flex-col justify-between overflow-hidden select-none"
+      className="flex-1 min-h-0 bg-surface-container-lowest p-4 rounded-card border border-outline-variant flex flex-col gap-3 overflow-y-auto select-none animate-ui-enter"
     >
       {/* Tiêu đề & Nút đóng */}
-      <div className="flex items-center justify-between pb-2 border-b border-surface-container">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[17px]">palette</span>
+          <div className="w-10 h-10 rounded-card bg-primary-fixed flex items-center justify-center text-primary shrink-0" aria-hidden="true">
+            <span className="material-symbols-outlined text-[22px]">palette</span>
           </div>
-          <h3 id="stroke-customizer-title" className="font-headline font-bold text-sm text-on-surface">
+          <h3
+            id="stroke-customizer-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className={`font-label font-strong text-xl text-on-surface leading-snug rounded-control ${FOCUS_RING}`}
+          >
             Tuỳ chỉnh nét vẽ
           </h3>
         </div>
-        <button
-          onClick={onClose}
-          type="button"
-          aria-label="Đóng bảng tuỳ chỉnh nét"
-          className="w-6 h-6 rounded-full hover:bg-surface-container text-secondary flex items-center justify-center transition-colors"
-        >
-          <span className="material-symbols-outlined text-[16px]">close</span>
-        </button>
+        <Button variant="icon" icon="close" onClick={onClose} aria-label="Đóng bảng tuỳ chỉnh nét" />
       </div>
 
-      <div className="space-y-3.5 my-2 text-xs">
+      <div className="space-y-5">
         {/* A. 5 Ô TRÒN CHỌN MÀU NÉT */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="font-label font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
-              Màu sắc nét
-            </span>
-            <span className="text-[10px] font-label font-bold text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 mb-2">
+            <span className={SECTION_LABEL}>Màu sắc nét</span>
+            <span className="font-label text-sm font-strong text-primary">
               {BLUE_PALETTES.find((p) => p.hex.toLowerCase() === strokeColor.toLowerCase())?.label || 'Tùy chỉnh'}
             </span>
           </div>
-          <div className="flex items-center justify-between px-1" role="radiogroup" aria-label="Màu sắc nét vẽ">
+          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Màu sắc nét vẽ">
             {BLUE_PALETTES.map((palette) => {
               const isSelected = palette.hex.toLowerCase() === strokeColor.toLowerCase();
               return (
@@ -94,17 +105,18 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  aria-label={palette.label}
                   onClick={() => onChangeColor(palette.hex)}
                   title={palette.label}
                   style={{ backgroundColor: palette.hex }}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-white transition-transform ${
+                  className={`w-11 h-11 rounded-full flex items-center justify-center text-on-primary transition-ui active:scale-press ${FOCUS_RING} ${
                     isSelected
-                      ? 'shadow-xs ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest scale-105'
-                      : 'hover:scale-110 opacity-90'
+                      ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest'
+                      : 'hover:ring-2 hover:ring-outline-variant hover:ring-offset-2 hover:ring-offset-surface-container-lowest'
                   }`}
                 >
                   {isSelected && (
-                    <span className="material-symbols-outlined text-[14px] font-bold">check</span>
+                    <span className="material-symbols-outlined text-[20px] font-bold" aria-hidden="true">check</span>
                   )}
                 </button>
               );
@@ -114,150 +126,90 @@ export const StrokeCustomizerModal: React.FC<StrokeCustomizerProps> = ({
 
         {/* B. THANH TRƯỢT TỐC ĐỘ VẼ */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="font-label font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
-              Tốc độ vẽ mẫu
-            </span>
-            <span className="font-label text-[11px] font-bold text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <span className={SECTION_LABEL}>Tốc độ vẽ mẫu</span>
+            <span className="font-label text-sm font-strong text-primary">
               {speed === 0.5 ? '0.5x Chậm' : speed === 2.0 ? '2.0x Nhanh' : '1.0x Chuẩn'}
             </span>
           </div>
-          <div className="relative py-1">
-            <input
-              type="range"
-              min="0.5"
-              max="2.0"
-              step="0.5"
-              value={speed}
-              onChange={(e) => onChangeSpeed(parseFloat(e.target.value))}
-              className="w-full accent-primary h-1.5 bg-surface-container-high rounded-lg cursor-pointer"
-              aria-label="Tốc độ vẽ mẫu"
-            />
-            <div className="flex justify-between text-[10px] font-label text-outline pt-1">
-              <span>0.5x Chậm</span>
-              <span className="font-semibold text-primary">1.0x Chuẩn</span>
-              <span>2.0x Nhanh</span>
-            </div>
+          <input
+            type="range"
+            min="0.5"
+            max="2.0"
+            step="0.5"
+            value={speed}
+            onChange={(e) => onChangeSpeed(parseFloat(e.target.value))}
+            className={`w-full h-11 accent-primary cursor-pointer rounded-control ${FOCUS_RING}`}
+            aria-label="Tốc độ vẽ mẫu"
+          />
+          <div className={SCALE_LABELS}>
+            <span>0.5x Chậm</span>
+            <span>1.0x Chuẩn</span>
+            <span>2.0x Nhanh</span>
           </div>
         </div>
 
         {/* C. THANH TRƯỢT ĐỘ DÀY NÉT */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="font-label font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
-              Độ dày nét bút
-            </span>
-            <span className="font-label text-[11px] font-bold text-primary">{strokeWidth}px</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <span className={SECTION_LABEL}>Độ dày nét bút</span>
+            <span className="font-label text-sm font-strong text-primary">{strokeWidth}px</span>
           </div>
-          <div className="relative py-1">
-            <input
-              type="range"
-              min="8"
-              max="24"
-              step="1"
-              value={strokeWidth}
-              onChange={(e) => onChangeStrokeWidth(parseInt(e.target.value, 10))}
-              className="w-full accent-primary h-1.5 bg-surface-container-high rounded-lg cursor-pointer"
-              aria-label="Độ dày nét bút"
-            />
-            <div className="flex justify-between text-[10px] font-label text-outline pt-1">
-              <span>Mảnh 8px</span>
-              <span className="font-semibold text-primary">Vừa 14px</span>
-              <span>Đậm 24px</span>
-            </div>
+          <input
+            type="range"
+            min="8"
+            max="24"
+            step="1"
+            value={strokeWidth}
+            onChange={(e) => onChangeStrokeWidth(parseInt(e.target.value, 10))}
+            className={`w-full h-11 accent-primary cursor-pointer rounded-control ${FOCUS_RING}`}
+            aria-label="Độ dày nét bút"
+          />
+          <div className={SCALE_LABELS}>
+            <span>Mảnh 8px</span>
+            <span>Vừa 14px</span>
+            <span>Đậm 24px</span>
           </div>
         </div>
 
         {/* D. MENU 4 KIỂU FONT */}
         <div>
-          <span className="font-label font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider block mb-1.5">
-            Kiểu hiển thị chữ mẫu
-          </span>
-          <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Kiểu hiển thị chữ">
-            {/* 1. Sans Hiện Đại (mặc định) */}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={fontStyle === 'sans' || fontStyle === 'arial'}
-              onClick={() => onChangeFontStyle('sans')}
-              className={`p-1.5 rounded-lg flex items-center justify-between transition-colors text-left ${
-                fontStyle === 'sans' || fontStyle === 'arial'
-                  ? 'bg-primary-fixed/40 text-primary font-bold'
-                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-              }`}
-            >
-              <span className="text-[11px]">Sans Hiện Đại</span>
-              {(fontStyle === 'sans' || fontStyle === 'arial') && (
-                <span className="material-symbols-outlined text-[14px]">check</span>
-              )}
-            </button>
-
-            {/* 2. Script Bay Bổng */}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={fontStyle === 'script' || fontStyle === 'lexend'}
-              onClick={() => onChangeFontStyle('script')}
-              className={`p-1.5 rounded-lg flex items-center justify-between transition-colors text-left ${
-                fontStyle === 'script' || fontStyle === 'lexend'
-                  ? 'bg-primary-fixed/40 text-primary font-bold'
-                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-              }`}
-            >
-              <span className="text-[11px] italic font-headline">Script Bay Bổng</span>
-              {(fontStyle === 'script' || fontStyle === 'lexend') && (
-                <span className="material-symbols-outlined text-[14px]">check</span>
-              )}
-            </button>
-
-            {/* 3. Italic Nghiêng */}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={fontStyle === 'italic'}
-              onClick={() => onChangeFontStyle('italic')}
-              className={`p-1.5 rounded-lg flex items-center justify-between transition-colors text-left ${
-                fontStyle === 'italic'
-                  ? 'bg-primary-fixed/40 text-primary font-bold'
-                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-              }`}
-            >
-              <span className="text-[11px] italic font-medium">Italic Nghiêng</span>
-              {fontStyle === 'italic' && (
-                <span className="material-symbols-outlined text-[14px]">check</span>
-              )}
-            </button>
-
-            {/* 4. Mono Kỹ Thuật */}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={fontStyle === 'mono' || fontStyle === 'verdana'}
-              onClick={() => onChangeFontStyle('mono')}
-              className={`p-1.5 rounded-lg flex items-center justify-between transition-colors text-left ${
-                fontStyle === 'mono' || fontStyle === 'verdana'
-                  ? 'bg-primary-fixed/40 text-primary font-bold'
-                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-              }`}
-            >
-              <span className="text-[11px] font-mono">Mono Kỹ Thuật</span>
-              {(fontStyle === 'mono' || fontStyle === 'verdana') && (
-                <span className="material-symbols-outlined text-[14px]">check</span>
-              )}
-            </button>
+          <span className={`${SECTION_LABEL} block mb-2`}>Kiểu hiển thị chữ mẫu</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2" role="radiogroup" aria-label="Kiểu hiển thị chữ">
+            {fontOptions.map((option) => (
+              <button
+                key={option.style}
+                type="button"
+                role="radio"
+                aria-checked={option.selected}
+                onClick={() => onChangeFontStyle(option.style)}
+                className={`min-h-[44px] px-3 py-2 rounded-card flex items-center justify-between gap-2 font-label text-base text-left leading-snug transition-ui active:scale-press ${FOCUS_RING} ${
+                  option.selected
+                    ? 'bg-primary-fixed text-on-primary-fixed font-strong ring-2 ring-primary'
+                    : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                }`}
+              >
+                <span>{option.label}</span>
+                {option.selected && (
+                  <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">check</span>
+                )}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* NÚT HOÀN TẤT TUỲ CHỈNH */}
-      <button
+      <Button
+        variant="primary-solid"
+        size="lg"
+        icon="check_circle"
+        iconPosition="left"
         onClick={onClose}
-        type="button"
-        className="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-semibold text-xs shadow-xs hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
+        className="w-full mt-auto"
       >
-        <span className="material-symbols-outlined text-[16px]">check_circle</span>
-        <span>Hoàn tất tuỳ chỉnh nét</span>
-      </button>
+        Hoàn tất tuỳ chỉnh nét
+      </Button>
     </div>
   );
 };

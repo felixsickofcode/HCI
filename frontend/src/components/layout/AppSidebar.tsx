@@ -81,17 +81,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               aria-label="Trang chủ"
               className="flex items-center gap-2 min-w-0 text-on-surface hover:text-primary transition-colors"
             >
-              <span className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shrink-0">
+              <span className="w-9 h-9 rounded-card bg-primary flex items-center justify-center text-on-primary shrink-0">
                 <span className="material-symbols-outlined text-[20px]">auto_stories</span>
               </span>
               <span className="min-w-0">
                 <span className="font-headline font-bold text-lg tracking-tight block leading-tight">LexiEase</span>
-                <span className="font-label text-[9px] tracking-wider uppercase text-tertiary font-semibold block">Hỗ trợ đa giác quan</span>
+                <span className="font-label text-xs tracking-wider uppercase text-tertiary font-strong block">Hỗ trợ đa giác quan</span>
               </span>
             </Link>
           )}
           {isCollapsed && (
-            <Link to="/" aria-label="Trang chủ" className="mx-auto w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+            <Link to="/" aria-label="Trang chủ" className="mx-auto w-9 h-9 rounded-card bg-primary flex items-center justify-center text-on-primary">
               <span className="material-symbols-outlined text-[20px]">auto_stories</span>
             </Link>
           )}
@@ -103,7 +103,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <Link
                 to="/reading"
                 onClick={onCloseMobile}
-                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-medium transition-colors"
+                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-card bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-emphasis transition-colors"
               >
                 <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">hearing</span>
                 <span>Hỗ trợ đọc</span>
@@ -111,7 +111,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <Link
                 to="/vocabulary"
                 onClick={onCloseMobile}
-                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-medium transition-colors"
+                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-card bg-surface-container-high hover:bg-secondary-container text-on-surface text-xs font-emphasis transition-colors"
               >
                 <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">library_books</span>
                 <span>Từ khó</span>
@@ -120,7 +120,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface transition-colors"
+              className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-on-surface transition-colors"
               aria-label="Thu gọn thanh bên"
               title="Thu gọn thanh bên"
               aria-expanded="true"
@@ -135,7 +135,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="mt-3 mx-auto w-8 h-8 flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-on-surface"
+              className="mt-3 mx-auto w-8 h-8 flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-on-surface"
               aria-label="Mở rộng thanh bên"
               title="Mở rộng thanh bên"
               aria-expanded="false"
@@ -148,7 +148,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onClick={onCloseMobile}
                 aria-label="Hỗ trợ đọc"
                 title="Hỗ trợ đọc"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-primary hover:bg-surface-container-high transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-card text-primary hover:bg-surface-container-high transition-colors"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">hearing</span>
               </Link>
@@ -157,7 +157,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onClick={onCloseMobile}
                 aria-label="Từ khó"
                 title="Từ khó"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-primary hover:bg-surface-container-high transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-card text-primary hover:bg-surface-container-high transition-colors"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">library_books</span>
               </Link>
@@ -176,7 +176,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 aria-label="Tìm kiếm bài học"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-surface-container-lowest text-on-surface placeholder-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-card bg-surface-container-lowest text-on-surface placeholder-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-card-subtle"
                 placeholder="Tìm bài học..."
                 type="search"
               />
@@ -184,16 +184,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           </div>
 
           <div className="px-5 py-2.5">
-            <div className="p-3 rounded-xl bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+            <div className="p-3 rounded-card bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-label text-[10px] font-bold tracking-wider uppercase text-tertiary">Bài tiếp theo</span>
+                <span className="font-label text-xs font-bold tracking-wider uppercase text-tertiary">Bài tiếp theo</span>
                 <span className="w-2 h-2 rounded-full bg-tertiary-container" />
               </div>
-              <p className="text-xs font-semibold text-on-surface mb-2 truncate">Bài 2: ơ, d, đ, e, ê, l</p>
+              <p className="text-xs font-strong text-on-surface mb-2 truncate">Bài 2: ơ, d, đ, e, ê, l</p>
               <button
                 type="button"
                 onClick={() => onSelectLesson?.('bai-02')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-container transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-strong text-primary hover:text-primary-container transition-colors"
               >
                 <span>Học ngay</span>
                 <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -210,7 +210,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleChapter(chapter.id)}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-on-surface rounded-xl hover:bg-surface-container-high transition-colors"
+                    className="w-full flex items-center justify-between px-3 py-2 text-xs font-strong text-on-surface rounded-card hover:bg-surface-container-high transition-colors"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       {chapter.id === 'chapter-1' && (
@@ -233,10 +233,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                             type="button"
                             aria-current={isActive ? 'page' : undefined}
                             onClick={() => onSelectLesson?.(lesson.id)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all ${
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-card text-xs transition-all ${
                               isActive
-                                ? 'text-on-primary font-semibold bg-primary shadow-sm'
-                                : 'text-on-surface-variant font-medium hover:bg-surface-container-high hover:text-on-surface'
+                                ? 'text-on-primary font-strong bg-primary shadow-card-subtle'
+                                : 'text-on-surface-variant font-emphasis hover:bg-surface-container-high hover:text-on-surface'
                             }`}
                           >
                             <span className="truncate text-left">{lesson.title}</span>
@@ -264,8 +264,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <button
               key={reading.id}
               type="button"
-              className={`w-full text-left px-3 py-2 text-[13px] rounded-lg transition-colors ${
-                reading.isActive ? 'font-semibold text-primary bg-primary-fixed/40' : 'text-stone-600 hover:bg-stone-200/40'
+              className={`w-full text-left px-3 py-2 text-[13px] rounded-control transition-colors ${
+                reading.isActive ? 'font-strong text-primary bg-primary-fixed/40' : 'text-on-surface-variant hover:bg-surface-container-high/40'
               }`}
             >
               {reading.title}
@@ -281,10 +281,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               {initials}
             </div>
             <div className="overflow-hidden">
-              <p className="text-xs font-semibold text-on-surface truncate">
+              <p className="text-xs font-strong text-on-surface truncate">
                 {auth?.user?.fullName ?? 'Khách'}
               </p>
-              <p className="text-[11px] text-on-surface-variant truncate font-label">
+              <p className="text-xs text-on-surface-variant truncate font-label">
                 {auth?.user ? 'Học viên' : 'Chưa đăng nhập'}
               </p>
             </div>
@@ -292,7 +292,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <button
             type="button"
             onClick={handleLogout}
-            className="w-8 h-8 flex items-center justify-center rounded-xl text-outline hover:bg-surface-container-high hover:text-error transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-error transition-colors"
             title="Đăng xuất"
             aria-label="Đăng xuất"
           >
@@ -314,7 +314,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             onClick={onCloseMobile}
             aria-label="Đóng thanh bên"
           />
-          <div className="relative z-50 h-full w-72 max-w-[85vw] shadow-2xl flex flex-col">{sidebarContent}</div>
+          <div className="relative z-50 h-full w-72 max-w-[85vw] shadow-ui-float flex flex-col">{sidebarContent}</div>
         </div>
       )}
     </>
