@@ -4,91 +4,177 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Phong cách Linear (linear.app) trên nền sáng ngà: một họ chữ Inter,
+      // viền mảnh thay cho bóng, màu nhấn chàm. Tên token giữ nguyên để component không đổi cách dùng.
+      // Giá trị màu nằm ở biến CSS `--c-*` trong src/theme.css (5 bộ màu theo theme trang đọc);
+      // các mã hex ghi chú bên dưới là bộ "Kem ấm" mặc định.
       colors: {
-        // Surface Containers
-        "surface-container-lowest": "#ffffff",
-        "surface-container-low": "#f5f3f4",
-        "surface-container": "#efedee",
-        "surface-container-high": "#e9e8e9",
-        "surface-container-highest": "#e3e2e3",
-        "surface-bright": "#faf9fa",
-        "surface-dim": "#dbdadb",
-        "surface-variant": "#e3e2e3",
-        "surface-tint": "#2259bf",
-        surface: "#faf9fa",
-        background: "#faf9fa",
-        "on-background": "#1b1c1d",
-        "on-surface": "#1b1c1d",
-        "on-surface-variant": "#434653",
-        outline: "#737784",
-        "outline-variant": "#c3c6d5",
-        "inverse-surface": "#303031",
-        "inverse-on-surface": "#f2f0f1",
-        "inverse-primary": "#b1c5ff",
+        // Bề mặt: nền ngà, card trắng, các lớp đậm dần cho vùng phụ
+        "surface-container-lowest": "rgb(var(--c-surface-container-lowest) / <alpha-value>)",
+        "surface-container-low": "rgb(var(--c-surface-container-low) / <alpha-value>)",
+        "surface-container": "rgb(var(--c-surface-container) / <alpha-value>)",
+        "surface-container-high": "rgb(var(--c-surface-container-high) / <alpha-value>)",
+        "surface-container-highest": "rgb(var(--c-surface-container-highest) / <alpha-value>)",
+        "surface-bright": "rgb(var(--c-surface-bright) / <alpha-value>)",
+        "surface-dim": "rgb(var(--c-surface-dim) / <alpha-value>)",
+        "surface-variant": "rgb(var(--c-surface-variant) / <alpha-value>)",
+        "surface-tint": "rgb(var(--c-surface-tint) / <alpha-value>)",
+        surface: "rgb(var(--c-surface) / <alpha-value>)",
+        background: "rgb(var(--c-background) / <alpha-value>)",
+        // Chữ: đậm #1f2024 (~15:1), phụ #4b4e57 (~8:1), viền/ghi chú #6b6e78 (~4.9:1) trên nền ngà
+        "on-background": "rgb(var(--c-on-background) / <alpha-value>)",
+        "on-surface": "rgb(var(--c-on-surface) / <alpha-value>)",
+        "on-surface-variant": "rgb(var(--c-on-surface-variant) / <alpha-value>)",
+        outline: "rgb(var(--c-outline) / <alpha-value>)",
+        "outline-variant": "rgb(var(--c-outline-variant) / <alpha-value>)",
+        "inverse-surface": "rgb(var(--c-inverse-surface) / <alpha-value>)",
+        "inverse-on-surface": "rgb(var(--c-inverse-on-surface) / <alpha-value>)",
+        "inverse-primary": "rgb(var(--c-inverse-primary) / <alpha-value>)",
 
-        // Primary (Sapphire / Indigo)
-        primary: "#094cb2",
-        "primary-container": "#3366cc",
-        "primary-fixed": "#d9e2ff",
-        "primary-fixed-dim": "#b1c5ff",
-        "on-primary": "#ffffff",
-        "on-primary-container": "#e7ebff",
-        "on-primary-fixed": "#001946",
-        "on-primary-fixed-variant": "#00419d",
+        // Primary: chàm Linear, tối hơn một chút để chữ trắng trên nút đạt ~5.8:1
+        primary: "rgb(var(--c-primary) / <alpha-value>)",
+        "primary-container": "rgb(var(--c-primary-container) / <alpha-value>)",
+        "primary-fixed": "rgb(var(--c-primary-fixed) / <alpha-value>)",
+        "primary-fixed-dim": "rgb(var(--c-primary-fixed-dim) / <alpha-value>)",
+        "on-primary": "rgb(var(--c-on-primary) / <alpha-value>)",
+        "on-primary-container": "rgb(var(--c-on-primary-container) / <alpha-value>)",
+        "on-primary-fixed": "rgb(var(--c-on-primary-fixed) / <alpha-value>)",
+        "on-primary-fixed-variant": "rgb(var(--c-on-primary-fixed-variant) / <alpha-value>)",
 
-        // Secondary
-        secondary: "#5a5f63",
-        "secondary-container": "#dfe3e8",
-        "secondary-fixed": "#dfe3e8",
-        "secondary-fixed-dim": "#c2c7cc",
-        "on-secondary": "#ffffff",
-        "on-secondary-container": "#606569",
-        "on-secondary-fixed": "#171c20",
-        "on-secondary-fixed-variant": "#42474b",
+        // Secondary: xám trung tính
+        secondary: "rgb(var(--c-secondary) / <alpha-value>)",
+        "secondary-container": "rgb(var(--c-secondary-container) / <alpha-value>)",
+        "secondary-fixed": "rgb(var(--c-secondary-fixed) / <alpha-value>)",
+        "secondary-fixed-dim": "rgb(var(--c-secondary-fixed-dim) / <alpha-value>)",
+        "on-secondary": "rgb(var(--c-on-secondary) / <alpha-value>)",
+        "on-secondary-container": "rgb(var(--c-on-secondary-container) / <alpha-value>)",
+        "on-secondary-fixed": "rgb(var(--c-on-secondary-fixed) / <alpha-value>)",
+        "on-secondary-fixed-variant": "rgb(var(--c-on-secondary-fixed-variant) / <alpha-value>)",
 
-        // Tertiary (Amber / Warm Gold)
-        tertiary: "#6d5e00",
-        "tertiary-container": "#bfab49",
-        "tertiary-fixed": "#f9e37a",
-        "tertiary-fixed-dim": "#dcc661",
-        "on-tertiary": "#ffffff",
-        "on-tertiary-container": "#4a3f00",
-        "on-tertiary-fixed": "#211b00",
-        "on-tertiary-fixed-variant": "#524600",
+        // Tertiary: vàng Linear (#f0bf00), bản chữ tối để đủ tương phản
+        tertiary: "rgb(var(--c-tertiary) / <alpha-value>)",
+        "tertiary-container": "rgb(var(--c-tertiary-container) / <alpha-value>)",
+        "tertiary-fixed": "rgb(var(--c-tertiary-fixed) / <alpha-value>)",
+        "tertiary-fixed-dim": "rgb(var(--c-tertiary-fixed-dim) / <alpha-value>)",
+        "on-tertiary": "rgb(var(--c-on-tertiary) / <alpha-value>)",
+        "on-tertiary-container": "rgb(var(--c-on-tertiary-container) / <alpha-value>)",
+        "on-tertiary-fixed": "rgb(var(--c-on-tertiary-fixed) / <alpha-value>)",
+        "on-tertiary-fixed-variant": "rgb(var(--c-on-tertiary-fixed-variant) / <alpha-value>)",
 
-        // Error
-        error: "#ba1a1a",
-        "error-container": "#ffdad6",
-        "on-error": "#ffffff",
-        "on-error-container": "#93000a",
+        // Trạng thái (đỏ / xanh lá Linear, chỉnh tối cho chữ)
+        error: "rgb(var(--c-error) / <alpha-value>)",
+        "error-container": "rgb(var(--c-error-container) / <alpha-value>)",
+        "on-error": "rgb(var(--c-on-error) / <alpha-value>)",
+        "on-error-container": "rgb(var(--c-on-error-container) / <alpha-value>)",
+        success: "rgb(var(--c-success) / <alpha-value>)",
+        "success-container": "rgb(var(--c-success-container) / <alpha-value>)",
+        "on-success-container": "rgb(var(--c-on-success-container) / <alpha-value>)",
 
-        // Paper & Warm Parchment
-        "paper-cream": "#FAF7F2",
-        "parchment-floor": "#FAF8F5",
-        "parchment-sidebar": "#F7F5F0",
-        "parchment-border": "#E8E4DD",
-        "parchment-hover": "#EFECE6",
-        "parchment-active": "#F0ECE1",
-        "stone-dark": "#1C1917",
-        "blue-link": "#1D4ED8",
+        // Giấy ngà (tên cũ giữ lại)
+        "paper-cream": "rgb(var(--c-paper-cream) / <alpha-value>)",
+        "parchment-floor": "rgb(var(--c-parchment-floor) / <alpha-value>)",
+        "parchment-sidebar": "rgb(var(--c-parchment-sidebar) / <alpha-value>)",
+        "parchment-border": "rgb(var(--c-parchment-border) / <alpha-value>)",
+        "parchment-hover": "rgb(var(--c-parchment-hover) / <alpha-value>)",
+        "parchment-active": "rgb(var(--c-parchment-active) / <alpha-value>)",
+        "stone-dark": "rgb(var(--c-stone-dark) / <alpha-value>)",
+        "blue-link": "rgb(var(--c-blue-link) / <alpha-value>)",
       },
       fontFamily: {
-        headline: ["'Noto Serif'", "serif"],
-        display: ["'Noto Serif'", "serif"],
-        body: ["'Inter'", "sans-serif"],
-        label: ["'Public Sans'", "sans-serif"],
+        // Linear dùng một họ Inter cho cả tiêu đề lẫn chữ thường
+        headline: ["'Inter'", "system-ui", "sans-serif"],
+        display: ["'Inter'", "system-ui", "sans-serif"],
+        body: ["'Inter'", "system-ui", "sans-serif"],
+        label: ["'Inter'", "system-ui", "sans-serif"],
+      },
+      fontWeight: {
+        // Linear dùng 510 / 590; làm tròn 500 / 600 để font đọc khác (Atkinson, Noto Serif)
+        // không bị trình duyệt nhảy lên 700
+        emphasis: "500",
+        strong: "600",
+      },
+      letterSpacing: {
+        // Chỉ cho tiêu đề lớn (>= 32px); chữ đọc giữ 0 vì người dùng dyslexia
+        display: "-0.03em",
+      },
+      borderRadius: {
+        control: "8px", // ô nhập, chip
+        card: "12px",
+        panel: "16px",
       },
       boxShadow: {
-        "ambient-header": "0 1px 12px rgba(27,28,29,0.03)",
-        "ambient-footer": "0 -2px 16px rgba(27,28,29,0.02)",
-        "drop-zone": "0 20px 40px -15px rgba(27,28,29,0.06)",
-        "editorial": "0 25px 50px -20px rgba(27,28,29,0.08)",
-        "card-subtle": "0 12px 30px -15px rgba(27,28,29,0.05)",
-        "card-hover": "0 24px 45px -18px rgba(27,28,29,0.1)",
-        "manuscript":
-          "0 4px 30px rgba(27,28,29,0.03), 0 18px 60px rgba(27,28,29,0.06), 0 1px 2px rgba(27,28,29,0.02)",
+        // Linear gần như không dùng bóng: phân lớp bằng viền mảnh, bóng chỉ rất nhẹ.
+        // Màu/độ đậm bóng theo theme (--shadow-ink, --shadow-k, --shadow-ring trong src/theme.css):
+        // theme sáng bóng xám nhạt; theme tối bóng đen đậm hơn + viền sáng 1px để thẻ vẫn tách khỏi nền.
+        "ambient-header": "0 1px 0 rgb(var(--shadow-ink) / calc(0.06 * var(--shadow-k)))",
+        "ambient-footer": "0 -1px 0 rgb(var(--shadow-ink) / calc(0.05 * var(--shadow-k)))",
+        "drop-zone": "var(--shadow-ring), 0 1px 2px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k))), 0 8px 24px -12px rgb(var(--shadow-ink) / calc(0.08 * var(--shadow-k)))",
+        "editorial": "var(--shadow-ring), 0 1px 2px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k))), 0 12px 32px -16px rgb(var(--shadow-ink) / calc(0.10 * var(--shadow-k)))",
+        "card-subtle": "var(--shadow-ring), 0 1px 2px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k)))",
+        "card-hover": "var(--shadow-ring), 0 1px 2px rgb(var(--shadow-ink) / calc(0.05 * var(--shadow-k))), 0 6px 16px -6px rgb(var(--shadow-ink) / calc(0.10 * var(--shadow-k)))",
+        "manuscript": "var(--shadow-ring), 0 0 0 1px rgb(var(--shadow-ink) / calc(0.05 * var(--shadow-k))), 0 1px 2px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k))), 0 16px 40px -20px rgb(var(--shadow-ink) / calc(0.10 * var(--shadow-k)))",
+        // Bóng nhiều lớp kiểu notion.com (cùng cấu trúc 4 lớp, đậm gấp đôi để nổi trên nền ngà)
+        soft: "var(--shadow-ring), 0 0.175px 1.04px rgb(var(--shadow-ink) / calc(0.02 * var(--shadow-k))), 0 0.8px 2.93px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k))), 0 2.03px 7.85px rgb(var(--shadow-ink) / calc(0.055 * var(--shadow-k))), 0 4px 18px rgb(var(--shadow-ink) / calc(0.08 * var(--shadow-k)))",
+        // Bóng nổi rõ cho vật thể cần tách khỏi nền (trang đọc mini trên trang chủ).
+        // Tỏa đều bốn phía, không đẩy xuống dưới: trang đọc tràn khỏi mép dưới thẻ nên bóng phía dưới sẽ bị cắt.
+        lift: "var(--shadow-ring), 0 0 0 1px rgb(var(--shadow-ink) / calc(0.04 * var(--shadow-k))), 0 2px 4px rgb(var(--shadow-ink) / calc(0.06 * var(--shadow-k))), 0 12px 32px -8px rgb(var(--shadow-ink) / calc(0.18 * var(--shadow-k)))",
+        // Hiệu ứng giao diện: giá trị nằm ở biến CSS trong plugin bên dưới.
+        "ui-hover": "var(--shadow-hover)",
+        "ui-float": "var(--shadow-float)",
+      },
+      scale: {
+        press: "var(--motion-press-scale)",
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Hiệu ứng dùng chung: thời lượng, easing, bóng khai báo một lần bằng biến CSS.
+    // Khi người dùng bật giảm chuyển động: không trượt, không scale, đổi màu tức thì.
+    ({ addBase, addUtilities }) => {
+      addBase({
+        ":root": {
+          "--motion-duration": "150ms",
+          "--motion-ease": "ease-out",
+          "--motion-enter-offset": "4px",
+          "--motion-press-scale": "0.98",
+          "--shadow-hover": "var(--shadow-ring), 0 1px 2px rgb(var(--shadow-ink) / calc(0.06 * var(--shadow-k))), 0 2px 6px rgb(var(--shadow-ink) / calc(0.06 * var(--shadow-k)))",
+          "--shadow-float":
+            "var(--shadow-ring), 0 0 0 1px rgb(var(--shadow-ink) / calc(0.06 * var(--shadow-k))), 0 4px 8px rgb(var(--shadow-ink) / calc(0.05 * var(--shadow-k))), 0 12px 28px rgb(var(--shadow-ink) / calc(0.10 * var(--shadow-k)))",
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          ":root": {
+            "--motion-duration": "0ms",
+            "--motion-enter-offset": "0px",
+            "--motion-press-scale": "1",
+          },
+        },
+        "@keyframes ui-enter": {
+          from: { opacity: "0", transform: "translateY(var(--motion-enter-offset))" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "@keyframes ui-fade": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+      });
+      addUtilities({
+        ".transition-ui": {
+          "transition-property": "background-color, border-color, box-shadow, opacity, transform",
+          "transition-duration": "var(--motion-duration)",
+          "transition-timing-function": "var(--motion-ease)",
+        },
+        // `backwards`: không giữ transform sau khi chạy xong, tránh ảnh hưởng phần tử fixed bên trong.
+        ".animate-ui-enter": {
+          animation: "ui-enter var(--motion-duration) var(--motion-ease) backwards",
+        },
+        ".animate-ui-fade": {
+          animation: "ui-fade var(--motion-duration) var(--motion-ease) backwards",
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          ".animate-ui-enter": { animation: "none" },
+          ".animate-ui-fade": { animation: "none" },
+        },
+      });
+    },
+  ],
 };

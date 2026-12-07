@@ -81,7 +81,7 @@ export function ReadingPanel({
               backgroundColor: theme.panelBg,
               borderLeft: `1px solid ${theme.hair}`,
               color: theme.fg,
-              boxShadow: theme.isDark ? '0 14px 38px rgba(0, 0, 0, 0.36)' : undefined,
+              boxShadow: theme.isDark ? 'var(--shadow-float)' : undefined,
             }
           : {
               width: open ? resolvedWidth : 0,
@@ -117,7 +117,7 @@ export function ReadingPanel({
             ref={closeRef}
             onClick={onClose}
             aria-label="Đóng bảng"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card transition-colors"
             style={{ color: theme.secondaryText }}
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>

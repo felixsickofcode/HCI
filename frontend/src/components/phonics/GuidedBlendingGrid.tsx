@@ -1,5 +1,6 @@
 import React from 'react';
 import { AudioButton } from './AudioButton';
+import { LESSON_FONT_CLASS, SOUND_COLORS } from '../../types/phonics';
 
 interface BlendingExample {
   parts?: string[];
@@ -17,18 +18,18 @@ export interface GuidedBlendingGridProps {
   onPlayExample: (index: number) => void;
 }
 
-const consonantColor = '#094CB2';
-const vowelColor = '#F97316';
-const toneColor = '#6D5E00';
+// Màu âm vị lấy từ SOUND_COLORS (docs/design/DESIGN.md); dấu thanh dùng token tertiary.
+const consonantStyle = { color: SOUND_COLORS.consonant.text };
+const vowelStyle = { color: SOUND_COLORS.vowel.text };
 
 function ResultText({ result }: { result: string }) {
   if (result === 'cô') {
     return (
-      <span className="inline-flex flex-col items-center font-headline font-bold text-[58px] leading-none" aria-label={result}>
-        <span className="text-[26px] h-7" style={{ color: toneColor }}>^</span>
+      <span className={`inline-flex flex-col items-center font-bold text-6xl leading-none ${LESSON_FONT_CLASS}`} aria-label={result}>
+        <span className="text-2xl h-7 text-tertiary">^</span>
         <span>
-          <span style={{ color: consonantColor }}>c</span>
-          <span style={{ color: vowelColor }}>ô</span>
+          <span style={consonantStyle}>c</span>
+          <span style={vowelStyle}>ô</span>
         </span>
       </span>
     );
@@ -36,9 +37,9 @@ function ResultText({ result }: { result: string }) {
 
   const letters = result === 'cà' ? ['c', 'à'] : result.split('');
   return (
-    <span className="inline-flex font-headline font-bold text-[58px] leading-none" aria-label={result}>
+    <span className={`inline-flex font-bold text-6xl leading-none ${LESSON_FONT_CLASS}`} aria-label={result}>
       {letters.map((letter, index) => (
-        <span key={`${letter}-${index}`} style={{ color: index === 0 ? consonantColor : vowelColor }}>
+        <span key={`${letter}-${index}`} style={index === 0 ? consonantStyle : vowelStyle}>
           {letter}
         </span>
       ))}
@@ -54,59 +55,62 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
   onPlayExample,
 }) => {
   return (
-    <div className="h-full min-h-0 flex flex-col items-center justify-center">
-      <div className="flex items-center justify-center gap-6 mb-4 text-[11px] font-label font-medium text-on-surface-variant">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: consonantColor }} />
+    <div className="h-full min-h-0 flex flex-col items-center justify-center animate-ui-fade">
+      <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mb-4 font-label text-sm font-emphasis text-on-surface-variant" aria-label="Chú giải màu">
+        <li className="inline-flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: SOUND_COLORS.consonant.text }} aria-hidden="true" />
           Phụ âm
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: vowelColor }} />
+        </li>
+        <li className="inline-flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: SOUND_COLORS.vowel.text }} aria-hidden="true" />
           Nguyên âm
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: toneColor }} />
+        </li>
+        <li className="inline-flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full bg-tertiary" aria-hidden="true" />
           Dấu thanh
-        </span>
-      </div>
+        </li>
+      </ul>
 
-      <div className="grid grid-cols-4 gap-4 w-full max-w-5xl">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-5xl">
         {examples.map((example, index) => {
           const isActive = activeExample === index;
           return (
             <article
               key={`${example.result}-${index}`}
-              className={`min-h-[310px] rounded-2xl border border-outline-variant/30 bg-surface-container-lowest px-5 py-5 flex flex-col items-center justify-between shadow-card-subtle transition-all ${
-                isActive ? 'ring-2 ring-primary/20' : ''
+              className={`min-h-[260px] lg:min-h-[310px] rounded-card border bg-surface-container-lowest px-4 py-5 sm:px-5 flex flex-col items-center justify-between gap-3 transition-ui ${
+                isActive ? 'border-primary ring-2 ring-primary' : 'border-outline-variant'
               }`}
             >
-              <div className="h-10 flex items-center justify-center text-base font-headline font-semibold">
+              <div className={`min-h-10 flex items-center justify-center text-2xl font-strong ${LESSON_FONT_CLASS}`}>
                 {example.parts ? (
                   <>
-                    <span style={{ color: consonantColor }}>{example.parts[0]}</span>
-                    <span className="mx-2 text-outline">+</span>
-                    <span style={{ color: vowelColor }}>{example.parts[1]}</span>
+                    <span style={consonantStyle}>{example.parts[0]}</span>
+                    <span className="mx-2 text-on-surface-variant" aria-hidden="true">+</span>
+                    <span style={vowelStyle}>{example.parts[1]}</span>
                   </>
                 ) : (
                   <>
-                    <span style={{ color: vowelColor }}>{example.base}</span>
-                    <span className="mx-2 text-outline">+</span>
-                    <span style={{ color: toneColor }}>dấu {example.tone}</span>
+                    <span style={vowelStyle}>{example.base}</span>
+                    <span className="mx-2 text-on-surface-variant" aria-hidden="true">+</span>
+                    <span className="text-tertiary font-label text-lg">dấu {example.tone}</span>
                   </>
                 )}
               </div>
 
               <div className="min-h-[112px] flex items-center justify-center">
+                {/* key theo pha: chữ đổi giữa "âm" và "tiếng" bằng fade, không nhảy giật. */}
                 {isActive && activePhase === 1 && example.parts ? (
-                  <span className="text-[58px] font-headline font-bold" style={{ color: vowelColor }}>
+                  <span key="part" className={`text-6xl font-bold leading-none animate-ui-fade ${LESSON_FONT_CLASS}`} style={vowelStyle}>
                     {example.parts[1]}
                   </span>
                 ) : (
-                  <ResultText result={example.result} />
+                  <span key="result" className="animate-ui-fade">
+                    <ResultText result={example.result} />
+                  </span>
                 )}
               </div>
 
-              <p className="h-7 text-[11px] font-label text-on-surface-variant">
+              <p className="font-label text-base text-on-surface-variant text-center leading-snug">
                 {example.parts
                   ? `${example.parts[0]} - ${example.parts[1]} - ${example.result}`
                   : `${example.base?.toUpperCase()} + ${example.tone} = ${example.result}`}

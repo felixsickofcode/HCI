@@ -1,5 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { FeedbackBanner } from '../common';
+import { AudioButton } from './AudioButton';
+import { LESSON_FONT_CLASS, SOUND_COLORS } from '../../types/phonics';
 
 export interface ElkoninItem {
   word: string;
@@ -22,12 +24,25 @@ export interface ElkoninExerciseHandle {
   checkAnswer: () => void;
 }
 
+// Dấu thật đặt trên vòng chấm "◌" thay cho ký hiệu gõ phím (\ / ? .).
 const TONE_OPTIONS = [
-  { name: 'huyền', mark: '\\' },
-  { name: 'sắc', mark: '/' },
-  { name: 'hỏi', mark: '?' },
-  { name: 'nặng', mark: '.' },
+  { name: 'huyền', mark: '◌̀' },
+  { name: 'sắc', mark: '◌́' },
+  { name: 'hỏi', mark: '◌̉' },
+  { name: 'nặng', mark: '◌̣' },
 ];
+
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const SLOT_BASE =
+  'w-[100px] h-[100px] rounded-card border-2 border-dashed border-outline bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low active:scale-press';
+// Thẻ âm và thẻ dấu: viền 1px khi nghỉ, bóng rất nhẹ khi hover, không nhấc lên.
+const CHIP_BASE =
+  'bg-surface-container-lowest flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low hover:shadow-ui-hover active:scale-press';
+const SLOT_HINT = 'font-label text-sm text-on-surface-variant';
+
+const consonantStyle = { color: SOUND_COLORS.consonant.text };
+const vowelStyle = { color: SOUND_COLORS.vowel.text };
 
 export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExerciseProps>(({
   item,
@@ -99,50 +114,50 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
     if (chip) placeChip(chip);
   };
 
+  const toneMark = TONE_OPTIONS.find((option) => option.name === tone)?.mark;
+
   return (
-    <div className="h-full min-h-0 flex flex-col justify-between py-1">
+    <div className="h-full min-h-0 flex flex-col justify-between gap-3 py-1 animate-ui-fade">
       <div className="flex justify-center shrink-0">
-        <button
-          type="button"
-          aria-label="Nghe lại âm thanh mẫu"
+        <AudioButton
+          label="Nghe lại âm thanh mẫu"
+          variant="primary"
+          size="lg"
           onClick={() => onReplay(item.audio)}
-          className="h-12 px-6 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-medium text-sm shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center gap-2.5"
-        >
-          <span className="material-symbols-outlined text-2xl">volume_up</span>
-          <span className="font-headline tracking-wide">Nghe lại âm thanh mẫu</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-on-primary/20 font-label ml-1">Phím bấm: Space</span>
-        </button>
+        />
       </div>
 
-      <div className="relative flex items-center justify-center gap-5 my-auto shrink-0">
-        <button
-          type="button"
-          onClick={() => selectedChip && placeChip(selectedChip)}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => handleDrop(event, 'consonant')}
-          className="w-[100px] h-[100px] rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-lowest/80 flex items-center justify-center shadow-inner"
-          aria-label="Ô phụ âm"
-        >
-          {consonant ? (
-            <span className="text-5xl font-headline font-bold text-primary">{consonant}</span>
-          ) : (
-            <span className="text-3xl text-outline/40 font-headline">_</span>
-          )}
-        </button>
+      <div className="flex flex-wrap items-end justify-center gap-x-5 gap-y-3 my-auto shrink-0">
+        <div className="flex flex-col items-center gap-1">
+          <button
+            type="button"
+            onClick={() => selectedChip && placeChip(selectedChip)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => handleDrop(event, 'consonant')}
+            className={`${SLOT_BASE} ${FOCUS_RING}`}
+            aria-label="Ô phụ âm"
+          >
+            {consonant ? (
+              <span className={`text-5xl font-bold animate-ui-fade ${LESSON_FONT_CLASS}`} style={consonantStyle}>{consonant}</span>
+            ) : (
+              <span className={SLOT_HINT}>Phụ âm</span>
+            )}
+          </button>
+        </div>
 
-        <span className="text-2xl font-light text-secondary">+</span>
+        <span className="pb-9 text-3xl font-strong text-secondary" aria-hidden="true">+</span>
 
-        <div className="relative flex items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
           <div
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'tone')}
-            className="absolute -top-16 w-[60px] h-[60px] rounded-lg border-2 border-dashed border-outline-variant bg-surface-container-lowest/80 flex items-center justify-center"
+            className="w-[72px] h-[64px] rounded-card border-2 border-dashed border-outline bg-surface-container-lowest flex items-center justify-center"
             aria-label="Ô dấu thanh"
           >
-            {tone ? (
-              <span className="text-xl font-headline font-black">{TONE_OPTIONS.find((option) => option.name === tone)?.mark}</span>
+            {toneMark ? (
+              <span key={toneMark} className={`text-3xl text-on-surface animate-ui-fade ${LESSON_FONT_CLASS}`}>{toneMark}</span>
             ) : (
-              <span className="text-sm text-outline/40 font-headline">-</span>
+              <span className={SLOT_HINT}>Dấu</span>
             )}
           </div>
           <button
@@ -150,62 +165,72 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
             onClick={() => selectedChip && placeChip(selectedChip)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'vowel')}
-            className="w-[100px] h-[100px] rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-lowest/80 flex items-center justify-center shadow-inner"
+            className={`${SLOT_BASE} ${FOCUS_RING}`}
             aria-label="Ô nguyên âm"
           >
             {vowel ? (
-              <span className="text-5xl font-headline font-bold text-amber-700">{vowel}</span>
+              <span key={vowel} className={`text-5xl font-bold animate-ui-fade ${LESSON_FONT_CLASS}`} style={vowelStyle}>{vowel}</span>
             ) : (
-              <span className="text-3xl text-outline/40 font-headline">_</span>
+              <span className={SLOT_HINT}>Nguyên âm</span>
             )}
           </button>
         </div>
 
-        <span className="material-symbols-outlined text-3xl text-secondary">arrow_forward</span>
+        <span className="pb-9 material-symbols-outlined text-3xl text-secondary" aria-hidden="true">arrow_forward</span>
 
-        <div className="w-[100px] h-[100px] rounded-xl border-2 border-outline-variant bg-surface-container-low flex items-center justify-center" aria-label={isCorrect ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}>
+        <div
+          className="w-[100px] h-[100px] rounded-card border-2 border-outline-variant bg-surface-container-low flex items-center justify-center"
+          aria-label={isCorrect ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
+        >
           {isCorrect ? (
-            <span className="text-4xl font-headline font-bold text-primary">{item.word}</span>
+            <span className={`text-4xl font-bold text-primary animate-ui-fade ${LESSON_FONT_CLASS}`}>{item.word}</span>
           ) : (
-            <span className="text-4xl font-headline font-bold text-outline/40">?</span>
+            <span className={SLOT_HINT}>Kết quả</span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 shrink-0">
-        <span className="text-[11px] font-label font-medium uppercase tracking-wider text-on-surface-variant">
+      {/* Hàng giữ chỗ cho lời nhắn, để lời nhắn không đè lên thẻ âm. */}
+      <div className="min-h-[52px] flex justify-center items-center shrink-0">
+        {feedback && <FeedbackBanner type={feedback.type} message={feedback.message} className="animate-ui-enter" />}
+      </div>
+
+      <div className="flex flex-wrap items-start justify-center gap-x-10 gap-y-4 shrink-0 pb-1">
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
           Chọn hoặc kéo thẻ âm vào ô tương ứng
-        </span>
-        <div className="flex items-center gap-4">
-          {item.chips.map((chip, index) => (
-            <button
-              key={`${chip}-${index}`}
-              type="button"
-              draggable
-              onDragStart={(event) => event.dataTransfer.setData('text/plain', chip)}
-              onClick={() => setSelectedChip((current) => current === chip ? null : chip)}
-              aria-label={`Chip ${chip}`}
-              aria-pressed={selectedChip === chip}
-              className={`w-[100px] h-[100px] rounded-xl shadow-sm flex flex-col items-center justify-center cursor-grab active:cursor-grabbing hover:-translate-y-1 hover:shadow-md transition-all ring-1 ${
-                chip === 'c'
-                  ? 'bg-primary-fixed/50 ring-primary/30'
-                  : 'bg-surface-container-lowest ring-outline-variant/30'
-              } ${selectedChip === chip ? 'ring-2 ring-primary' : ''}`}
-            >
-              <span className={`text-4xl font-headline font-bold ${chip === 'c' ? 'text-primary' : 'text-amber-700'}`}>{chip}</span>
-              <span className={`text-[11px] font-label font-medium mt-1 ${chip === 'c' ? 'text-primary/80' : 'text-amber-800/70'}`}>
-                {chip === 'c' ? 'phụ âm' : 'nguyên âm'}
-              </span>
-            </button>
-          ))}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {item.chips.map((chip, index) => {
+            const isConsonant = chip === 'c';
+            return (
+              <button
+                key={`${chip}-${index}`}
+                type="button"
+                draggable
+                onDragStart={(event) => event.dataTransfer.setData('text/plain', chip)}
+                onClick={() => setSelectedChip((current) => current === chip ? null : chip)}
+                aria-label={`Chip ${chip}`}
+                aria-pressed={selectedChip === chip}
+                className={`w-[100px] h-[100px] rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
+                  selectedChip === chip ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
+                }`}
+              >
+                <span className={`text-4xl font-bold leading-none ${LESSON_FONT_CLASS}`} style={isConsonant ? consonantStyle : vowelStyle}>{chip}</span>
+                <span className="mt-2 font-label text-sm font-emphasis text-on-surface-variant">
+                  {isConsonant ? 'phụ âm' : 'nguyên âm'}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-        <span className="text-[10px] font-label font-medium uppercase tracking-wider text-on-surface-variant">
-          Dấu thanh (nhấn vào để chọn)
-        </span>
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
+          Dấu thanh (bấm để chọn)
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 min-h-[100px]">
           {TONE_OPTIONS.map((option) => (
             <button
               key={option.name}
@@ -215,20 +240,19 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
               onClick={() => placeTone(option.name)}
               aria-label={option.name}
               aria-pressed={tone === option.name}
-              className={`w-[60px] h-[60px] rounded-lg bg-surface-container-lowest shadow-sm flex flex-col items-center justify-center cursor-grab transition-all ring-1 ${
-                tone === option.name ? 'ring-2 ring-primary' : 'ring-outline-variant/30'
+              className={`w-[72px] h-[72px] rounded-card ${CHIP_BASE} ${FOCUS_RING} ${
+                tone === option.name ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
               }`}
             >
-              <span className="text-xl font-headline font-black text-on-surface leading-none">{option.mark}</span>
-              <span className="text-[9px] font-label font-medium text-secondary truncate mt-1">
+              <span className={`text-3xl leading-none text-on-surface ${LESSON_FONT_CLASS}`} aria-hidden="true">{option.mark}</span>
+              <span className="mt-1 font-label text-sm font-emphasis text-on-surface-variant">
                 {option.name[0].toUpperCase() + option.name.slice(1)}
               </span>
             </button>
           ))}
         </div>
       </div>
-
-      {feedback && <FeedbackBanner type={feedback.type} message={feedback.message} className="absolute bottom-20 left-1/2 -translate-x-1/2" />}
+      </div>
     </div>
   );
 });

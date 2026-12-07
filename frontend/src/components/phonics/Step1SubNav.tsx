@@ -1,4 +1,5 @@
 import React from 'react';
+import { LESSON_FONT_CLASS } from '../../types/phonics';
 
 export interface Step1SubNavProps {
   sounds: Array<{ symbol: string; type: 'consonant' | 'vowel' }>;
@@ -8,6 +9,19 @@ export interface Step1SubNavProps {
   className?: string;
 }
 
+const TAB_BASE =
+  'relative min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center gap-1.5 transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+// Dấu "đã xem": icon nhỏ, không chỉ báo bằng màu (docs/design/DESIGN.md). Viền 1px thay cho bóng.
+const ViewedMark: React.FC = () => (
+  <span
+    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center ring-1 ring-outline-variant"
+    aria-hidden="true"
+  >
+    <span className="material-symbols-outlined text-[16px] leading-none">check</span>
+  </span>
+);
+
 export const Step1SubNav: React.FC<Step1SubNavProps> = ({
   sounds,
   activeIndex,
@@ -16,12 +30,12 @@ export const Step1SubNav: React.FC<Step1SubNavProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex items-center justify-between shrink-0 mb-3 select-none ${className}`}>
-      <div className="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-full shadow-xs">
-        <span className="text-[11px] font-label font-semibold text-on-surface-variant uppercase tracking-wider mr-1">
+    <div className={`flex items-center shrink-0 mb-3 select-none ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-surface-container-low px-4 py-2 rounded-panel">
+        <span className="text-sm font-label font-strong text-on-surface-variant">
           Các âm bài 01:
         </span>
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Danh sách âm và dấu thanh Bài 01">
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Danh sách âm và dấu thanh Bài 01">
           {sounds.map((sound, index) => {
             const isCurrent = activeIndex === index;
             const isViewed = viewedTabs.includes(index) && !isCurrent;
@@ -31,23 +45,19 @@ export const Step1SubNav: React.FC<Step1SubNavProps> = ({
                 key={sound.symbol}
                 role="tab"
                 aria-selected={isCurrent}
-                aria-label={`Âm ${sound.symbol} (${sound.type === 'vowel' ? 'Nguyên âm' : 'Phụ âm'})`}
+                aria-label={`Âm ${sound.symbol} (${sound.type === 'vowel' ? 'Nguyên âm' : 'Phụ âm'})${isViewed ? ', đã xem' : ''}`}
                 type="button"
                 onClick={() => onSelectTab(index)}
-                className={`transition-all flex items-center justify-center ${
+                className={`${TAB_BASE} px-3 text-xl font-bold ${LESSON_FONT_CLASS} ${
                   isCurrent
-                    ? 'h-7 px-3 rounded-full bg-primary text-on-primary text-xs font-headline font-bold shadow-sm gap-1.5'
-                    : 'w-7 h-7 rounded-full text-xs font-headline font-bold relative hover:bg-surface-container-high ' +
-                      (isViewed
-                        ? 'bg-surface-container text-on-surface'
-                        : 'bg-surface-container-high text-on-surface-variant')
+                    ? 'bg-primary text-on-primary'
+                    : isViewed
+                    ? 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high'
+                    : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'
                 }`}
               >
-                {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-on-primary shrink-0" />}
-                <span>{sound.symbol}</span>
-                {isViewed && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-600" title="Đã xem" />
-                )}
+                <span className="leading-none">{sound.symbol}</span>
+                {isViewed && <ViewedMark />}
               </button>
             );
           })}
@@ -61,20 +71,17 @@ export const Step1SubNav: React.FC<Step1SubNavProps> = ({
               <button
                 role="tab"
                 aria-selected={isCurrent}
-                aria-label="Dấu thanh tiếng Việt"
+                aria-label={`Dấu thanh tiếng Việt${isViewed ? ', đã xem' : ''}`}
                 type="button"
                 onClick={() => onSelectTab(sounds.length)}
-                className={`transition-all flex items-center justify-center relative ${
+                className={`${TAB_BASE} px-4 font-label text-base font-strong ${
                   isCurrent
-                    ? 'h-7 px-3 rounded-full bg-primary text-on-primary text-xs font-label font-semibold shadow-sm gap-1.5'
-                    : 'h-7 px-2.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[11px] font-label font-medium'
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'
                 }`}
               >
-                {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-on-primary shrink-0" />}
                 <span>Dấu thanh</span>
-                {isViewed && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-600" title="Đã xem" />
-                )}
+                {isViewed && <ViewedMark />}
               </button>
             );
           })()}

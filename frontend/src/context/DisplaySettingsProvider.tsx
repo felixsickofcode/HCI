@@ -3,6 +3,8 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { revealThemeChange, type RevealOrigin } from '../lib/motion-core';
 import {
   ApiError, getDisplaySettings, saveDisplaySettings,
   type DisplaySettings, type FocusSettings, type FontFamily, type ThemeName,
@@ -55,19 +57,27 @@ export const DEFAULTS: DisplaySettings = {
   fontSize: 19,
   lineHeight: 2.1,
   letterSpacing: 0.035,
-  theme: 'cream',
+  theme: 'white',
   columnWidth: 75,
   focus: { enabled: false, dimOpacity: 0.6, followPointer: false, lineCount: 1 },
 };
 
+/**
+ * Bảng màu theo vai trò cho trang đọc, Từ khó và mọi component cần tô màu bằng style.
+ * Mọi giá trị trỏ vào token của src/theme.css (một hệ màu duy nhất), nên tự đổi theo theme đang bật
+ * mà không cần bảng hex riêng. Chỉ `swatch` là mã hex thật, dùng để vẽ mẫu màu của các theme KHÁC
+ * (ô chọn màu nền), vì lúc đó token chỉ trả về màu của theme đang bật.
+ */
 export interface ThemePalette {
   label: string;
   shortLabel: string;
   isDark: boolean;
+  /** Màu thật của theme (khớp --c-background / --c-on-surface trong theme.css), chỉ dùng cho mẫu màu. */
+  swatch: { bg: string; fg: string };
   bg: string;
   fg: string;
   secondaryText: string;
-  /** Màu bề mặt nổi (panel, capsule audio) theo thiết kế. */
+  /** Bề mặt nổi: thẻ, panel, capsule audio. */
   card: string;
   /** Đường kẻ mảnh (hairline) phân đoạn. */
   hair: string;
@@ -101,199 +111,72 @@ export interface ThemePalette {
   brandDot: string;
 }
 
-// 5 bảng màu theo mẫu thiết kế: bg / card / soft / ink / muted / line / accent / gold.
-export const THEMES: Record<ThemeName, ThemePalette> = {
-  cream: {
-    label: 'Kem ấm',
-    shortLabel: 'Kem',
-    isDark: false,
-    bg: '#F9F8F5',
-    fg: '#1B1C1D',
-    secondaryText: '#434653',
-    card: '#FFFFFF',
-    hair: 'rgba(27, 28, 29, 0.08)',
-    badgeText: '#434653',
-    badgeBg: '#F5F3F4',
-    sidebarBg: '#F5F3F4',
-    panelBg: '#FFFFFF',
-    surfaceBg: '#F5F3F4',
-    controlBg: '#FFFFFF',
-    hoverBg: '#EFEDEE',
-    activeBg: '#F5F3F4',
-    activeFg: '#094CB2',
-    border: '#C3C6D5',
-    borderStrong: '#737784',
-    accent: '#094CB2',
-    accentFg: '#FFFFFF',
-    accentSoft: '#D9E2FF',
-    highlightBg: '#F9E37A',
-    highlightFg: '#211B00',
-    highlightOutline: '#6D5E00',
-    warningBg: '#F3EBC4',
-    warningFg: '#4A3F00',
-    warningBorder: '#BFAB49',
-    errorBg: '#FFDAD6',
-    errorFg: '#93000A',
-    tooltipBg: '#1B1C1D',
-    tooltipFg: '#F9F8F5',
-    brandBadgeBg: '#094CB2',
-    brandBadgeFg: '#FFFFFF',
-    brandBadgeBorder: 'transparent',
-    brandDot: '#6D5E00',
-  },
-  mint: {
-    label: 'Bạc hà',
-    shortLabel: 'Bạc hà',
-    isDark: false,
-    bg: '#E8F3EB',
-    fg: '#17211A',
-    secondaryText: '#3B4A40',
-    card: '#F6FBF7',
-    hair: 'rgba(23, 33, 26, 0.08)',
-    badgeText: '#3B4A40',
-    badgeBg: '#E3EFE6',
-    sidebarBg: '#E3EFE6',
-    panelBg: '#F6FBF7',
-    surfaceBg: '#E3EFE6',
-    controlBg: '#F6FBF7',
-    hoverBg: '#D8EADD',
-    activeBg: '#E3EFE6',
-    activeFg: '#094CB2',
-    border: '#B7CCBD',
-    borderStrong: '#7FA191',
-    accent: '#094CB2',
-    accentFg: '#FFFFFF',
-    accentSoft: '#D9E2FF',
-    highlightBg: '#F9E37A',
-    highlightFg: '#211B00',
-    highlightOutline: '#5C5000',
-    warningBg: '#EFE8C2',
-    warningFg: '#4A3F00',
-    warningBorder: '#C9C078',
-    errorBg: '#FFDAD6',
-    errorFg: '#93000A',
-    tooltipBg: '#17211A',
-    tooltipFg: '#E8F3EB',
-    brandBadgeBg: '#094CB2',
-    brandBadgeFg: '#FFFFFF',
-    brandBadgeBorder: 'transparent',
-    brandDot: '#5C5000',
-  },
-  blue: {
-    label: 'Xanh êm',
-    shortLabel: 'Xanh êm',
-    isDark: false,
-    bg: '#E6F1FA',
-    fg: '#14202B',
-    secondaryText: '#3A4856',
-    card: '#F5FAFE',
-    hair: 'rgba(20, 32, 43, 0.08)',
-    badgeText: '#3A4856',
-    badgeBg: '#E1EDF7',
-    sidebarBg: '#E1EDF7',
-    panelBg: '#F5FAFE',
-    surfaceBg: '#E1EDF7',
-    controlBg: '#F5FAFE',
-    hoverBg: '#D5E6F3',
-    activeBg: '#E1EDF7',
-    activeFg: '#094CB2',
-    border: '#B4C8DA',
-    borderStrong: '#7C93AC',
-    accent: '#094CB2',
-    accentFg: '#FFFFFF',
-    accentSoft: '#D9E2FF',
-    highlightBg: '#F9E37A',
-    highlightFg: '#211B00',
-    highlightOutline: '#5C5000',
-    warningBg: '#EFE8C2',
-    warningFg: '#4A3F00',
-    warningBorder: '#C9C078',
-    errorBg: '#FFDAD6',
-    errorFg: '#93000A',
-    tooltipBg: '#14202B',
-    tooltipFg: '#E6F1FA',
-    brandBadgeBg: '#094CB2',
-    brandBadgeFg: '#FFFFFF',
-    brandBadgeBorder: 'transparent',
-    brandDot: '#5C5000',
-  },
-  dark: {
-    label: 'Xám đêm',
-    shortLabel: 'Xám đêm',
-    isDark: true,
-    bg: '#1E2430',
-    fg: '#ECE8DF',
-    secondaryText: '#C3C6D5',
-    card: '#272E3B',
-    hair: 'rgba(255, 255, 255, 0.09)',
-    badgeText: '#ECE8DF',
-    badgeBg: '#313949',
-    sidebarBg: '#313949',
-    panelBg: '#272E3B',
-    surfaceBg: '#313949',
-    controlBg: '#272E3B',
-    hoverBg: '#3A4354',
-    activeBg: '#313949',
-    activeFg: '#B1C5FF',
-    border: '#4A5263',
-    borderStrong: '#6B7488',
-    accent: '#B1C5FF',
-    accentFg: '#001946',
-    accentSoft: 'rgba(177, 197, 255, 0.16)',
-    highlightBg: '#4A3F10',
-    highlightFg: '#F9E37A',
-    highlightOutline: '#DCC661',
-    warningBg: '#3B3418',
-    warningFg: '#F5DD8A',
-    warningBorder: '#665624',
-    errorBg: '#472126',
-    errorFg: '#FFC7CC',
-    tooltipBg: '#313949',
-    tooltipFg: '#ECE8DF',
-    brandBadgeBg: '#094CB2',
-    brandBadgeFg: '#FFFFFF',
-    brandBadgeBorder: 'transparent',
-    brandDot: '#DCC661',
-  },
-  navy: {
-    label: 'Xanh đêm',
-    shortLabel: 'Xanh đêm',
-    isDark: true,
-    bg: '#121D33',
-    fg: '#ECE8DF',
-    secondaryText: '#C3C9DB',
-    card: '#1A2742',
-    hair: 'rgba(255, 255, 255, 0.09)',
-    badgeText: '#ECE8DF',
-    badgeBg: '#24324F',
-    sidebarBg: '#24324F',
-    panelBg: '#1A2742',
-    surfaceBg: '#24324F',
-    controlBg: '#1A2742',
-    hoverBg: '#2C3D60',
-    activeBg: '#24324F',
-    activeFg: '#B1C5FF',
-    border: '#3D4C6B',
-    borderStrong: '#5D6E93',
-    accent: '#B1C5FF',
-    accentFg: '#001946',
-    accentSoft: 'rgba(177, 197, 255, 0.16)',
-    highlightBg: '#4A3F10',
-    highlightFg: '#F9E37A',
-    highlightOutline: '#DCC661',
-    warningBg: '#383016',
-    warningFg: '#F5DD8A',
-    warningBorder: '#665624',
-    errorBg: '#462028',
-    errorFg: '#FFC8CE',
-    tooltipBg: '#24324F',
-    tooltipFg: '#ECE8DF',
-    brandBadgeBg: '#094CB2',
-    brandBadgeFg: '#FFFFFF',
-    brandBadgeBorder: 'transparent',
-    brandDot: '#DCC661',
-  },
+const token = (name: string) => `rgb(var(--c-${name}))`;
+
+// Vai trò → token. Giống nhau cho mọi theme; giá trị cụ thể do data-theme trên <html> quyết định.
+const TOKEN_PALETTE: Omit<ThemePalette, 'label' | 'shortLabel' | 'isDark' | 'swatch'> = {
+  bg: token('background'),
+  fg: token('on-surface'),
+  secondaryText: token('on-surface-variant'),
+  card: token('surface-container-lowest'),
+  hair: 'rgb(var(--c-on-surface) / 0.08)',
+  badgeText: token('on-surface-variant'),
+  badgeBg: token('surface-container-low'),
+  sidebarBg: token('surface-container-low'),
+  panelBg: token('surface-container-lowest'),
+  surfaceBg: token('surface-container-low'),
+  controlBg: token('surface-container-lowest'),
+  hoverBg: 'var(--state-hover)',
+  activeBg: token('surface-container-high'),
+  activeFg: token('primary'),
+  border: token('outline-variant'),
+  borderStrong: token('outline'),
+  accent: token('primary'),
+  accentFg: token('on-primary'),
+  accentSoft: token('primary-fixed'),
+  highlightBg: token('tertiary-fixed'),
+  highlightFg: token('on-tertiary-fixed'),
+  highlightOutline: token('tertiary'),
+  warningBg: token('tertiary-fixed'),
+  warningFg: token('on-tertiary-fixed-variant'),
+  warningBorder: token('tertiary-fixed-dim'),
+  errorBg: token('error-container'),
+  errorFg: token('on-error-container'),
+  tooltipBg: token('inverse-surface'),
+  tooltipFg: token('inverse-on-surface'),
+  brandBadgeBg: token('primary'),
+  brandBadgeFg: token('on-primary'),
+  brandBadgeBorder: 'transparent',
+  brandDot: token('tertiary'),
 };
+
+const makeTheme = (label: string, shortLabel: string, isDark: boolean, bg: string, fg: string): ThemePalette => ({
+  label,
+  shortLabel,
+  isDark,
+  swatch: { bg, fg },
+  ...TOKEN_PALETTE,
+});
+
+// 6 theme, cùng thứ tự với ô chọn màu. Mã hex của swatch phải khớp src/theme.css.
+export const THEMES: Record<ThemeName, ThemePalette> = {
+  white: makeTheme('Trắng', 'Trắng', false, '#FFFFFF', '#191919'),
+  cream: makeTheme('Kem ấm', 'Kem', false, '#FBF6EA', '#2A2118'),
+  mint: makeTheme('Bạc hà', 'Bạc hà', false, '#E8F3EB', '#17211A'),
+  blue: makeTheme('Xanh êm', 'Xanh êm', false, '#E6F1FA', '#14202B'),
+  dark: makeTheme('Tối', 'Tối', true, '#262624', '#F5F4EF'),
+  navy: makeTheme('Đen', 'Đen', true, '#08090A', '#F7F8F8'),
+};
+
+/**
+ * Đổi theme cả trang web theo màu nền trang đọc: gắn data-theme lên <html> (bộ màu trong src/theme.css)
+ * và lớp `dark` cho theme tối. index.html gắn sẵn theme đã lưu trước khi React chạy để tránh nháy màu.
+ */
+export function applySiteTheme(theme: ThemeName) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle('dark', THEMES[theme].isDark);
+}
 
 export const FONT_STACKS: Record<FontFamily, string> = {
   inter: "'Inter', sans-serif",
@@ -422,6 +305,11 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
     return () => clearTimeout(t);
   }, [settings, user]);
 
+  // Theme của cả trang web đi theo màu nền trang đọc.
+  useEffect(() => {
+    applySiteTheme(settings.theme);
+  }, [settings.theme]);
+
   useEffect(() => {
     try {
       localStorage.setItem(ASSIST_STORAGE_KEY, JSON.stringify(assist));
@@ -430,8 +318,43 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
     }
   }, [assist]);
 
+  // Nhớ chỗ người dùng vừa bấm để hình tròn đổi theme lan ra từ đó.
+  // Bấm bằng bàn phím: lan từ giữa nút đang được focus.
+  const lastPointer = useRef<RevealOrigin>(null);
+  useEffect(() => {
+    const onPointer = (event: PointerEvent) => {
+      lastPointer.current = { x: event.clientX, y: event.clientY };
+    };
+    const onKey = () => {
+      lastPointer.current = null;
+    };
+    window.addEventListener('pointerdown', onPointer, { capture: true, passive: true });
+    window.addEventListener('keydown', onKey, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onPointer, { capture: true });
+      window.removeEventListener('keydown', onKey, { capture: true });
+    };
+  }, []);
+
   const update = useCallback((patch: Patch) => {
-    setSettings((s) => sanitize({ ...s, ...patch, focus: { ...s.focus, ...patch.focus } }));
+    const apply = () =>
+      setSettings((s) => sanitize({ ...s, ...patch, focus: { ...s.focus, ...patch.focus } }));
+    const nextTheme = patch.theme;
+    if (!nextTheme || !(nextTheme in THEMES) || nextTheme === latest.current.theme) {
+      apply();
+      return;
+    }
+    // Đổi màu nền: cả trang đổi theme bằng hình tròn lan từ chỗ bấm.
+    let origin = lastPointer.current;
+    const focused = document.activeElement;
+    if (!origin && focused instanceof HTMLElement && focused !== document.body) {
+      const rect = focused.getBoundingClientRect();
+      origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+    revealThemeChange(origin, () => {
+      flushSync(apply);
+      applySiteTheme(nextTheme);
+    });
   }, []);
   const updateAssist = useCallback((patch: Partial<ReadingAssistSettings>) => {
     setAssist((current) => sanitizeAssist({ ...current, ...patch }));

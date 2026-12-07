@@ -71,7 +71,7 @@ export function PdfReview() {
             <section aria-label="Trang đọc" className="min-w-0 rounded-xl border border-current/15 p-4 sm:p-6">
               <div className="mx-auto min-w-0" style={{ maxWidth: `${columnWidth}ch` }}>
                 <h2 className="mb-6 text-lg font-semibold">{document.title}</h2>
-                <p className="mb-5 text-xs opacity-70">{document.blocks.length} blocks · {document.pageCount ?? '?'} trang</p>
+                <p className="mb-5 text-sm opacity-70">{document.blocks.length} blocks · {document.pageCount ?? '?'} trang</p>
                 <ReadingText blocks={document.blocks} activeBoundary={null} style={{ fontFamily: '"Noto Serif", serif', fontSize, lineHeight: 1.8, letterSpacing: '0.02em', overflowWrap: 'anywhere' }} />
               </div>
             </section>

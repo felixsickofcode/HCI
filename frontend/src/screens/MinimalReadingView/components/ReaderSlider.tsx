@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 interface ReaderSliderProps {
   label: string;
@@ -7,39 +7,24 @@ interface ReaderSliderProps {
   min: number;
   max: number;
   step: number;
-  accent: string;
-  muted: string;
-  ink: string;
   ariaLabel: string;
   ariaValueText?: string;
   onChange: (v: number) => void;
 }
 
-// Thanh trượt theo mẫu "LexiEase Trang đọc": nhãn 13px muted, giá trị bên phải, accent màu chủ đạo.
-export function ReaderSlider({
-  label,
-  value,
-  display,
-  min,
-  max,
-  step,
-  accent,
-  muted,
-  ink,
-  ariaLabel,
-  ariaValueText,
-  onChange,
-}: ReaderSliderProps) {
+// Thanh trượt của trang đọc, cùng kiểu với trang chủ (.range-slider trong index.css, kiểu shadcn):
+// nhãn 14px màu chữ phụ, giá trị bên phải, phần đã kéo tô màu nhấn của theme.
+export function ReaderSlider({ label, value, display, min, max, step, ariaLabel, ariaValueText, onChange }: ReaderSliderProps) {
   return (
     <label className="block">
-      <span className="mb-1 flex items-baseline justify-between font-label text-[13px]" style={{ color: muted }}>
+      <span className="mb-1 flex items-baseline justify-between font-label text-sm text-on-surface-variant">
         <span>{label}</span>
-        <span className="font-semibold" style={{ color: ink }}>{display}</span>
+        <span className="font-strong tabular-nums text-on-surface">{display}</span>
       </span>
       <input
         type="range"
-        className="h-7 w-full"
-        style={{ accentColor: accent }}
+        className="range-slider"
+        style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
         min={min}
         max={max}
         step={step}

@@ -23,7 +23,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
   onOpenMobileToolbar,
 }) => {
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-surface-container-lowest/80 backdrop-blur-xl border-b border-[#E8E4DD] shadow-[0_1px_8px_rgba(0,0,0,0.02)] transition-colors duration-200">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-surface-container-lowest/80 backdrop-blur-xl border-b border-outline-variant shadow-[0_1px_8px_rgba(0,0,0,0.02)] transition-colors duration-200">
       <div className="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-4">
         {/* Left: Mobile Drawer Trigger + Brand Logo & Navigation */}
         <div className="flex items-center gap-3 sm:gap-6">
@@ -31,7 +31,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenMobileSidebar}
-            className="lg:hidden p-1.5 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-200/50 transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors"
             title="Mở bảng giáo trình"
             aria-label="Mở bảng giáo trình"
           >
@@ -42,7 +42,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             <span className="font-headline text-2xl font-bold tracking-tight text-primary transition-colors group-hover:text-primary-container">
               LexiEase
             </span>
-            <span className="hidden sm:inline-block font-label text-[10px] tracking-widest uppercase font-semibold px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant">
+            <span className="hidden sm:inline-block font-label text-sm tracking-widest uppercase font-strong px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant">
               Studio
             </span>
           </Link>
@@ -59,7 +59,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               onClick={onToggleFocusMode}
               className={`p-1.5 rounded-lg transition-all ${
                 isFocusMode
-                  ? 'bg-primary text-white shadow-xs'
+                  ? 'bg-primary text-on-primary shadow-xs'
                   : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest'
               }`}
               title="Focus Isolation Mode (Chế độ tập trung cao)"
@@ -75,7 +75,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               onClick={onToggleWarmFilter}
               className={`p-1.5 rounded-lg transition-all ${
                 isWarmFilter
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-tertiary-container text-on-tertiary-container shadow-xs'
                   : 'text-on-surface-variant hover:text-tertiary hover:bg-surface-container-lowest'
               }`}
               title="Warm Tone Calibration (Lọc ánh sáng vàng dịu mắt)"
@@ -89,7 +89,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               onClick={onToggleTTS}
               className={`p-1.5 rounded-lg transition-all ${
                 isTTSActive
-                  ? 'bg-primary text-white shadow-xs'
+                  ? 'bg-primary text-on-primary shadow-xs'
                   : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest'
               }`}
               title="Text-to-Speech Engine (Đọc mẫu thính giác)"
@@ -103,7 +103,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenMobileToolbar}
-            className="xl:hidden p-1.5 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-200/50 transition-colors"
+            className="xl:hidden p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors"
             title="Mở thanh công cụ trợ thính & trợ giác"
             aria-label="Mở thanh công cụ trợ thính & trợ giác"
           >

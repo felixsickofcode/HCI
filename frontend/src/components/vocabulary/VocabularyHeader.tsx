@@ -29,7 +29,7 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p
-          className="inline-flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.2em]"
+          className="inline-flex items-center gap-2 font-label text-sm font-strong uppercase tracking-[0.2em]"
           style={{ color: theme.badgeText }}
         >
           <span
@@ -41,12 +41,12 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
         </p>
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight" style={{ color: theme.fg }}>
+          <h1 className="text-3xl sm:text-4xl font-strong tracking-tight" style={{ color: theme.fg }}>
             Từ khó
           </h1>
           {total > 0 && (
             <span
-              className="rounded-full px-3 py-1 font-label text-xs font-semibold"
+              className="rounded-full px-3 py-1 font-label text-sm font-strong"
               style={{ backgroundColor: theme.accentSoft, color: theme.activeFg }}
             >
               {total} từ
@@ -62,18 +62,18 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
       <div className="flex flex-wrap items-center gap-2.5 font-label">
         {!ready ? (
           <span
-            className="rounded-full px-3.5 py-2 text-xs font-medium"
+            className="rounded-full px-3.5 py-2 text-sm font-emphasis"
             style={{ backgroundColor: theme.panelBg, border: `1px solid ${theme.border}`, color: theme.secondaryText }}
           >
             Đang kiểm tra…
           </span>
         ) : user ? (
           <span
-            className="inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-xs font-medium"
+            className="inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-emphasis"
             style={{ backgroundColor: theme.panelBg, border: `1px solid ${theme.border}`, color: theme.fg }}
           >
             <span
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold"
               style={{ backgroundColor: theme.surfaceBg, color: theme.activeFg }}
             >
               {getInitials(user.fullName, user.email)}
@@ -84,7 +84,7 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
           <Link
             to="/login"
             state={{ from: '/vocabulary' }}
-            className="inline-flex items-center rounded-full px-4 py-2.5 text-xs font-medium transition-colors hover:opacity-90"
+            className="inline-flex items-center rounded-full px-4 py-2.5 text-sm font-emphasis transition-colors hover:opacity-90"
             style={{
               backgroundColor: theme.panelBg,
               border: `1px solid ${theme.border}`,
@@ -98,11 +98,11 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
         <Link
           to={hasActiveDocument ? '/reading' : '/'}
           aria-label={hasActiveDocument ? 'Tiếp tục đọc' : 'Mở văn bản'}
-          className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm transition-transform active:scale-[0.98]"
+          className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-strong shadow-card-subtle transition-transform active:scale-[0.98]"
           style={{
             background: theme.isDark
               ? theme.accent
-              : `linear-gradient(90deg, ${theme.accent}, #3366CC)`,
+              : theme.accent,
             color: theme.accentFg,
           }}
         >

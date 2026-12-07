@@ -6,3 +6,5 @@ export * from './AudioPlayerCapsule';
 export * from './ReadingText';
 export * from './FeedbackBanner';
 export * from './ToastNotice';
+export * from './ClickSpark';
+export * from './ThemeDock';

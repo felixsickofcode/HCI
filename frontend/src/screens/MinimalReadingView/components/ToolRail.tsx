@@ -37,7 +37,7 @@ export function ToolRail({ tools, activeKey, onPick, theme, buttonRefs }: ToolRa
             aria-pressed={active}
             aria-label={tool.label}
             title={tool.label}
-            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl transition-all active:scale-95"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-card transition-all active:scale-95"
             style={{
               backgroundColor: active ? theme.accent : 'transparent',
               color: active ? theme.accentFg : theme.fg,

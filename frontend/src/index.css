@@ -1,5 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200");
+@import "./theme.css";
 
 @tailwind base;
 @tailwind components;
@@ -11,25 +12,142 @@
     margin: 0;
     padding: 0;
     min-width: 320px;
-    background-color: #faf7f2;
-    color: #1b1c1d;
-    font-family: "Inter", sans-serif;
+    background-color: rgb(var(--c-background));
+    color: rgb(var(--c-on-surface));
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
   }
 
   body {
     overscroll-behavior: none;
     -webkit-font-smoothing: antialiased;
+    /* Đổi theme: nền và chữ chuyển dịu 200ms thay vì nháy; tắt khi giảm chuyển động. */
+    transition: background-color 200ms ease-out, color 200ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
   }
 
   ::selection {
-    background-color: #f9e37a;
-    color: #211b00;
+    background-color: rgb(var(--c-tertiary-fixed));
+    color: rgb(var(--c-on-tertiary-fixed));
+  }
+
+  /* Vòng focus chung kiểu Linear (màu nhấn chàm) cho phần tử chưa tự khai báo */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-primary));
+    outline-offset: 2px;
+  }
+}
+
+/* Màu loại âm của bài luyện âm (SOUND_COLORS trong src/types/phonics.ts):
+   phụ âm xanh, nguyên âm cam ở mọi theme; theme tối dùng bản sáng hơn trên nền mờ. */
+:root {
+  --sound-consonant: 31 95 191;
+  --sound-consonant-bg: #EAF2FD;
+  --sound-vowel: 194 65 12;
+  --sound-vowel-bg: #FFEDE5;
+}
+
+.dark {
+  --sound-consonant: 140 184 255;
+  --sound-consonant-bg: rgb(140 184 255 / 0.14);
+  --sound-vowel: 255 160 122;
+  --sound-vowel-bg: rgb(255 160 122 / 0.14);
+}
+
+/* Đổi theme (revealThemeChange trong src/lib/motion.ts): ảnh trang mới lan ra bằng hình tròn
+   phủ lên ảnh trang cũ; tắt hiệu ứng mờ mặc định của View Transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* Thanh trượt kiểu shadcn/ui Slider (dựng trên <input type="range"> gốc để giữ bàn phím và trình đọc màn hình):
+   rãnh mảnh 6px, phần đã kéo tô màu nhấn (biến --fill do component đặt), núm tròn 18px nền trắng viền màu nhấn. */
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2rem;
+  width: 100%;
+  background: transparent;
+  cursor: pointer;
+}
+.range-slider:focus-visible {
+  outline: none;
+}
+.range-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--c-primary)) var(--fill, 0%),
+    rgb(var(--c-surface-container-high)) var(--fill, 0%)
+  );
+}
+.range-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(var(--c-surface-container-high));
+}
+.range-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(var(--c-primary));
+}
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-primary));
+  background: rgb(var(--c-surface-container-lowest));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  transition: box-shadow 150ms ease-out;
+}
+.range-slider::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-primary));
+  background: rgb(var(--c-surface-container-lowest));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  transition: box-shadow 150ms ease-out;
+}
+.range-slider:hover::-webkit-slider-thumb,
+.range-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgb(var(--c-primary) / 0.2);
+}
+.range-slider:hover::-moz-range-thumb,
+.range-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgb(var(--c-primary) / 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .range-slider::-webkit-slider-thumb,
+  .range-slider::-moz-range-thumb {
+    transition: none;
   }
 }
 
 .bg-paper-texture {
-  background-color: #faf7f2;
-  background-image: radial-gradient(rgba(115, 119, 132, 0.12) 0.8px, transparent 0.8px);
+  background-color: rgb(var(--c-background));
+  background-image: radial-gradient(rgb(var(--c-outline) / 0.10) 0.8px, transparent 0.8px);
   background-size: 24px 24px;
 }
 

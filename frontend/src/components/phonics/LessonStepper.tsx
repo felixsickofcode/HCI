@@ -24,7 +24,7 @@ export const LessonStepper: React.FC<LessonStepperProps> = ({
 }) => {
   return (
     <nav
-      className={`grid grid-cols-4 gap-2 mb-3 shrink-0 select-none ${className}`}
+      className={`grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 shrink-0 select-none ${className}`}
       aria-label={`Tiến trình 4 bước bài học: Bước ${currentStep} trên ${totalSteps}`}
     >
       {Array.from({ length: totalSteps }).map((_, index) => {
@@ -32,6 +32,7 @@ export const LessonStepper: React.FC<LessonStepperProps> = ({
         const isCompleted = stepNumber < currentStep;
         const isCurrent = stepNumber === currentStep;
         const title = stepTitles[index] || `Bước ${stepNumber}`;
+        const isClickable = Boolean(onStepClick) && stepNumber <= currentStep;
 
         return (
           <button
@@ -40,30 +41,33 @@ export const LessonStepper: React.FC<LessonStepperProps> = ({
             disabled={!onStepClick || stepNumber > currentStep}
             onClick={() => onStepClick && stepNumber <= currentStep && onStepClick(stepNumber)}
             title={`Bước ${stepNumber}: ${title}`}
-            className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-all ${
+            aria-current={isCurrent ? 'step' : undefined}
+            className={`min-h-[44px] flex items-center gap-2 py-2 px-3 rounded-card font-label text-sm sm:text-base text-left leading-snug transition-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               isCurrent
-                ? 'bg-primary text-on-primary font-semibold shadow-sm'
+                ? 'bg-primary text-on-primary font-strong'
                 : isCompleted
-                ? 'bg-primary/15 text-primary hover:bg-primary/25 font-medium'
-                : 'bg-surface-container text-on-surface-variant/70 cursor-default font-normal'
-            } ${onStepClick && stepNumber <= currentStep ? 'cursor-pointer' : ''}`}
+                ? 'bg-primary-fixed text-on-primary-fixed hover:bg-primary-fixed-dim font-emphasis'
+                : 'bg-surface-container text-on-surface-variant font-normal'
+            } ${isClickable ? 'cursor-pointer active:scale-press' : 'cursor-default'}`}
           >
             <span
-              className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-strong shrink-0 ${
                 isCurrent
                   ? 'bg-on-primary text-primary'
                   : isCompleted
-                  ? 'bg-primary text-white'
-                  : 'bg-surface-container-high text-on-surface-variant'
+                  ? 'bg-primary text-on-primary'
+                  : 'bg-surface-container-highest text-on-surface-variant'
               }`}
+              aria-hidden={isCompleted ? 'true' : undefined}
             >
               {isCompleted ? (
-                <span className="material-symbols-outlined text-[11px] leading-none font-bold">check</span>
+                <span className="material-symbols-outlined text-[16px] leading-none">check</span>
               ) : (
                 stepNumber
               )}
             </span>
-            <span className="truncate">{title}</span>
+            <span>{title}</span>
+            {isCompleted && <span className="sr-only">, đã xong</span>}
           </button>
         );
       })}

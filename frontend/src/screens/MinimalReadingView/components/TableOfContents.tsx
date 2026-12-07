@@ -21,7 +21,7 @@ export function TableOfContents({ blocks, open, onToggle, onJump, theme }: Table
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex min-h-[56px] w-full items-center gap-3 border-0 bg-transparent text-left font-label text-[15px] font-semibold transition-colors"
+        className="flex min-h-[56px] w-full items-center gap-3 border-0 bg-transparent text-left font-label text-[15px] font-strong transition-colors"
         style={{ borderBottom: `1px solid ${theme.hair}`, color: theme.fg }}
       >
         <span className="material-symbols-outlined text-[20px]" style={{ color: theme.secondaryText }} aria-hidden="true">
@@ -54,7 +54,7 @@ export function TableOfContents({ blocks, open, onToggle, onJump, theme }: Table
                 type="button"
                 onClick={() => onJump(block.id)}
                 className={`block w-full max-w-full truncate rounded px-2 text-left transition-opacity hover:opacity-80 ${
-                  isHeading ? 'font-semibold' : ''
+                  isHeading ? 'font-strong' : ''
                 }`}
                 style={{ color: isHeading ? theme.fg : theme.secondaryText }}
                 title={label}

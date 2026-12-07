@@ -23,13 +23,18 @@ htmlcov/
 
 # IDE and OS files
 .idea/
-.vscode/
-.agents/
-.claude/
-.zencoder/
+/.vscode/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Cấu hình và quy tắc AI cá nhân: không commit.
+# Quy tắc dùng chung nằm ở CLAUDE.md, AGENTS.md và docs/ (được commit).
+.agents/
+.claude/
+.claude/settings.local.json
+.zencoder/
+*.local.md
 
 # Logs and local database files
 *.log
@@ -42,5 +47,3 @@ Thumbs.db
 /pytest-cache-files-*/
 /sample_pdf/
 /benchmarks/
-AGENTS.md
-/docs/

@@ -31,7 +31,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
   const profileRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  const navItemClass = `flex min-h-[48px] shrink-0 items-center gap-3 rounded-[14px] px-[14px] font-label text-[15px] font-semibold text-left transition-colors ${
+  const navItemClass = `flex min-h-[48px] shrink-0 items-center gap-3 rounded-[14px] px-[14px] font-label text-[15px] font-strong text-left transition-colors ${
     collapsed ? 'justify-center px-0' : ''
   }`;
 
@@ -124,7 +124,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                 to="/"
                 aria-label="LexiEase — Trang chủ"
                 title="LexiEase — Trang chủ"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card"
                 style={{ backgroundColor: theme.brandBadgeBg, color: theme.brandBadgeFg }}
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
@@ -136,10 +136,10 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
               to="/"
               aria-label="LexiEase — Trang chủ"
               title="LexiEase — Trang chủ"
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 transition-transform active:scale-95"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-card px-1 py-1 transition-transform active:scale-95"
             >
               <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card shadow-card-subtle"
                 style={{ backgroundColor: theme.brandBadgeBg, color: theme.brandBadgeFg }}
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
@@ -149,7 +149,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                   LexiEase
                 </span>
                 <span
-                  className="block whitespace-nowrap font-label text-[9px] font-semibold uppercase tracking-wider"
+                  className="block whitespace-nowrap font-label text-sm font-strong uppercase tracking-wider"
                   style={{ color: theme.brandDot }}
                 >
                   {sectionLabel}
@@ -163,7 +163,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
             aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
             title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
             aria-expanded={!collapsed}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card transition-colors"
             style={{ color: theme.secondaryText }}
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
@@ -223,7 +223,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                 aria-expanded={Boolean(profileMenu)}
                 aria-label="Tài khoản"
                 title="Tài khoản"
-                className="flex h-[42px] w-[42px] items-center justify-center rounded-full transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-full transition-colors"
               >
                 {profileAvatar(42, 13)}
               </button>
@@ -235,12 +235,12 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
                 aria-haspopup="menu"
                 aria-expanded={Boolean(profileMenu)}
                 title="Tài khoản"
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-1 text-left transition-colors"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-card px-1 py-1 text-left transition-colors"
               >
                 {profileAvatar(42, 13)}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-label text-[14px] font-bold">{user.fullName}</span>
-                  <span className="block font-label text-[13px]" style={{ color: theme.secondaryText }}>Học viên</span>
+                  <span className="block truncate font-label text-sm font-bold">{user.fullName}</span>
+                  <span className="block font-label text-sm" style={{ color: theme.secondaryText }}>Học viên</span>
                 </span>
                 <span
                   className="material-symbols-outlined shrink-0 text-[18px] transition-transform"
@@ -256,7 +256,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
               to="/login"
               state={{ from: '/reading' }}
               title="Đăng nhập"
-              className={`flex min-h-[44px] items-center gap-2 rounded-xl font-label text-[14px] font-semibold transition-colors ${
+              className={`flex min-h-[44px] items-center gap-2 rounded-card font-label text-sm font-strong transition-colors ${
                 collapsed ? 'h-11 w-11 justify-center' : 'flex-1 px-3'
               }`}
               style={{ color: theme.activeFg }}
@@ -274,7 +274,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
           ref={profileMenuRef}
           role="menu"
           aria-label="Tài khoản"
-          className="fixed z-50 w-64 rounded-2xl p-2 shadow-xl"
+          className="fixed z-50 w-64 rounded-card p-2 shadow-ui-float"
           style={{
             left: profileMenu.left,
             bottom: profileMenu.bottom,
@@ -283,11 +283,11 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
             color: theme.fg,
           }}
         >
-          <div className="flex items-center gap-3 rounded-xl px-2.5 py-2">
+          <div className="flex items-center gap-3 rounded-card px-2.5 py-2">
             {profileAvatar(36, 12)}
             <span className="min-w-0">
-              <span className="block truncate font-label text-[13px] font-bold">{user.fullName}</span>
-              <span className="block truncate font-label text-[12px]" style={{ color: theme.secondaryText }}>
+              <span className="block truncate font-label text-sm font-bold">{user.fullName}</span>
+              <span className="block truncate font-label text-sm" style={{ color: theme.secondaryText }}>
                 {user.email}
               </span>
             </span>
@@ -300,7 +300,7 @@ export function ReadingNav({ collapsed, onToggleCollapsed, theme, user, onLogout
               setProfileMenu(null);
               onLogout();
             }}
-            className="reader-profile-item flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 font-label text-[14px] font-semibold transition-colors"
+            className="reader-profile-item flex w-full items-center gap-2.5 rounded-card px-2.5 py-2.5 font-label text-sm font-strong transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
             Đăng xuất

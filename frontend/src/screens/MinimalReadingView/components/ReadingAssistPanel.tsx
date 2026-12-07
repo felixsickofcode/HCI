@@ -81,7 +81,7 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChange({ focus: { lineCount: count } })}
-                    className="min-h-10 flex-1 rounded-xl font-label text-sm transition-colors"
+                    className="min-h-10 flex-1 rounded-card font-label text-sm transition-colors"
                     style={{
                       backgroundColor: active ? theme.accentSoft : theme.surfaceBg,
                       border: `1.5px solid ${active ? theme.accent : theme.border}`,
@@ -101,9 +101,6 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
               min={50}
               max={80}
               step={5}
-              accent={theme.accent}
-              muted={theme.secondaryText}
-              ink={theme.fg}
               ariaLabel="Độ mờ vùng ngoài thước"
               ariaValueText={`${Math.round(s.focus.dimOpacity * 100)}%`}
               onChange={(v) => onChange({ focus: { dimOpacity: v / 100 } })}
@@ -121,10 +118,10 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
         theme={theme}
       >
         <span className="mt-2 inline-flex items-center gap-1.5" aria-hidden="true">
-          <span className="reader-mirror-b px-1.5 py-0.5 text-xs">b</span>
-          <span className="reader-mirror-d px-1.5 py-0.5 text-xs">d</span>
-          <span className="reader-mirror-p px-1.5 py-0.5 text-xs">p</span>
-          <span className="reader-mirror-q px-1.5 py-0.5 text-xs">q</span>
+          <span className="reader-mirror-b px-1.5 py-0.5 text-sm">b</span>
+          <span className="reader-mirror-d px-1.5 py-0.5 text-sm">d</span>
+          <span className="reader-mirror-p px-1.5 py-0.5 text-sm">p</span>
+          <span className="reader-mirror-q px-1.5 py-0.5 text-sm">q</span>
         </span>
       </AssistSwitch>
 

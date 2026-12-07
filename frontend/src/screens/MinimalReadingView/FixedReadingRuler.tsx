@@ -62,13 +62,13 @@ export function FixedReadingRuler({
   lineCount,
   background,
   opacity,
-  accent = '#094CB2',
-  accentFg = '#FFFFFF',
+  accent = 'rgb(var(--c-primary))',
+  accentFg = 'rgb(var(--c-on-primary))',
   controlBg,
   border,
   hair,
   fg,
-  gold = '#6D5E00',
+  gold = 'rgb(var(--c-tertiary))',
   anchorRatio = RULER_ANCHOR_RATIO,
 }: Props) {
   const maskRef = useRef<HTMLDivElement>(null);
@@ -228,7 +228,7 @@ export function FixedReadingRuler({
           style={{
             boxShadow: '0 0 0 100vmax ' + background,
             opacity,
-            backgroundColor: 'rgba(249, 227, 122, 0.22)',
+            backgroundColor: 'rgb(var(--c-tertiary-fixed) / 0.35)',
             borderBottom: '2px solid',
             borderBottomColor: gold,
           }}
@@ -247,7 +247,7 @@ export function FixedReadingRuler({
           onClick={() => stepRef.current(-1)}
           aria-label="Lùi một dòng"
           title="Lùi một dòng"
-          className="flex h-11 w-11 items-center justify-center rounded-xl transition-opacity focus-visible:outline disabled:opacity-40"
+          className="flex h-11 w-11 items-center justify-center rounded-card transition-opacity focus-visible:outline disabled:opacity-40"
           style={{
             backgroundColor: controlBg ?? background,
             border: `1px solid ${hair ?? border ?? 'transparent'}`,
@@ -262,7 +262,7 @@ export function FixedReadingRuler({
           onClick={() => stepRef.current(1)}
           aria-label="Xuống một dòng"
           title="Xuống một dòng"
-          className="flex h-11 w-11 items-center justify-center rounded-xl transition-opacity focus-visible:outline disabled:opacity-40"
+          className="flex h-11 w-11 items-center justify-center rounded-card transition-opacity focus-visible:outline disabled:opacity-40"
           style={{
             backgroundColor: accent,
             color: accentFg,

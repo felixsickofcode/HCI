@@ -42,10 +42,10 @@ export function VocabularyFilterBar({
     iconColor?: string;
   }[] = [
     { key: 'all', label: 'Tất cả', count: counts.all },
-    { key: 'pinned', label: 'Đã ghim', count: counts.pinned, icon: 'star', iconColor: '#D97706' },
-    { key: 'new', label: 'Mới lưu', count: counts.new, dotColor: '#D97706' },
+    { key: 'pinned', label: 'Đã ghim', count: counts.pinned, icon: 'star', iconColor: 'rgb(var(--c-tertiary))' },
+    { key: 'new', label: 'Mới lưu', count: counts.new, dotColor: 'rgb(var(--c-tertiary))' },
     { key: 'practicing', label: 'Đang ôn', count: counts.practicing, dotColor: theme.accent },
-    { key: 'mastered', label: 'Đã nhớ', count: counts.mastered, icon: 'check', iconColor: '#16A34A' },
+    { key: 'mastered', label: 'Đã nhớ', count: counts.mastered, icon: 'check', iconColor: 'rgb(var(--c-success))' },
   ];
 
   return (
@@ -61,7 +61,7 @@ export function VocabularyFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFiltersChange({ status: pill.key })}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-strong transition-colors"
                 style={
                   active
                     ? {
@@ -78,7 +78,7 @@ export function VocabularyFilterBar({
               >
                 {pill.icon && (
                   <span
-                    className="material-symbols-outlined text-[14px]"
+                    className="material-symbols-outlined text-sm"
                     style={{
                       color: active ? theme.accentFg : pill.iconColor,
                       fontVariationSettings: pill.icon === 'star' ? "'FILL' 1" : undefined,
@@ -107,7 +107,7 @@ export function VocabularyFilterBar({
             aria-label="Chế độ sắp xếp"
             value={sortMode}
             onChange={(event) => onFiltersChange({ sort: event.target.value as VocabularySortMode })}
-            className="cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: theme.panelBg,
               border: `1px solid ${theme.border}`,
@@ -125,13 +125,11 @@ export function VocabularyFilterBar({
 
       {/* Hàng 2: Thanh tìm kiếm + Loại từ + Lọc ngày + Bỏ lọc */}
       <div
-        className="rounded-2xl p-3 sm:p-3.5"
+        className="rounded-card p-3 sm:p-3.5"
         style={{
           backgroundColor: theme.panelBg,
           border: `1px solid ${theme.border}`,
-          boxShadow: theme.isDark
-            ? '0 6px 20px rgba(0, 0, 0, 0.2)'
-            : '0 8px 24px -16px rgba(27, 28, 29, 0.05)',
+          boxShadow: 'var(--shadow-hover)',
         }}
       >
         <div className="flex flex-wrap items-center gap-2.5">
@@ -151,7 +149,7 @@ export function VocabularyFilterBar({
               maxLength={120}
               onChange={(event) => onFiltersChange({ search: event.target.value })}
               placeholder="Tìm từ, nghĩa, câu ngữ cảnh hoặc ghi chú..."
-              className="w-full rounded-xl py-2.5 pl-10 pr-3.5 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="w-full rounded-card py-2.5 pl-10 pr-3.5 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -166,7 +164,7 @@ export function VocabularyFilterBar({
               aria-label="Lọc theo loại từ"
               value={wordTypeFilter}
               onChange={(event) => onFiltersChange({ wordType: event.target.value as 'all' | WordType })}
-              className="cursor-pointer rounded-xl px-3.5 py-2.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="cursor-pointer rounded-card px-3.5 py-2.5 text-sm font-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: theme.surfaceBg,
                 border: `1px solid ${theme.border}`,
@@ -186,14 +184,14 @@ export function VocabularyFilterBar({
             type="button"
             aria-expanded={showDateRow}
             onClick={() => setDateOpen((open) => !open)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-card px-3.5 py-2.5 text-sm font-strong transition-colors"
             style={{
               backgroundColor: fromDate || toDate ? theme.accentSoft : theme.surfaceBg,
               border: `1px solid ${fromDate || toDate ? theme.accent : theme.border}`,
               color: fromDate || toDate ? theme.activeFg : theme.fg,
             }}
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+            <span className="material-symbols-outlined text-base" aria-hidden="true">calendar_today</span>
             <span>Lọc ngày</span>
           </button>
 
@@ -201,7 +199,7 @@ export function VocabularyFilterBar({
             type="button"
             disabled={!hasActiveFilter}
             onClick={onResetFilters}
-            className="px-2 py-1.5 text-xs font-semibold underline underline-offset-4 transition-opacity disabled:opacity-40"
+            className="px-2 py-1.5 text-sm font-strong underline underline-offset-4 transition-opacity disabled:opacity-40"
             style={{ color: theme.activeFg }}
           >
             Bỏ lọc
@@ -213,13 +211,13 @@ export function VocabularyFilterBar({
             className="mt-3 grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2"
             style={{ borderTop: `1px solid ${theme.border}` }}
           >
-            <label className="block text-xs font-medium" style={{ color: theme.secondaryText }}>
+            <label className="block text-sm font-emphasis" style={{ color: theme.secondaryText }}>
               Lưu từ ngày
               <input
                 type="date"
                 value={fromDate}
                 onChange={(event) => onFiltersChange({ from: event.target.value })}
-                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="mt-1.5 block w-full rounded-card px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: theme.surfaceBg,
                   border: `1px solid ${theme.border}`,
@@ -227,13 +225,13 @@ export function VocabularyFilterBar({
                 }}
               />
             </label>
-            <label className="block text-xs font-medium" style={{ color: theme.secondaryText }}>
+            <label className="block text-sm font-emphasis" style={{ color: theme.secondaryText }}>
               Đến hết ngày
               <input
                 type="date"
                 value={toDate}
                 onChange={(event) => onFiltersChange({ to: event.target.value })}
-                className="mt-1.5 block w-full rounded-xl px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="mt-1.5 block w-full rounded-card px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: theme.surfaceBg,
                   border: `1px solid ${theme.border}`,

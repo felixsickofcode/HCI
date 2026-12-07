@@ -1,23 +1,19 @@
 import React from 'react';
 import { Header, Footer } from '../../components/layout';
 import { HeroSection } from './sections/HeroSection';
-import { EditorialPhilosophySection } from './sections/EditorialPhilosophySection';
-import { CorePillarsSection } from './sections/CorePillarsSection';
-import { CuratedReadingsSection } from './sections/CuratedReadingsSection';
+import { ReadingPreviewSection } from './sections/ReadingPreviewSection';
 import { CallToActionSection } from './sections/CallToActionSection';
 
 export const MinimalHomepage: React.FC = () => {
   return (
-    <div className="bg-paper-texture font-body text-on-surface antialiased min-h-screen flex flex-col">
+    <div className="bg-background font-body text-on-surface antialiased min-h-screen flex flex-col">
       <Header />
       <main className="w-full pt-20 flex-1 flex flex-col">
         <HeroSection />
-        <EditorialPhilosophySection />
-        <CorePillarsSection />
-        <CuratedReadingsSection />
+        <ReadingPreviewSection />
         <CallToActionSection />
       </main>
-      <Footer />
+      <Footer className="mt-0" />
     </div>
   );
 };

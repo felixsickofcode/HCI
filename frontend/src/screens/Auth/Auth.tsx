@@ -34,11 +34,11 @@ const AuthField: React.FC<AuthFieldProps> = ({
   <div>
     <label
       htmlFor={id}
-      className="mb-2 block text-[11px] font-label font-semibold uppercase tracking-[0.14em] text-on-surface-variant"
+      className="mb-2 block text-sm font-label font-emphasis text-on-surface-variant"
     >
       {label}
     </label>
-    <div className="flex items-center gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest px-4 py-3 transition-all focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/10">
+    <div className="flex min-h-[44px] items-center gap-3 rounded-control border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 transition-all hover:border-outline/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
       <span className="material-symbols-outlined select-none text-[20px] text-outline">{icon}</span>
       <input
         id={id}
@@ -47,7 +47,7 @@ const AuthField: React.FC<AuthFieldProps> = ({
         placeholder={placeholder}
         autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full bg-transparent font-body text-sm text-on-surface placeholder:text-outline/60 focus:outline-none"
+        className="w-full bg-transparent font-body text-base text-on-surface placeholder:text-outline focus:outline-none"
       />
       {trailing}
     </div>
@@ -168,7 +168,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
   return (
     <div className="min-h-screen bg-paper-texture font-body text-on-surface antialiased">
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#062354] px-14 py-12 text-white lg:flex">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-inverse-surface px-14 py-12 text-inverse-on-surface lg:flex">
           <div
             className="pointer-events-none absolute inset-0 opacity-80"
             style={{
@@ -180,32 +180,32 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
 
           <div className="relative z-10">
             <Link to="/" className="inline-flex items-center gap-2 select-none">
-              <span className="font-headline text-2xl font-semibold tracking-normal text-white">
+              <span className="font-headline text-2xl font-strong tracking-normal text-inverse-on-surface">
                 LexiEase
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-tertiary-fixed" />
             </Link>
 
-            <h2 className="mt-16 max-w-md font-headline text-4xl leading-[1.2] text-white">
+            <h2 className="mt-16 max-w-md font-headline text-4xl leading-[1.2] text-inverse-on-surface">
               Mỗi trang sách,
               <br />
               <em className="text-tertiary-fixed">một nhịp thở.</em>
             </h2>
-            <p className="mt-5 max-w-sm font-body text-sm font-light leading-relaxed text-white/65">
+            <p className="mt-5 max-w-sm font-body text-sm font-normal leading-relaxed text-inverse-on-surface/65">
               LexiEase giữ cho trải nghiệm đọc của bạn liền mạch, tĩnh tại và luôn ở bên bạn trên mọi
               thiết bị.
             </p>
           </div>
 
           <div className="relative z-10 space-y-8">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-panel border border-inverse-on-surface/10 bg-surface-container-lowest/5 p-6 backdrop-blur-sm">
               <span className="material-symbols-outlined text-[30px] text-tertiary-fixed">
                 format_quote
               </span>
-              <p className="mt-3 font-headline text-lg italic leading-relaxed text-white/90">
+              <p className="mt-3 font-headline text-lg italic leading-relaxed text-inverse-on-surface/90">
                 “Con chữ chỉ thực sự sống động khi tâm trí được phép nghỉ ngơi.”
               </p>
-              <p className="mt-4 text-[10px] font-label uppercase tracking-[0.24em] text-white/45">
+              <p className="mt-4 text-sm font-label uppercase tracking-[0.24em] text-inverse-on-surface/45">
                 Tuyên ngôn LexiEase
               </p>
             </div>
@@ -213,12 +213,12 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
             <ul className="space-y-4">
               {benefits.map((benefit) => (
                 <li key={benefit.icon} className="flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-tertiary-fixed">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-lowest/10 text-tertiary-fixed">
                     <span className="material-symbols-outlined text-[18px]">{benefit.icon}</span>
                   </span>
                   <div>
-                    <p className="text-sm font-medium text-white">{benefit.title}</p>
-                    <p className="mt-0.5 text-xs font-light leading-relaxed text-white/55">
+                    <p className="text-sm font-emphasis text-inverse-on-surface">{benefit.title}</p>
+                    <p className="mt-0.5 text-sm font-normal leading-relaxed text-inverse-on-surface/55">
                       {benefit.description}
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
             </ul>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-[11px] font-label text-white/45">
+          <div className="relative z-10 flex items-center justify-between border-t border-inverse-on-surface/10 pt-5 text-sm font-label text-inverse-on-surface/45">
             <span>© 2025 LexiEase</span>
             <span>Đọc chậm. Nghĩ sâu.</span>
           </div>
@@ -237,41 +237,41 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
           <div className="flex items-center justify-between">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-[11px] font-label uppercase tracking-[0.16em] text-on-surface-variant transition-colors hover:text-primary"
+              className="inline-flex items-center gap-2 text-sm font-label uppercase tracking-[0.16em] text-on-surface-variant transition-colors hover:text-primary"
             >
               <span className="material-symbols-outlined text-[18px]">arrow_back</span>
               Về trang chủ
             </Link>
             <Link to="/" className="inline-flex items-center gap-2 select-none lg:hidden">
-              <span className="font-headline text-xl font-semibold text-on-surface">LexiEase</span>
+              <span className="font-headline text-xl font-strong text-on-surface">LexiEase</span>
               <span className="h-1.5 w-1.5 rounded-full bg-tertiary" />
             </Link>
           </div>
 
           <div className="flex flex-1 items-center justify-center py-10">
             <div className="w-full max-w-[430px]">
-              <div className="rounded-[2rem] border border-white/70 bg-surface-container-lowest/95 p-7 shadow-editorial backdrop-blur-sm sm:p-9">
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[10px] font-label font-semibold uppercase tracking-[0.18em] text-primary">
+              <div className="rounded-panel border border-inverse-on-surface/70 bg-surface-container-lowest/95 p-7 shadow-editorial backdrop-blur-sm sm:p-9">
+                <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-sm font-label font-strong uppercase tracking-[0.18em] text-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-tertiary" />
                   {mode === 'login' ? 'Chào mừng trở lại' : 'Bắt đầu hành trình'}
                 </div>
 
-                <h1 className="mt-5 font-headline text-3xl font-semibold tracking-tight text-on-surface sm:text-[2rem]">
+                <h1 className="mt-5 font-headline text-3xl font-strong tracking-tight text-on-surface sm:text-[2rem]">
                   {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
                 </h1>
-                <p className="mt-2 text-sm font-light leading-relaxed text-on-surface-variant">
+                <p className="mt-2 text-sm font-normal leading-relaxed text-on-surface-variant">
                   {mode === 'login'
                     ? 'Tiếp tục không gian đọc êm dịu và những trang sách đang dang dở.'
                     : 'Chỉ mất một phút để lưu giữ tủ sách và nhịp đọc riêng của bạn.'}
                 </p>
 
-                <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-surface-container/70 p-1">
+                <div className="mt-6 grid grid-cols-2 gap-1 rounded-card bg-surface-container/70 p-1">
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className={`rounded-xl px-4 py-2.5 text-sm font-label font-medium transition-all ${
+                    className={`rounded-xl px-4 py-2.5 text-sm font-label font-emphasis transition-all ${
                       mode === 'login'
-                        ? 'bg-surface-container-lowest text-primary shadow-sm'
+                        ? 'bg-surface-container-lowest text-primary shadow-card-subtle'
                         : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
@@ -280,9 +280,9 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                   <button
                     type="button"
                     onClick={() => switchMode('register')}
-                    className={`rounded-xl px-4 py-2.5 text-sm font-label font-medium transition-all ${
+                    className={`rounded-xl px-4 py-2.5 text-sm font-label font-emphasis transition-all ${
                       mode === 'register'
-                        ? 'bg-surface-container-lowest text-primary shadow-sm'
+                        ? 'bg-surface-container-lowest text-primary shadow-card-subtle'
                         : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
@@ -291,7 +291,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                 </div>
 
                 {error && (
-                  <div className="mt-5 flex items-start gap-3 rounded-2xl border border-error/15 bg-error-container/40 px-4 py-3 text-sm text-on-error-container">
+                  <div className="mt-5 flex items-start gap-3 rounded-card border border-error/15 bg-error-container/40 px-4 py-3 text-sm text-on-error-container">
                     <span className="material-symbols-outlined mt-0.5 text-[18px]">error</span>
                     <p className="leading-relaxed">{error}</p>
                   </div>
@@ -384,11 +384,11 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                   <button
                     type="submit"
                     disabled={submitting || isLoading}
-                    className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary-container px-6 py-3.5 text-sm font-label font-medium text-on-primary shadow-sm transition-all hover:shadow-md active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60"
+                    className="mt-1 flex w-full items-center justify-center gap-2 rounded-card bg-primary px-6 py-3.5 text-sm font-label font-emphasis text-on-primary shadow-card-subtle transition-all hover:shadow-card-hover active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-inverse-on-surface/40 border-t-white" />
                         <span>Đang xử lý...</span>
                       </>
                     ) : (
@@ -405,14 +405,14 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                   <button
                     type="button"
                     onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
+                    className="font-emphasis text-primary underline-offset-4 hover:underline"
                   >
                     {mode === 'login' ? 'Đăng ký ngay' : 'Đăng nhập'}
                   </button>
                 </p>
               </div>
 
-              <p className="mt-5 px-4 text-center text-[11px] font-label leading-relaxed text-outline">
+              <p className="mt-5 px-4 text-center text-sm font-label leading-relaxed text-outline">
                 Bằng việc tiếp tục, bạn đồng ý với điều khoản sử dụng và chính sách bảo mật của
                 LexiEase.
               </p>

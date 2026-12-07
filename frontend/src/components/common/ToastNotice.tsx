@@ -10,10 +10,11 @@ export interface ToastNoticeProps {
   onClose: () => void;
 }
 
+// Màu chỉ từ token (docs/design/DESIGN.md). eyebrow viết thường, không in hoa cả câu.
 const styles: Record<ToastKind, { icon: string; accent: string; iconSurface: string; eyebrow: string }> = {
-  achievement: { icon: 'workspace_premium', accent: 'from-amber-400 via-yellow-400 to-orange-400', iconSurface: 'bg-amber-100 text-amber-700', eyebrow: 'THÀNH TỰU MỚI' },
-  success: { icon: 'celebration', accent: 'from-emerald-500 via-teal-400 to-cyan-400', iconSurface: 'bg-emerald-100 text-emerald-700', eyebrow: 'TUYỆT VỜI' },
-  encouragement: { icon: 'sentiment_satisfied', accent: 'from-sky-500 via-blue-400 to-indigo-400', iconSurface: 'bg-sky-100 text-sky-700', eyebrow: 'CỨ TIẾP TỤC NHÉ' },
+  achievement: { icon: 'workspace_premium', accent: 'bg-tertiary', iconSurface: 'bg-tertiary-fixed text-on-tertiary-fixed', eyebrow: 'Thành tựu mới' },
+  success: { icon: 'celebration', accent: 'bg-primary', iconSurface: 'bg-primary-fixed text-on-primary-fixed', eyebrow: 'Tuyệt vời' },
+  encouragement: { icon: 'sentiment_satisfied', accent: 'bg-secondary', iconSurface: 'bg-secondary-container text-on-secondary-fixed', eyebrow: 'Cứ tiếp tục nhé' },
 };
 
 export const ToastNotice: React.FC<ToastNoticeProps> = ({ kind, title, message, xpGained, onClose }) => {
@@ -25,25 +26,33 @@ export const ToastNotice: React.FC<ToastNoticeProps> = ({ kind, title, message, 
 
   return (
     <div className="pointer-events-none fixed left-1/2 top-[5.5rem] z-[100] w-[min(34rem,calc(100vw-1.5rem))] px-0.5 animate-toast-drop">
-      <section role="status" aria-live="polite" className="pointer-events-auto relative flex min-h-[5.75rem] items-center gap-3.5 overflow-hidden rounded-[1.35rem] border border-white bg-gradient-to-r from-white via-[#fffefa] to-[#fffaf0] p-3.5 shadow-[0_16px_48px_rgba(34,45,70,0.22)] sm:gap-4 sm:p-4">
-        <span className={`absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b ${style.accent}`} />
-        <span className={`relative ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-[1rem] ${style.iconSurface} shadow-inner`}>
-          <span className="absolute inset-0 rounded-[1rem] bg-gradient-to-br opacity-30" />
-          <span className="material-symbols-outlined relative text-[27px] [font-variation-settings:'FILL'_1]">{style.icon}</span>
-          <span className="absolute -right-1 -top-1 text-xs text-amber-400" aria-hidden="true">✦</span>
+      <section role="status" aria-live="polite" className="pointer-events-auto relative flex items-center gap-4 overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-4 shadow-ui-float">
+        <span className={`absolute inset-y-0 left-0 w-1 ${style.accent}`} aria-hidden="true" />
+        <span className={`relative ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-control ${style.iconSurface}`} aria-hidden="true">
+          <span className="material-symbols-outlined text-[24px] [font-variation-settings:'FILL'_1]">{style.icon}</span>
+          <span className="absolute -right-1 -top-1 text-sm text-tertiary">✦</span>
         </span>
-        <div className="min-w-0 flex-1 py-0.5">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[9px] font-extrabold tracking-[0.16em] text-stone-400">{style.eyebrow}</span>
-            {typeof xpGained === 'number' && xpGained > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800"><span className="material-symbols-outlined text-[12px]">bolt</span>+{xpGained} XP</span>}
+            <span className="text-sm font-label font-emphasis text-on-surface-variant">{style.eyebrow}</span>
+            {typeof xpGained === 'number' && xpGained > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-tertiary-fixed px-2 py-0.5 text-sm font-label font-strong text-on-tertiary-fixed">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>+{xpGained} XP
+              </span>
+            )}
           </div>
-          <p className="mt-0.5 truncate text-sm font-extrabold leading-snug text-[#20263a] sm:text-[15px]">{title}</p>
-          <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-stone-600 sm:text-xs">{message}</p>
+          <p className="mt-1 text-base font-label font-strong leading-snug text-on-surface">{title}</p>
+          <p className="mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-base">{message}</p>
         </div>
-        <button type="button" aria-label="Đóng thông báo" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span className="material-symbols-outlined text-[18px]">close</span>
+        <button
+          type="button"
+          aria-label="Đóng thông báo"
+          onClick={onClose}
+          className="grid h-11 w-11 shrink-0 place-items-center self-start rounded-full text-secondary transition-colors hover:bg-surface-container dark:hover:bg-white/[0.08] hover:text-on-surface motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
         </button>
-        <span className={`absolute inset-x-0 bottom-0 h-[2px] origin-left animate-toast-progress bg-gradient-to-r ${style.accent}`} aria-hidden="true" />
+        <span className={`absolute inset-x-0 bottom-0 h-[2px] origin-left animate-toast-progress ${style.accent}`} aria-hidden="true" />
       </section>
     </div>
   );

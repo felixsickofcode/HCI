@@ -20,11 +20,11 @@ export const ReadingTable: React.FC<ReadingTableProps> = ({ rows, label, caption
       className="max-w-full overflow-x-auto rounded-lg border border-current/20"
     >
       <table className={`w-full min-w-max border-collapse text-left text-[0.82em] leading-relaxed ${tableClassName}`}>
-        {caption && <caption className="caption-top px-4 py-3 text-left font-semibold">{caption}</caption>}
+        {caption && <caption className="caption-top px-4 py-3 text-left font-strong">{caption}</caption>}
         <thead>
           <tr>
             {header.map((cell, cellIndex) => (
-              <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-semibold last:border-r-0">{cell}</th>
+              <th key={cellIndex} scope="col" className="border-b border-r border-current/20 px-4 py-3 align-top font-strong last:border-r-0">{cell}</th>
             ))}
           </tr>
         </thead>

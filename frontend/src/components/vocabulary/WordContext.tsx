@@ -37,7 +37,7 @@ export function WordContext({
     if (index < 0 || index !== text.lastIndexOf(term)) {
       return (
         <div
-          className="flex h-full flex-col justify-between rounded-2xl p-4"
+          className="flex h-full flex-col justify-between rounded-card p-4"
           style={{
             backgroundColor: theme.surfaceBg,
             borderLeft: `3px solid ${theme.accent}`,
@@ -45,7 +45,7 @@ export function WordContext({
         >
           <div>
             <p
-              className="mb-2 font-label text-[11px] font-bold uppercase tracking-wider"
+              className="mb-2 font-label text-sm font-bold uppercase tracking-wider"
               style={{ color: theme.secondaryText }}
             >
               Câu ngữ cảnh gặp từ
@@ -53,15 +53,15 @@ export function WordContext({
             <blockquote className="vocabulary-reading-text whitespace-pre-wrap break-words">{text}</blockquote>
           </div>
           {speechSupported && onSpeakSentence && (
-            <div className="mt-3 flex items-center justify-between pt-1 text-xs font-label">
+            <div className="mt-3 flex items-center justify-between pt-1 text-sm font-label">
               <button
                 type="button"
                 onClick={() => onSpeakSentence(text)}
                 aria-pressed={speakingSentence}
-                className="inline-flex items-center gap-1.5 font-semibold transition-opacity hover:opacity-85"
+                className="inline-flex items-center gap-1.5 font-strong transition-opacity hover:opacity-85"
                 style={{ color: theme.activeFg }}
               >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
                   {speakingSentence ? 'stop_circle' : 'volume_up'}
                 </span>
                 <span>{speakingSentence ? 'Dừng nghe câu' : 'Nghe câu'}</span>
@@ -83,7 +83,7 @@ export function WordContext({
 
   const highlight = (
     <mark
-      className="rounded px-1 py-0.5 font-semibold"
+      className="rounded px-1 py-0.5 font-strong"
       style={{
         backgroundColor: theme.highlightBg,
         color: theme.highlightFg,
@@ -95,7 +95,7 @@ export function WordContext({
 
   return (
     <div
-      className="flex h-full flex-col justify-between rounded-2xl p-4 whitespace-pre-wrap break-words leading-relaxed"
+      className="flex h-full flex-col justify-between rounded-card p-4 whitespace-pre-wrap break-words leading-relaxed"
       style={{
         backgroundColor: theme.surfaceBg,
         borderLeft: `3px solid ${theme.accent}`,
@@ -103,7 +103,7 @@ export function WordContext({
     >
       <div>
         <p
-          className="mb-2 font-label text-[11px] font-bold uppercase tracking-wider"
+          className="mb-2 font-label text-sm font-bold uppercase tracking-wider"
           style={{ color: theme.secondaryText }}
         >
           Câu ngữ cảnh gặp từ
@@ -112,17 +112,17 @@ export function WordContext({
       </div>
 
       {(hasFullParagraph || (speechSupported && onSpeakSentence)) && (
-        <div className="mt-3 pt-1 font-label text-xs">
+        <div className="mt-3 pt-1 font-label text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {speechSupported && onSpeakSentence ? (
               <button
                 type="button"
                 onClick={() => onSpeakSentence(sentencePlain)}
                 aria-pressed={speakingSentence}
-                className="inline-flex items-center gap-1.5 font-semibold transition-opacity hover:opacity-85"
+                className="inline-flex items-center gap-1.5 font-strong transition-opacity hover:opacity-85"
                 style={{ color: theme.activeFg }}
               >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
                   {speakingSentence ? 'stop_circle' : 'volume_up'}
                 </span>
                 <span>{speakingSentence ? 'Dừng nghe câu' : 'Nghe câu'}</span>
@@ -130,15 +130,15 @@ export function WordContext({
             ) : <span />}
 
             {hasFullParagraph && (
-              <details className="w-full text-xs">
+              <details className="w-full text-sm">
                 <summary
-                  className="cursor-pointer select-none text-right font-semibold"
+                  className="cursor-pointer select-none text-right font-strong"
                   style={{ color: theme.secondaryText }}
                 >
                   Xem cả đoạn
                 </summary>
                 <blockquote
-                  className="vocabulary-reading-text mt-2.5 rounded-xl p-3 text-left"
+                  className="vocabulary-reading-text mt-2.5 rounded-card p-3 text-left"
                   style={{
                     backgroundColor: theme.controlBg,
                     border: `1px solid ${theme.border}`,

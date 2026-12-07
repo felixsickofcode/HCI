@@ -67,7 +67,7 @@ export function SnapshotFigure({ block, textContent }: { block: ReadingBlock; te
             role="dialog"
             aria-modal="true"
             aria-label={`${label} — cửa sổ phóng to`}
-            className="relative z-10 flex max-h-[92vh] w-[min(96vw,72rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[92vh] w-[min(96vw,72rem)] flex-col overflow-hidden rounded-card bg-white shadow-ui-float"
           >
             <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 text-sm text-gray-900">
               <span className="min-w-0 flex-1 break-words">{block.caption || label}</span>

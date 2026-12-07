@@ -1,9 +1,10 @@
 import {
-  COLUMN_PX, FONT_STACKS, LIMITS, THEMES, columnChToPx, columnPxToCh,
+  COLUMN_PX, FONT_STACKS, LIMITS, columnChToPx, columnPxToCh,
   type Patch, type ReadingAssistSettings, type ThemePalette,
 } from '../../../context/DisplaySettingsProvider';
-import type { DisplaySettings, FontFamily, ThemeName } from '../../../lib/api';
+import type { DisplaySettings, FontFamily } from '../../../lib/api';
 import { ReaderSlider } from './ReaderSlider';
+import { ThemeDock } from '../../../components/common';
 
 const FONT_LABELS: Record<FontFamily, string> = {
   inter: 'Inter',
@@ -30,29 +31,9 @@ interface AppearancePanelProps {
 export function AppearancePanel({ settings: s, assist, theme, onChange, onAssistChange }: AppearancePanelProps) {
   return (
     <>
-      <section aria-label="Màu sắc" className="flex justify-between">
-        {(Object.keys(THEMES) as ThemeName[]).map((key) => {
-          const active = s.theme === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onChange({ theme: key })}
-              aria-pressed={active}
-              aria-label={THEMES[key].label}
-              title={THEMES[key].label}
-              className="h-11 w-11 rounded-full font-headline text-[14px] transition-transform active:scale-95"
-              style={{
-                backgroundColor: THEMES[key].bg,
-                color: THEMES[key].fg,
-                border: active ? `2px solid ${theme.accent}` : `1px solid ${THEMES[key].border}`,
-                boxShadow: active ? `0 0 0 3px ${theme.accentSoft}` : undefined,
-              }}
-            >
-              Aa
-            </button>
-          );
-        })}
+      {/* Cùng một ô chọn màu nền với trang chủ (đổi theme cả trang web) */}
+      <section aria-label="Màu nền">
+        <ThemeDock value={s.theme} onChange={(theme) => onChange({ theme })} />
       </section>
 
       <section aria-label="Phông chữ" className="grid grid-cols-3 gap-2">
@@ -64,7 +45,7 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
               type="button"
               onClick={() => onChange({ fontFamily: key })}
               aria-pressed={active}
-              className="flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl transition-colors"
+              className="flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-card transition-colors"
               style={{
                 fontFamily: FONT_STACKS[key],
                 border: active ? `2px solid ${theme.accent}` : `1px solid ${theme.border}`,
@@ -73,7 +54,7 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
               }}
             >
               <span className="text-[22px] leading-none">Ag</span>
-              <span className="font-label text-[11px]" style={{ color: theme.secondaryText }}>
+              <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
                 {FONT_LABELS[key]}
               </span>
             </button>
@@ -89,9 +70,6 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           min={LIMITS.fontSize[0]}
           max={LIMITS.fontSize[1]}
           step={1}
-          accent={theme.accent}
-          muted={theme.secondaryText}
-          ink={theme.fg}
           ariaLabel="Cỡ chữ"
           ariaValueText={`${s.fontSize} pixel`}
           onChange={(v) => onChange({ fontSize: v })}
@@ -103,9 +81,6 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           min={LIMITS.lineHeight[0]}
           max={LIMITS.lineHeight[1]}
           step={0.1}
-          accent={theme.accent}
-          muted={theme.secondaryText}
-          ink={theme.fg}
           ariaLabel="Giãn dòng"
           ariaValueText={s.lineHeight.toFixed(1)}
           onChange={(v) => onChange({ lineHeight: v })}
@@ -117,9 +92,6 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           min={LIMITS.letterSpacing[0]}
           max={LIMITS.letterSpacing[1]}
           step={0.005}
-          accent={theme.accent}
-          muted={theme.secondaryText}
-          ink={theme.fg}
           ariaLabel="Giãn chữ"
           ariaValueText={`${s.letterSpacing}em`}
           onChange={(v) => onChange({ letterSpacing: v })}
@@ -131,9 +103,6 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           min={LIMITS.wordSpacing[0]}
           max={LIMITS.wordSpacing[1]}
           step={0.02}
-          accent={theme.accent}
-          muted={theme.secondaryText}
-          ink={theme.fg}
           ariaLabel="Giãn khoảng cách từ"
           ariaValueText={`${assist.wordSpacing}em`}
           onChange={(v) => onAssistChange({ wordSpacing: v })}
@@ -145,9 +114,6 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           min={COLUMN_PX[0]}
           max={COLUMN_PX[1]}
           step={20}
-          accent={theme.accent}
-          muted={theme.secondaryText}
-          ink={theme.fg}
           ariaLabel="Độ rộng trang"
           ariaValueText={`${columnChToPx(s.columnWidth)} pixel`}
           onChange={(v) => onChange({ columnWidth: columnPxToCh(v) })}
