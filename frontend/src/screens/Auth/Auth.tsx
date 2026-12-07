@@ -186,7 +186,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
               <span className="h-1.5 w-1.5 rounded-full bg-tertiary-fixed" />
             </Link>
 
-            <h2 className="mt-16 max-w-md font-headline text-4xl leading-heading text-inverse-on-surface">
+            <h2 className="mt-16 max-w-md font-headline text-4xl leading-[1.2] text-inverse-on-surface">
               Mỗi trang sách,
               <br />
               <em className="text-tertiary-fixed">một nhịp thở.</em>
@@ -256,7 +256,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                   {mode === 'login' ? 'Chào mừng trở lại' : 'Bắt đầu hành trình'}
                 </div>
 
-                <h1 className="mt-5 font-headline text-3xl font-strong leading-heading tracking-tight text-on-surface sm:text-[2rem]">
+                <h1 className="mt-5 font-headline text-3xl font-strong tracking-tight text-on-surface sm:text-[2rem]">
                   {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
                 </h1>
                 <p className="mt-2 text-sm font-normal leading-relaxed text-on-surface-variant">

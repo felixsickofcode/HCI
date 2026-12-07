@@ -349,7 +349,7 @@ export const PhonicsPracticeView: React.FC = () => {
                 aria-label="Mở danh sách bài học"
                 className="lg:hidden"
               />
-              <h1 className="font-headline text-4xl font-bold tracking-display text-on-surface leading-heading">Bài 01 – Âm và chữ</h1>
+              <h1 className="font-headline text-4xl font-bold tracking-display text-on-surface leading-tight">Bài 01 – Âm và chữ</h1>
               <span className="px-3 py-1 rounded-control bg-surface-container-high text-on-surface-variant text-sm font-label font-emphasis flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
                 Khoảng 40 phút
@@ -652,7 +652,7 @@ export const PhonicsPracticeView: React.FC = () => {
                     <span className="w-14 h-14 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center" aria-hidden="true">
                       <span className="material-symbols-outlined text-[32px]">celebration</span>
                     </span>
-                    <h2 className="mt-4 text-3xl font-label font-strong text-on-surface leading-heading">Bạn đã hoàn thành bài học!</h2>
+                    <h2 className="mt-4 text-3xl font-label font-strong text-on-surface leading-snug">Bạn đã hoàn thành bài học!</h2>
                     <p className="mt-3 max-w-prose font-label text-lg text-on-surface-variant leading-relaxed">
                       Hôm nay bạn đã học: âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng.
                     </p>

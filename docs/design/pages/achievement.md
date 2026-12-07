@@ -12,7 +12,7 @@ Header → `main` (`max-w-7xl`, `px-5 sm:px-8 lg:px-12`, `pt-28 pb-16`) → Foot
 
 | Thứ tự | Khối | Quy định |
 | :--- | :--- | :--- |
-| 1 | **Đầu trang** | Nhãn nhóm "Hành trình của bạn" (14px, 600, `tertiary`, viết thường), H1 "Thành tựu học tập" (36 → 48px, 700, `leading-heading`, `tracking-display`), một câu mô tả. Bên phải: thẻ **Tổng kinh nghiệm** (XP, cấp) khi đã đăng nhập |
+| 1 | **Đầu trang** | Nhãn nhóm "Hành trình của bạn" (14px, 600, `tertiary`, viết thường), H1 "Thành tựu học tập" (36 → 48px, 700, `tracking-display`), một câu mô tả. Bên phải: thẻ **Tổng kinh nghiệm** (XP, cấp) khi đã đăng nhập |
 | 2 | **Tiến độ khóa học** + 2 thẻ số liệu | Lưới `lg:grid-cols-[1.15fr_0.85fr]`. Trái: vòng tiến độ tròn 176px (màu `primary` trên rãnh `surface-container-high`), "x / y bài đã học", thanh tiến độ 12px, gợi ý mốc tiếp theo (nền `primary-fixed/40`). Phải: thẻ **Chuỗi ngày học** (icon nền `tertiary-fixed`) và **Thời gian học** (icon nền `primary-fixed`) |
 | 3 | **Các cột mốc** (bài học) | 4 thẻ: 1 · 3 · 5 · 10 bài. Lưới 1 → 2 → 4 cột |
 | 4 | **Khám phá tài liệu PDF** | 5 thẻ: 1 · 5 · 20 · 100 · 500 PDF. Lưới 1 → 2 → 5 cột |
@@ -46,7 +46,7 @@ Khối 2–5 là thẻ `surface-container-lowest`, bo `rounded-panel` (khối l�
 
 | Vai trò | Quy định |
 | :--- | :--- |
-| H1 | 36 → 48px, 700, `leading-heading`, `tracking-display` |
+| H1 | 36 → 48px, 700, `tracking-display` |
 | Tiêu đề khối (H2) | 20 → 24px, 600, kèm nhãn nhóm 14px `tertiary` / `primary` phía trên |
 | Số lớn (phần trăm, XP) | 36px, 700, `primary` |
 | Nhãn, điều kiện huy hiệu | 14px (tối thiểu), `on-surface-variant`. Không in hoa cả câu |

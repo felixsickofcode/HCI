@@ -50,7 +50,7 @@ export const Accessibility: React.FC = () => (
   <div className="min-h-screen bg-background font-body text-on-surface flex flex-col">
     <Header />
     <main className="w-full flex-1 mx-auto max-w-4xl px-6 pb-20 pt-32 lg:px-12">
-      <h1 className="font-headline text-4xl sm:text-5xl/heading font-bold leading-heading tracking-display text-on-surface">Trợ năng</h1>
+      <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-display text-on-surface">Trợ năng</h1>
       <p className="mt-4 max-w-2xl text-lg text-on-surface-variant leading-relaxed">
         LexiEase được làm cho người khó đọc. Đây là những gì bạn có thể chỉnh.
       </p>

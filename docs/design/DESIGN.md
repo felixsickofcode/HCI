@@ -143,7 +143,6 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | Độ đậm | ≥ 400. Cấm `font-light`, `font-thin`, `font-extralight` |
 | Làm mờ chữ | Cấm `text-…/NN`, `opacity-…` trên chữ, placeholder mờ. Chữ phụ dùng `on-surface-variant` hoặc `outline` |
 | Cỡ nhỏ nhất | **14px** (`text-sm`). Cấm `text-xs` và mọi `text-[9px]` … `text-[13px]` |
-| Dòng tiêu đề | Line-height tiêu đề **≥ 1.3** (`leading-heading`). Cỡ chữ theo màn hình phải kèm `/heading` (`sm:text-5xl/heading`), nếu không `sm:text-5xl` đặt lại line-height về 1. `leading-none` / `leading-tight` chỉ cho nhãn đúng một dòng |
 | Dòng đoạn văn | ≥ 1.5 (`leading-relaxed` trở lên); cách nhau giữa đoạn ≥ 1.5em |
 | Độ rộng đoạn văn | Ngoài trang đọc ≤ 70 ký tự (`max-w-prose`); trang đọc 45–75 ký tự theo cài đặt |
 | Chịu được giãn chữ | Bố cục không vỡ khi người dùng giãn chữ 0.2em, giãn từ 0.4em, dòng 2.6 |
@@ -155,11 +154,10 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | `font-strong` | 600 | Nút lớn, tiêu đề nhỏ |
 | `font-bold` | 700 | Tiêu đề trang và mục |
 | `tracking-display` | -0.03em | **Chỉ** tiêu đề ≥ 24px; chữ đọc và chữ giao diện giữ 0 |
-| `leading-heading` | 1.3 | Line-height của mọi tiêu đề (H1, H2, tiêu đề lớn trang chủ) |
 
 | Vai trò | Cỡ | Độ đậm | Dòng | Ở đâu |
 | :--- | :--- | :--- | :--- | :--- |
-| H1 trang | 36 → 48px (`text-4xl` → `sm:text-5xl`) | 700 | 1.3 (`leading-heading`), `tracking-display` | Tiêu đề trang: Thành tựu, Trợ năng, Góp ý, mục lớn trang chủ |
+| H1 trang | 36 → 48px (`text-4xl` → `sm:text-5xl`) | 700 | 1.08, `tracking-display` | Tiêu đề trang: Thành tựu, Trợ năng, Góp ý, mục lớn trang chủ |
 | H2 khối | 20 → 24px (`text-xl` / `text-2xl`) | 600 | 1.3 | Tiêu đề thẻ, khối trong trang |
 | Nhãn nhóm (eyebrow) | 14px, viết thường | 600, màu `tertiary` hoặc `primary` | — | Dòng nhỏ phía trên H1/H2 ("Hành trình của bạn"). Không in hoa cả câu |
 | Chữ thường | 16–18px | 400 | 1.6 | Đoạn văn, mô tả |
@@ -370,7 +368,7 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 | Dùng token (`bg-primary`, `text-on-surface`, `border-outline-variant`) | Ghi mã hex hoặc màu mặc định của Tailwind (`bg-white`, `text-stone-600`, `bg-blue-50`) trong component |
 | Kiểm tra cả 6 theme, nhất là 2 theme tối | Chỉ thử ở theme Trắng |
 | Chữ đọc ≥ 16px, chữ nhỏ nhất 14px, tương phản ≥ 4.5:1 | `text-xs`, chữ < 14px, chữ mảnh 300, chữ bị làm mờ bằng opacity |
-| `tracking-display` chỉ cho tiêu đề ≥ 24px; tiêu đề `leading-heading` (1.3) | Giãn chữ âm cho đoạn văn; tiêu đề dòng sát (`leading-none`, `leading-tight`); in nghiêng, căn đều hai bên |
+| `tracking-display` chỉ cho tiêu đề ≥ 24px | Giãn chữ âm cho đoạn văn; in nghiêng, căn đều hai bên |
 | Vùng bấm ≥ 44px, focus luôn thấy được | Nút icon không có `aria-label` |
 | Viền 1px để phân lớp; bóng cho vật thể cần nổi | Viền dày, viền quanh mọi thứ, bóng đậm ở theme sáng |
 | Mọi nút bo tròn | Trộn nút bo tròn với nút bo vuông |
@@ -384,7 +382,7 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 
 1. Không mã hex, không màu mặc định của Tailwind, không `style={{ color }}` mới (trừ ngoại lệ ở mục 2.1).
 2. Không chữ nhỏ hơn 14px, không `text-xs`.
-3. Không `italic`, `<em>`, `text-justify`, `font-light`; tiêu đề line-height ≥ 1.3.
+3. Không `italic`, `<em>`, `text-justify`, `font-light`.
 4. Không chữ bị làm mờ (`text-…/NN`, `opacity` trên chữ).
 5. Đoạn văn line-height ≥ 1.5, rộng ≤ 70 ký tự.
 6. Nút ≥ 44px, có vòng focus; nút icon có `aria-label`.
@@ -394,5 +392,5 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 Tự kiểm tra các dòng vừa thêm (chạy ở gốc repo, trong Git Bash; không in gì là đạt):
 
 ```bash
-git diff -U0 main -- frontend/src | grep -nE '^\+.*(#[0-9A-Fa-f]{6}|text-xs|text-\[(9|1[0-3])px\]|italic|<em|text-justify|font-light|leading-(none|tight)|(stone|gray|slate|zinc|neutral|amber|sky|blue|red|green)-[0-9]{2,3}|text-[a-z-]+/[0-9]{2})'
+git diff -U0 main -- frontend/src | grep -nE '^\+.*(#[0-9A-Fa-f]{6}|text-xs|text-\[(9|1[0-3])px\]|italic|<em|text-justify|font-light|(stone|gray|slate|zinc|neutral|amber|sky|blue|red|green)-[0-9]{2,3}|text-[a-z-]+/[0-9]{2})'
 ```

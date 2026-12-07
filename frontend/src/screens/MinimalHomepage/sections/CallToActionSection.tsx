@@ -28,7 +28,7 @@ export const CallToActionSection: React.FC = () => {
     <section ref={sectionRef} className="w-full text-center">
       <div data-panel className="bg-surface-container-low px-6 py-24 lg:px-12 lg:py-40">
         <div className="mx-auto flex flex-col items-center">
-          <h2 data-reveal className="font-headline text-3xl font-bold leading-heading tracking-display text-on-surface sm:text-4xl/heading lg:whitespace-nowrap lg:text-[42px]">
+          <h2 data-reveal className="font-headline text-3xl font-bold leading-tight tracking-display text-on-surface sm:text-4xl lg:whitespace-nowrap lg:text-[42px] lg:leading-[48px]">
             Hãy để đôi mắt được nghỉ ngơi chiều nay
           </h2>
           <div data-reveal className="mt-8">

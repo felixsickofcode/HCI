@@ -33,7 +33,7 @@ export const Feedback: React.FC = () => {
     <div className="min-h-screen bg-background font-body text-on-surface flex flex-col">
       <Header />
       <main className="w-full flex-1 mx-auto max-w-2xl px-6 pb-20 pt-32">
-        <h1 className="font-headline text-4xl sm:text-5xl/heading font-bold leading-heading tracking-display text-on-surface">Góp ý</h1>
+        <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-display text-on-surface">Góp ý</h1>
         <p className="mt-4 text-lg text-on-surface-variant leading-relaxed">
           Chỗ nào khó đọc, khó bấm hay bị lỗi, bạn cứ viết lại. Mỗi góp ý đều được đọc.
         </p>

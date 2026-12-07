@@ -70,7 +70,7 @@ export const HeroSection: React.FC = () => {
 
       <div className="w-full max-w-6xl mx-auto flex flex-1 flex-col items-center justify-center text-center">
         {/* Tiêu đề chính: Inter đậm vừa, giãn chữ âm nhẹ kiểu Linear (chỉ cho chữ lớn) */}
-        <h1 className="font-headline text-[44px] sm:text-6xl/heading lg:text-7xl/heading xl:text-[88px] text-on-surface tracking-display leading-heading font-bold max-w-5xl">
+        <h1 className="font-headline text-[44px] sm:text-6xl lg:text-7xl xl:text-[88px] text-on-surface tracking-display leading-[1.04] font-bold max-w-5xl">
           <span data-reveal-line className="block">
             Trải nghiệm đọc êm dịu,
           </span>

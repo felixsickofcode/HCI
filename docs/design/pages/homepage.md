@@ -16,10 +16,10 @@ Thứ tự từ trên xuống: Header → Hero → Mini trang đọc → Call To
 
 | Vai trò | Cỡ | Độ đậm | Dòng |
 | :--- | :--- | :--- | :--- |
-| H1 Hero | 44 → 88px (`text-[44px]` · `sm:text-6xl` · `lg:text-7xl` · `xl:text-[88px]`) | 700 | 1.3 (`leading-heading`), `tracking-display`, 2 dòng |
+| H1 Hero | 44 → 88px (`text-[44px]` · `sm:text-6xl` · `lg:text-7xl` · `xl:text-[88px]`) | 700 | 1.04, `tracking-display`, 2 dòng |
 | Mô tả Hero | 16 → 18px | 400 | 1.6, một câu, `max-w-xl` |
-| H2 mini trang đọc | 36 → 48px | 700 | 1.3 (`leading-heading`), `tracking-display` |
-| H2 Call To Action | 30 → 42px (`text-3xl` → `lg:text-[42px]`) | 700 | 1.3 (`leading-heading`), một dòng trên màn ≥ 1024px |
+| H2 mini trang đọc | 36 → 48px | 700 | 1.08, `tracking-display` |
+| H2 Call To Action | 30 → 42px (`text-3xl` → `lg:text-[42px]`) | 700 | 48px, một dòng trên màn ≥ 1024px |
 
 ## 3. Hiệu ứng riêng
 

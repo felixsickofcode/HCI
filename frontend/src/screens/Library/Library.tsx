@@ -81,7 +81,7 @@ export const Library: React.FC = () => {
         <header className="flex flex-col gap-6">
           <div>
             <TagMarker label="Tủ sách tuyển chọn" />
-            <h1 className="mt-5 font-headline text-3xl sm:text-4xl/heading leading-heading tracking-tight">
+            <h1 className="mt-5 font-headline text-3xl sm:text-4xl tracking-tight">
               Thư viện bài đọc
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-on-surface-variant">

@@ -71,7 +71,7 @@ export const Achievement: React.FC = () => {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-strong text-tertiary">Hành trình của bạn</p>
-            <h1 className="mt-2 font-headline text-4xl font-bold leading-heading tracking-display sm:text-5xl/heading">Thành tựu học tập</h1>
+            <h1 className="mt-2 font-headline text-4xl font-bold tracking-display sm:text-5xl">Thành tựu học tập</h1>
             <p className="mt-2 text-on-surface-variant">Mỗi bước nhỏ đều đưa bạn tiến gần hơn đến mục tiêu đọc tốt.</p>
           </div>
           {user && <div className="min-w-52 rounded-card border border-outline-variant bg-gradient-to-br from-surface-container-lowest to-primary-fixed/40 px-5 py-3 shadow-card-subtle"><div className="flex items-center justify-between gap-5"><div><span className="text-sm text-on-surface-variant">Tổng kinh nghiệm</span><p className="text-2xl font-extrabold text-primary">{progress?.xp ?? 0} XP</p></div><span className="rounded-full bg-tertiary-fixed px-3 py-1.5 text-sm font-extrabold text-on-tertiary-fixed-variant">LVL {progress?.level ?? 0}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-container-lowest"><div className="h-full rounded-full bg-primary" style={{ width: `${progress?.levelProgressPercent ?? 0}%` }} /></div><p className="mt-1 text-right text-sm text-on-surface-variant">{progress?.level === 10 ? 'Đã đạt cấp tối đa' : progress?.level ? `${progress.xpToNextLevel} XP tới LVL ${progress.level + 1}` : `${progress?.xpToNextLevel ?? 25} XP tới LVL 1`}</p></div>}
