@@ -88,7 +88,7 @@ def test_phonics_time_award_is_limited_to_sixty_minutes_per_day():
     second = service.record_event(1, LearningEventCreate(
         event_key="study:second", event_type="phonics_time", duration_seconds=3600
     ))
-    assert first.awarded_xp == 120
+    assert first.awarded_xp == 120 + GamificationService.STUDY_TIME_XP + GamificationService.STUDY_TIME_60M_XP
     assert second.awarded_xp == 0
     assert repo.profile.total_study_seconds == 3600
 

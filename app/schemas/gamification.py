@@ -7,7 +7,7 @@ from app.schemas.base import CamelModel
 
 class LearningEventCreate(CamelModel):
     event_key: str = Field(min_length=1, max_length=160)
-    event_type: str = Field(pattern="^(lesson_completed|correct_answer|phonics_time)$")
+    event_type: str = Field(pattern="^(lesson_completed|correct_answer|phonics_time|vocab_saved)$")
     lesson_id: str | None = Field(default=None, max_length=64)
     duration_seconds: int = Field(default=0, ge=0, le=3600)
 

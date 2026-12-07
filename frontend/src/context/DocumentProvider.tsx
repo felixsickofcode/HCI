@@ -52,6 +52,12 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
             localStorage.setItem(storageKey, JSON.stringify(result.newAchievements));
           }
         }
+        try {
+          localStorage.setItem('lexiease:nav-dot:achievement', '1');
+          window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+        } catch {
+          // ignore storage errors
+        }
         window.dispatchEvent(new CustomEvent('gamification-toast', {
           detail: {
             kind: 'achievement',

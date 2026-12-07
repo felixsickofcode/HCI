@@ -115,7 +115,7 @@ export interface AchievementProgress {
 
 export interface LearningEventInput {
   eventKey: string;
-  eventType: "lesson_completed" | "correct_answer" | "phonics_time";
+  eventType: "lesson_completed" | "correct_answer" | "phonics_time" | "vocab_saved";
   lessonId?: string;
   durationSeconds?: number;
 }

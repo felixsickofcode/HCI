@@ -4,6 +4,7 @@ import { MinimalHomepage, MinimalReadingView, Auth, Vocabulary, PhonicsPracticeV
 import { PdfReview } from './dev/pdf-review/PdfReview';
 import { ToastNotice } from './components/common';
 import type { ToastKind } from './components/common/ToastNotice';
+import { ACHIEVEMENT_TOAST_ENABLED_KEY } from './data/achievements';
 
 interface AppToast {
   kind: ToastKind;
@@ -13,16 +14,25 @@ interface AppToast {
 }
 
 function GamificationToastOutlet() {
-  const [toast, setToast] = useState<AppToast | null>(null);
+  const [queue, setQueue] = useState<AppToast[]>([]);
   useEffect(() => {
     const onToast = (event: Event) => {
       const detail = (event as CustomEvent<AppToast>).detail;
-      if (detail) setToast(detail);
+      if (!detail) return;
+      if (detail.kind === 'achievement') {
+        try {
+          if (localStorage.getItem(ACHIEVEMENT_TOAST_ENABLED_KEY) === 'false') return;
+        } catch {
+          // ignore storage errors
+        }
+      }
+      setQueue((prev) => [...prev, detail]);
     };
     window.addEventListener('gamification-toast', onToast);
     return () => window.removeEventListener('gamification-toast', onToast);
   }, []);
-  return toast ? <ToastNotice {...toast} onClose={() => setToast(null)} /> : null;
+  const current = queue[0];
+  return current ? <ToastNotice {...current} onClose={() => setQueue((prev) => prev.slice(1))} /> : null;
 }
 
 function App() {
