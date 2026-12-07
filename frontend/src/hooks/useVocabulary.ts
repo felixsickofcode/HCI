@@ -10,6 +10,7 @@ import {
   deleteVocabulary, fetchSources, fetchVocabulary, fetchAllVocabulary, queryString, restoreWord,
   updateMeaning, saveVocabulary, vocabularyError,
 } from '../lib/vocabulary';
+import { recordLearningEvent } from '../lib/api';
 import { filterGuestVocabulary, guestSources } from '../lib/vocabulary-selectors';
 import type {
   MutationResult, SaveResult, VocabularyDraft, VocabularyFilters,
@@ -173,7 +174,48 @@ export function useVocabulary(filters?: VocabularyFilters, options?: UseVocabula
   }, [ready, scope, token]);
 
   const save = useCallback((draft: VocabularyDraft) => mutate(async (signal, assertScope) => {
-    if (token) return saveVocabulary(draft, token, signal);
+    if (token) {
+      const result = await saveVocabulary(draft, token, signal);
+      if (result.created) {
+        try {
+          localStorage.setItem('lexiease:nav-dot:vocabulary', '1');
+          window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+        } catch {
+          // ignore storage errors
+        }
+        void recordLearningEvent({ eventKey: `vocab:${result.entry.id}`, eventType: 'vocab_saved' })
+          .then((eventResult) => {
+            if (!eventResult.accepted) return;
+            if (eventResult.awardedXp >= 50) {
+              try {
+                localStorage.setItem('lexiease:nav-dot:achievement', '1');
+                window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+              } catch {
+                // ignore storage errors
+              }
+              window.dispatchEvent(new CustomEvent('gamification-toast', {
+                detail: {
+                  kind: 'achievement',
+                  title: 'Bạn vừa mở khóa huy hiệu!',
+                  message: `Lưu từ khó thành công và nhận +${eventResult.awardedXp} XP.`,
+                  xpGained: eventResult.awardedXp,
+                },
+              }));
+            } else {
+              window.dispatchEvent(new CustomEvent('gamification-toast', {
+                detail: {
+                  kind: 'success',
+                  title: 'Đã lưu từ khó!',
+                  message: 'Từ mới đã được thêm vào sổ tay của bạn.',
+                  xpGained: eventResult.awardedXp,
+                },
+              }));
+            }
+          })
+          .catch(() => undefined);
+      }
+      return result;
+    }
     return mutateGuest(() => { assertScope(); return quickSaveGuest(draft); });
   }), [mutate, token]);
 

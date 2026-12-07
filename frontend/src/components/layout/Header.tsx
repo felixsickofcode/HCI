@@ -30,6 +30,8 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [learningProgress, setLearningProgress] = useState<AchievementProgress | null>(null);
   const [progressLoadedUserId, setProgressLoadedUserId] = useState<number | null>(null);
+  const [navDots, setNavDots] = useState<{ vocabulary: boolean; achievement: boolean }>({ vocabulary: false, achievement: false });
+  const [pulseDots, setPulseDots] = useState(false);
   const userId = user?.id;
   const progressLoading = Boolean(menuOpen && user && progressLoadedUserId !== user.id);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -56,6 +58,34 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
       .finally(() => { if (active) setProgressLoadedUserId(userId); });
     return () => { active = false; };
   }, [menuOpen, userId]);
+
+  useEffect(() => {
+    const syncDots = () => {
+      try {
+        if (location.pathname === '/vocabulary') localStorage.removeItem('lexiease:nav-dot:vocabulary');
+        if (location.pathname === '/achievement') localStorage.removeItem('lexiease:nav-dot:achievement');
+        setNavDots({
+          vocabulary: localStorage.getItem('lexiease:nav-dot:vocabulary') === '1',
+          achievement: localStorage.getItem('lexiease:nav-dot:achievement') === '1',
+        });
+      } catch {
+        setNavDots({ vocabulary: false, achievement: false });
+      }
+    };
+    syncDots();
+    window.addEventListener('lexiease:nav-badges-changed', syncDots);
+    return () => window.removeEventListener('lexiease:nav-badges-changed', syncDots);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!navDots.vocabulary && !navDots.achievement) return;
+    const startTimer = window.setTimeout(() => setPulseDots(true), 0);
+    const stopTimer = window.setTimeout(() => setPulseDots(false), 2500);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(stopTimer);
+    };
+  }, [navDots.vocabulary, navDots.achievement]);
 
   const handleLogout = () => {
     logout();
@@ -88,18 +118,38 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
             <ul className="flex items-center gap-1">
               {mockHeaderNavLinks.map((link) => {
                 const isCurrent = isCurrentPath(link.path);
+                const showDot = (link.path === '/vocabulary' && navDots.vocabulary) || (link.path === '/achievement' && navDots.achievement);
                 return (
                   <li key={link.path}>
                     <Link
                       to={link.path}
                       aria-current={isCurrent ? 'page' : undefined}
-                      className={`inline-flex h-11 items-center rounded-full px-3.5 text-[15px] font-label font-emphasis transition-colors ${
+                      onClick={() => {
+                        if (link.path === '/vocabulary' || link.path === '/achievement') {
+                          const key = link.path === '/vocabulary' ? 'lexiease:nav-dot:vocabulary' : 'lexiease:nav-dot:achievement';
+                          try {
+                            localStorage.removeItem(key);
+                            window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+                          } catch {
+                            // ignore storage errors
+                          }
+                        }
+                      }}
+                      className={`inline-flex h-11 items-center gap-2 rounded-full px-3.5 text-[15px] font-label font-emphasis transition-all ${
                         isCurrent
                           ? 'text-on-surface bg-surface-container-high'
-                          : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
+                          : showDot && pulseDots
+                            ? 'bg-error-container/35 text-on-surface ring-1 ring-error/30'
+                            : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
                       }`}
                     >
-                      {link.label}
+                      <span>{link.label}</span>
+                      {showDot && (
+                        <span className="relative flex h-2 w-2" aria-label="Có cập nhật mới">
+                          {pulseDots && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-error opacity-75 motion-reduce:animate-none" />}
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-error" />
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

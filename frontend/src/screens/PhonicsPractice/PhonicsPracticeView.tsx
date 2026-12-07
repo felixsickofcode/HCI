@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppSidebar } from '../../components/layout';
-import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
+import { Button, FeedbackBanner } from '../../components/common';
 import type { ToastKind } from '../../components/common/ToastNotice';
 import {
   AudioButton,
@@ -64,6 +64,7 @@ export const PhonicsPracticeView: React.FC = () => {
   const [step2Phase, setStep2Phase] = useState(-1);
   const [step3Exercise, setStep3Exercise] = useState(0);
   const [step3Ready, setStep3Ready] = useState(false);
+  const [step3CheckedExercises, setStep3CheckedExercises] = useState<number[]>([]);
   const [step3Correct, setStep3Correct] = useState(false);
   const [step3Completed, setStep3Completed] = useState<number[]>([]);
   const step3ExerciseRef = useRef<import('../../components/phonics/ElkoninExercise').ElkoninExerciseHandle>(null);
@@ -72,7 +73,9 @@ export const PhonicsPracticeView: React.FC = () => {
   const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
   const [step4AwardedItems, setStep4AwardedItems] = useState<number[]>([]);
-  const [toast, setToast] = useState<{ kind: ToastKind; title: string; message: string; xpGained?: number } | null>(null);
+  const showToast = (detail: { kind: ToastKind; title: string; message: string; xpGained?: number }) => {
+    window.dispatchEvent(new CustomEvent('gamification-toast', { detail }));
+  };
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const timeoutRefs = useRef<number[]>([]);
@@ -245,13 +248,13 @@ export const PhonicsPracticeView: React.FC = () => {
     if (option === item.answer) {
       setStep4Choice(option);
       setStep4Feedback({ type: 'correct', message: `Đúng rồi!` });
-      setToast({ kind: 'success', title: 'Chính xác! 🎉', message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.', xpGained: user ? 5 : undefined });
+      showToast({ kind: 'success', title: 'Chính xác! 🎉', message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.', xpGained: user ? 5 : undefined });
       play(item.audio);
     } else {
       setStep4Choice(null);
       setStep4Dimmed((current) => current.includes(option) ? current : [...current, option]);
       setStep4Feedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
-      setToast({ kind: 'encouragement', title: 'Chưa đúng lần này', message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!' });
+      showToast({ kind: 'encouragement', title: 'Chưa đúng lần này', message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!' });
       play(item.audio);
     }
   }, [play, step4Choice, step4Item, user]);
@@ -269,9 +272,15 @@ export const PhonicsPracticeView: React.FC = () => {
       .then((result) => {
         if (!result.accepted) return;
         if (result.awardedXp > 50) {
-          setToast({ kind: 'achievement', title: 'Huy hiệu mới được mở khóa!', message: `Hoàn thành bài học và nhận tổng ${result.awardedXp} XP.`, xpGained: result.awardedXp });
+          try {
+            localStorage.setItem('lexiease:nav-dot:achievement', '1');
+            window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+          } catch {
+            // ignore storage errors
+          }
+          showToast({ kind: 'achievement', title: 'Huy hiệu mới được mở khóa!', message: `Hoàn thành bài học và nhận tổng ${result.awardedXp} XP.`, xpGained: result.awardedXp });
         } else {
-          setToast({ kind: 'success', title: 'Hoàn thành bài học!', message: `Bạn nhận được ${result.awardedXp} XP. Tự hào về nỗ lực của mình nhé!`, xpGained: result.awardedXp });
+          showToast({ kind: 'success', title: 'Hoàn thành bài học!', message: `Bạn nhận được ${result.awardedXp} XP. Tự hào về nỗ lực của mình nhé!`, xpGained: result.awardedXp });
         }
       })
       .catch(() => undefined);
@@ -294,7 +303,6 @@ export const PhonicsPracticeView: React.FC = () => {
   if (!lessonAvailable) {
     return (
       <div className="min-h-screen flex text-on-surface">
-        {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
         <AppSidebar
           currentScreen="multisensory"
           isCollapsed={leftSidebarCollapsed}
@@ -323,7 +331,6 @@ export const PhonicsPracticeView: React.FC = () => {
 
   return (
     <div className="min-h-screen xl:h-screen flex text-on-surface xl:overflow-hidden">
-      {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
       <AppSidebar
         currentScreen="multisensory"
         isCollapsed={leftSidebarCollapsed}
@@ -549,9 +556,15 @@ export const PhonicsPracticeView: React.FC = () => {
               exerciseIndex={step3Exercise}
               onReplay={(audio) => play(audio)}
               onStateChange={handleStep3StateChange}
-              onAnswerFeedback={(correct) => setToast(correct
-                ? { kind: 'success', title: 'Đúng rồi! 🎉', message: 'Bạn ghép âm rất chính xác.', xpGained: user ? 5 : undefined }
-                : { kind: 'encouragement', title: 'Chưa khớp lần này', message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.' })}
+              onAnswerFeedback={(correct) => {
+                if (correct) {
+                  if (step3CheckedExercises.includes(step3Exercise)) return;
+                  setStep3CheckedExercises((prev) => [...prev, step3Exercise]);
+                  showToast({ kind: 'success', title: 'Đúng rồi! 🎉', message: 'Bạn ghép âm rất chính xác.', xpGained: user ? 5 : undefined });
+                } else {
+                  showToast({ kind: 'encouragement', title: 'Chưa khớp lần này', message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.' });
+                }
+              }}
             />
           )}
 
@@ -710,7 +723,7 @@ export const PhonicsPracticeView: React.FC = () => {
                   iconPosition="left"
                   aria-label="Kiểm tra"
                   onClick={() => step3ExerciseRef.current?.checkAnswer()}
-                  disabled={!step3Ready}
+                  disabled={!step3Ready || step3CheckedExercises.includes(step3Exercise)}
                 >
                   Kiểm tra
                 </Button>
