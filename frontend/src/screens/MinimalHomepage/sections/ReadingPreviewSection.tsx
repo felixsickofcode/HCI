@@ -6,11 +6,10 @@ import type { FontFamily } from '../../../lib/api';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
 import { ThemeDock } from '../../../components/common';
 
-// Đủ 7 phông của trang đọc, cùng thứ tự với bảng Giao diện (tất cả đã nạp: index.css + @fontsource trong main.tsx).
+// Sáu phông của trang đọc, cùng thứ tự với bảng Giao diện.
 const PREVIEW_FONTS: { key: FontFamily; label: string }[] = [
   { key: 'inter', label: 'Inter' },
   { key: 'lexend', label: 'Lexend' },
-  { key: 'atkinson', label: 'Atkinson' },
   { key: 'verdana', label: 'Verdana' },
   { key: 'arial', label: 'Arial' },
   { key: 'merriweather', label: 'Merriweather' },

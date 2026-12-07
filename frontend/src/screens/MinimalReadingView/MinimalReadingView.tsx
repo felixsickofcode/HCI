@@ -5,7 +5,7 @@ import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
 import { Link, Navigate } from 'react-router-dom';
-import { AudioPlayerCapsule, ReadingText } from '../../components/common';
+import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
 import {
@@ -33,6 +33,7 @@ import { ReadingAssistPanel } from './components/ReadingAssistPanel';
 import { SummaryPanel } from './components/SummaryPanel';
 import { SummaryReadingSection } from './components/SummaryReadingSection';
 import { TableOfContents } from './components/TableOfContents';
+import { NEW_DOCUMENT_LABEL, NewDocumentDialog } from './components/NewDocumentDialog';
 
 const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
@@ -58,18 +59,22 @@ const TOOLS: { key: string; tab: Tab; label: string; icon: string }[] = [
   { key: 'summary', tab: 'Tóm tắt', label: 'Tóm tắt', icon: 'summarize' },
 ];
 
-const RAIL_TOOLS: ToolRailItem[] = TOOLS.map(({ key, label, icon }) => ({ key, label, icon }));
+const NEW_DOCUMENT_TOOL: ToolRailItem = {
+  key: 'new-document', label: NEW_DOCUMENT_LABEL, icon: 'note_add', opensDialog: true,
+};
+const RAIL_TOOLS: ToolRailItem[] = [...TOOLS, NEW_DOCUMENT_TOOL];
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
-  const { document: doc, clearDocument, toggleHighlight } = useDocument();
+  const { document: doc, toggleHighlight } = useDocument();
   const { user, logout } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
 
   // --- Trạng thái vỏ (panel, rail, nav, TOC) -------------------------------
   const [panelOpen, setPanelOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
+  const [newDocumentTrigger, setNewDocumentTrigger] = useState<HTMLButtonElement | null>(null);
   const narrow = useSyncExternalStore(subscribeOverlay, isOverlay);
   const closeRef = useRef<HTMLButtonElement>(null);
   const railRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -276,7 +281,32 @@ export const MinimalReadingView: React.FC = () => {
     changeNavCollapsed(!navCollapsed);
   }
 
-  function pickTool(key: string) {
+  function openNewDocument(trigger: HTMLButtonElement) {
+    clearWord();
+    setOpenSummaryMenuId(null);
+    setNewDocumentTrigger(trigger);
+  }
+
+  function closeNewDocument(documentOpened: boolean) {
+    setNewDocumentTrigger(null);
+    if (documentOpened) {
+      speech.stop();
+      speech.clearBoundary();
+      clearWord();
+      if (mainRef.current) {
+        mainRef.current.scrollTop = 0;
+        mainRef.current.focus({ preventScroll: true });
+      }
+    } else {
+      newDocumentTrigger?.focus({ preventScroll: true });
+    }
+  }
+
+  function pickTool(key: string, trigger: HTMLButtonElement) {
+    if (key === NEW_DOCUMENT_TOOL.key) {
+      openNewDocument(trigger);
+      return;
+    }
     const tool = TOOLS.find((item) => item.key === key);
     if (!tool) return;
     lastToolRef.current = tool.key;
@@ -634,7 +664,7 @@ export const MinimalReadingView: React.FC = () => {
                     key={tool.key}
                     type="button"
                     id={`reader-tool-${tool.key}`}
-                    onClick={() => pickTool(tool.key)}
+                    onClick={(event) => pickTool(tool.key, event.currentTarget)}
                     aria-pressed={active}
                     aria-label={tool.label}
                     title={tool.label}
@@ -653,6 +683,18 @@ export const MinimalReadingView: React.FC = () => {
                   </button>
                 );
               })}
+              <Button
+                id="reader-tool-new-document"
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={NEW_DOCUMENT_TOOL.icon}
+                className="h-11 w-11 shrink-0 !rounded-card !p-0"
+                aria-haspopup="dialog"
+                aria-label={NEW_DOCUMENT_LABEL}
+                title={NEW_DOCUMENT_LABEL}
+                onClick={(event) => openNewDocument(event.currentTarget)}
+              />
             </div>
           )}
 
@@ -834,15 +876,17 @@ export const MinimalReadingView: React.FC = () => {
                         <span className="h-px w-8 bg-current" />
                       </div>
 
-                      <footer className="flex items-center justify-center pb-4 pt-6" style={{ borderTop: `1px solid ${theme.hair}` }}>
-                        <Link
-                          to="/"
-                          onClick={clearDocument}
-                          className="reader-surface-btn flex select-none items-center gap-2.5 rounded-card px-5 py-3 font-label text-sm font-strong uppercase tracking-wider"
+                      <footer className="flex items-center justify-center border-t border-outline-variant pb-4 pt-6">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          icon={NEW_DOCUMENT_TOOL.icon}
+                          iconPosition="left"
+                          aria-haspopup="dialog"
+                          onClick={(event) => openNewDocument(event.currentTarget)}
                         >
-                          <span className="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
-                          <span>Đọc văn bản khác</span>
-                        </Link>
+                          {NEW_DOCUMENT_LABEL}
+                        </Button>
                       </footer>
                     </div>
                   </>
@@ -911,7 +955,8 @@ export const MinimalReadingView: React.FC = () => {
             open={panelOpen}
             onClose={closePanel}
             closeRef={closeRef}
-            width={tab === 'Tóm tắt' ? 'min(56vw, 720px)' : 320}
+            appearance={tab === 'Giao diện'}
+            width={tab === 'Tóm tắt' ? 'min(56vw, 720px)' : undefined}
             resizable={tab === 'Tóm tắt'}
             footer={tab !== 'Tóm tắt' ? (
               <button
@@ -928,7 +973,6 @@ export const MinimalReadingView: React.FC = () => {
               <AppearancePanel
                 settings={s}
                 assist={assist}
-                theme={theme}
                 onChange={changeSettings}
                 onAssistChange={(patch) => { capture(); updateAssist(patch); }}
               />
@@ -990,7 +1034,6 @@ export const MinimalReadingView: React.FC = () => {
             tools={RAIL_TOOLS}
             activeKey={showSettingsPanel ? TOOLS.find((tool) => tool.tab === tab)?.key ?? null : null}
             onPick={pickTool}
-            theme={theme}
             buttonRefs={railRefs}
           />
         </div>
@@ -1014,6 +1057,8 @@ export const MinimalReadingView: React.FC = () => {
           onClose={() => setSummaryPreviewOpen(false)}
         />
       )}
+
+      {newDocumentTrigger && <NewDocumentDialog onDismiss={closeNewDocument} />}
     </div>
   );
 };

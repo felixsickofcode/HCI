@@ -40,6 +40,7 @@ Tiền tố chung `/api/v1`. Xem chi tiết và gọi thử ở http://127.0.0.1
 
 | Nhóm | Đường dẫn | Xác thực |
 |---|---|---|
+| Góp ý | `POST /feedback` | Không bắt buộc |
 | Kiểm tra sống | `GET /health` (không có tiền tố) | Không |
 | Đăng ký, đăng nhập | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | `/me` cần token |
 | Người dùng | `GET, POST /users`, `GET, PATCH, DELETE /users/{user_id}` | Cần token, trừ `POST /users` |
@@ -74,7 +75,7 @@ Xác thực: header `Authorization: Bearer <token>`, token lấy từ `/auth/log
 
 ## 4. Database và migration
 
-Bảng hiện có: `users`, `display_settings` (mỗi người một dòng, cột `settings` kiểu JSONB), `vocabulary_entries`, `learning_profiles`, `learning_events`, cùng `alembic_version` do Alembic tạo.
+Bảng hiện có: `users`, `display_settings` (mỗi người một dòng, cột `settings` kiểu JSONB), `vocabulary_entries`, `learning_profiles`, `learning_events`, `feedback_submissions`, cùng `alembic_version` do Alembic tạo.
 
 | Lệnh | Việc |
 |---|---|
@@ -116,3 +117,11 @@ Quy tắc:
 ## 7. File chung dễ xung đột
 
 `app/api/deps.py`, `app/api/v1/router.py`, `app/core/exceptions.py`, `app/core/config.py`, `app/models/__init__.py`, `requirements.txt` và chuỗi `alembic/versions/`. Báo nhóm trước khi sửa lớn; khi gộp xung đột thì giữ cả hai phía.
+
+## Góp ý
+
+`POST /api/v1/feedback` nhận `kind` (`experience`, `bug`, `suggestion`), `feature`, `message` và email phản hồi tùy chọn. Trải nghiệm cần `easeRating` 1–5; báo lỗi/cải tiến cần nội dung. Báo lỗi nhận thêm `steps`, `expectedResult`; cải tiến nhận `benefit`. Không nhận trường của loại khác. Nội dung tối đa 3000 ký tự, trường bổ sung tối đa 2000 ký tự. API trả 201 gồm `id`, `createdAt` sau khi commit. Không có API đọc góp ý công khai.
+
+Áp dụng bảng mới: `python -m alembic upgrade head` (revision `d31d7a2b5c90`). Nhóm xuất CSV từ gốc repo: `python -m scripts.export_feedback output/feedback.csv`. Lệnh tạo tệp mới UTF-8 BOM, không ghi đè; dữ liệu email trong tệp dành cho nhóm xử lý góp ý.
+
+Cài đặt phông cũ `atkinson` được chuẩn hóa thành `inter` trên cả đọc và ghi. Theme Đen dùng khóa `navy`, được giữ nguyên khi đọc và lưu cài đặt.

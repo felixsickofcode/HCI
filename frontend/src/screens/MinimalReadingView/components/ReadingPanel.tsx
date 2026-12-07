@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import type { ThemePalette } from '../../../context/DisplaySettingsProvider';
+import { Button } from '../../../components/common';
 
 interface ReadingPanelProps {
   id: string;
@@ -11,8 +12,9 @@ interface ReadingPanelProps {
   onClose: () => void;
   closeRef?: Ref<HTMLButtonElement>;
   footer?: ReactNode;
-  /** Chiều rộng panel (mặc định 320px). */
+  /** Chiều rộng panel (mặc định 360px cho Giao diện và Hỗ trợ đọc). */
   width?: number | string;
+  appearance?: boolean;
 
   resizable?: boolean;
   children: ReactNode;
@@ -27,17 +29,20 @@ export function ReadingPanel({
   onClose,
   closeRef,
   footer,
-  width = 320,
+  appearance = false,
+  width = 360,
   resizable = false,
   children,
 }: ReadingPanelProps) {
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [wasResizable, setWasResizable] = useState(resizable);
 
-
-  useEffect(() => {
-    if (!resizable) setDragWidth(null);
-  }, [resizable]);
+  if (wasResizable !== resizable) {
+    setWasResizable(resizable);
+    setDragWidth(null);
+    setDragging(false);
+  }
 
   useEffect(() => {
     if (!dragging) return;
@@ -71,7 +76,7 @@ export function ReadingPanel({
       className={
         modal
           ? 'fixed inset-y-0 right-0 z-50 shrink-0 overflow-hidden'
-          : `relative h-full shrink-0 overflow-hidden ${dragging ? '' : 'transition-all duration-300 ease-in-out'}`
+          : `relative h-full shrink-0 overflow-hidden ${dragging ? '' : 'transition-all duration-300 ease-in-out motion-reduce:transition-none'}`
       }
       style={
         modal
@@ -112,18 +117,18 @@ export function ReadingPanel({
       <div className="flex h-full w-full flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 px-6 pt-[22px]">
           <h2 className="m-0 font-headline text-[19px] font-normal leading-tight">{title}</h2>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon="close"
             ref={closeRef}
             onClick={onClose}
             aria-label="Đóng bảng"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card transition-colors"
-            style={{ color: theme.secondaryText }}
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-          </button>
+            className="h-11 w-11 shrink-0 !p-0"
+          />
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pb-6 pt-[22px]">
+        <div className={`flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto pb-6 ${appearance ? 'px-2 sm:px-3' : 'px-6 pt-[22px]'}`}>
           {children}
         </div>
         {footer && <div className="shrink-0 px-6 pb-5">{footer}</div>}

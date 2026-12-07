@@ -5,7 +5,7 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await page.goto('/');
   const passage = Array.from({ length: 32 }, (_, i) => `Đoạn ${i + 1}. ${'Buổi sáng em đọc sách ở nhà. '.repeat(5)}`).join('\n\n');
   await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill(passage);
-  await page.getByRole('button', { name: /Đọc ngay/ }).click();
+  await page.locator('button[aria-label="Đọc ngay"]').click();
 
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
   await expect(nav.getByRole('link', { name: 'Hỗ trợ đọc', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -27,7 +27,7 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await expect(panel.getByRole('button', { name: 'Đóng bảng' })).toBeFocused();
   await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(64);
   await expect(nav.getByRole('link', { name: 'LexiEase — Trang chủ', exact: true })).toBeVisible();
-  await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(320);
+  await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(360);
   await expect.poll(() => word.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), top)).toBeLessThan(3);
   await expect.poll(() => main.locator('.reading-body').first().evaluate(el => el.clientWidth)).toBeGreaterThan(400);
   const size = panel.getByRole('slider', { name: 'Cỡ chữ' });
@@ -53,7 +53,7 @@ test('sidebar, keyboard settings and current word on a 1024px laptop', async ({ 
   await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(288);
   await expect.poll(() => word.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), top)).toBeLessThan(3);
   await open.click();
-  await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(320);
+  await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(360);
   await nav.getByRole('button', { name: 'Mở rộng thanh bên' }).click();
   await expect(panel).toBeHidden();
   await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(288);

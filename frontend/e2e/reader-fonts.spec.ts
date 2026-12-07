@@ -26,7 +26,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 async function openReading(page: Page, text: string) {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill(text);
-  await page.getByRole('button', { name: /Đọc ngay/ }).click();
+  await page.locator('button[aria-label="Đọc ngay"]').click();
   await expect(page).toHaveURL(/\/reading$/);
 }
 
@@ -73,9 +73,9 @@ test('chosen font reaches inferred headings, prose, lists, quotes and document t
     await expectFont(main.getByText(/Khoảng \d+ phút đọc/), font);
     await expectFont(contentsToggle, font);
     await expectFont(contents.getByRole('button', { name: 'Xin chào mọi người', exact: true }), font);
-    await expectFont(main.getByRole('link', { name: /Đọc văn bản khác/ }), font);
+    await expectFont(main.getByRole('button', { name: /Đọc văn bản khác/ }), font);
     await expectFont(contentsToggle.locator('.material-symbols-outlined').first(), 'Material Symbols Outlined');
-    await expectFont(page.getByRole('link', { name: 'Trang chủ', exact: true }), 'Public Sans');
+    await expectFont(page.getByRole('link', { name: 'Trang chủ', exact: true }), 'Inter');
     const width = await inferredHeading.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);

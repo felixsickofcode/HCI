@@ -228,6 +228,14 @@ def test_removed_theme_soft_gray_is_rejected(client, create_user):
     assert response.status_code == 422
 
 
+def test_legacy_settings_are_normalized_on_save_and_read(client, create_user):
+    _, headers = create_user()
+    response = client.put(URL, json={"display": {"fontFamily": "atkinson", "theme": "navy"}}, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["display"]["fontFamily"] == "inter"
+    assert client.get(URL, headers=headers).json()["display"]["theme"] == "navy"
+
+
 @pytest.mark.parametrize(
     "extreme",
     [

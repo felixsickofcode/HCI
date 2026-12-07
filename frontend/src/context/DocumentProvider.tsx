@@ -40,6 +40,7 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
 
     try {
       const result = await extractText(file, signal);
+      signal?.throwIfAborted();
       if (result.newAchievements?.length) {
         const achievementTitles: Record<string, string> = {
           pdf_upload_1: 'Tài liệu đầu tiên',

@@ -1,22 +1,22 @@
 import type { MutableRefObject } from 'react';
-import type { ThemePalette } from '../../../context/DisplaySettingsProvider';
+import { Button } from '../../../components/common';
 
 export interface ToolRailItem {
   key: string;
   label: string;
   icon: string;
+  opensDialog?: boolean;
 }
 
 interface ToolRailProps {
   tools: ToolRailItem[];
   activeKey: string | null;
-  onPick: (key: string) => void;
-  theme: ThemePalette;
+  onPick: (key: string, trigger: HTMLButtonElement) => void;
   buttonRefs?: MutableRefObject<Record<string, HTMLButtonElement | null>>;
 }
 
-// Rail công cụ dọc bên phải (76px): Giao diện / Hỗ trợ đọc / Tóm tắt.
-export function ToolRail({ tools, activeKey, onPick, theme, buttonRefs }: ToolRailProps) {
+// Rail công cụ dọc bên phải (76px).
+export function ToolRail({ tools, activeKey, onPick, buttonRefs }: ToolRailProps) {
   return (
     <div
       role="toolbar"
@@ -27,26 +27,25 @@ export function ToolRail({ tools, activeKey, onPick, theme, buttonRefs }: ToolRa
       {tools.map((tool) => {
         const active = tool.key === activeKey;
         return (
-          <button
+          <Button
             key={tool.key}
             type="button"
+            variant="ghost"
+            size="sm"
             ref={(el) => {
               if (buttonRefs) buttonRefs.current[tool.key] = el;
             }}
-            onClick={() => onPick(tool.key)}
-            aria-pressed={active}
+            onClick={(event) => onPick(tool.key, event.currentTarget)}
+            aria-pressed={tool.opensDialog ? undefined : active}
+            aria-haspopup={tool.opensDialog ? 'dialog' : undefined}
             aria-label={tool.label}
             title={tool.label}
-            className="flex h-[52px] w-[52px] items-center justify-center rounded-card transition-all active:scale-95"
-            style={{
-              backgroundColor: active ? theme.accent : 'transparent',
-              color: active ? theme.accentFg : theme.fg,
-            }}
+            className="h-[52px] w-[52px] !rounded-card !p-0 !text-on-surface active:scale-95 aria-pressed:!bg-primary aria-pressed:!text-on-primary"
           >
             <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
               {tool.icon}
             </span>
-          </button>
+          </Button>
         );
       })}
     </div>

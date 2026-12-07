@@ -4,6 +4,7 @@ from app.api.v1.endpoints import (
     achievements,
     auth,
     display_settings,
+    feedback,
     llm_assist,
     summary,
     text_extraction,
@@ -16,6 +17,7 @@ api_router = APIRouter()
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(display_settings.router)
+api_router.include_router(feedback.router)
 api_router.include_router(text_extraction.router)
 api_router.include_router(vocabulary.router)
 api_router.include_router(summary.router)

@@ -33,7 +33,7 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 
 | Cài đặt | Mặc định | Giới hạn |
 | :--- | :--- | :--- |
-| Phông | Inter | Inter, Lexend, Atkinson Hyperlegible, Verdana, Arial, Merriweather, OpenDyslexic (cả 7 đều đã nạp, xem DESIGN.md mục 3). Thêm phông mới thì phải nạp phông đó trước khi đưa vào danh sách |
+| Phông | Inter | Inter, Lexend, Verdana, Arial, Merriweather, OpenDyslexic (cả 6 đều đã nạp, xem DESIGN.md mục 3). Thêm phông mới thì phải nạp phông đó trước khi đưa vào danh sách |
 | Cỡ chữ | 19px | 16–30px |
 | Khoảng cách dòng | 2.1 | 1.5–2.6 |
 | Khoảng cách chữ | 0.035em | 0–0.12em |
@@ -65,4 +65,9 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 ## 6. Việc còn lại để code sạch hơn
 
 - Nhiều chỗ vẫn tô màu bằng `style={{ color: theme.x }}` (khoảng 260 chỗ). Màu đã đúng hệ token, nhưng nên dần đổi sang class Tailwind (`text-on-surface`, `bg-surface-container-low`…) khi sửa từng component, để code giống các trang khác.
-- Hai lỗi lint cũ: biến không dùng `_onEnterSummaryView`, `_onExitSummaryView` trong `SummaryPanel.tsx`, và `setState` trong `useEffect` ở `ReadingPanel.tsx`.
+
+## Sidebar và mở văn bản khác
+
+- Bảng Giao diện và Hỗ trợ đọc cùng rộng 360px. Bảng Giao diện có đệm ngang 12px, sáu phông ba cột trên máy tính, hai cột ở màn nhỏ; tên phông giữ một dòng.
+- Hàng sáu màu giữ kiểu dock, có khoảng trống phía trên để hiện chú thích khi hover hoặc focus. Chỉ cuộn dọc trong bảng.
+- Icon Đọc văn bản khác sau ba công cụ, có nút tương ứng trên di động; nút cuối bài dùng cùng hộp thoại. Dán văn bản hoặc chọn PDF/DOCX/ảnh; hủy/lỗi giữ tài liệu cũ. Chuyển thành công dừng giọng đọc cũ; Escape đóng và trả focus.

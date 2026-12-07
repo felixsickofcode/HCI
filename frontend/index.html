@@ -12,7 +12,7 @@
         var themes = { white: 0, cream: 0, mint: 0, blue: 0, dark: 1, navy: 1 };
         try {
           var t = (JSON.parse(localStorage.getItem('display-settings') || '{}') || {}).theme;
-          if (t in themes) {
+          if (Object.prototype.hasOwnProperty.call(themes, t)) {
             document.documentElement.dataset.theme = t;
             if (themes[t]) document.documentElement.classList.add('dark');
           }

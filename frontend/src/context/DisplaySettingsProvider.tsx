@@ -7,7 +7,7 @@ import { flushSync } from 'react-dom';
 import { revealThemeChange, type RevealOrigin } from '../lib/motion-core';
 import {
   ApiError, getDisplaySettings, saveDisplaySettings,
-  type DisplaySettings, type FocusSettings, type FontFamily, type ThemeName,
+  type DisplaySettings, type FocusSettings, type FontFamily, type StoredDisplaySettings, type ThemeName,
 } from '../lib/api';
 import { useAuth } from './auth-context';
 
@@ -158,7 +158,7 @@ const makeTheme = (label: string, shortLabel: string, isDark: boolean, bg: strin
   ...TOKEN_PALETTE,
 });
 
-// 6 theme, cùng thứ tự với ô chọn màu. Mã hex của swatch phải khớp src/theme.css.
+// Cùng thứ tự với ô chọn màu. Mã hex của swatch phải khớp src/theme.css.
 export const THEMES: Record<ThemeName, ThemePalette> = {
   white: makeTheme('Trắng', 'Trắng', false, '#FFFFFF', '#191919'),
   cream: makeTheme('Kem ấm', 'Kem', false, '#FBF6EA', '#2A2118'),
@@ -181,7 +181,6 @@ export function applySiteTheme(theme: ThemeName) {
 export const FONT_STACKS: Record<FontFamily, string> = {
   inter: "'Inter', sans-serif",
   lexend: "'Lexend', sans-serif",
-  atkinson: "'Atkinson Hyperlegible', 'Inter', sans-serif",
   opendyslexic: "'OpenDyslexic', 'Lexend', sans-serif",
   arial: 'Arial, sans-serif',
   verdana: 'Verdana, sans-serif',
@@ -192,8 +191,10 @@ const clamp = (v: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, Number.isFinite(v) ? v : min));
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-function sanitize(raw?: Partial<DisplaySettings> | null): DisplaySettings {
+function sanitize(raw?: Partial<StoredDisplaySettings> | null): DisplaySettings {
   const r = { ...DEFAULTS, ...raw, focus: { ...DEFAULTS.focus, ...raw?.focus } };
+  const fontFamily = r.fontFamily === 'atkinson' ? 'inter' : r.fontFamily;
+  const theme = r.theme;
   return {
     ...r,
     focus: {
@@ -201,8 +202,8 @@ function sanitize(raw?: Partial<DisplaySettings> | null): DisplaySettings {
       lineCount: r.focus.lineCount === 2 || r.focus.lineCount === 3 ? r.focus.lineCount : 1,
       dimOpacity: clamp(r.focus.dimOpacity, [0.5, 0.8]),
     },
-    fontFamily: r.fontFamily in FONT_STACKS ? r.fontFamily : DEFAULTS.fontFamily,
-    theme: r.theme in THEMES ? r.theme : DEFAULTS.theme,
+    fontFamily: Object.hasOwn(FONT_STACKS, fontFamily) ? fontFamily as FontFamily : DEFAULTS.fontFamily,
+    theme: Object.hasOwn(THEMES, theme) ? theme as ThemeName : DEFAULTS.theme,
     fontSize: Math.round(clamp(r.fontSize, LIMITS.fontSize)),
     lineHeight: round2(clamp(r.lineHeight, LIMITS.lineHeight)),
     letterSpacing: round2(clamp(r.letterSpacing, LIMITS.letterSpacing)),
@@ -340,7 +341,7 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
     const apply = () =>
       setSettings((s) => sanitize({ ...s, ...patch, focus: { ...s.focus, ...patch.focus } }));
     const nextTheme = patch.theme;
-    if (!nextTheme || !(nextTheme in THEMES) || nextTheme === latest.current.theme) {
+    if (!nextTheme || !Object.hasOwn(THEMES, nextTheme) || nextTheme === latest.current.theme) {
       apply();
       return;
     }

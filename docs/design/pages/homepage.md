@@ -45,13 +45,13 @@ Thứ tự từ trên xuống: Header → Hero → Mini trang đọc → Call To
 - Một thẻ nền `surface-container-lowest`, `rounded-panel`, không viền, cao 500px, chỉ có bóng khi rê chuột.
 - Cột trái, cài đặt nằm thẳng trên thẻ, không khung riêng:
   - **Màu nền**: ThemeDock. Đổi theme cả trang và được lưu.
-  - **Phông chữ**: đủ 7 phông của trang đọc (Inter, Lexend, Atkinson, Verdana, Arial, Merriweather, OpenDyslexic), mỗi nút bo tròn rộng theo tên, xuống 2 hàng; nút hiện bằng chính phông đó; phông đang chọn nền `on-surface`.
+  - **Phông chữ**: đủ 6 phông của trang đọc (Inter, Lexend, Verdana, Arial, Merriweather, OpenDyslexic), mỗi nút bo tròn rộng theo tên, xuống 2 hàng; nút hiện bằng chính phông đó; phông đang chọn nền `on-surface`.
   - **Cỡ chữ** (16–30px), **Khoảng cách dòng** (1.5–2.6), **Khoảng cách chữ** (0–12%): thanh trượt kiểu shadcn.
   - Không có nút Đặt lại. Phông, cỡ chữ và khoảng cách chỉ để xem thử, không lưu.
 - Cột phải: trang đọc mini nổi trong thẻ, `rounded-card` đủ 4 góc, `shadow-lift`, nền và chữ theo `THEMES`. Dòng đầu "Văn bản sẽ trông như thế này". Chữ to hơn khung thì cuộn bên trong (vùng cuộn dùng được bằng bàn phím).
 
 **ThemeDock** (`components/common/ThemeDock.tsx`, xem DESIGN.md mục 9.1) dùng ở cột cài đặt:
-- 6 mẫu màu tròn 32px trong vùng bấm 44px, cách nhau 8px, không khay bọc, không viền, chỉ một bóng nhẹ phía dưới.
+- 5 mẫu màu tròn 32px trong vùng bấm 44px, cách nhau 8px, không khay bọc, không viền, chỉ một bóng nhẹ phía dưới.
 - Rê chuột hoặc Tab tới thì **riêng ô đó** to lên 1.25 lần và nhích lên 6px; tên màu hiện phía trên (nền `inverse-surface`).
 - Chấm nhỏ `on-surface` dưới ô đang dùng. Mỗi ô có `aria-label`, `aria-pressed`.
 

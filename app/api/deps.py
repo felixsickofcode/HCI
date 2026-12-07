@@ -10,8 +10,10 @@ from app.core.security import decode_token
 from app.db.session import get_db
 from app.models.user import User
 from app.repositories.display_settings_repository import DisplaySettingsRepository
+from app.repositories.feedback_repository import FeedbackRepository
 from app.repositories.user_repository import UserRepository
 from app.services.display_settings_service import DisplaySettingsService
+from app.services.feedback_service import FeedbackService
 from app.services.user_service import UserService
 from app.services.text_extraction_service import TextExtractionService
 from app.repositories.vocabulary_repository import VocabularyRepository
@@ -42,6 +44,14 @@ def get_display_settings_service(db: DbSession) -> DisplaySettingsService:
 DisplaySettingsServiceDep = Annotated[
     DisplaySettingsService, Depends(get_display_settings_service)
 ]
+
+
+def get_feedback_service(db: DbSession) -> FeedbackService:
+    return FeedbackService(FeedbackRepository(db))
+
+
+FeedbackServiceDep = Annotated[FeedbackService, Depends(get_feedback_service)]
+
 
 def get_text_extraction_service() -> TextExtractionService:
     return TextExtractionService(settings)
