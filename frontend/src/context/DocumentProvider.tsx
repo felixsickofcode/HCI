@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { extractText } from '../lib/api';
+import { BADGE_INFO } from '../data/achievements';
 import {
   buildArticleDocument,
   buildFileDocument,
@@ -41,14 +42,7 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
     try {
       const result = await extractText(file, signal);
       if (result.newAchievements?.length) {
-        const achievementTitles: Record<string, string> = {
-          pdf_upload_1: 'Tài liệu đầu tiên',
-          pdf_upload_5: 'Người khám phá',
-          pdf_upload_20: 'Đọc giả bền bỉ',
-          pdf_upload_100: 'Nhà sưu tầm tri thức',
-          pdf_upload_500: 'Bậc thầy khám phá',
-        };
-        const title = achievementTitles[result.newAchievements[0]] ?? 'Huy hiệu tài liệu mới';
+        const title = BADGE_INFO[result.newAchievements[0]]?.title ?? 'Huy hiệu tài liệu mới';
         if (user) {
           const storageKey = `achievement-badges:${user.id}`;
           try {
