@@ -38,7 +38,7 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 flex-1 items-stretch">
         {tones.map((tone) => {
-          const spokenText = `dấu ${tone.name}, ${tone.example}.`;
+          const spokenText = tone.example;
           const isCurrentPlaying = isPlaying && (activeUrl === spokenText || activeUrl === tone.example || (!tone.audio.endsWith('/assets/audio/silence.wav') && activeUrl === tone.audio));
           const mark = TONE_SYMBOLS[tone.name] || '';
 

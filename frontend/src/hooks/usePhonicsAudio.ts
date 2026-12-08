@@ -20,13 +20,8 @@ export const stopAllPhonicsAudio = () => {
   }
 };
 
-const SHORT_WORD_TTS_OVERRIDES: Record<string, string> = {
-  'cọ': 'tiếng cọ.',
-};
-
 function toClearVietnameseTts(text: string): string {
-  const trimmed = text.trim();
-  return SHORT_WORD_TTS_OVERRIDES[trimmed] ?? trimmed;
+  return text.trim();
 }
 
 function applyTtsBackoff(err: unknown): void {
@@ -38,7 +33,7 @@ function applyTtsBackoff(err: unknown): void {
   }
 }
 
-export function preloadPhonicsSpeech(texts: string[], rate = 1.0): void {
+export function preloadPhonicsSpeech(texts: string[], rate = 0): void {
   if (!tokenStore.get() || Date.now() < ttsBackoffUntil) return;
   const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean))).slice(0, 1);
   for (const text of unique) {
@@ -147,7 +142,7 @@ export const usePhonicsAudio = () => {
           activeTtsAbort = controller;
           setActiveUrl(activeKey);
           setIsPlaying(true);
-          void fetchSpeech(ttsText, 1.0, controller.signal, DEFAULT_SERVER_VOICE)
+          void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
             .then((speech) => {
               if (controller.signal.aborted) return;
               activeTtsAbort = null;

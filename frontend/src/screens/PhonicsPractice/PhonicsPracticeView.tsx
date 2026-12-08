@@ -183,6 +183,9 @@ export const PhonicsPracticeView: React.FC = () => {
     );
   }
 
+  const lessonIds = Object.keys(allPhonicsLessons);
+  const nextLessonId = lessonIds[lessonIds.indexOf(activeLessonId) + 1];
+
   const isCompletedScreen = lesson.currentStep === 4 && lesson.step4Item >= lessonData.step4.items.length;
   const lessonCode = String(lessonData.number).padStart(2, '0');
   const learnedSummary = `${lessonData.step1.sounds.map((s) => s.symbol).join(', ')}; dấu ${lessonData.step1.tones.map((t) => t.name).join(', ')}`;
@@ -320,6 +323,8 @@ export const PhonicsPracticeView: React.FC = () => {
               onAdvance={handleAdvanceStep4}
               onRestart={lesson.resetLesson}
               onGoHome={() => navigate('/')}
+              onNextLesson={nextLessonId ? () => handleSelectLesson(nextLessonId) : undefined}
+              onFreePractice={() => navigate('/phonics/practice')}
             />
           )}
         </section>
@@ -330,6 +335,7 @@ export const PhonicsPracticeView: React.FC = () => {
             step3Exercise={lesson.step3Exercise}
             step3Total={lessonData.step3.items.length}
             step3Ready={lesson.step3Ready}
+            step3Correct={lesson.step3Correct}
             onBack={lesson.goBack}
             onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
             onNext={lesson.goNext}

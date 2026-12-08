@@ -99,7 +99,7 @@ export async function fetchSpeech(
   const hit = cache.get(key);
   if (hit) return hit;
 
-  const existing = inflight.get(key);
+  const existing = !signal ? inflight.get(key) : undefined;
   if (existing) return existing;
 
   const promise = apiFetch<SpeechResponse>('/tts/speech', {
@@ -120,10 +120,10 @@ export async function fetchSpeech(
       return audio;
     })
     .finally(() => {
-      inflight.delete(key);
+      if (!signal) inflight.delete(key);
     });
 
-  inflight.set(key, promise);
+  if (!signal) inflight.set(key, promise);
   return promise;
 }
 

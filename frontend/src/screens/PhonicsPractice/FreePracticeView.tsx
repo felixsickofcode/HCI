@@ -85,7 +85,7 @@ export function FreePracticeView() {
 
   const currentWord = PRACTICE_WORDS[index % PRACTICE_WORDS.length];
   useEffect(() => {
-    preloadPhonicsSpeech([currentWord.word], 1.0);
+    preloadPhonicsSpeech([currentWord.word]);
   }, [currentWord]);
 
   const currentKind: QuestionKind = useMemo(() => {
@@ -283,8 +283,9 @@ export function FreePracticeView() {
                     <button
                       key={option}
                       type="button"
+                      disabled={isDone}
                       onClick={() => handleListenOrTonePick(option, currentWord.word)}
-                      className={`min-h-24 rounded-card border-2 px-4 py-4 font-display text-3xl font-strong transition-colors ${
+                      className={`min-h-24 rounded-card border-2 px-4 py-4 font-display text-3xl font-strong transition-colors disabled:cursor-default ${
                         right
                           ? 'border-success bg-success-container text-on-success-container'
                           : wrong
@@ -467,8 +468,9 @@ export function FreePracticeView() {
                       <button
                         key={toneOption.value}
                         type="button"
+                        disabled={isDone}
                         onClick={() => handleListenOrTonePick(toneOption.value, currentWord.tone)}
-                        className={`min-h-20 rounded-card border-2 px-3 py-3 text-center transition-colors ${
+                        className={`min-h-20 rounded-card border-2 px-3 py-3 text-center transition-colors disabled:cursor-default ${
                           right
                             ? 'border-success bg-success-container text-on-success-container'
                             : wrong

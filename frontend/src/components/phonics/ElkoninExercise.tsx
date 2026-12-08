@@ -88,7 +88,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   };
 
   const checkAnswer = () => {
-    if (!consonant || !vowel) return;
+    if (isCorrect || !consonant || !vowel) return;
     const toneMatches = item.tone === null ? tone === null : tone === item.tone;
     if (consonant === item.consonant && vowel === item.vowel && toneMatches) {
       setIsCorrect(true);
