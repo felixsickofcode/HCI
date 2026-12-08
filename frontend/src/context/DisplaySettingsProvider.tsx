@@ -6,7 +6,7 @@ import {
 import { flushSync } from 'react-dom';
 import { revealThemeChange, type RevealOrigin } from '../lib/motion-core';
 import {
-  ApiError, getDisplaySettings, saveDisplaySettings,
+  ApiError, getDisplaySettings, recordLearningEvent, saveDisplaySettings,
   type DisplaySettings, type FocusSettings, type FontFamily, type SpeechSettings, type StoredDisplaySettings, type ThemeName,
 } from '../lib/api';
 import { setAppVolume } from '../lib/audio-volume';
@@ -366,6 +366,12 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
   }, []);
 
   const update = useCallback((patch: Patch) => {
+    if (patch.fontFamily && patch.fontFamily !== latest.current.fontFamily) {
+      void recordLearningEvent({ eventKey: 'feature:font_changed', eventType: 'font_changed' }).catch(() => undefined);
+    }
+    if (patch.focus?.enabled && !latest.current.focus.enabled) {
+      void recordLearningEvent({ eventKey: 'feature:ruler_used', eventType: 'ruler_used' }).catch(() => undefined);
+    }
     const apply = () =>
       setSettings((s) => sanitize({
         ...s, ...patch,
@@ -377,6 +383,7 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
       apply();
       return;
     }
+    void recordLearningEvent({ eventKey: 'feature:theme_changed', eventType: 'theme_changed' }).catch(() => undefined);
     // Đổi màu nền: cả trang đổi theme bằng hình tròn lan từ chỗ bấm.
     let origin = lastPointer.current;
     const focused = document.activeElement;

@@ -17,6 +17,8 @@ export interface Step4QuizSectionProps {
   onAdvance: () => void;
   onRestart: () => void;
   onGoHome: () => void;
+  onNextLesson?: () => void;
+  onFreePractice?: () => void;
 }
 
 const FOCUS_RING =
@@ -30,7 +32,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   step4Item,
   step4Choice,
   step4Dimmed,
-  learnedSummary = 'âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng',
+  learnedSummary = 'âm a, c, o, ô; huyền, sắc, hỏi, nặng',
   isPlaying,
   activeUrl,
   onPlayAudio,
@@ -38,6 +40,8 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   onAdvance,
   onRestart,
   onGoHome,
+  onNextLesson,
+  onFreePractice,
 }) => {
   if (step4Item >= items.length) {
     return (
@@ -59,7 +63,17 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
             <Button variant="secondary" size="lg" icon="replay" iconPosition="left" onClick={onRestart} className="border border-outline">
               Học lại
             </Button>
-            <Button variant="primary-solid" size="lg" icon="home" iconPosition="left" onClick={onGoHome}>
+            {onNextLesson && (
+              <Button variant="primary-solid" size="lg" icon="arrow_forward" iconPosition="right" onClick={onNextLesson}>
+                Bài tiếp theo
+              </Button>
+            )}
+            {onFreePractice && (
+              <Button variant="secondary" size="lg" icon="fitness_center" iconPosition="left" onClick={onFreePractice}>
+                Luyện tập tự do
+              </Button>
+            )}
+            <Button variant={onNextLesson ? 'secondary' : 'primary-solid'} size="lg" icon="home" iconPosition="left" onClick={onGoHome}>
               Về trang chủ
             </Button>
           </div>
@@ -83,7 +97,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
         label="Nghe lại"
         variant="secondary"
         size="lg"
-        isPlaying={isPlaying && activeUrl === item.audio}
+        isPlaying={isPlaying && (activeUrl === item.answer || activeUrl === item.audio)}
         onClick={() => onPlayAudio(item.audio)}
         className="mt-3"
       />

@@ -9,7 +9,7 @@ interface UsePhonicsLessonStateOptions {
   user: AuthUser | null;
   activeLessonId: string;
   lessonAvailable: boolean;
-  play: (url: string, slow?: boolean, onEnded?: () => void) => void;
+  play: (url: string, slow?: boolean, onEnded?: () => void, text?: string) => void;
   stop: () => void;
   onToast: (toast: PhonicsToast) => void;
 }
@@ -66,7 +66,7 @@ export function usePhonicsLessonState({
     if (currentStep !== 4) return;
     const item = lessonData.step4.items[step4Item];
     if (!item) return;
-    const id = window.setTimeout(() => play(item.audio), 350);
+    const id = window.setTimeout(() => play(item.audio, false, undefined, item.answer), 80);
     return () => window.clearTimeout(id);
   }, [currentStep, step4Item, lessonData.step4.items, play]);
 
@@ -176,29 +176,18 @@ export function usePhonicsLessonState({
         const [first, second] = example.parts;
         const firstSound = lessonData.step1.sounds.find((sound) => sound.symbol === first);
         const secondSound = lessonData.step1.sounds.find((sound) => sound.symbol === second);
+        const phrase = `${firstSound?.readAs || first}, ${secondSound?.readAs || second}, ${example.result}.`;
         setStep2Phase(0);
-        play(firstSound?.audio.normal || '');
-        timeoutRefs.current.push(
-          window.setTimeout(() => {
-            setStep2Phase(1);
-            play(secondSound?.audio.normal || '');
-          }, 900),
-        );
-        timeoutRefs.current.push(
-          window.setTimeout(() => {
-            setStep2Phase(2);
-            play(example.audio);
-          }, 1800),
-        );
+        play(example.audio, false, undefined, phrase);
+        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(1), 550));
+        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 1100));
       } else {
+        const baseSound = lessonData.step1.sounds[0];
+        const baseText = example.base || baseSound?.readAs || '';
+        const phrase = `${baseText} ${example.tone} ${example.result}.`;
         setStep2Phase(1);
-        play(lessonData.step1.sounds[0]?.audio.normal || '');
-        timeoutRefs.current.push(
-          window.setTimeout(() => {
-            setStep2Phase(2);
-            play(example.audio);
-          }, 900),
-        );
+        play(example.audio, false, undefined, phrase);
+        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 700));
       }
     },
     [clearTimeouts, lessonData.step1.sounds, lessonData.step2.examples, play],
@@ -241,7 +230,7 @@ export function usePhonicsLessonState({
           message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.',
           xpGained: user ? 5 : undefined,
         });
-        play(item.audio);
+        play(item.audio, false, undefined, item.answer);
         awardStep4Answer(step4Item);
       } else {
         setStep4Choice(null);
@@ -252,7 +241,7 @@ export function usePhonicsLessonState({
           title: 'Chưa đúng lần này',
           message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!',
         });
-        play(item.audio);
+        play(item.audio, true, undefined, item.answer);
       }
     },
     [awardStep4Answer, lessonData.step4.items, onToast, play, step4Choice, step4Item, user],

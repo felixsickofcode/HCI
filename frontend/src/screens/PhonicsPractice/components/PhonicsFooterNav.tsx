@@ -6,6 +6,7 @@ export interface PhonicsFooterNavProps {
   step3Exercise: number;
   step3Total?: number;
   step3Ready: boolean;
+  step3Correct?: boolean;
   onBack: () => void;
   onCheckStep3: () => void;
   onNext: () => void;
@@ -19,6 +20,7 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   step3Exercise,
   step3Total = 4,
   step3Ready,
+  step3Correct = false,
   onBack,
   onCheckStep3,
   onNext,
@@ -67,7 +69,7 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
             iconPosition="left"
             aria-label="Kiểm tra"
             onClick={onCheckStep3}
-            disabled={!step3Ready}
+            disabled={!step3Ready || step3Correct}
           >
             Kiểm tra
           </Button>

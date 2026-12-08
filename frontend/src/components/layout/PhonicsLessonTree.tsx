@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type React from 'react';
+import { Link } from 'react-router-dom';
 import { Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
@@ -139,6 +140,20 @@ export function PhonicsLessonTree({
         aria-label="Tìm kiếm bài học"
         placeholder="Tìm bài hoặc âm…"
       />
+
+      <Link
+        to="/phonics/practice"
+        className="flex items-center justify-between gap-2 rounded-card border border-primary/20 bg-primary-fixed/50 p-3 text-left transition-colors hover:bg-primary-fixed"
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
+          <span className="min-w-0">
+            <span className="block truncate font-label text-sm font-strong text-on-surface">Luyện tập tự do</span>
+            <span className="block truncate font-label text-sm text-on-surface-variant">Nghe chọn từ, ghép âm &amp; dấu</span>
+          </span>
+        </span>
+        <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+      </Link>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {chapters.length === 0 ? (

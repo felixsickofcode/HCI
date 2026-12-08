@@ -1,4 +1,5 @@
 import React from 'react';
+import { TONE_MARK_BY_NAME } from '../../data/phonics/toneMarks';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
 
 export interface ToneItem {
@@ -9,20 +10,13 @@ export interface ToneItem {
 
 export interface ToneCardsDisplayProps {
   tones: ToneItem[];
-  onPlayTone: (audioUrl: string) => void;
+  onPlayTone: (audioUrl: string, text?: string) => void;
   isPlaying?: boolean;
   activeUrl?: string | null;
   className?: string;
 }
 
-// Dấu thanh đặt trên vòng chấm "◌" (U+25CC) để dấu không đứng lơ lửng một mình.
-const TONE_SYMBOLS: Record<string, string> = {
-  huyền: '◌̀',
-  sắc: '◌́',
-  hỏi: '◌̉',
-  nặng: '◌̣',
-  ngã: '◌̃',
-};
+const TONE_SYMBOLS = TONE_MARK_BY_NAME;
 
 export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
   tones,
@@ -44,14 +38,15 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 flex-1 items-stretch">
         {tones.map((tone) => {
-          const isCurrentPlaying = isPlaying && activeUrl === tone.audio;
+          const spokenText = tone.example;
+          const isCurrentPlaying = isPlaying && (activeUrl === spokenText || activeUrl === tone.example || (!tone.audio.endsWith('/assets/audio/silence.wav') && activeUrl === tone.audio));
           const mark = TONE_SYMBOLS[tone.name] || '';
 
           return (
             <button
               key={tone.name}
               type="button"
-              onClick={() => onPlayTone(tone.audio)}
+              onClick={() => onPlayTone(tone.audio, spokenText)}
               aria-label={`Nghe dấu thanh ${tone.name}, từ ví dụ ${tone.example}`}
               className={`rounded-card border-2 p-4 sm:p-5 flex flex-col items-center justify-between gap-3 text-center cursor-pointer transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isCurrentPlaying

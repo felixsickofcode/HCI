@@ -191,7 +191,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             />
           </div>
 
-          <div className="px-4 py-2">
+          <div className="px-4 py-2 space-y-2">
+            <button
+              type="button"
+              onClick={() => navigate('/phonics/practice')}
+              className="w-full flex items-center justify-between gap-2 p-3 rounded-card bg-primary-fixed/50 border border-primary/20 text-left hover:bg-primary-fixed transition-colors"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-strong text-on-surface truncate">Luyện tập tự do</span>
+                  <span className="block text-sm text-on-surface-variant truncate">Nghe chọn từ &amp; tích giờ học</span>
+                </span>
+              </span>
+              <span className="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+            </button>
             <div className="p-3 rounded-card border border-outline-variant bg-surface-container-lowest shadow-card-subtle">
               <div className="flex items-center justify-between mb-1">
                 <span className="font-label text-sm font-strong text-tertiary">Bài tiếp theo</span>

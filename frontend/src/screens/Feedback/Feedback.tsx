@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Header, Footer } from '../../components/layout';
 import { Button, FeedbackBanner, Input, Select, Textarea } from '../../components/common';
 import { submitFeedback, type FeedbackFeature, type FeedbackInput, type FeedbackKind, type FeedbackReceipt } from '../../lib/feedback';
+import { recordLearningEvent } from '../../lib/api';
 import { ApiError } from '../../lib/api';
 
 const KINDS: { key: FeedbackKind; label: string }[] = [
@@ -49,7 +50,12 @@ export const Feedback: React.FC = () => {
     if (kind === 'bug') { if (draft.steps.trim()) input.steps = draft.steps.trim(); if (draft.expectedResult.trim()) input.expectedResult = draft.expectedResult.trim(); }
     if (kind === 'suggestion' && draft.benefit.trim()) input.benefit = draft.benefit.trim();
     sending.current = true; setPending(true);
-    try { const result = await submitFeedback(input); setReceipt(result); setDraft(EMPTY); }
+    try {
+      const result = await submitFeedback(input);
+      setReceipt(result);
+      setDraft(EMPTY);
+      void recordLearningEvent({ eventKey: 'feature:feedback_sent', eventType: 'feedback_sent' }).catch(() => undefined);
+    }
     catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setNeedsLogin(true);

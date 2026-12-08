@@ -16,7 +16,7 @@ Header → `main` (`max-w-7xl`, `px-5 sm:px-8 lg:px-12`, `pt-28 pb-16`) → Foot
 | 2 | **Tiến độ khóa học** + 2 thẻ số liệu | Lưới `lg:grid-cols-[1.15fr_0.85fr]`. Trái: vòng tiến độ tròn 176px (màu `primary` trên rãnh `surface-container-high`), "x / y bài đã học", thanh tiến độ 12px, gợi ý mốc tiếp theo (nền `primary-fixed/40`). Phải: thẻ **Chuỗi ngày học** (icon nền `tertiary-fixed`) và **Thời gian học** (icon nền `primary-fixed`) |
 | 3 | **Các cột mốc** (bài học) | 4 thẻ: 1 · 3 · 5 · 10 bài. Lưới 1 → 2 → 4 cột |
 | 4 | **Khám phá tài liệu PDF** | 5 thẻ: 1 · 5 · 20 · 100 · 500 PDF. Lưới 1 → 2 → 5 cột |
-| 5 | **Huy hiệu thành tựu** | 11 huy hiệu (`badgeInfo`), lưới 1 → 2 → 3 cột, kèm số "đã mở khóa" |
+| 5 | **Huy hiệu thành tựu** | 34 huy hiệu (`BADGE_INFO` trong `src/data/achievements.ts`), lưới 1 → 2 → 3 cột, kèm số "đã mở khóa" |
 | 6 | **Tiếp tục học** | Một nút chính dẫn tới `/phonics` |
 
 Khối 2–5 là thẻ `surface-container-lowest`, bo `rounded-panel` (khối lớn) hoặc `rounded-card` (thẻ con), `shadow-card-subtle`, viền `outline-variant` nếu có.
@@ -34,7 +34,7 @@ Khối 2–5 là thẻ `surface-container-lowest`, bo `rounded-panel` (khối l�
 
 ## 4. Màu và số liệu
 
-- Chỉ dùng token, kể cả vòng tiến độ (`conic-gradient` với `rgb(var(--c-primary))` / `rgb(var(--c-surface-container-high))`). Không dùng màu mặc định của Tailwind (`amber-50`, `sky-*`…) hay gradient trang trí.
+- Chỉ dùng token, kể cả vòng tiến độ (`conic-gradient` với `rgb(var(--c-primary))` / `rgb(var(--c-surface-container-high))`). Không dùng màu mặc định của Tailwind (`amber-50`, `sky-*`…). Ngoại lệ có chủ đích: màu `hsl(...)` riêng cho từng huy hiệu trong `BADGE_INFO`.
 - Màu theo ý nghĩa:
   - `primary`: tiến độ, số phần trăm, nút.
   - `tertiary` (vàng): thành tựu, chuỗi ngày, huy hiệu đã đạt.

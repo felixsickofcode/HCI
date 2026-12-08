@@ -1,0 +1,83 @@
+{
+  "id": "bai-03",
+  "number": 3,
+  "title": "Âm và chữ: b, g, h, i, ia",
+  "estimatedMinutes": 40,
+  "source": {
+    "book": "Tiếng Việt 1 Cánh Diều",
+    "lessons": [10, 11, 12, 13]
+  },
+  "step1": {
+    "minutes": 12,
+    "sounds": [
+      {
+        "symbol": "b",
+        "type": "consonant",
+        "readAs": "bờ",
+        "audio": { "normal": "/assets/audio/silence.wav", "slow": "/assets/audio/silence.wav" },
+        "mouth": { "image": "", "note": "Hai môi khép lại rồi bật nhẹ ra." }
+      },
+      {
+        "symbol": "g",
+        "type": "consonant",
+        "readAs": "gờ",
+        "audio": { "normal": "/assets/audio/silence.wav", "slow": "/assets/audio/silence.wav" },
+        "mouth": { "image": "", "note": "Cuống lưỡi nâng lên chạm vòm miệng." }
+      },
+      {
+        "symbol": "h",
+        "type": "consonant",
+        "readAs": "hờ",
+        "audio": { "normal": "/assets/audio/silence.wav", "slow": "/assets/audio/silence.wav" },
+        "mouth": { "image": "", "note": "Mở miệng tự nhiên, đẩy hơi nhẹ từ cổ họng." }
+      },
+      {
+        "symbol": "i",
+        "type": "vowel",
+        "readAs": "i",
+        "audio": { "normal": "/assets/audio/silence.wav", "slow": "/assets/audio/silence.wav" },
+        "mouth": { "image": "", "note": "Khóe môi kéo sang hai bên, lưỡi nâng cao." }
+      },
+      {
+        "symbol": "ia",
+        "type": "vowel",
+        "readAs": "ia",
+        "audio": { "normal": "/assets/audio/silence.wav", "slow": "/assets/audio/silence.wav" },
+        "mouth": { "image": "", "note": "Chuyển nhẹ từ âm i sang âm a." }
+      }
+    ],
+    "tones": [
+      { "name": "huyền", "example": "bà", "audio": "/assets/audio/silence.wav" },
+      { "name": "sắc", "example": "gà", "audio": "/assets/audio/silence.wav" },
+      { "name": "hỏi", "example": "hổ", "audio": "/assets/audio/silence.wav" },
+      { "name": "nặng", "example": "bị", "audio": "/assets/audio/silence.wav" }
+    ]
+  },
+  "step2": {
+    "minutes": 8,
+    "examples": [
+      { "parts": ["b", "i"], "result": "bi", "audio": "/assets/audio/silence.wav" },
+      { "parts": ["g", "a"], "result": "ga", "audio": "/assets/audio/silence.wav" },
+      { "parts": ["h", "ô"], "result": "hô", "audio": "/assets/audio/silence.wav" },
+      { "base": "ba", "tone": "huyền", "result": "bà", "audio": "/assets/audio/silence.wav" }
+    ]
+  },
+  "step3": {
+    "minutes": 12,
+    "items": [
+      { "word": "bà", "audio": "/assets/audio/silence.wav", "consonant": "b", "vowel": "a", "tone": "huyền", "chips": ["a", "b", "i", "h"] },
+      { "word": "gà", "audio": "/assets/audio/silence.wav", "consonant": "g", "vowel": "a", "tone": "huyền", "chips": ["g", "a", "o", "b"] },
+      { "word": "hồ", "audio": "/assets/audio/silence.wav", "consonant": "h", "vowel": "ô", "tone": "huyền", "chips": ["ô", "h", "i", "g"] },
+      { "word": "bia", "audio": "/assets/audio/silence.wav", "consonant": "b", "vowel": "ia", "tone": null, "chips": ["ia", "b", "i", "a"] }
+    ]
+  },
+  "step4": {
+    "minutes": 8,
+    "items": [
+      { "heard": "/ba/", "tone": "huyền", "audio": "/assets/audio/silence.wav", "options": ["ba", "bà", "bá"], "answer": "bà" },
+      { "heard": "/ga/", "tone": "huyền", "audio": "/assets/audio/silence.wav", "options": ["ga", "gà", "gả"], "answer": "gà" },
+      { "heard": "/hô/", "tone": "hỏi", "audio": "/assets/audio/silence.wav", "options": ["hồ", "hổ", "hộ"], "answer": "hổ" },
+      { "heard": "/bia/", "tone": null, "audio": "/assets/audio/silence.wav", "options": ["bi", "bia", "bìa"], "answer": "bia" }
+    ]
+  }
+}

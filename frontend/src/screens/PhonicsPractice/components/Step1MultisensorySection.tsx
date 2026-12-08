@@ -12,7 +12,7 @@ export interface Step1MultisensorySectionProps {
   onChangeFontStyle: (style: GlyphFontStyle) => void;
   isPlaying: boolean;
   activeUrl: string | null;
-  onPlayAudio: (url: string) => void;
+  onPlayAudio: (url: string, text?: string) => void;
 }
 
 const FOCUS_RING =
@@ -59,7 +59,7 @@ export const Step1MultisensorySection: React.FC<Step1MultisensorySectionProps> =
           symbol={sound.symbol}
           soundType={sound.type}
           fontStyle={strokeFontStyle}
-          onPlaySound={() => onPlayAudio(sound.audio.normal)}
+          onPlaySound={() => onPlayAudio(sound.audio.normal, sound.readAs)}
         />
       </div>
 

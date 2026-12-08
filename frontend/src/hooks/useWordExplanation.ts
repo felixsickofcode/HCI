@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { contentVersion, explainWord } from '../lib/assist';
 import type { ExplanationResponse, WordSelection } from '../lib/assist';
 import type { ReadingBlock } from '../lib/document';
-import { ApiError } from '../lib/api';
+import { ApiError, recordLearningEvent } from '../lib/api';
 
 export function useWordExplanation(documentId: string | undefined, blocks: ReadingBlock[]) {
   const [selection, setSelection] = useState<WordSelection | null>(null);
@@ -73,6 +73,7 @@ export function useWordExplanation(documentId: string | undefined, blocks: Readi
         throw new Error('Kết quả không khớp vùng chọn. Hãy thử lại.');
       }
       setResult(response);
+      void recordLearningEvent({ eventKey: `explain:${Date.now()}`, eventType: 'explain_used' }).catch(() => undefined);
       return response;
     } catch (cause) {
       if (requestSequence === sequence.current && !abort.signal.aborted) {

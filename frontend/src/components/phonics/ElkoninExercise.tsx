@@ -1,6 +1,7 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FeedbackBanner } from '../common';
 import { AudioButton } from './AudioButton';
+import { PHONICS_TONE_OPTIONS } from '../../data/phonics/toneMarks';
 import { LESSON_FONT_CLASS, SOUND_COLORS } from '../../types/phonics';
 
 export interface ElkoninItem {
@@ -15,7 +16,7 @@ export interface ElkoninItem {
 interface ElkoninExerciseProps {
   item: ElkoninItem;
   exerciseIndex: number;
-  onReplay: (audio: string) => void;
+  onReplay: (audio: string, text?: string) => void;
   onStateChange: (state: { isReady: boolean; isCorrect: boolean }) => void;
   onAnswerFeedback?: (correct: boolean) => void;
 }
@@ -24,19 +25,12 @@ export interface ElkoninExerciseHandle {
   checkAnswer: () => void;
 }
 
-// Dấu thật đặt trên vòng chấm "◌" thay cho ký hiệu gõ phím (\ / ? .).
-const TONE_OPTIONS = [
-  { name: 'huyền', mark: '◌̀' },
-  { name: 'sắc', mark: '◌́' },
-  { name: 'hỏi', mark: '◌̉' },
-  { name: 'ngã', mark: '◌̃' },
-  { name: 'nặng', mark: '◌̣' },
-];
+const TONE_OPTIONS = PHONICS_TONE_OPTIONS;
 
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const SLOT_BASE =
-  'min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 border-dashed border-outline bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] active:scale-press';
+  'min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] active:scale-press';
 // Thẻ âm và thẻ dấu: viền 1px khi nghỉ, bóng rất nhẹ khi hover, không nhấc lên.
 const CHIP_BASE =
   'bg-surface-container-lowest flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover active:scale-press';
@@ -68,9 +62,14 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
     setIsCorrect(false);
   }, [exerciseIndex, item.word]);
 
+  const onReplayRef = useRef(onReplay);
   useEffect(() => {
-    onReplay(item.audio);
-  }, [exerciseIndex, item.audio, onReplay]);
+    onReplayRef.current = onReplay;
+  }, [onReplay]);
+
+  useEffect(() => {
+    onReplayRef.current(item.audio, item.word);
+  }, [exerciseIndex, item.audio, item.word]);
 
   useEffect(() => {
     onStateChange({ isReady: Boolean(consonant && vowel), isCorrect });
@@ -89,17 +88,17 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   };
 
   const checkAnswer = () => {
-    if (!consonant || !vowel) return;
+    if (isCorrect || !consonant || !vowel) return;
     const toneMatches = item.tone === null ? tone === null : tone === item.tone;
     if (consonant === item.consonant && vowel === item.vowel && toneMatches) {
       setIsCorrect(true);
       setFeedback({ type: 'correct', message: 'Đúng rồi!' });
       onAnswerFeedback?.(true);
-      onReplay(item.audio);
+      onReplay(item.audio, item.word);
     } else {
       setFeedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
       onAnswerFeedback?.(false);
-      onReplay(item.audio);
+      onReplay(item.audio, item.word);
     }
   };
 
@@ -125,7 +124,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
           label="Nghe lại âm thanh mẫu"
           variant="primary"
           size="lg"
-          onClick={() => onReplay(item.audio)}
+          onClick={() => onReplay(item.audio, item.word)}
         />
       </div>
 
@@ -139,7 +138,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'consonant')}
-            className={`${SLOT_BASE} ${FOCUS_RING}`}
+            className={`${SLOT_BASE} ${consonant ? 'border-outline-variant' : 'border-dashed border-outline'} ${FOCUS_RING}`}
             aria-label="Ô phụ âm"
           >
             {consonant ? (
@@ -160,7 +159,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'tone')}
-            className={`w-16 h-14 sm:w-[72px] sm:h-[64px] rounded-card border-2 border-dashed border-outline bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] ${FOCUS_RING}`}
+            className={`w-16 h-14 sm:w-[72px] sm:h-[64px] rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] ${toneMark ? 'border-outline-variant' : 'border-dashed border-outline'} ${FOCUS_RING}`}
             aria-label={tone ? `Ô dấu thanh: ${tone}, bấm để bỏ` : 'Ô dấu thanh'}
           >
             {toneMark ? (
@@ -177,7 +176,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'vowel')}
-            className={`${SLOT_BASE} ${FOCUS_RING}`}
+            className={`${SLOT_BASE} ${vowel ? 'border-outline-variant' : 'border-dashed border-outline'} ${FOCUS_RING}`}
             aria-label="Ô nguyên âm"
           >
             {vowel ? (

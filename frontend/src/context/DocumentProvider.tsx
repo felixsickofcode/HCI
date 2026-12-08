@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { extractText } from '../lib/api';
-import { BADGE_INFO } from '../data/achievements';
+import { BADGE_INFO, isAchievementNotificationsEnabled } from '../data/achievements';
 import {
   buildArticleDocument,
   buildFileDocument,
@@ -53,11 +53,13 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
             localStorage.setItem(storageKey, JSON.stringify(result.newAchievements));
           }
         }
-        try {
-          localStorage.setItem('lexiease:nav-dot:achievement', '1');
-          window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
-        } catch {
-          // ignore storage errors
+        if (isAchievementNotificationsEnabled()) {
+          try {
+            localStorage.setItem('lexiease:nav-dot:achievement', '1');
+            window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+          } catch {
+            // ignore storage errors
+          }
         }
         window.dispatchEvent(new CustomEvent('gamification-toast', {
           detail: {
