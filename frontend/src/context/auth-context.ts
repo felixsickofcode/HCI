@@ -8,6 +8,8 @@ export interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, fullName: string, password: string) => Promise<void>;
   logout: () => void;
+  /** Cập nhật thông tin người dùng sau khi sửa hồ sơ (tên mới hiện ngay ở mọi nơi). */
+  setCurrentUser?: (user: AuthUser) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

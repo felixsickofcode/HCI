@@ -11,6 +11,8 @@ CUSTOM = {
         "theme": "dark",
         "columnWidth": 50,
         "focus": {"enabled": True, "dimOpacity": 0.7, "followPointer": True, "lineCount": 3},
+        "reduceMotion": True,
+        "speech": {"voiceUri": "Microsoft HoaiMy Online", "rate": 0.8, "volume": 0.6},
     }
 }
 
@@ -22,6 +24,8 @@ DEFAULTS = {
     "theme": "white",
     "columnWidth": 60,
     "focus": {"enabled": False, "dimOpacity": 0.6, "followPointer": False, "lineCount": 1},
+    "reduceMotion": False,
+    "speech": {"voiceUri": "", "rate": 1.0, "volume": 1.0},
 }
 
 
@@ -58,7 +62,7 @@ def test_save_then_get_returns_same_settings(client, create_user):
 
     saved = client.put(URL, json=CUSTOM, headers=headers)
     assert saved.status_code == 200
-    assert saved.json()["version"] == 2
+    assert saved.json()["version"] == 3
     assert saved.json()["display"] == CUSTOM["display"]
 
     fetched = client.get(URL, headers=headers)
@@ -247,3 +251,10 @@ def test_frontend_slider_extremes_never_cause_422(client, create_user, extreme):
     _, headers = create_user()
     response = client.put(URL, json={"display": extreme}, headers=headers)
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("speech", [{"rate": 0.2}, {"rate": 3}, {"volume": -0.1}, {"volume": 1.5}])
+def test_speech_out_of_range_is_rejected(client, create_user, speech):
+    _, headers = create_user()
+    body = {"display": {"speech": speech}}
+    assert client.put(URL, json=body, headers=headers).status_code == 422

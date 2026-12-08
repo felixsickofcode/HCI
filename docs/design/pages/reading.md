@@ -20,7 +20,7 @@
 | Vùng | Quy định |
 | :--- | :--- |
 | Khung | `.reader-shell`, cao bằng màn hình, không cuộn trang ngoài; nội dung cuộn trong vùng đọc |
-| Thanh điều hướng trái (`ReadingNav`) | 288px khi mở, 64px khi thu gọn. Gồm logo, các trang chính, mục lục, tài khoản. Nút icon 44px |
+| Thanh điều hướng trái (`ReadingNav`, `src/components/layout/ReadingNav.tsx`) | Dùng chung cho `/reading`, `/vocabulary`, `/phonics`. 288px khi mở, 64px khi thu gọn; trạng thái lưu ở `reader-nav-collapsed` nên chuyển trang giữ nguyên độ rộng (chưa lưu thì màn < 1024px mặc định thu gọn). Nền `surface-container-low`, viền phải `on-surface` 8%. Trên cùng: logo `primary` 36px + chữ "LexiEase" 24px/700 (`tracking-display`), dòng 36px (bằng logo), không có dòng tên mục; logo luôn là link về trang chủ (đầu trang đọc không còn nút "Trang chủ" riêng). Khi thu gọn, chữ "LexiEase" mờ hẳn (0.2s) để không lộ mép chữ ở rail 64px. **Thu gọn/mở rộng** theo kiểu sidebar của shadcn: nút `SidebarTrigger` (icon `left_panel_close` / `left_panel_open`, 44px) đặt ở góc trên trái vùng nội dung của mỗi trang, ngoài thanh bên, cùng một chỗ ở cả 3 trang (cách mép thanh bên 12px, từ 1024px là 20px; cách trên 18px); dải mép phải thanh bên (rê chuột hiện vạch `outline`, bấm để đổi); phím Ctrl+B / ⌘B. 3 mục: cao 48px, `rounded-card`, chữ 15px/500 `on-surface-variant`; mục đang mở nền `surface-container-high`, chữ `on-surface` (không đổi độ đậm). Cuối: tài khoản (avatar 40px, tên 14px/500, "Học viên" `on-surface-variant`) hoặc Đăng nhập (`primary`), Cài đặt mở từ mục "Cài đặt" trong menu tài khoản; khách (chưa có menu tài khoản) có nút bánh răng 44px cạnh Đăng nhập, bị che khi thu gọn. Danh mục bài học chỉ hiện ở `/phonics` (xem [phonics.md](phonics.md)) |
 | Vùng đọc | Giữa vùng nội dung, độ rộng khung theo cài đặt 560–960px; tự co theo chỗ trống khi mở sidebar hoặc dùng màn nhỏ |
 | Thanh công cụ phải (`ToolRail`) | 76px, 3 nút 52px: **Giao diện** · **Hỗ trợ đọc** · **Tóm tắt**. Nút đang mở nền `activeBg`, chữ `accent` |
 | Bảng công cụ (`ReadingPanel`) | Mở bên phải, nền `panelBg`, viền trái `border`; theme tối thêm `var(--shadow-float)` |
@@ -48,10 +48,10 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 
 | Công cụ | Quy định |
 | :--- | :--- |
-| **Giao diện** (`AppearancePanel`) | Ô chọn màu nền dùng chung **ThemeDock** (đổi theme cả web), lưới nút phông, 5 thanh trượt dùng chung `.range-slider` (`ReaderSlider`: nhãn 14px `on-surface-variant`, giá trị `on-surface`) |
+| **Giao diện** (`AppearancePanel`, `src/components/reading/`; nút "Đặt lại mặc định" không đụng giọng đọc và "giảm chuyển động") | Ô chọn màu nền dùng chung **ThemeDock** (đổi theme cả web), lưới nút phông, 5 thanh trượt dùng chung `.range-slider` (`ReaderSlider`: nhãn 14px `on-surface-variant`, giá trị `on-surface`) |
 | **Hỗ trợ đọc** (`ReadingAssistPanel`) | Thước đọc, phân biệt b/d/p/q, chia đoạn đánh số, khoảng cách từ |
 | **Chế độ tập trung** (thước đọc) | Làm mờ phần còn lại (độ mờ 0.5–0.8), để sáng 1–3 dòng; có thể đi theo con trỏ. Dải sáng đặt ở 40% chiều cao vùng đọc, nền `tertiary-fixed` mờ 35% |
-| **Đọc to** | Thanh phát âm: phát/dừng, chọn giọng, tốc độ. Từ đang đọc được highlight. Lỗi giọng đọc hiện bằng chữ trên nền `error-container` |
+| **Đọc to** | Thanh phát âm: phát/dừng, chọn giọng, tốc độ. Giọng, tốc độ và âm lượng là cài đặt chung (Cài đặt → Âm thanh, lưu theo tài khoản), đổi ở đây cũng lưu luôn. Từ đang đọc được highlight. Lỗi giọng đọc hiện bằng chữ trên nền `error-container` |
 | **Giải nghĩa từ** (`WordExplanationPopover`) | Bôi chọn từ thì hiện popup: nền `panelBg`, bo `rounded-card`, `var(--shadow-float)`, rộng tối đa 390px, phần nghĩa 17px, dòng 1.65. Nút Nghe / Đánh dấu / Giải nghĩa ở trên, nút Lưu vào Từ khó ở dưới |
 | **Tóm tắt** (`SummaryPanel`, `SummaryReadingSection`) | Mỗi ý là một thẻ `rounded-card`, nghe riêng được; thẻ đang đọc có `var(--shadow-hover)`; nút đánh dấu đang bật nền `accent`, chữ `accentFg` |
 | **Mục lục** (`TableOfContents`) | Nút full-width dưới dòng thông tin tài liệu, danh sách đề mục/đoạn |
@@ -62,6 +62,7 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 - Hover: `hoverBg` (`--state-hover`), theme sáng là nền `surface-container`, theme tối là trắng 8%.
 - Vùng bấm ≥ 44px (nút nav 44px, nút công cụ 52px).
 - Chuyển động: mở/đóng bảng và popup ngắn (≤ 0.2s), tắt khi giảm chuyển động. Không có gì chuyển động liên tục sau chữ đọc.
+- Thu gọn/mở rộng thanh trái: đổi độ rộng 0.2s tuyến tính (`ease-linear`, như shadcn), một lần; tắt khi giảm chuyển động (`motion-reduce:transition-none`). Logo, icon mục và avatar neo cố định ở giữa rail 64px, phần còn lại chỉ bị che dần nên không có gì nhảy chỗ.
 
 ## 6. Việc còn lại để code sạch hơn
 

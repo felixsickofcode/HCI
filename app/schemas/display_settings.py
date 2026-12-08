@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from app.models.display_settings import UserDisplaySettings
 
 # Tăng số này khi đổi cấu trúc cài đặt (xem mục 1.3 của tài liệu thiết kế FR-03).
-DISPLAY_SETTINGS_VERSION = 2
+DISPLAY_SETTINGS_VERSION = 3  # 3: thêm reduce_motion, speech
 
 
 # class CamelModel(BaseModel):
@@ -25,6 +25,16 @@ class FocusSettings(CamelModel):
     line_count: Literal[1, 2, 3] = 1
 
 
+class SpeechSettings(CamelModel):
+    """Âm thanh: giọng đọc mặc định (trang đọc, Từ khó, popup giải nghĩa) và âm lượng chung của app."""
+
+    # voiceURI của Web Speech API; rỗng = để trình duyệt chọn giọng tiếng Việt tốt nhất.
+    voice_uri: str = Field(default="", max_length=300)
+    rate: float = Field(default=1.0, ge=0.5, le=2.0)
+    # Âm lượng 0–1 cho mọi âm thanh của app (giọng đọc, âm mẫu bài phonics).
+    volume: float = Field(default=1.0, ge=0, le=1)
+
+
 class DisplaySettings(CamelModel):
     """Bộ cài đặt hiển thị. Trường thiếu sẽ lấy giá trị mặc định."""
 
@@ -35,6 +45,9 @@ class DisplaySettings(CamelModel):
     theme: Literal["white", "cream", "mint", "blue", "dark", "navy"] = "white"
     column_width: int = Field(default=60, ge=30, le=80)
     focus: FocusSettings = Field(default_factory=FocusSettings)
+    # True: luôn tắt hiệu ứng chuyển động; False: theo cài đặt "giảm chuyển động" của thiết bị.
+    reduce_motion: bool = False
+    speech: SpeechSettings = Field(default_factory=SpeechSettings)
 
     @field_validator("font_family", mode="before")
     @classmethod

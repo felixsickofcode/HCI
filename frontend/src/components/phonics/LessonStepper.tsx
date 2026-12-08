@@ -32,14 +32,14 @@ export const LessonStepper: React.FC<LessonStepperProps> = ({
         const isCompleted = stepNumber < currentStep;
         const isCurrent = stepNumber === currentStep;
         const title = stepTitles[index] || `Bước ${stepNumber}`;
-        const isClickable = Boolean(onStepClick) && stepNumber <= currentStep;
+        const isClickable = Boolean(onStepClick);
 
         return (
           <button
             key={stepNumber}
             type="button"
-            disabled={!onStepClick || stepNumber > currentStep}
-            onClick={() => onStepClick && stepNumber <= currentStep && onStepClick(stepNumber)}
+            disabled={!onStepClick}
+            onClick={() => onStepClick && onStepClick(stepNumber)}
             title={`Bước ${stepNumber}: ${title}`}
             aria-current={isCurrent ? 'step' : undefined}
             className={`min-h-[44px] flex items-center gap-2 py-2 px-3 rounded-card font-label text-sm sm:text-base text-left leading-snug transition-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ReadingNav } from '../MinimalReadingView/components/ReadingNav';
+import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { buildReaderShellVars } from '../MinimalReadingView/reader-theme';
 import { AppearancePanel } from '../MinimalReadingView/components/AppearancePanel';
 import { ReadingPanel } from '../MinimalReadingView/components/ReadingPanel';
@@ -126,7 +127,7 @@ export function Vocabulary() {
   const library = useVocabulary(queryFilters, { includeSources: false, loadAll: true });
   const { scope, ownerKey, signedIn, ready, page, loading, busy, error } = library;
   const meta = useVocabularyMeta(ownerKey);
-  const speech = useVocabularySpeech(scope);
+  const speech = useVocabularySpeech(scope, settings.speech);
   const enrichedItems = useMemo(() => enrichAll(page?.items ?? [], meta.entries), [page?.items, meta.entries]);
   const results = useVocabularyResults(enrichedItems, filters, pageIndex);
   const [confirmation, setConfirmation] = useState<{ scope: string; total?: number }>();
@@ -148,7 +149,6 @@ export function Vocabulary() {
         <ReadingNav
           collapsed={navCollapsed}
           onToggleCollapsed={toggleNavCollapsed}
-          theme={theme}
           user={user}
           onLogout={logout}
         />
@@ -160,7 +160,11 @@ export function Vocabulary() {
           className="min-w-0 flex-1 overflow-y-auto"
           style={readingStyle}
         >
-          <div className="mx-auto px-4 pb-16 pt-8 sm:px-8 sm:pt-10" style={{ maxWidth: columnChToPx(settings.columnWidth) }}>
+          {/* Nút thu gọn thanh bên ở góc trên trái, cùng vị trí với trang đọc. */}
+          <div className="flex px-3 pt-[18px] lg:px-5">
+            <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} />
+          </div>
+          <div className="mx-auto px-4 pb-16 pt-2 sm:px-8 sm:pt-4" style={{ maxWidth: columnChToPx(settings.columnWidth) }}>
             {narrow && (
               <div className="mb-4 flex justify-end">
                 <button

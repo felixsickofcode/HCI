@@ -1,7 +1,7 @@
-import { DEFAULT_STROKE_COLOR } from '../../types/phonics';
 import React, { useCallback, useEffect, useRef } from 'react';
 import Vivus from 'vivus';
 import { GLYPHS, type GlyphFontStyle } from '../../data/phonics/glyphData';
+import { motionAllowed } from '../../lib/motion-core';
 import { Button } from '../common';
 
 export interface StrokeGuideProps {
@@ -26,9 +26,9 @@ const DEFAULT_STROKE_DESCRIPTIONS: Record<string, string> = {
 export const StrokeGuide: React.FC<StrokeGuideProps> = ({
   symbol,
   fontStyle = 'sans',
-  strokeColor = DEFAULT_STROKE_COLOR,
+  strokeColor = 'currentColor',
   strokeWidth = 14,
-  speed = 1.0,
+  speed = 0.5,
   strokeDescription,
   onPlaySound,
   className = '',
@@ -40,40 +40,67 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
   const frames = Math.round(90 / speed);
 
   const character = symbol.toLowerCase().trim() || 'c';
-  const glyph = (GLYPHS[fontStyle] && GLYPHS[fontStyle][character]) || GLYPHS.sans[character];
-  const missingGlyph = !glyph;
+  const fontTable = GLYPHS[fontStyle] || GLYPHS.sans;
+  const directGlyph = fontTable[character] || GLYPHS.sans[character];
+
+  const composedStrokes: Array<{ d: string; offsetX: number }> = [];
+  let totalAdvance = 0;
+
+  if (directGlyph) {
+    for (const stroke of directGlyph.strokes) {
+      composedStrokes.push({ d: stroke.d, offsetX: 0 });
+    }
+    totalAdvance = directGlyph.advance;
+  } else {
+    for (const ch of [...character]) {
+      const charGlyph = fontTable[ch] || GLYPHS.sans[ch];
+      if (charGlyph) {
+        for (const stroke of charGlyph.strokes) {
+          composedStrokes.push({ d: stroke.d, offsetX: totalAdvance });
+        }
+        totalAdvance += charGlyph.advance;
+      }
+    }
+  }
+
+  const missingGlyph = composedStrokes.length === 0;
   const desc = strokeDescription || DEFAULT_STROKE_DESCRIPTIONS[character] || 'Nét vẽ hướng dẫn';
 
   // Lấy toạ độ điểm bắt đầu của nét 1 để đánh dấu ①
-  const firstStroke = glyph?.strokes[0];
+  const firstStroke = composedStrokes[0];
   let startX = 0;
   let startY = 0;
   if (firstStroke) {
     const match = firstStroke.d.match(/^M\s*([-\d.]+)[,\s]+([-\d.]+)/i);
     if (match) {
-      startX = parseFloat(match[1]);
+      startX = parseFloat(match[1]) + firstStroke.offsetX;
       startY = parseFloat(match[2]);
     }
   }
 
   // Tính toán bounding box / viewBox
   const padding = strokeWidth + 14;
-  const totalWidth = glyph ? glyph.advance + padding * 2 : 120;
+  const totalWidth = !missingGlyph ? totalAdvance + padding * 2 : 120;
   const totalHeight = 100 + padding * 1.5;
   const viewBoxStr = `${-padding} ${-padding / 2} ${totalWidth} ${totalHeight}`;
 
+  const strokeKey = `${character}:${fontStyle}:${strokeColor}:${strokeWidth}:${frames}`;
+
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || !glyph) return;
+    if (!svg || missingGlyph) return;
 
     vivusRef.current?.destroy();
     vivusRef.current = null;
     svg.replaceChildren();
 
     // Dựng các đường nét hoạt hình chính vào SVG
-    glyph.strokes.forEach((stroke, idx) => {
+    composedStrokes.forEach((stroke, idx) => {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', stroke.d);
+      if (stroke.offsetX !== 0) {
+        path.setAttribute('transform', `translate(${stroke.offsetX}, 0)`);
+      }
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', strokeColor);
       path.setAttribute('stroke-width', String(strokeWidth));
@@ -85,6 +112,9 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
 
     if (typeof svg.querySelector('path')?.getTotalLength !== 'function') return;
 
+    const allowMotion = motionAllowed();
+    if (!allowMotion) return;
+
     vivusRef.current = new Vivus(svg as unknown as HTMLElement, {
       type: 'oneByOne',
       duration: frames,
@@ -92,7 +122,8 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
       pathTimingFunction: Vivus.LINEAR,
       start: 'autostart',
     });
-  }, [glyph, strokeColor, strokeWidth, frames]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [strokeKey, missingGlyph]);
 
   useEffect(() => {
     return () => {
@@ -155,16 +186,17 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
           </svg>
 
           {/* SVG 1: Nét mờ định hướng (Ghost guide background) luôn hiển thị tĩnh làm khuôn chữ */}
-          {glyph && (
+          {!missingGlyph && (
             <svg
-              className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+              className="absolute inset-0 w-full h-full overflow-visible pointer-events-none text-primary"
               viewBox={viewBoxStr}
               aria-hidden="true"
             >
-              {glyph.strokes.map((stroke, idx) => (
+              {composedStrokes.map((stroke, idx) => (
                 <path
                   key={`bg-${idx}`}
                   d={stroke.d}
+                  transform={stroke.offsetX !== 0 ? `translate(${stroke.offsetX}, 0)` : undefined}
                   fill="none"
                   stroke={strokeColor}
                   strokeOpacity="0.12"
@@ -198,7 +230,7 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
             role="img"
             aria-label={`Hoạt hình hướng dẫn vẽ nét chữ ${character}`}
             viewBox={viewBoxStr}
-            className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+            className="absolute inset-0 w-full h-full overflow-visible pointer-events-none text-primary"
           />
 
           {missingGlyph && (
@@ -222,8 +254,11 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
           className="px-6"
         >
           <span>Phát lại</span>
-          <kbd className="rounded-control bg-primary-container px-2 py-0.5 font-label text-sm font-emphasis text-on-primary">
-            Space
+          <kbd
+            className="inline-flex items-center justify-center rounded-control bg-primary-container px-2 py-0.5 text-on-primary"
+            aria-hidden="true"
+          >
+            <span className="material-symbols-outlined text-[18px] leading-none">space_bar</span>
           </kbd>
         </Button>
       </div>

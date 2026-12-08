@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { ALLOW_MOTION } from '../../lib/motion-core';
+import { motionAllowed } from '../../lib/motion-core';
 
 /**
  * Chuyển từ React Bits "Click Spark" (https://reactbits.dev/animations/click-spark), viết lại cho Tailwind 3:
@@ -79,7 +79,7 @@ export const ClickSpark: React.FC<ClickSparkProps> = ({
   const handleClick = (event: React.MouseEvent) => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
-    if (!wrap || !canvas || typeof window.matchMedia !== 'function' || !window.matchMedia(ALLOW_MOTION).matches) return;
+    if (!wrap || !canvas || !motionAllowed()) return;
     const rect = wrap.getBoundingClientRect();
     canvas.width = rect.width + PAD * 2;
     canvas.height = rect.height + PAD * 2;

@@ -9,3 +9,4 @@ export * from './FeedbackBanner';
 export * from './ToastNotice';
 export * from './ClickSpark';
 export * from './ThemeDock';
+export * from './Dialog';

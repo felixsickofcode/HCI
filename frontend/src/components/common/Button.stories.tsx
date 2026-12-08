@@ -41,3 +41,7 @@ export const Disabled: Story = {
     disabled: true,
   },
 };
+
+export const Danger: Story = {
+  args: { children: 'Xoá vĩnh viễn', variant: 'danger' },
+};

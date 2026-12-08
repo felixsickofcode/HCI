@@ -7,8 +7,10 @@ import { flushSync } from 'react-dom';
 import { revealThemeChange, type RevealOrigin } from '../lib/motion-core';
 import {
   ApiError, getDisplaySettings, saveDisplaySettings,
-  type DisplaySettings, type FocusSettings, type FontFamily, type StoredDisplaySettings, type ThemeName,
+  type DisplaySettings, type FocusSettings, type FontFamily, type SpeechSettings, type StoredDisplaySettings, type ThemeName,
 } from '../lib/api';
+import { setAppVolume } from '../lib/audio-volume';
+import { SPEECH_SPEEDS } from '../lib/speech';
 import { useAuth } from './auth-context';
 
 const STORAGE_KEY = 'display-settings';
@@ -60,6 +62,8 @@ export const DEFAULTS: DisplaySettings = {
   theme: 'white',
   columnWidth: 75,
   focus: { enabled: false, dimOpacity: 0.6, followPointer: false, lineCount: 1 },
+  reduceMotion: false,
+  speech: { voiceUri: '', rate: 1, volume: 1 },
 };
 
 /**
@@ -192,11 +196,22 @@ const clamp = (v: number, [min, max]: readonly [number, number]) =>
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
 function sanitize(raw?: Partial<StoredDisplaySettings> | null): DisplaySettings {
-  const r = { ...DEFAULTS, ...raw, focus: { ...DEFAULTS.focus, ...raw?.focus } };
+  const r = {
+    ...DEFAULTS, ...raw,
+    focus: { ...DEFAULTS.focus, ...raw?.focus },
+    speech: { ...DEFAULTS.speech, ...raw?.speech },
+  };
   const fontFamily = r.fontFamily === 'atkinson' ? 'inter' : r.fontFamily;
   const theme = r.theme;
   return {
     ...r,
+    reduceMotion: Boolean(r.reduceMotion),
+    speech: {
+      voiceUri: typeof r.speech.voiceUri === 'string' ? r.speech.voiceUri.slice(0, 300) : '',
+      // Chỉ nhận các mức tốc độ của thanh phát âm.
+      rate: (SPEECH_SPEEDS as readonly number[]).includes(r.speech.rate) ? r.speech.rate : DEFAULTS.speech.rate,
+      volume: round2(clamp(r.speech.volume, [0, 1])),
+    },
     focus: {
       ...r.focus,
       lineCount: r.focus.lineCount === 2 || r.focus.lineCount === 3 ? r.focus.lineCount : 1,
@@ -238,7 +253,10 @@ function loadLocalAssist(): ReadingAssistSettings {
   }
 }
 
-export type Patch = Partial<Omit<DisplaySettings, 'focus'>> & { focus?: Partial<FocusSettings> };
+export type Patch = Partial<Omit<DisplaySettings, 'focus' | 'speech'>> & {
+  focus?: Partial<FocusSettings>;
+  speech?: Partial<SpeechSettings>;
+};
 
 interface Ctx {
   settings: DisplaySettings;
@@ -311,6 +329,16 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
     applySiteTheme(settings.theme);
   }, [settings.theme]);
 
+  // Âm lượng chung: giọng đọc và âm mẫu phonics đọc giá trị này lúc bắt đầu phát.
+  useEffect(() => {
+    setAppVolume(settings.speech.volume);
+  }, [settings.speech.volume]);
+
+  // "Luôn giảm chuyển động": lớp `reduce-motion` trên <html> (CSS trong index.css, JS qua motionAllowed()).
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion);
+  }, [settings.reduceMotion]);
+
   useEffect(() => {
     try {
       localStorage.setItem(ASSIST_STORAGE_KEY, JSON.stringify(assist));
@@ -339,7 +367,11 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
 
   const update = useCallback((patch: Patch) => {
     const apply = () =>
-      setSettings((s) => sanitize({ ...s, ...patch, focus: { ...s.focus, ...patch.focus } }));
+      setSettings((s) => sanitize({
+        ...s, ...patch,
+        focus: { ...s.focus, ...patch.focus },
+        speech: { ...s.speech, ...patch.speech },
+      }));
     const nextTheme = patch.theme;
     if (!nextTheme || !Object.hasOwn(THEMES, nextTheme) || nextTheme === latest.current.theme) {
       apply();
@@ -360,8 +392,10 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
   const updateAssist = useCallback((patch: Partial<ReadingAssistSettings>) => {
     setAssist((current) => sanitizeAssist({ ...current, ...patch }));
   }, []);
+  // "Đặt lại mặc định" của bảng Giao diện trang đọc: chỉ trả chữ, màu, thước đọc về mặc định;
+  // giữ giọng đọc và "giảm chuyển động" (hai mục của Cài đặt chung).
   const reset = useCallback(() => {
-    setSettings(sanitize(null));
+    setSettings((s) => sanitize({ speech: s.speech, reduceMotion: s.reduceMotion }));
     setAssist(sanitizeAssist(null));
   }, []);
 

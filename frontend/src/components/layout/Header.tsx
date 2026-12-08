@@ -4,6 +4,8 @@ import { mockHeaderNavLinks } from '../../mocks';
 import { useAuth, useDocument } from '../../context';
 import { getAchievementProgress } from '../../lib/api';
 import type { AchievementProgress } from '../../lib/api';
+import { Button } from '../common';
+import { SettingsDialog } from '../settings';
 
 export interface HeaderProps {
   className?: string;
@@ -28,6 +30,9 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
   const { user, isLoading, logout } = useAuth();
   const { document: readingDocument } = useDocument();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
   const [learningProgress, setLearningProgress] = useState<AchievementProgress | null>(null);
   const [progressLoadedUserId, setProgressLoadedUserId] = useState<number | null>(null);
   const [navDots, setNavDots] = useState<{ vocabulary: boolean; achievement: boolean }>({ vocabulary: false, achievement: false });
@@ -176,12 +181,27 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
               Đọc tiếp
             </Link>
           )}
+          {/* Khách không có menu tài khoản nên có nút Cài đặt riêng; đã đăng nhập thì mở từ menu tài khoản. */}
+          {!isLoading && !user && (
+            <Button
+              ref={settingsButtonRef}
+              variant="ghost"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Cài đặt"
+              title="Cài đặt"
+              aria-haspopup="dialog"
+              className="h-11 w-11 shrink-0 !p-0"
+            >
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            </Button>
+          )}
           {isLoading ? (
             <div className="h-10 w-10 animate-pulse rounded-full bg-surface-container" />
           ) : user ? (
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
+                ref={accountButtonRef}
                 onClick={() => setMenuOpen((current) => !current)}
                 aria-label="Mở thực đơn tài khoản"
                 aria-expanded={menuOpen}
@@ -223,6 +243,17 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                     </p>
                   </div>
                   <div className="my-1 h-px bg-outline-variant" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setSettingsOpen(true);
+                    }}
+                    className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">settings</span>
+                    Cài đặt
+                  </button>
                   <Link to="/achievement" onClick={() => setMenuOpen(false)} className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]">
                     <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">workspace_premium</span>
                     Thành tựu học tập
@@ -269,6 +300,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
         </div>
       </div>
 
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} returnFocusRef={user ? accountButtonRef : settingsButtonRef} />
     </header>
   );
 };
