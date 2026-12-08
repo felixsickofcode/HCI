@@ -1,6 +1,6 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { mockSidebarReadings } from '../../mocks';
+import { Button, Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import { AuthContext } from '../../context/auth-context';
 
@@ -32,6 +32,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase('vi');
+
+  useEffect(() => {
+    if (!mobileOpen || !onCloseMobile) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
   const filteredCurriculum = useMemo(() => {
     if (!normalizedSearch) return phonicsCurriculum;
     return phonicsCurriculum
@@ -86,7 +97,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               </span>
               <span className="min-w-0">
                 <span className="font-headline font-bold text-lg tracking-tight block leading-tight">LexiEase</span>
-                <span className="font-label text-sm tracking-wider uppercase text-tertiary font-strong block">Hỗ trợ đa giác quan</span>
+                <span className="font-label text-sm text-tertiary font-strong block">Hỗ trợ đa giác quan</span>
               </span>
             </Link>
           )}
@@ -98,57 +109,57 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </div>
 
         {!isCollapsed && (
-          <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="mt-3 flex items-center justify-between gap-1.5">
             <nav aria-label="Chuyển trang" className="flex items-center gap-1.5">
               <Link
                 to="/reading"
                 onClick={onCloseMobile}
-                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-card bg-surface-container-high hover:bg-secondary-container text-on-surface text-sm font-emphasis transition-colors"
+                className="flex items-center gap-1.5 whitespace-nowrap min-h-[44px] px-2.5 py-2 rounded-card bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-white/[0.08] text-on-surface text-sm font-emphasis transition-colors"
               >
-                <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">hearing</span>
+                <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">hearing</span>
                 <span>Hỗ trợ đọc</span>
               </Link>
               <Link
                 to="/vocabulary"
                 onClick={onCloseMobile}
-                className="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-card bg-surface-container-high hover:bg-secondary-container text-on-surface text-sm font-emphasis transition-colors"
+                className="flex items-center gap-1.5 whitespace-nowrap min-h-[44px] px-2.5 py-2 rounded-card bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-white/[0.08] text-on-surface text-sm font-emphasis transition-colors"
               >
-                <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">library_books</span>
+                <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">library_books</span>
                 <span>Từ khó</span>
               </Link>
             </nav>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={onToggleCollapse}
-              className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-on-surface transition-colors"
+              className="h-11 w-11 p-0 shrink-0"
               aria-label="Thu gọn thanh bên"
               title="Thu gọn thanh bên"
               aria-expanded="true"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_double_arrow_left</span>
-            </button>
+            </Button>
           </div>
         )}
 
         {isCollapsed && (
           <>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={onToggleCollapse}
-              className="mt-3 mx-auto w-8 h-8 flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-on-surface"
+              className="mt-3 mx-auto h-11 w-11 p-0 flex"
               aria-label="Mở rộng thanh bên"
               title="Mở rộng thanh bên"
               aria-expanded="false"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_double_arrow_right</span>
-            </button>
+            </Button>
             <nav aria-label="Chuyển trang" className="mt-3 flex flex-col items-center gap-1.5">
               <Link
                 to="/reading"
                 onClick={onCloseMobile}
                 aria-label="Hỗ trợ đọc"
                 title="Hỗ trợ đọc"
-                className="flex h-10 w-10 items-center justify-center rounded-card text-primary hover:bg-surface-container-high transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-card text-primary hover:bg-surface-container-high dark:hover:bg-white/[0.08] transition-colors"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">hearing</span>
               </Link>
@@ -157,7 +168,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onClick={onCloseMobile}
                 aria-label="Từ khó"
                 title="Từ khó"
-                className="flex h-10 w-10 items-center justify-center rounded-card text-primary hover:bg-surface-container-high transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-card text-primary hover:bg-surface-container-high dark:hover:bg-white/[0.08] transition-colors"
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">library_books</span>
               </Link>
@@ -168,49 +179,46 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
       {!isCollapsed && isMultisensory && (
         <>
-          <div className="px-5 py-2">
-            <label className="relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3 text-[18px] text-outline">search</span>
-              <span className="sr-only">Tìm kiếm bài học</span>
-              <input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                aria-label="Tìm kiếm bài học"
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-card bg-surface-container-lowest text-on-surface placeholder-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-card-subtle"
-                placeholder="Tìm bài học..."
-                type="search"
-              />
-            </label>
+          <div className="px-4 py-2">
+            <Input
+              icon="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Tìm kiếm bài học"
+              placeholder="Tìm bài học..."
+              type="search"
+              containerClassName="shadow-card-subtle"
+            />
           </div>
 
-          <div className="px-5 py-2.5 space-y-2">
+          <div className="px-4 py-2 space-y-2">
             <button
               type="button"
               onClick={() => navigate('/phonics/practice')}
               className="w-full flex items-center justify-between gap-2 p-3 rounded-card bg-primary-fixed/50 border border-primary/20 text-left hover:bg-primary-fixed transition-colors"
             >
               <span className="flex items-center gap-2 min-w-0">
-                <span className="material-symbols-outlined text-[20px] text-primary">fitness_center</span>
+                <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
                 <span className="min-w-0">
                   <span className="block text-sm font-strong text-on-surface truncate">Luyện tập tự do</span>
-                  <span className="block text-sm text-on-surface-variant truncate">Nghe chọn từ & tích giờ học</span>
+                  <span className="block text-sm text-on-surface-variant truncate">Nghe chọn từ &amp; tích giờ học</span>
                 </span>
               </span>
-              <span className="material-symbols-outlined text-[18px] text-primary shrink-0">arrow_forward</span>
+              <span className="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">arrow_forward</span>
             </button>
-            <div className="p-3 rounded-card bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-label text-sm font-bold tracking-wider uppercase text-tertiary">Bài tiếp theo</span>
-                <span className="w-2 h-2 rounded-full bg-tertiary-container" />
+            <div className="p-3 rounded-card border border-outline-variant bg-surface-container-lowest shadow-card-subtle">
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-label text-sm font-strong text-tertiary">Bài tiếp theo</span>
+                <span className="w-2 h-2 rounded-full bg-tertiary-container" aria-hidden="true" />
               </div>
-              <p className="text-sm font-strong text-on-surface mb-2 truncate">Bài 2: ơ, d, đ, e, ê, l</p>
+              <p className="text-sm font-strong text-on-surface mb-1 truncate">Bài 2: ơ, d, đ, e, ê, l</p>
               <button
                 type="button"
                 onClick={() => onSelectLesson?.('bai-02')}
-                className="inline-flex items-center gap-1 text-sm font-strong text-primary hover:text-primary-container transition-colors"
+                className="min-h-[44px] -mx-2 px-2 inline-flex items-center gap-1 rounded-full text-sm font-strong text-primary hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:text-primary-container transition-colors"
               >
                 <span>Học ngay</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
             </div>
           </div>
@@ -224,7 +232,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleChapter(chapter.id)}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm font-strong text-on-surface rounded-card hover:bg-surface-container-high transition-colors"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 text-sm font-strong text-on-surface rounded-card hover:bg-surface-container-high dark:hover:bg-white/[0.08] transition-colors"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       {chapter.id === 'chapter-1' && (
@@ -247,10 +255,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                             type="button"
                             aria-current={isActive ? 'page' : undefined}
                             onClick={() => onSelectLesson?.(lesson.id)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-card text-sm transition-all ${
+                            className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-card text-sm transition-all ${
                               isActive
                                 ? 'text-on-primary font-strong bg-primary shadow-card-subtle'
-                                : 'text-on-surface-variant font-emphasis hover:bg-surface-container-high hover:text-on-surface'
+                                : 'text-on-surface-variant font-emphasis hover:bg-surface-container-high dark:hover:bg-white/[0.08] hover:text-on-surface'
                             }`}
                           >
                             <span className="truncate text-left">{lesson.title}</span>
@@ -272,21 +280,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </>
       )}
 
-      {!isCollapsed && !isMultisensory && (
-        <nav aria-label="Điều hướng" className="flex-1 overflow-y-auto px-4 py-3 space-y-1">
-          {mockSidebarReadings.map((reading) => (
-            <button
-              key={reading.id}
-              type="button"
-              className={`w-full text-left px-3 py-2 text-sm rounded-control transition-colors ${
-                reading.isActive ? 'font-strong text-primary bg-primary-fixed/40' : 'text-on-surface-variant hover:bg-surface-container-high/40'
-              }`}
-            >
-              {reading.title}
-            </button>
-          ))}
-        </nav>
-      )}
+      {!isCollapsed && !isMultisensory && <div className="flex-1" />}
 
       {!isCollapsed && (
         <div className="p-4 bg-surface-container-lowest mt-auto border-t border-surface-container-high flex items-center justify-between">
@@ -303,15 +297,15 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={handleLogout}
-            className="w-8 h-8 flex items-center justify-center rounded-card text-outline hover:bg-surface-container-high hover:text-error transition-colors"
+            className="h-11 w-11 p-0 shrink-0 text-outline hover:text-error"
             title="Đăng xuất"
             aria-label="Đăng xuất"
           >
-            <span className="material-symbols-outlined text-[18px]">logout</span>
-          </button>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </Button>
         </div>
       )}
     </aside>
@@ -321,10 +315,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     <>
       <div className="hidden lg:block h-screen sticky top-0 z-20 shrink-0">{sidebarContent}</div>
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Danh sách bài học">
           <button
             type="button"
-            className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-on-surface/40"
             onClick={onCloseMobile}
             aria-label="Đóng thanh bên"
           />

@@ -16,6 +16,16 @@ export const TextInput: StoryObj<typeof Input> = {
   },
 };
 
+export const Filled: StoryObj<typeof Input> = {
+  args: {
+    variant: 'filled',
+    icon: 'search',
+    type: 'search',
+    placeholder: 'Tìm bài học…',
+    'aria-label': 'Tìm kiếm bài học',
+  },
+};
+
 export const DropZone: StoryObj<typeof DropZoneInput> = {
   render: () => (
     <DropZoneInput

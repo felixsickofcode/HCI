@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tokenStore } from '../lib/api';
+import { getAppVolume } from '../lib/audio-volume';
 import { getSpeechVoices, pickPreferredVoice } from '../lib/speech';
 import { DEFAULT_SERVER_VOICE, fetchSpeech } from '../lib/tts';
 
@@ -18,11 +19,20 @@ export const stopAllPhonicsAudio = () => {
   }
 };
 
+const SHORT_WORD_TTS_OVERRIDES: Record<string, string> = {
+  'cọ': 'tiếng cọ.',
+};
+
+function toClearVietnameseTts(text: string): string {
+  const trimmed = text.trim();
+  return SHORT_WORD_TTS_OVERRIDES[trimmed] ?? trimmed;
+}
+
 export function preloadPhonicsSpeech(texts: string[], rate = 1.0): void {
   if (!tokenStore.get()) return;
   const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean)));
   for (const text of unique) {
-    void fetchSpeech(text, rate, undefined, DEFAULT_SERVER_VOICE).catch(() => undefined);
+    void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(() => undefined);
   }
 }
 
@@ -54,6 +64,7 @@ export const usePhonicsAudio = () => {
 
       globalAudio.src = audioSrc;
       globalAudio.playbackRate = playbackRate;
+      globalAudio.volume = getAppVolume();
 
       const handleEnded = () => {
         setIsPlaying(false);
@@ -94,6 +105,7 @@ export const usePhonicsAudio = () => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'vi-VN';
     utterance.rate = slow ? 0.72 : 0.95;
+    utterance.volume = getAppVolume();
     const preferred = pickPreferredVoice(getSpeechVoices());
     if (preferred && preferred.lang.toLowerCase().startsWith('vi')) {
       utterance.voice = preferred;
@@ -118,27 +130,28 @@ export const usePhonicsAudio = () => {
       stopAllPhonicsAudio();
 
       if ((!url || url.endsWith('/assets/audio/silence.wav')) && text) {
-        const activeKey = url || text;
+        const activeKey = text;
+        const ttsText = toClearVietnameseTts(text);
         if (tokenStore.get()) {
           const controller = new AbortController();
           activeTtsAbort = controller;
           setActiveUrl(activeKey);
           setIsPlaying(true);
-          void fetchSpeech(text, slow ? 0.8 : 1.0, controller.signal, DEFAULT_SERVER_VOICE)
+          void fetchSpeech(ttsText, 1.0, controller.signal, DEFAULT_SERVER_VOICE)
             .then((speech) => {
               if (controller.signal.aborted) return;
               activeTtsAbort = null;
-              playUrlWithAudioElement(speech.url, activeKey, 1, true, onEnded);
+              playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
             })
             .catch((err: unknown) => {
               if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
               activeTtsAbort = null;
-              speakWithBrowserVietnamese(text, slow, activeKey, onEnded);
+              speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
             });
           return;
         }
 
-        speakWithBrowserVietnamese(text, slow, activeKey, onEnded);
+        speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
         return;
       }
 

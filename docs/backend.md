@@ -70,7 +70,7 @@ Xác thực: header `Authorization: Bearer <token>`, token lấy từ `/auth/log
 | 422 | Dữ liệu sai định dạng, ngoài dải, không trích được văn bản |
 | 503 | Dịch vụ phụ không có (OCR chưa cài) |
 
-- Cài đặt hiển thị: dải giá trị và mặc định ở `app/schemas/display_settings.py`. Đổi ở đây thì phải đổi `LIMITS`, `DEFAULTS` trong `frontend/src/context/DisplaySettingsProvider.tsx` cho khớp (và ngược lại).
+- Cài đặt hiển thị: dải giá trị và mặc định ở `app/schemas/display_settings.py` (từ version 3 có thêm `reduceMotion` và `speech` = giọng `voiceUri` + tốc độ `rate` + âm lượng `volume` 0–1, dùng cho cửa sổ Cài đặt; lưu trong cột JSONB nên không cần migration). Đổi ở đây thì phải đổi `LIMITS`, `DEFAULTS` trong `frontend/src/context/DisplaySettingsProvider.tsx` cho khớp (và ngược lại).
 - Không ghi nội dung văn bản người dùng tải lên vào database hay log.
 
 ## 4. Database và migration

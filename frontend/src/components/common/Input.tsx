@@ -5,20 +5,30 @@ import { ClickSpark } from './ClickSpark';
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: string;
   containerClassName?: string;
+  /** `outline` (mặc định): nền sáng + viền mảnh. `filled`: nền xám nhạt, không viền, dùng cho ô tìm kiếm trong thanh bên. */
+  variant?: 'outline' | 'filled';
 }
+
+const INPUT_VARIANTS = {
+  outline:
+    'bg-surface-container-lowest border border-outline-variant hover:border-outline/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+  filled:
+    'bg-surface-container hover:bg-surface-container-high dark:bg-white/[0.06] dark:hover:bg-white/[0.08] focus-within:bg-surface-container-lowest dark:focus-within:bg-white/[0.08] focus-within:ring-2 focus-within:ring-primary/50',
+} as const;
 
 export const Input: React.FC<InputProps> = ({
   icon,
   className = '',
   containerClassName = '',
+  variant = 'outline',
   ...props
 }) => {
   return (
     <div
-      className={`flex items-center gap-3 px-3.5 min-h-[44px] rounded-control bg-surface-container-lowest border border-outline-variant hover:border-outline/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-colors ${containerClassName}`}
+      className={`flex items-center gap-3 px-3.5 min-h-[44px] rounded-control transition-colors ${INPUT_VARIANTS[variant]} ${containerClassName}`}
     >
       {icon && (
-        <span className="material-symbols-outlined text-outline text-[20px] select-none">
+        <span className="material-symbols-outlined text-outline text-[20px] select-none" aria-hidden="true">
           {icon}
         </span>
       )}

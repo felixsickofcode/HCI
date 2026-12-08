@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ALLOW_MOTION, MOTION } from './motion-core';
+import { ALLOW_MOTION, MOTION, motionAllowed } from './motion-core';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -27,7 +27,11 @@ export function useReveal<T extends HTMLElement>(
       const root = ref.current;
       if (!root || typeof window.matchMedia !== 'function') return;
       const mm = gsap.matchMedia();
-      mm.add(ALLOW_MOTION, () => build(root));
+      // Cài đặt "Luôn giảm chuyển động" (lớp reduce-motion trên <html>): nội dung hiện sẵn, không chạy.
+      mm.add(ALLOW_MOTION, () => {
+        if (!motionAllowed()) return;
+        build(root);
+      });
       return () => mm.revert();
     },
     { scope: ref, dependencies },

@@ -4,7 +4,7 @@ import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
@@ -25,6 +25,7 @@ import type { SummaryItem } from '../../lib/summary';
 import { WordExplanationPopover } from '../../components/reading/WordExplanationPopover';
 import type { PopoverCloseReason } from '../../components/reading/WordExplanationPopover';
 import { ReadingNav } from './components/ReadingNav';
+import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { ReadingProgressBar } from './components/ReadingProgressBar';
 import { ToolRail, type ToolRailItem } from './components/ToolRail';
 import { ReadingPanel } from './components/ReadingPanel';
@@ -636,7 +637,6 @@ export const MinimalReadingView: React.FC = () => {
         <ReadingNav
           collapsed={navCollapsed}
           onToggleCollapsed={toggleNavCollapsed}
-          theme={theme}
           user={user}
           onLogout={logout}
         />
@@ -647,13 +647,7 @@ export const MinimalReadingView: React.FC = () => {
         inert={modal}
       >
         <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
-          <Link
-            to="/"
-            className="flex min-h-[44px] items-center gap-2 font-label text-[15px] font-strong transition-opacity hover:opacity-80"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-            Trang chủ
-          </Link>
+          <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
 
           {narrow && (
             <div role="toolbar" aria-label="Công cụ đọc" className="flex items-center gap-1">

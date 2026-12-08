@@ -4,6 +4,7 @@ import { Button } from '../../components/common/Button';
 import { Header } from '../../components/layout';
 import { AudioButton } from '../../components/phonics';
 import { useAuth } from '../../context/auth-context';
+import { TONE_MARK_BY_NAME } from '../../data/phonics/toneMarks';
 import { preloadPhonicsSpeech, usePhonicsAudio } from '../../hooks/usePhonicsAudio';
 import { useStudyTimer } from '../../hooks/useStudyTimer';
 import { recordLearningEvent } from '../../lib/api';
@@ -43,11 +44,11 @@ const PRACTICE_WORDS: PracticeWord[] = [
 ];
 
 const TONE_OPTIONS: Array<{ value: PracticeWord['tone']; label: string; mark: string }> = [
-  { value: 'ngang', label: 'Không dấu', mark: '—' },
-  { value: 'huyền', label: 'Dấu huyền', mark: 'ˋ' },
-  { value: 'sắc', label: 'Dấu sắc', mark: 'ˊ' },
-  { value: 'hỏi', label: 'Dấu hỏi', mark: '?' },
-  { value: 'nặng', label: 'Dấu nặng', mark: '•' },
+  { value: 'ngang', label: 'Không dấu', mark: TONE_MARK_BY_NAME.ngang },
+  { value: 'huyền', label: 'Dấu huyền', mark: TONE_MARK_BY_NAME.huyền },
+  { value: 'sắc', label: 'Dấu sắc', mark: TONE_MARK_BY_NAME.sắc },
+  { value: 'hỏi', label: 'Dấu hỏi', mark: TONE_MARK_BY_NAME.hỏi },
+  { value: 'nặng', label: 'Dấu nặng', mark: TONE_MARK_BY_NAME.nặng },
 ];
 
 const MODE_LABELS: Record<PracticeMode, string> = {

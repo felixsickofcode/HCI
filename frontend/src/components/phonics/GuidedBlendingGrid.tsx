@@ -22,7 +22,7 @@ export interface GuidedBlendingGridProps {
 const consonantStyle = { color: SOUND_COLORS.consonant.text };
 const vowelStyle = { color: SOUND_COLORS.vowel.text };
 
-function ResultText({ result }: { result: string }) {
+function ResultText({ result, consonantLen }: { result: string; consonantLen: number }) {
   if (result === 'cô') {
     return (
       <span className={`inline-flex flex-col items-center font-bold text-6xl leading-none ${LESSON_FONT_CLASS}`} aria-label={result}>
@@ -36,10 +36,11 @@ function ResultText({ result }: { result: string }) {
   }
 
   const letters = result === 'cà' ? ['c', 'à'] : result.split('');
+  const sizeClass = letters.length >= 5 ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl';
   return (
-    <span className={`inline-flex font-bold text-6xl leading-none ${LESSON_FONT_CLASS}`} aria-label={result}>
+    <span className={`inline-flex font-bold ${sizeClass} leading-none ${LESSON_FONT_CLASS}`} aria-label={result}>
       {letters.map((letter, index) => (
-        <span key={`${letter}-${index}`} style={index === 0 ? consonantStyle : vowelStyle}>
+        <span key={`${letter}-${index}`} style={index < consonantLen ? consonantStyle : vowelStyle}>
           {letter}
         </span>
       ))}
@@ -71,13 +72,13 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
         </li>
       </ul>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-5xl">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-5xl">
         {examples.map((example, index) => {
           const isActive = activeExample === index;
           return (
             <article
               key={`${example.result}-${index}`}
-              className={`min-h-[260px] lg:min-h-[310px] rounded-card border bg-surface-container-lowest px-4 py-5 sm:px-5 flex flex-col items-center justify-between gap-3 transition-ui ${
+              className={`min-h-[210px] sm:min-h-[260px] lg:min-h-[300px] rounded-card border bg-surface-container-lowest px-4 py-4 sm:py-5 sm:px-5 flex flex-col items-center justify-between gap-3 transition-ui ${
                 isActive ? 'border-primary ring-2 ring-primary' : 'border-outline-variant'
               }`}
             >
@@ -105,7 +106,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
                   </span>
                 ) : (
                   <span key="result" className="animate-ui-fade">
-                    <ResultText result={example.result} />
+                    <ResultText result={example.result} consonantLen={example.parts?.[0]?.length ?? 1} />
                   </span>
                 )}
               </div>
@@ -113,7 +114,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
               <p className="font-label text-base text-on-surface-variant text-center leading-snug">
                 {example.parts
                   ? `${example.parts[0]} - ${example.parts[1]} - ${example.result}`
-                  : `${example.base?.toUpperCase()} + ${example.tone} = ${example.result}`}
+                  : `${example.base} + ${example.tone} = ${example.result}`}
               </p>
 
               <AudioButton

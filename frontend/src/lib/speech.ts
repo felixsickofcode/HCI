@@ -1,3 +1,5 @@
+import { getAppVolume } from './audio-volume';
+
 export interface ReadingSegment {
   id: string;
   text: string;
@@ -231,6 +233,7 @@ export class SpeechController {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = SPEECH_LANGUAGE;
     utterance.rate = this.rate;
+    utterance.volume = getAppVolume();
     if (this.voice) utterance.voice = this.voice;
     let utteranceEnded = false;
     const markEnded = () => {

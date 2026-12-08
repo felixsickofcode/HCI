@@ -4,6 +4,8 @@
 > Đây là báo cáo hiện trạng, **chưa sửa gì** trong code.
 >
 > **Cập nhật 12/2026 (nhánh `feature/ui-redesign-themes`):** đã xử lý phần thiếu design system và dark mode (6 theme cho toàn trang, một hệ màu token, `docs/design/DESIGN.md`), màu nền chỉ áp trong `/reading`, 7 component phonics không dùng (đã xóa), file Stitch trong `frontend/design/` (đã xóa). Các mục khác vẫn mở. Báo cáo giữ nguyên làm tư liệu.
+>
+> **Cập nhật 07/12/2026 (Phonics `/phonics`):** đã sinh dữ liệu 4 bước cho toàn bộ 28 bài (`bai-01` – `bai-28` trong `frontend/src/data/lessons/allLessons.ts`), mở khoá điều hướng tự do giữa các bước/bài tập, bỏ bảng tuỳ chỉnh nét (cố định tốc độ `0.5`, độ dày `14px`, màu nét theo `text-primary` của theme, chỉ giữ chọn kiểu chữ mẫu), và tinh gọn badge/icon ở màn hình chính. Âm thanh bài học vẫn đang dùng `/assets/audio/silence.wav` (chưa nối TTS máy chủ).
 
 ## Mục lục
 
@@ -166,3 +168,19 @@ Xếp theo mức ảnh hưởng tới người dùng, nặng nhất trước.
 - Refresh `/reading`: bị đẩy về trang chủ.
 - Dán văn bản có trích dẫn: trích dẫn in nghiêng và không theo thanh trượt cỡ chữ.
 - Chạy Storybook addon-a11y hoặc Lighthouse trên `/` và `/vocabulary` để xác nhận lỗi tương phản.
+
+---
+
+## 9. Ghi chú review phần Phonics (2026-12-07)
+
+**Đã hoàn thành:**
+- **Nội dung 28 bài học (`bai-01` – `bai-28`):** bổ sung dữ liệu 4 bước cho `bai-02` đến `bai-28` trong `frontend/src/data/lessons/allLessons.ts` theo giáo trình `docs/phonics-feature-spec.md`, nối động vào `PhonicsPracticeView.tsx` và `usePhonicsLessonState.ts`.
+- **Hỗ trợ chữ ghép và vần dài:** `StrokeGuide.tsx` ghép nét từ `GLYPHS` cho chữ nhiều ký tự; `GuidedBlendingGrid.tsx` tô màu đúng phần phụ âm ghép; `ElkoninExercise.tsx` thêm dấu `ngã` (`◌̃`) và mở rộng chiều rộng ô/thẻ cho vần dài.
+- **Điều hướng tự do:** `LessonStepper.tsx`, `PhonicsFooterNav.tsx` và `usePhonicsLessonState.ts` cho phép chuyển bước và qua bài tập mà không bắt buộc làm đúng trước.
+- **Tinh gọn UI Bước 1 & Bước 3:** bỏ badge thời lượng ở `PhonicsHeader.tsx`, bỏ dòng hướng dẫn `hearing` ở `Step3HeaderBar.tsx`, bỏ icon trang trí ở `Step1MultisensorySection.tsx`, thay nhãn phím `Space` / `Enter` bằng icon `space_bar` / `keyboard_return`.
+- **Đơn giản hoá nét vẽ:** bỏ `StrokeCustomizerModal` khỏi Bước 1, cố định tốc độ `0.5`, độ dày `14px`, màu nét theo `text-primary` của theme, chỉ giữ chọn kiểu hiển thị chữ mẫu (`Lexend`, `Không chân`, `Đều nét`).
+
+**Điểm còn mở / lưu ý:**
+- File âm thanh trong `bai-01.json` và `allLessons.ts` vẫn trỏ tới `/assets/audio/silence.wav` (cần nối TTS hoặc file thu âm thật).
+- `docs/design/pages/phonics.md` vẫn còn mô tả cũ về chip thời lượng, bảng tuỳ chỉnh nét và khoá bước chưa tới — cần cập nhật lại cho khớp code nếu nhóm chốt giữ thay đổi này.
+- `npm run lint` toàn repo còn 3 lỗi có sẵn ở `frontend/src/screens/MinimalReadingView/components/ReadingPanel.tsx` và `SummaryPanel.tsx`; các file Phonics đã sửa đều qua ESLint, `npx tsc -b`, và `vitest run` (26 file test, 107 passed | 2 expected fail).

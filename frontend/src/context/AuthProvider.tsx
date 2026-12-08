@@ -102,9 +102,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setIsLoading(false);
   }, []);
 
+  const setCurrentUser = useCallback((next: AuthUser) => {
+    setUser((current) => (current && current.id === next.id ? next : current));
+  }, []);
+
   const value = useMemo(
-    () => ({ user, token, isLoading, login, register, logout }),
-    [user, token, isLoading, login, register, logout],
+    () => ({ user, token, isLoading, login, register, logout, setCurrentUser }),
+    [user, token, isLoading, login, register, logout, setCurrentUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

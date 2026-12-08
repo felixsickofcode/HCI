@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDisplaySettings } from '../../context/DisplaySettingsProvider';
 import type { ReadingBlock } from '../../lib/document';
 import type { WordSelection } from '../../lib/assist';
 import type { SummaryItem } from '../../lib/summary';
@@ -76,10 +77,9 @@ export function useReaderSpeech({
   const [voicesLoading, setVoicesLoading] = useState(
     () => isSpeechSupported() && getSpeechVoices().length === 0,
   );
-  const [selectedVoiceURI, setSelectedVoiceURI] = useState(
-    () => pickPreferredVoice(getSpeechVoices())?.voiceURI || '',
-  );
-  const [rate, setRate] = useState<number>(1);
+  // Giọng và tốc độ lấy từ Cài đặt → Đọc to (lưu theo tài khoản); đổi ở đây cũng ghi vào đó.
+  const { settings, update } = useDisplaySettings();
+  const rate = settings.speech.rate;
   const [error, setError] = useState('');
   const [readingMode, setReadingMode] = useState<'full' | 'excerpt' | 'summary'>('full');
 
@@ -101,7 +101,6 @@ export function useReaderSpeech({
       onVoicesChange: (nextVoices) => {
         setVoices(nextVoices);
         setVoicesLoading(false);
-        setSelectedVoiceURI((current) => current || pickPreferredVoice(nextVoices)?.voiceURI || '');
       },
       onBoundaryReliabilityChange: (nextReliability) => {
         setReliability(nextReliability);
@@ -120,7 +119,8 @@ export function useReaderSpeech({
   // Hàm đọc plain function (không memo) để luôn thấy segments/selection mới nhất,
   // giống ngữ nghĩa closure của bản trước khi tách.
   const selectedVoice =
-    voices.find((voice) => voice.voiceURI === selectedVoiceURI) ?? pickPreferredVoice(voices);
+    voices.find((voice) => voice.voiceURI === settings.speech.voiceUri) ?? pickPreferredVoice(voices);
+  const selectedVoiceURI = selectedVoice?.voiceURI ?? '';
   const activeReadingSegments = showingSummaryView ? summarySegments : docSegments;
 
   const play = () => {
@@ -183,7 +183,7 @@ export function useReaderSpeech({
 
   const cycleRate = () => {
     const nextRate = SPEECH_SPEEDS[(SPEECH_SPEEDS.indexOf(rate as typeof SPEECH_SPEEDS[number]) + 1) % SPEECH_SPEEDS.length];
-    setRate(nextRate);
+    update({ speech: { rate: nextRate } });
     if (status === 'speaking' || status === 'paused') {
       speechRef.current?.restartFromLastPosition(nextRate, selectedVoice);
     }
@@ -196,7 +196,7 @@ export function useReaderSpeech({
   const clearBoundary = useCallback(() => setActiveBoundary(null), []);
 
   const changeVoice = (voiceURI: string) => {
-    setSelectedVoiceURI(voiceURI);
+    update({ speech: { voiceUri: voiceURI } });
     const voice = voices.find((item) => item.voiceURI === voiceURI) ?? null;
     if (status === 'speaking' || status === 'paused') {
       speechRef.current?.restartFromLastPosition(rate, voice);

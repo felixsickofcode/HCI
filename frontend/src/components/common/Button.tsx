@@ -2,7 +2,7 @@ import React from 'react';
 
 // ComponentPropsWithRef: React 19 truyền `ref` như prop thường, dùng để trả focus về nút đã mở.
 export interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
-  variant?: 'primary' | 'primary-solid' | 'secondary' | 'ghost' | 'icon';
+  variant?: 'primary' | 'primary-solid' | 'secondary' | 'ghost' | 'icon' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   icon?: string;
   iconPosition?: 'left' | 'right';
@@ -37,6 +37,9 @@ export const Button: React.FC<ButtonProps> = ({
       'bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:border-outline/40 rounded-full',
     ghost:
       'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08] rounded-full',
+    // Hành động không hoàn tác được (xoá tài khoản): nền đỏ, chỉ dùng sau bước xác nhận.
+    danger:
+      'bg-error text-on-error rounded-full border border-error hover:bg-error/90 active:scale-[0.98]',
     icon:
       'h-11 w-11 shrink-0 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-primary hover:border-primary hover:text-on-primary p-0',
   };

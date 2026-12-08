@@ -235,7 +235,7 @@ Không dùng `rounded-2xl`, `rounded-3xl`, `rounded-[2rem]`. Không trộn nút 
 
 - Mỗi chuyển động **dưới 0.8s**, chạy **một lần** khi xuất hiện hoặc khi bấm, xong thì đứng yên.
 - **Không** làm chữ rung, tách, xáo, mờ hay nhấp nháy; **không** có gì chuyển động liên tục sau chữ; **không** đổi số chạy.
-- **Tắt hết** khi người dùng bật `prefers-reduced-motion`: nội dung hiện sẵn, đổi theme ngay, không phóng to.
+- **Tắt hết** khi người dùng bật `prefers-reduced-motion` **hoặc** bật "Luôn giảm chuyển động" trong Cài đặt (lớp `reduce-motion` trên `<html>`; CSS chung trong `index.css`; code JS hỏi `motionAllowed()` trong `motion-core.ts`, không tự gọi `matchMedia`): nội dung hiện sẵn, đổi theme ngay, không phóng to.
 - **Không dùng Lenis** (cuộn mượt): cuộn phải dừng đúng chỗ người đọc dừng tay.
 - Dùng chung hệ thống: `MOTION` và `revealThemeChange` trong `src/lib/motion-core.ts` (không phụ thuộc GSAP), `useReveal` và GSAP trong `src/lib/motion.ts`. Không tạo hệ thống song song.
 
@@ -299,9 +299,14 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 - `secondary`: nền `surface-container-lowest`, viền `outline-variant`, chữ `on-surface`; hover nền `surface-container-low` (tối: trắng 8%).
 - `ghost`: không nền; hover như `secondary`.
 - `icon`: tròn 44px, viền mảnh; hover chuyển sang nền `primary`.
+- `danger`: nền `error`, chữ `on-error`; chỉ cho hành động không hoàn tác được (Xoá tài khoản), luôn sau một bước xác nhận.
 - Disabled: nền `surface-container`, chữ `on-surface-variant`, không viền, `cursor-not-allowed`. Focus: viền `primary` 2px, cách 2px.
 
-**Input:** cao 44px, `rounded-control`, nền `surface-container-lowest`, viền `outline-variant`; hover viền đậm hơn; focus viền `primary` + vòng `ring-primary/20`. Chữ 16px.
+**Input:** cao 44px, `rounded-control`, nền `surface-container-lowest`, viền `outline-variant`; hover viền đậm hơn; focus viền `primary` + vòng `ring-primary/20`. Chữ 16px. Kiểu `variant="filled"` (ô tìm kiếm trong thanh bên): nền `surface-container`, không viền, focus nền sáng lên + vòng `primary/50`.
+
+**Dialog** (hộp thoại): portal ra `<body>`, nền mờ (`on-surface` 40%, tối: `background` 80%), khung `surface-container-lowest`, `rounded-panel`, viền `outline-variant`, `shadow-ui-float`; dưới 640px chiếm toàn màn hình. Có tiêu đề (`aria-labelledby`), nút ✕ 44px góc phải. Đóng bằng Esc, bấm nền, ✕; giữ Tab bên trong; trả focus về nút đã mở (`returnFocusRef`). Hiện dần 150ms, tắt khi giảm chuyển động.
+
+**SettingsDialog** (`src/components/settings/`, cửa sổ **Cài đặt**, theo Settings của Claude): dòng tiêu đề "Cài đặt" cao 64px, viền dưới 1px `outline-variant`; tab dọc bên trái rộng 224px, viền phải 1px `outline-variant` (dưới 768px tab thành hàng ngang, viền dưới); nội dung bên phải rộng tối đa 672px. **Chỉ chứa cài đặt có tác dụng ở cả app**; cài đặt riêng một trang ở lại trang đó (chữ trang đọc, thước đọc, b/d/p/q ở bảng Giao diện/Hỗ trợ đọc của trang đọc; kiểu nét ở bài phonics). Hai nơi chỉnh cùng một cài đặt thì cùng đọc/ghi `useDisplaySettings`. 4 tab: **Tài khoản** (nhóm *Hồ sơ* = avatar, ngày tham gia, sửa họ tên, email; *Phiên đăng nhập* = Đăng xuất; *Dữ liệu tài khoản* = Xoá tài khoản, phải gõ đúng email) · **Giao diện** (màu nền `ThemeDock`, công tắc **Luôn giảm chuyển động**, Đặt lại; dòng dẫn sang trang đọc để chỉnh chữ) · **Âm thanh** (âm lượng chung 0–100% cho giọng đọc và âm mẫu bài phonics, 0% = tắt tiếng, không đổi âm lượng máy; giọng đọc mặc định, tốc độ 0.8/1.0/1.2/1.5×, Nghe thử, Đặt lại; nút tốc độ trên thanh phát âm ghi vào cùng cài đặt) · **Thành tựu** (XP, cấp, chuỗi ngày, bài đã học, huy hiệu đã mở, link `/achievement`). Mỗi nhóm có tiêu đề 15px/600, các dòng ngăn bằng viền 1px `outline-variant` (`SettingsGroup`, `SettingsRow`: nhãn 15px/500 `on-surface` + mô tả 14px `on-surface-variant` bên trái, điều khiển bên phải). Khách thấy lời mời đăng nhập ở Tài khoản và Thành tựu. Đã đăng nhập: mở bằng mục "Cài đặt" trong menu tài khoản (Header và thanh bên), không có nút riêng. Khách: nút bánh răng cạnh Đăng nhập.
 
 **DropZoneInput** (ô nhập tài liệu, kiểu ô hỏi của Notion), kích thước cố định:
 - Khung `rounded-panel`, viền `outline-variant`, `shadow-card-subtle`.
@@ -336,7 +341,7 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 - Cố định, cao 72px, nền `background/80` + làm mờ 20px, chỉ một viền 1px phía dưới, không bóng.
 - Logo "LexiEase" chữ 20px/600, không chấm trang trí.
 - 4 mục: **Hỗ trợ đọc** (`/reading`) · Học đa giác quan (`/phonics`) · Từ khó (`/vocabulary`) · Thành tựu (`/achievement`). Mỗi mục bo tròn, cao 44px, chữ 15px/500. Mục đang mở có nền `surface-container-high` và `aria-current="page"`.
-- Bên phải: "Đọc tiếp" (khi đang có văn bản), Đăng nhập, Đăng ký (nút `primary`), hoặc avatar + menu tài khoản (XP, cấp, Thành tựu, Đăng xuất).
+- Bên phải: "Đọc tiếp" (khi đang có văn bản), nút bánh răng **Cài đặt** (44px, chỉ khi chưa đăng nhập), Đăng nhập, Đăng ký (nút `primary`), hoặc avatar + menu tài khoản (XP, cấp, Cài đặt, Thành tựu, Đăng xuất).
 - Dưới 768px: ẩn 4 mục, còn icon Từ khó.
 
 **Footer**

@@ -39,7 +39,8 @@ frontend/src/
 ├── components/
 │   ├── common/             # UI dùng chung, không biết nghiệp vụ (Button, Card, Input…)
 │   ├── layout/             # khung trang, điều hướng (Header, Footer, AppSidebar)
-│   └── <miền>/             # component theo nghiệp vụ: phonics/, reading/, vocabulary/
+│   ├── settings/           # cửa sổ Cài đặt (SettingsDialog và các tab)
+│   └── <miền>/             # component theo nghiệp vụ: phonics/, reading/ (có AppearancePanel), vocabulary/
 ├── config/                 # thông tin chung (ghi công, thành viên nhóm, email góp ý)
 ├── context/                # Provider dùng chung
 ├── hooks/                  # hook dùng ở nhiều màn
@@ -110,7 +111,7 @@ export const WordChip: React.FC<WordChipProps> = ({ word, selected = false, onSe
 | State chỉ một màn | `useState` / hook riêng của màn |
 
 - Chỉ có 3 context trên. Muốn thêm context mới thì báo nhóm.
-- Khoá localStorage đang dùng: `token`, `display-settings`, `display-assist-settings`, `reader-nav-collapsed`, `lexiease:vocabulary:guest:v1`. Khoá mới đặt dạng `lexiease:<tính-năng>:<tên>` và khai báo thành hằng số.
+- Khoá localStorage đang dùng: `token`, `display-settings`, `display-assist-settings`, `reader-nav-collapsed`, `lexiease:vocabulary:guest:v1`, `lexiease:phonics:guest-completed`. Khoá mới đặt dạng `lexiease:<tính-năng>:<tên>` và khai báo thành hằng số.
 
 ## 6. Gọi backend
 
