@@ -35,8 +35,9 @@ export interface SpeechMark {
 export const SERVER_VOICES = ['vi-VN-HoaiMyNeural', 'vi-VN-NamMinhNeural'] as const;
 export const DEFAULT_SERVER_VOICE = SERVER_VOICES[0];
 
-const CACHE_LIMIT = 20;
+const CACHE_LIMIT = 80;
 const cache = new Map<string, SpeechAudio>();
+const inflight = new Map<string, Promise<SpeechAudio>>();
 
 const cacheKey = (text: string, voice: string, rate: number) => `${voice}|${rate}|${text}`;
 
@@ -84,6 +85,7 @@ function remember(key: string, audio: SpeechAudio) {
 export function clearSpeechCache() {
   for (const audio of cache.values()) URL.revokeObjectURL(audio.url);
   cache.clear();
+  inflight.clear();
 }
 
 /** Lấy audio đọc thành tiếng cho một đoạn; cùng nội dung thì dùng lại Blob đã tải. */
@@ -97,21 +99,32 @@ export async function fetchSpeech(
   const hit = cache.get(key);
   if (hit) return hit;
 
-  const response = await apiFetch<SpeechResponse>('/tts/speech', {
+  const existing = inflight.get(key);
+  if (existing) return existing;
+
+  const promise = apiFetch<SpeechResponse>('/tts/speech', {
     method: 'POST',
     body: JSON.stringify({ text, voice, rate }),
     signal,
-  });
-  const audio: SpeechAudio = {
-    url: toObjectUrl(response.audioBase64, response.mimeType),
-    mimeType: response.mimeType,
-    voice: response.voice,
-    durationMs: response.durationMs,
-    boundaries: response.boundaries,
-    marks: alignBoundaries(text, response.boundaries),
-  };
-  remember(key, audio);
-  return audio;
+  })
+    .then((response) => {
+      const audio: SpeechAudio = {
+        url: toObjectUrl(response.audioBase64, response.mimeType),
+        mimeType: response.mimeType,
+        voice: response.voice,
+        durationMs: response.durationMs,
+        boundaries: response.boundaries,
+        marks: alignBoundaries(text, response.boundaries),
+      };
+      remember(key, audio);
+      return audio;
+    })
+    .finally(() => {
+      inflight.delete(key);
+    });
+
+  inflight.set(key, promise);
+  return promise;
 }
 
 export interface VoiceListResponse {

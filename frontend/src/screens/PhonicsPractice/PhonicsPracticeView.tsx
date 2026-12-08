@@ -119,29 +119,16 @@ export const PhonicsPracticeView: React.FC = () => {
   useEffect(() => {
     if (!user || !lessonAvailable) return;
     if (lesson.currentStep === 1) {
-      preloadPhonicsSpeech([
-        ...lessonData.step1.sounds.map((s) => s.readAs),
-        ...lessonData.step1.tones.map((t) => `dấu ${t.name}, ${t.example}.`),
-      ]);
-    } else if (lesson.currentStep === 2) {
-      preloadPhonicsSpeech(
-        lessonData.step2.examples.map((example) => {
-          if (example.parts) {
-            const [first, second] = example.parts;
-            const firstSound = lessonData.step1.sounds.find((s) => s.symbol === first);
-            const secondSound = lessonData.step1.sounds.find((s) => s.symbol === second);
-            return `${firstSound?.readAs || first}, ${secondSound?.readAs || second}, ${example.result}.`;
-          }
-          const baseText = example.base || lessonData.step1.sounds[0]?.readAs || '';
-          return `${baseText}, dấu ${example.tone}, ${example.result}.`;
-        }),
-      );
+      const sound = lessonData.step1.sounds[lesson.step1Screen];
+      if (sound?.readAs) preloadPhonicsSpeech([sound.readAs]);
     } else if (lesson.currentStep === 3) {
-      preloadPhonicsSpeech(lessonData.step3.items.map((i) => i.word));
+      const item = lessonData.step3.items[lesson.step3Exercise];
+      if (item?.word) preloadPhonicsSpeech([item.word]);
     } else if (lesson.currentStep === 4) {
-      preloadPhonicsSpeech(lessonData.step4.items.map((i) => i.answer));
+      const item = lessonData.step4.items[lesson.step4Item];
+      if (item?.answer) preloadPhonicsSpeech([item.answer]);
     }
-  }, [lesson.currentStep, lessonAvailable, lessonData, user]);
+  }, [lesson.currentStep, lesson.step1Screen, lesson.step3Exercise, lesson.step4Item, lessonAvailable, lessonData, user]);
 
   useEffect(() => {
     window.dispatchEvent(new Event('gamification-toast-fast-close'));

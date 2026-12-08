@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { tokenStore } from '../lib/api';
+import { ApiError, tokenStore } from '../lib/api';
 import { getAppVolume } from '../lib/audio-volume';
 import { getSpeechVoices, pickPreferredVoice } from '../lib/speech';
 import { DEFAULT_SERVER_VOICE, fetchSpeech } from '../lib/tts';
 
 let globalAudio: HTMLAudioElement | null = null;
 let activeTtsAbort: AbortController | null = null;
+let ttsBackoffUntil = 0;
 
 export const stopAllPhonicsAudio = () => {
   activeTtsAbort?.abort();
@@ -28,11 +29,20 @@ function toClearVietnameseTts(text: string): string {
   return SHORT_WORD_TTS_OVERRIDES[trimmed] ?? trimmed;
 }
 
+function applyTtsBackoff(err: unknown): void {
+  if (!(err instanceof ApiError)) return;
+  if (err.status === 429) {
+    ttsBackoffUntil = Date.now() + 60_000;
+  } else if (err.status === 502 || err.status === 503 || err.status === 504) {
+    ttsBackoffUntil = Date.now() + 15_000;
+  }
+}
+
 export function preloadPhonicsSpeech(texts: string[], rate = 1.0): void {
-  if (!tokenStore.get()) return;
-  const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean)));
+  if (!tokenStore.get() || Date.now() < ttsBackoffUntil) return;
+  const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean))).slice(0, 1);
   for (const text of unique) {
-    void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(() => undefined);
+    void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(applyTtsBackoff);
   }
 }
 
@@ -132,7 +142,7 @@ export const usePhonicsAudio = () => {
       if ((!url || url.endsWith('/assets/audio/silence.wav')) && text) {
         const activeKey = text;
         const ttsText = toClearVietnameseTts(text);
-        if (tokenStore.get()) {
+        if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
           const controller = new AbortController();
           activeTtsAbort = controller;
           setActiveUrl(activeKey);
@@ -144,6 +154,7 @@ export const usePhonicsAudio = () => {
               playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
             })
             .catch((err: unknown) => {
+              applyTtsBackoff(err);
               if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
               activeTtsAbort = null;
               speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);

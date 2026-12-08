@@ -30,7 +30,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   step4Item,
   step4Choice,
   step4Dimmed,
-  learnedSummary = 'âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng',
+  learnedSummary = 'âm a, c, o, ô; huyền, sắc, hỏi, nặng',
   isPlaying,
   activeUrl,
   onPlayAudio,

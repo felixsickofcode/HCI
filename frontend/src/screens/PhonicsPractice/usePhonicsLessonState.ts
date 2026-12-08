@@ -184,7 +184,7 @@ export function usePhonicsLessonState({
       } else {
         const baseSound = lessonData.step1.sounds[0];
         const baseText = example.base || baseSound?.readAs || '';
-        const phrase = `${baseText}, dấu ${example.tone}, ${example.result}.`;
+        const phrase = `${baseText} ${example.tone} ${example.result}.`;
         setStep2Phase(1);
         play(example.audio, false, undefined, phrase);
         timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 700));

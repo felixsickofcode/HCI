@@ -45,10 +45,10 @@ const PRACTICE_WORDS: PracticeWord[] = [
 
 const TONE_OPTIONS: Array<{ value: PracticeWord['tone']; label: string; mark: string }> = [
   { value: 'ngang', label: 'Không dấu', mark: TONE_MARK_BY_NAME.ngang },
-  { value: 'huyền', label: 'Dấu huyền', mark: TONE_MARK_BY_NAME.huyền },
-  { value: 'sắc', label: 'Dấu sắc', mark: TONE_MARK_BY_NAME.sắc },
-  { value: 'hỏi', label: 'Dấu hỏi', mark: TONE_MARK_BY_NAME.hỏi },
-  { value: 'nặng', label: 'Dấu nặng', mark: TONE_MARK_BY_NAME.nặng },
+  { value: 'huyền', label: 'huyền', mark: TONE_MARK_BY_NAME.huyền },
+  { value: 'sắc', label: 'sắc', mark: TONE_MARK_BY_NAME.sắc },
+  { value: 'hỏi', label: 'hỏi', mark: TONE_MARK_BY_NAME.hỏi },
+  { value: 'nặng', label: 'nặng', mark: TONE_MARK_BY_NAME.nặng },
 ];
 
 const MODE_LABELS: Record<PracticeMode, string> = {
@@ -85,10 +85,8 @@ export function FreePracticeView() {
 
   const currentWord = PRACTICE_WORDS[index % PRACTICE_WORDS.length];
   useEffect(() => {
-    const next1 = PRACTICE_WORDS[(index + 1) % PRACTICE_WORDS.length].word;
-    const next2 = PRACTICE_WORDS[(index + 2) % PRACTICE_WORDS.length].word;
-    preloadPhonicsSpeech([currentWord.word, next1, next2], 1.0);
-  }, [currentWord, index]);
+    preloadPhonicsSpeech([currentWord.word], 1.0);
+  }, [currentWord]);
 
   const currentKind: QuestionKind = useMemo(() => {
     if (mode !== 'all') return mode;
