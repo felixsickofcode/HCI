@@ -8,8 +8,13 @@ class GamificationRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_or_create_profile(self, user_id: int) -> LearningProfile:
-        profile = self.db.get(LearningProfile, user_id)
+    def get_or_create_profile(self, user_id: int, for_update: bool = False) -> LearningProfile:
+        if for_update:
+            profile = self.db.scalar(
+                select(LearningProfile).where(LearningProfile.user_id == user_id).with_for_update()
+            )
+        else:
+            profile = self.db.get(LearningProfile, user_id)
         if profile is None:
             profile = LearningProfile(user_id=user_id)
             self.db.add(profile)

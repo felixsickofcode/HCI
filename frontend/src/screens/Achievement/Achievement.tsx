@@ -116,7 +116,7 @@ export const Achievement: React.FC = () => {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-6 rounded-panel border border-primary/25 bg-gradient-to-r from-primary-fixed/40 via-surface-container-lowest to-tertiary-fixed/30 p-6 shadow-card-subtle sm:p-8">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 py-1 text-sm font-strong text-on-tertiary-fixed">
-              <span className="material-symbols-outlined animate-[badge-sparkle_1.6s_ease-in-out_infinite] text-[18px] motion-reduce:animate-none" aria-hidden="true">stars</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">stars</span>
               <span>Hành trình của bạn</span>
             </p>
             <h1 className="mt-3 font-headline text-4xl font-bold tracking-display sm:text-5xl">Thành tựu học tập</h1>
@@ -127,7 +127,7 @@ export const Achievement: React.FC = () => {
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-[0_0_16px_rgb(var(--c-primary)/0.45)]">
-                    <span className="material-symbols-outlined animate-[badge-sparkle_1.5s_ease-in-out_infinite] text-2xl motion-reduce:animate-none">bolt</span>
+                    <span className="material-symbols-outlined text-2xl">bolt</span>
                   </span>
                   <div>
                     <span className="text-sm text-on-surface-variant">Tổng kinh nghiệm</span>
@@ -196,7 +196,7 @@ export const Achievement: React.FC = () => {
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
                 <article className={`flex items-center gap-4 rounded-panel border p-6 shadow-card-subtle ${(progress?.streakDays ?? 0) > 3 ? 'border-tertiary-fixed-dim bg-tertiary-fixed/30' : 'border-outline-variant bg-surface-container-lowest'}`}>
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-tertiary to-tertiary-container text-on-primary shadow-card-subtle">
-                    <span className={`material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1] ${(progress?.streakDays ?? 0) > 3 ? 'animate-bounce motion-reduce:animate-none' : ''}`}>local_fire_department</span>
+                    <span className="material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]">local_fire_department</span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -213,7 +213,7 @@ export const Achievement: React.FC = () => {
                 </article>
                 <article className={`flex items-center gap-4 rounded-panel border p-6 shadow-card-subtle ${(progress?.totalStudySeconds ?? 0) > 1800 ? 'border-primary-fixed-dim bg-primary-fixed/30' : 'border-outline-variant bg-surface-container-lowest'}`}>
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-card-subtle">
-                    <span className={`material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1] ${(progress?.totalStudySeconds ?? 0) > 1800 ? 'animate-[badge-gentle-bob_2.4s_ease-in-out_infinite] motion-reduce:animate-none' : ''}`}>schedule</span>
+                    <span className="material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]">schedule</span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -322,7 +322,7 @@ export const Achievement: React.FC = () => {
                       >
                         {centerUnlocked && (
                           <span
-                            className="pointer-events-none absolute -inset-[60%] animate-[neon-spin_7s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,rgb(var(--c-primary))_20deg,rgb(var(--c-tertiary))_45deg,transparent_65deg,transparent_180deg,rgb(var(--c-success))_200deg,rgb(var(--c-primary))_225deg,transparent_245deg)] motion-reduce:animate-none"
+                            className="pointer-events-none absolute -inset-[60%] animate-[neon-spin_16s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,rgb(var(--c-primary))_20deg,rgb(var(--c-tertiary))_45deg,transparent_65deg,transparent_180deg,rgb(var(--c-success))_200deg,rgb(var(--c-primary))_225deg,transparent_245deg)] motion-reduce:animate-none"
                             aria-hidden="true"
                           />
                         )}
@@ -505,17 +505,17 @@ export const Achievement: React.FC = () => {
                   <span className="text-sm text-on-surface-variant">Ưu tiên từ dễ đến khó</span>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  {nearestGoals.map(([key, goal], index) => {
+                  {nearestGoals.map(([key, goal]) => {
                     const to = key.startsWith('pdf_') ? '/reading' : key.startsWith('vocab_') ? '/vocabulary' : '/phonics';
                     const difficultyLabel = goal.difficulty === 1 ? 'Dễ' : goal.difficulty === 2 ? 'Vừa' : 'Khó';
                     return (
                       <Link
                         key={key}
                         to={to}
-                        className="group flex flex-col justify-between gap-3 rounded-card border border-outline-variant bg-surface-container-low/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:animate-[badge-gentle-bob_2s_ease-in-out_infinite] hover:border-primary/60 hover:bg-surface-container-lowest hover:shadow-[0_8px_24px_rgb(var(--c-primary)/0.16)] motion-reduce:hover:animate-none motion-reduce:hover:translate-y-0"
+                        className="group flex flex-col justify-between gap-3 rounded-card border border-outline-variant bg-surface-container-low/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:bg-surface-container-lowest hover:shadow-[0_8px_24px_rgb(var(--c-primary)/0.16)] motion-reduce:hover:translate-y-0"
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`grid h-11 w-11 shrink-0 animate-[badge-gentle-bob_2.8s_ease-in-out_infinite] place-items-center rounded-full border transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 motion-reduce:animate-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${goal.accentClass}`} style={{ background: goal.accentGradient, animationDelay: `${index * 300}ms` }}>
+                          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${goal.accentClass}`} style={{ background: goal.accentGradient }}>
                             <span className="material-symbols-outlined text-xl">{goal.icon}</span>
                           </span>
                           <div className="min-w-0">

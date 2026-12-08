@@ -1,0 +1,126 @@
+{
+  "id": "bai-02",
+  "number": 2,
+  "title": "Âm và chữ: ơ, d, đ, e, ê, l",
+  "estimatedMinutes": 40,
+  "source": {
+    "book": "Tiếng Việt 1 Cánh Diều",
+    "lessons": [6, 7, 8, 9]
+  },
+  "step1": {
+    "minutes": 12,
+    "sounds": [
+      {
+        "symbol": "ơ",
+        "type": "vowel",
+        "readAs": "ơ",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Môi mở tự nhiên, không tròn môi."
+        }
+      },
+      {
+        "symbol": "d",
+        "type": "consonant",
+        "readAs": "dờ",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Đầu lưỡi hạ nhẹ, luồng hơi đi ra êm."
+        }
+      },
+      {
+        "symbol": "đ",
+        "type": "consonant",
+        "readAs": "đờ",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Đầu lưỡi chạm lợi trên rồi bật nhẹ."
+        }
+      },
+      {
+        "symbol": "e",
+        "type": "vowel",
+        "readAs": "e",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Miệng mở vừa, khóe môi hơi kéo sang hai bên."
+        }
+      },
+      {
+        "symbol": "ê",
+        "type": "vowel",
+        "readAs": "ê",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Khóe môi kéo sang hai bên, miệng hẹp hơn chữ e."
+        }
+      },
+      {
+        "symbol": "l",
+        "type": "consonant",
+        "readAs": "lờ",
+        "audio": {
+          "normal": "/assets/audio/silence.wav",
+          "slow": "/assets/audio/silence.wav"
+        },
+        "mouth": {
+          "image": "",
+          "note": "Đầu lưỡi chạm lợi trên, hơi thoát ra hai bên."
+        }
+      }
+    ],
+    "tones": [
+      { "name": "huyền", "example": "đò", "audio": "/assets/audio/silence.wav" },
+      { "name": "sắc", "example": "lá", "audio": "/assets/audio/silence.wav" },
+      { "name": "hỏi", "example": "cổ", "audio": "/assets/audio/silence.wav" },
+      { "name": "nặng", "example": "độ", "audio": "/assets/audio/silence.wav" }
+    ]
+  },
+  "step2": {
+    "minutes": 8,
+    "examples": [
+      { "parts": ["đ", "ơ"], "result": "đơ", "audio": "/assets/audio/silence.wav" },
+      { "parts": ["d", "ê"], "result": "dê", "audio": "/assets/audio/silence.wav" },
+      { "parts": ["l", "e"], "result": "le", "audio": "/assets/audio/silence.wav" },
+      { "base": "la", "tone": "sắc", "result": "lá", "audio": "/assets/audio/silence.wav" }
+    ]
+  },
+  "step3": {
+    "minutes": 12,
+    "items": [
+      { "word": "dê", "audio": "/assets/audio/silence.wav", "consonant": "d", "vowel": "ê", "tone": null, "chips": ["đ", "e", "d", "ê"] },
+      { "word": "đỏ", "audio": "/assets/audio/silence.wav", "consonant": "đ", "vowel": "o", "tone": "hỏi", "chips": ["o", "đ", "ơ", "d"] },
+      { "word": "lá", "audio": "/assets/audio/silence.wav", "consonant": "l", "vowel": "a", "tone": "sắc", "chips": ["a", "l", "e", "ê"] },
+      { "word": "cờ", "audio": "/assets/audio/silence.wav", "consonant": "c", "vowel": "ơ", "tone": "huyền", "chips": ["ơ", "c", "o", "l"] }
+    ]
+  },
+  "step4": {
+    "minutes": 8,
+    "items": [
+      { "heard": "/dê/", "tone": null, "audio": "/assets/audio/silence.wav", "options": ["dê", "đê", "le"], "answer": "dê" },
+      { "heard": "/la/", "tone": "sắc", "audio": "/assets/audio/silence.wav", "options": ["là", "lá", "lạ"], "answer": "lá" },
+      { "heard": "/đo/", "tone": "hỏi", "audio": "/assets/audio/silence.wav", "options": ["đò", "đó", "đỏ"], "answer": "đỏ" },
+      { "heard": "/lê/", "tone": "nặng", "audio": "/assets/audio/silence.wav", "options": ["lê", "lề", "lệ"], "answer": "lệ" }
+    ]
+  }
+}

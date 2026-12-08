@@ -17,7 +17,7 @@ class FakeRepository:
         )
         self.events = {}
 
-    def get_or_create_profile(self, user_id):
+    def get_or_create_profile(self, user_id, for_update: bool = False):
         return self.profile
 
     def get_event(self, user_id, event_key):
@@ -114,3 +114,29 @@ def test_level_thresholds_match_first_and_fifth_pdf_rewards():
     assert GamificationService.level_progress(50)[0] == 2
     assert GamificationService.level_progress(75)[0] == 3
     assert GamificationService.level_progress(125)[0] == 4
+
+
+def test_invalid_lesson_id_is_rejected():
+    repo = FakeRepository()
+    service = GamificationService(repo)
+    res = service.record_event(1, LearningEventCreate(
+        event_key="lesson:hack:completed", event_type="lesson_completed", lesson_id="hack-99"
+    ))
+    assert res.accepted is False
+    assert res.awarded_xp == 0
+    assert repo.profile.xp == 0
+
+
+def test_correct_answer_daily_cap():
+    repo = FakeRepository()
+    service = GamificationService(repo)
+    for i in range(GamificationService.DAILY_CORRECT_ANSWER_LIMIT):
+        res = service.record_event(1, LearningEventCreate(
+            event_key=f"correct:bai-01:q{i}", event_type="correct_answer"
+        ))
+        assert res.accepted is True
+    over_cap = service.record_event(1, LearningEventCreate(
+        event_key="correct:bai-01:over", event_type="correct_answer"
+    ))
+    assert over_cap.accepted is False
+    assert over_cap.awarded_xp == 0

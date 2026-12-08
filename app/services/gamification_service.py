@@ -15,6 +15,8 @@ class GamificationService:
     CORRECT_XP = 5
     PHONICS_XP_PER_MINUTE = 2
     DAILY_STUDY_LIMIT_SECONDS = 3600
+    DAILY_CORRECT_ANSWER_LIMIT = 50
+    VALID_LESSON_IDS = {f"bai-{i:02d}" for i in range(1, 29)}
     LESSON_MILESTONES = {1: (25, "first_lesson"), 3: (50, "three_lessons"), 5: (100, "five_lessons"), 10: (200, "ten_lessons")}
     PDF_MILESTONES = {1: (25, "pdf_upload_1"), 5: (50, "pdf_upload_5"), 20: (100, "pdf_upload_20"), 100: (250, "pdf_upload_100"), 500: (500, "pdf_upload_500")}
     STUDY_TIME_MILESTONE_SECONDS = 1800
@@ -89,18 +91,27 @@ class GamificationService:
         self.repository.commit()
 
     def record_event(self, user_id: int, payload: LearningEventCreate) -> LearningEventRead:
+        profile = self.repository.get_or_create_profile(user_id, for_update=True)
         existing = self.repository.get_event(user_id, payload.event_key)
         if existing:
-            profile = self.repository.get_or_create_profile(user_id)
             return LearningEventRead(accepted=False, awarded_xp=0, total_xp=profile.xp)
 
-        profile = self.repository.get_or_create_profile(user_id)
         xp = 0
         duration = 0
         event_type = payload.event_type
         if event_type == "lesson_completed":
+            if not payload.lesson_id or payload.lesson_id not in self.VALID_LESSON_IDS:
+                return LearningEventRead(accepted=False, awarded_xp=0, total_xp=profile.xp)
             xp = self.LESSON_XP
         elif event_type == "correct_answer":
+            today = datetime.now(self.APP_TIMEZONE).date()
+            correct_today = sum(
+                1 for event in self.repository.list_events(user_id)
+                if event.event_type == "correct_answer"
+                and event.created_at.astimezone(self.APP_TIMEZONE).date() == today
+            )
+            if correct_today >= self.DAILY_CORRECT_ANSWER_LIMIT:
+                return LearningEventRead(accepted=False, awarded_xp=0, total_xp=profile.xp)
             xp = self.CORRECT_XP
         elif event_type == "phonics_time":
             already_today = sum(

@@ -1,5 +1,6 @@
 import amM from './am-m.json';
 import bai01 from './bai-01.json';
+import bai02 from './bai-02.json';
 import type { PhonicsLesson } from '../../types/phonics';
 import type { Bai01Lesson } from '../../types/phonics';
 
@@ -79,3 +80,9 @@ export const lessonCatalog: Record<string, PhonicsLesson> = {
 };
 
 export const bai01Lesson = bai01 as Bai01Lesson;
+export const bai02Lesson = bai02 as Bai01Lesson;
+
+export const phonicsLessonsById: Record<string, Bai01Lesson> = {
+  [bai01Lesson.id]: bai01Lesson,
+  [bai02Lesson.id]: bai02Lesson,
+};
