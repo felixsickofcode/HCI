@@ -21,7 +21,7 @@
 | :--- | :--- |
 | Khung | `.reader-shell`, cao bằng màn hình, không cuộn trang ngoài; nội dung cuộn trong vùng đọc |
 | Thanh điều hướng trái (`ReadingNav`) | 288px khi mở, 64px khi thu gọn. Gồm logo, các trang chính, mục lục, tài khoản. Nút icon 44px |
-| Vùng đọc | Giữa màn hình, độ rộng cột theo cài đặt (45–75 ký tự, hiển thị 560–760px) |
+| Vùng đọc | Giữa vùng nội dung, độ rộng khung theo cài đặt 560–960px; tự co theo chỗ trống khi mở sidebar hoặc dùng màn nhỏ |
 | Thanh công cụ phải (`ToolRail`) | 76px, 3 nút 52px: **Giao diện** · **Hỗ trợ đọc** · **Tóm tắt**. Nút đang mở nền `activeBg`, chữ `accent` |
 | Bảng công cụ (`ReadingPanel`) | Mở bên phải, nền `panelBg`, viền trái `border`; theme tối thêm `var(--shadow-float)` |
 | Thanh tiến độ (`ReadingProgressBar`) | Dải 3px trên cùng: rãnh `surface-container-highest`, phần đã đọc `primary` |
@@ -38,9 +38,10 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 | Khoảng cách dòng | 2.1 | 1.5–2.6 |
 | Khoảng cách chữ | 0.035em | 0–0.12em |
 | Khoảng cách từ | 0.08em | 0–0.4em |
-| Độ rộng cột | 75 ký tự (760px) | 45–75 ký tự |
+| Độ rộng cột | 960px | 560–960px, bước 40px |
 
 - Chữ giao diện quanh vùng đọc (nav, bảng, nhãn) theo DESIGN.md mục 3: Inter, tối thiểu 14px.
+- Độ rộng vẫn lưu theo thang 45–75 để tương thích cài đặt cũ và API, rồi quy đổi ra pixel; đây không phải số ký tự thực tế trên mỗi dòng.
 - Không giãn chữ âm, không in nghiêng trong vùng đọc.
 
 ## 4. Công cụ hỗ trợ đọc

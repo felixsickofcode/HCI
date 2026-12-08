@@ -15,7 +15,7 @@ const STORAGE_KEY = 'display-settings';
 const ASSIST_STORAGE_KEY = 'display-assist-settings';
 
 // Dải giá trị theo thiết kế "LexiEase Trang đọc" (giao với schema backend, tránh 422).
-// columnWidth lưu theo đơn vị ch (45–75) và hiển thị quy đổi ra px 560–760.
+// columnWidth giữ thang lưu 45–75 để tương thích API, quy đổi ra 560–960px khi hiển thị.
 export const LIMITS = {
   fontSize: [16, 30],
   lineHeight: [1.5, 2.6],
@@ -24,8 +24,8 @@ export const LIMITS = {
   columnWidth: [45, 75],
 } as const;
 
-// Dải "Độ rộng trang" hiển thị trên thanh trượt (px), ánh xạ 1–1 với LIMITS.columnWidth (ch).
-export const COLUMN_PX = [560, 760] as const;
+// Dải "Độ rộng trang" hiển thị trên thanh trượt (px), ánh xạ với thang lưu LIMITS.columnWidth.
+export const COLUMN_PX = [560, 960] as const;
 
 export const columnChToPx = (ch: number): number =>
   COLUMN_PX[0] + Math.round(

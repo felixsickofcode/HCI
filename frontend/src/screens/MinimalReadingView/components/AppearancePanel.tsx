@@ -102,7 +102,7 @@ export function AppearancePanel({ settings: s, assist, onChange, onAssistChange 
           display={`${columnChToPx(s.columnWidth)}px`}
           min={COLUMN_PX[0]}
           max={COLUMN_PX[1]}
-          step={20}
+          step={40}
           ariaLabel="Độ rộng trang"
           ariaValueText={`${columnChToPx(s.columnWidth)} pixel`}
           onChange={(v) => onChange({ columnWidth: columnPxToCh(v) })}

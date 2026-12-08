@@ -33,7 +33,7 @@ Thứ tự từ trên xuống: Header → Hero → Mini trang đọc → Call To
 ## 4. Từng phần
 
 **Hero**
-- Tiêu đề 2 dòng "Trải nghiệm đọc êm dịu, / không rào cản"; cụm "không rào cản" màu `primary`, không gạch hay vệt nền.
+- Tiêu đề 2 dòng "Trải nghiệm đọc êm dịu / không rào cản"; cụm "không rào cản" màu `primary`, không gạch hay vệt nền.
 - Mô tả: "Dán văn bản hoặc tải tệp lên, LexiEase trình bày lại để bạn đọc dễ hơn và bớt mỏi mắt."
 - DropZoneInput rộng 768px.
 - Hàng chip **"Thử với"**: Truyện ngắn · Bài báo · Bài học. Bấm là điền văn bản mẫu vào ô; chip đang chọn nền `on-surface`.

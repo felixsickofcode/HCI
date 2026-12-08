@@ -144,7 +144,7 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | Làm mờ chữ | Cấm `text-…/NN`, `opacity-…` trên chữ, placeholder mờ. Chữ phụ dùng `on-surface-variant` hoặc `outline` |
 | Cỡ nhỏ nhất | **14px** (`text-sm`). Cấm `text-xs` và mọi `text-[9px]` … `text-[13px]` |
 | Dòng đoạn văn | ≥ 1.5 (`leading-relaxed` trở lên); cách nhau giữa đoạn ≥ 1.5em |
-| Độ rộng đoạn văn | Ngoài trang đọc ≤ 70 ký tự (`max-w-prose`); trang đọc 45–75 ký tự theo cài đặt |
+| Độ rộng đoạn văn | Ngoài trang đọc và Từ khó ≤ 70 ký tự (`max-w-prose`); hai trang này dùng khung 560–960px theo cài đặt, tự co khi mở sidebar |
 | Chịu được giãn chữ | Bố cục không vỡ khi người dùng giãn chữ 0.2em, giãn từ 0.4em, dòng 2.6 |
 
 | Token | Giá trị | Ghi chú |
@@ -383,7 +383,7 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 2. Không chữ nhỏ hơn 14px, không `text-xs`.
 3. Không `italic`, `<em>`, `text-justify`, `font-light`.
 4. Không chữ bị làm mờ (`text-…/NN`, `opacity` trên chữ).
-5. Đoạn văn line-height ≥ 1.5, rộng ≤ 70 ký tự.
+5. Đoạn văn line-height ≥ 1.5; ngoài trang đọc và Từ khó, rộng ≤ 70 ký tự.
 6. Nút ≥ 44px, có vòng focus; nút icon có `aria-label`.
 7. Dùng component có sẵn (mục 9) thay vì tự viết.
 8. Đã thử bằng bàn phím, ở màn 360px, ở cả theme sáng và theme tối, và khi bật giảm chuyển động.
