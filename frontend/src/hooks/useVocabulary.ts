@@ -10,6 +10,7 @@ import {
   deleteVocabulary, fetchSources, fetchVocabulary, fetchAllVocabulary, queryString, restoreWord,
   updateMeaning, saveVocabulary, vocabularyError,
 } from '../lib/vocabulary';
+import { isAchievementNotificationsEnabled } from '../data/achievements';
 import { recordLearningEvent } from '../lib/api';
 import { filterGuestVocabulary, guestSources } from '../lib/vocabulary-selectors';
 import type {
@@ -187,11 +188,13 @@ export function useVocabulary(filters?: VocabularyFilters, options?: UseVocabula
           .then((eventResult) => {
             if (!eventResult.accepted) return;
             if (eventResult.awardedXp >= 50) {
-              try {
-                localStorage.setItem('lexiease:nav-dot:achievement', '1');
-                window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
-              } catch {
-                // ignore storage errors
+              if (isAchievementNotificationsEnabled()) {
+                try {
+                  localStorage.setItem('lexiease:nav-dot:achievement', '1');
+                  window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+                } catch {
+                  // ignore storage errors
+                }
               }
               window.dispatchEvent(new CustomEvent('gamification-toast', {
                 detail: {

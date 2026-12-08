@@ -29,6 +29,10 @@ class GamificationService:
     VOCAB_20_XP = 100
     CORRECT_25_COUNT = 25
     CORRECT_25_XP = 100
+    PRACTICE_25_COUNT = 25
+    PRACTICE_25_XP = 150
+    STUDY_3H_SECONDS = 10800
+    STUDY_3H_XP = 300
     STREAK_14_DAYS = 14
     STREAK_14_XP = 200
     SINGLE_FEATURE_MILESTONES = {
@@ -41,13 +45,36 @@ class GamificationService:
         "highlight_used": ("highlight_first", 25),
         "library_visited": ("library_visit", 25),
         "feedback_sent": ("feedback_sent", 50),
+        "practice_completed": ("practice_first", 30),
     }
     COUNT_FEATURE_MILESTONES = {
         "tts_used": (10, "tts_10", 75),
         "explain_used": (15, "explain_15", 100),
         "summary_used": (10, "summary_10", 100),
+        "practice_completed": (10, "practice_10", 75),
     }
-    LEVEL_THRESHOLDS = (0, 25, 50, 75, 125, 200, 300, 450, 650, 900, 1200)
+    LEVEL_THRESHOLDS = (
+        0, 25, 50, 75, 125, 200, 300, 450, 650, 900, 1200,
+        1550, 1950, 2400, 2900, 3450, 4050, 4700, 5400, 6200, 7000,
+    )
+    RANK_TIERS = (
+        (20, "Huyền thoại LexiEase"),
+        (18, "Bậc thầy ngôn ngữ"),
+        (15, "Học giả kiên trì"),
+        (12, "Chiến binh đọc hiểu"),
+        (9, "Người khám phá ngôn từ"),
+        (6, "Độc giả chăm chỉ"),
+        (4, "Người bạn của chữ"),
+        (2, "Mầm non đọc chữ"),
+        (0, "Người mới bắt đầu"),
+    )
+
+    @classmethod
+    def rank_title(cls, level: int) -> str:
+        for min_level, title in cls.RANK_TIERS:
+            if level >= min_level:
+                return title
+        return cls.RANK_TIERS[-1][1]
 
     def __init__(self, repository: GamificationRepository):
         self.repository = repository
@@ -67,6 +94,19 @@ class GamificationService:
         progress_percent = min(100, max(0, round((xp - current_level_xp) / span * 100)))
         return level, next_level_xp - xp, next_level_xp, progress_percent
 
+    def _today_start(self) -> datetime:
+        return datetime.now(self.APP_TIMEZONE).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    def _grant_milestone(self, user_id: int, profile: object, key: str, xp: int) -> int:
+        event_key = f"milestone:{key}"
+        if self.repository.get_event(user_id, event_key):
+            return 0
+        profile.xp += xp
+        self.repository.add_event(LearningEvent(
+            user_id=user_id, event_key=event_key, event_type="milestone", xp=xp
+        ))
+        return xp
+
     def record_login(self, user_id: int, today: date | None = None) -> None:
         today = today or datetime.now(self.APP_TIMEZONE).date()
         profile = self.repository.get_or_create_profile(user_id)
@@ -83,11 +123,8 @@ class GamificationService:
             user_id=user_id, event_key=f"login:{today.isoformat()}", event_type="login",
             xp=daily_xp,
         ))
-        if profile.streak_days >= self.STREAK_14_DAYS and not self.repository.get_event(user_id, "milestone:streak_14"):
-            profile.xp += self.STREAK_14_XP
-            self.repository.add_event(LearningEvent(
-                user_id=user_id, event_key="milestone:streak_14", event_type="milestone", xp=self.STREAK_14_XP
-            ))
+        if profile.streak_days >= self.STREAK_14_DAYS:
+            self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
         self.repository.commit()
 
     def record_event(self, user_id: int, payload: LearningEventCreate) -> LearningEventRead:
@@ -104,23 +141,17 @@ class GamificationService:
                 return LearningEventRead(accepted=False, awarded_xp=0, total_xp=profile.xp)
             xp = self.LESSON_XP
         elif event_type == "correct_answer":
-            today = datetime.now(self.APP_TIMEZONE).date()
-            correct_today = sum(
-                1 for event in self.repository.list_events(user_id)
-                if event.event_type == "correct_answer"
-                and event.created_at.astimezone(self.APP_TIMEZONE).date() == today
-            )
+            correct_today = self.repository.count_events_since(user_id, "correct_answer", self._today_start())
             if correct_today >= self.DAILY_CORRECT_ANSWER_LIMIT:
                 return LearningEventRead(accepted=False, awarded_xp=0, total_xp=profile.xp)
             xp = self.CORRECT_XP
         elif event_type == "phonics_time":
-            already_today = sum(
-                event.duration_seconds for event in self.repository.list_events(user_id)
-                if event.event_type == "phonics_time" and event.created_at.astimezone(self.APP_TIMEZONE).date() == datetime.now(self.APP_TIMEZONE).date()
-            )
+            already_today = self.repository.sum_duration_since(user_id, "phonics_time", self._today_start())
             duration = min(payload.duration_seconds, max(0, self.DAILY_STUDY_LIMIT_SECONDS - already_today))
             xp = duration // 60 * self.PHONICS_XP_PER_MINUTE
         elif event_type == "vocab_saved":
+            xp = 5
+        elif event_type == "practice_completed":
             xp = 5
 
         profile.xp += xp
@@ -131,70 +162,35 @@ class GamificationService:
             lesson_id=payload.lesson_id, xp=xp, duration_seconds=duration,
         ))
         if event_type == "lesson_completed":
-            completed_lessons = {
-                event.lesson_id for event in self.repository.list_events(user_id)
-                if event.event_type == "lesson_completed" and event.lesson_id
-            }
-            if payload.lesson_id:
-                completed_lessons.add(payload.lesson_id)
+            lesson_count = self.repository.count_distinct_lessons(user_id)
             for milestone, (bonus, _) in self.LESSON_MILESTONES.items():
-                if len(completed_lessons) >= milestone and not self.repository.get_event(user_id, f"milestone:{milestone}"):
-                    profile.xp += bonus
-                    awarded_xp += bonus
-                    self.repository.add_event(LearningEvent(
-                        user_id=user_id, event_key=f"milestone:{milestone}", event_type="milestone", xp=bonus
-                    ))
-        if profile.total_study_seconds >= self.STUDY_TIME_MILESTONE_SECONDS and not self.repository.get_event(user_id, "milestone:study_30m"):
-            profile.xp += self.STUDY_TIME_XP
-            awarded_xp += self.STUDY_TIME_XP
-            self.repository.add_event(LearningEvent(
-                user_id=user_id, event_key="milestone:study_30m", event_type="milestone", xp=self.STUDY_TIME_XP
-            ))
-        if profile.total_study_seconds >= self.STUDY_TIME_60M_SECONDS and not self.repository.get_event(user_id, "milestone:study_60m"):
-            profile.xp += self.STUDY_TIME_60M_XP
-            awarded_xp += self.STUDY_TIME_60M_XP
-            self.repository.add_event(LearningEvent(
-                user_id=user_id, event_key="milestone:study_60m", event_type="milestone", xp=self.STUDY_TIME_60M_XP
-            ))
+                if lesson_count >= milestone:
+                    awarded_xp += self._grant_milestone(user_id, profile, str(milestone), bonus)
+        if profile.total_study_seconds >= self.STUDY_TIME_MILESTONE_SECONDS:
+            awarded_xp += self._grant_milestone(user_id, profile, "study_30m", self.STUDY_TIME_XP)
+        if profile.total_study_seconds >= self.STUDY_TIME_60M_SECONDS:
+            awarded_xp += self._grant_milestone(user_id, profile, "study_60m", self.STUDY_TIME_60M_XP)
+        if profile.total_study_seconds >= self.STUDY_3H_SECONDS:
+            awarded_xp += self._grant_milestone(user_id, profile, "study_3h", self.STUDY_3H_XP)
+        if event_type == "practice_completed":
+            if self.repository.count_events_by_type(user_id, "practice_completed") >= self.PRACTICE_25_COUNT:
+                awarded_xp += self._grant_milestone(user_id, profile, "practice_25", self.PRACTICE_25_XP)
         if event_type == "correct_answer":
-            correct_count = sum(1 for event in self.repository.list_events(user_id) if event.event_type == "correct_answer") + 1
-            if correct_count >= self.CORRECT_25_COUNT and not self.repository.get_event(user_id, "milestone:correct_25"):
-                profile.xp += self.CORRECT_25_XP
-                awarded_xp += self.CORRECT_25_XP
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key="milestone:correct_25", event_type="milestone", xp=self.CORRECT_25_XP
-                ))
+            if self.repository.count_events_by_type(user_id, "correct_answer") >= self.CORRECT_25_COUNT:
+                awarded_xp += self._grant_milestone(user_id, profile, "correct_25", self.CORRECT_25_XP)
         if event_type == "vocab_saved":
-            vocab_count = sum(1 for event in self.repository.list_events(user_id) if event.event_type == "vocab_saved") + 1
-            if vocab_count >= self.VOCAB_MILESTONE_COUNT and not self.repository.get_event(user_id, "milestone:vocab_5"):
-                profile.xp += self.VOCAB_MILESTONE_XP
-                awarded_xp += self.VOCAB_MILESTONE_XP
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key="milestone:vocab_5", event_type="milestone", xp=self.VOCAB_MILESTONE_XP
-                ))
-            if vocab_count >= self.VOCAB_20_COUNT and not self.repository.get_event(user_id, "milestone:vocab_20"):
-                profile.xp += self.VOCAB_20_XP
-                awarded_xp += self.VOCAB_20_XP
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key="milestone:vocab_20", event_type="milestone", xp=self.VOCAB_20_XP
-                ))
+            vocab_count = self.repository.count_events_by_type(user_id, "vocab_saved")
+            if vocab_count >= self.VOCAB_MILESTONE_COUNT:
+                awarded_xp += self._grant_milestone(user_id, profile, "vocab_5", self.VOCAB_MILESTONE_XP)
+            if vocab_count >= self.VOCAB_20_COUNT:
+                awarded_xp += self._grant_milestone(user_id, profile, "vocab_20", self.VOCAB_20_XP)
         if event_type in self.SINGLE_FEATURE_MILESTONES:
             m_key, m_xp = self.SINGLE_FEATURE_MILESTONES[event_type]
-            if not self.repository.get_event(user_id, f"milestone:{m_key}"):
-                profile.xp += m_xp
-                awarded_xp += m_xp
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key=f"milestone:{m_key}", event_type="milestone", xp=m_xp
-                ))
+            awarded_xp += self._grant_milestone(user_id, profile, m_key, m_xp)
         if event_type in self.COUNT_FEATURE_MILESTONES:
             target_count, m_key, m_xp = self.COUNT_FEATURE_MILESTONES[event_type]
-            current_count = sum(1 for event in self.repository.list_events(user_id) if event.event_type == event_type) + 1
-            if current_count >= target_count and not self.repository.get_event(user_id, f"milestone:{m_key}"):
-                profile.xp += m_xp
-                awarded_xp += m_xp
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key=f"milestone:{m_key}", event_type="milestone", xp=m_xp
-                ))
+            if self.repository.count_events_by_type(user_id, event_type) >= target_count:
+                awarded_xp += self._grant_milestone(user_id, profile, m_key, m_xp)
         try:
             self.repository.commit()
         except IntegrityError:
@@ -224,13 +220,17 @@ class GamificationService:
             achievements.append("study_30m")
         if profile.total_study_seconds >= self.STUDY_TIME_60M_SECONDS:
             achievements.append("study_60m")
+        if profile.total_study_seconds >= self.STUDY_3H_SECONDS:
+            achievements.append("study_3h")
+        if sum(1 for e in events if e.event_type == "practice_completed") >= self.PRACTICE_25_COUNT:
+            achievements.append("practice_25")
         if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_MILESTONE_COUNT:
             achievements.append("vocab_5")
         if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_20_COUNT:
             achievements.append("vocab_20")
         if sum(1 for e in events if e.event_type == "correct_answer") >= self.CORRECT_25_COUNT:
             achievements.append("correct_25")
-        for ev_type, (_, m_key) in self.SINGLE_FEATURE_MILESTONES.items():
+        for ev_type, (m_key, _) in self.SINGLE_FEATURE_MILESTONES.items():
             if any(e.event_type == ev_type for e in events):
                 achievements.append(m_key)
         for ev_type, (target_count, m_key, _) in self.COUNT_FEATURE_MILESTONES.items():
@@ -242,14 +242,10 @@ class GamificationService:
             if profile.pdf_upload_count >= milestone:
                 achievements.append(key)
         level, xp_to_next_level, next_level_xp, level_progress_percent = self.level_progress(profile.xp)
-        if profile.streak_days >= self.STREAK_14_DAYS and not self.repository.get_event(user_id, "milestone:streak_14"):
-            profile.xp += self.STREAK_14_XP
-            self.repository.add_event(LearningEvent(
-                user_id=user_id, event_key="milestone:streak_14", event_type="milestone", xp=self.STREAK_14_XP
-            ))
-        self.repository.commit()
         return AchievementRead(
-            xp=profile.xp, level=level, xp_to_next_level=xp_to_next_level,
+            xp=profile.xp, level=level, max_level=len(self.LEVEL_THRESHOLDS) - 1,
+            rank_title=self.rank_title(level),
+            xp_to_next_level=xp_to_next_level,
             next_level_xp=next_level_xp, level_progress_percent=level_progress_percent,
             streak_days=profile.streak_days, last_login_date=profile.last_login_date,
             completed_lessons=lessons, total_study_seconds=profile.total_study_seconds,
@@ -279,10 +275,7 @@ class GamificationService:
             event_type="pdf_upload",
             lesson_id=None,
         ))
-        if profile.streak_days >= self.STREAK_14_DAYS and not self.repository.get_event(user_id, "milestone:streak_14"):
-            profile.xp += self.STREAK_14_XP
-            self.repository.add_event(LearningEvent(
-                user_id=user_id, event_key="milestone:streak_14", event_type="milestone", xp=self.STREAK_14_XP
-            ))
+        if profile.streak_days >= self.STREAK_14_DAYS:
+            self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
         self.repository.commit()
         return count, new_achievements, awarded_xp

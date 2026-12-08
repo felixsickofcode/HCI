@@ -1,4 +1,5 @@
 import type { ReadingBlock } from "./document";
+import { isAchievementNotificationsEnabled } from "../data/achievements";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const API_PREFIX = import.meta.env.VITE_API_PREFIX ?? "/api/v1";
@@ -101,6 +102,8 @@ export const getMe = () => apiFetch<AuthUser>("/auth/me");
 export interface AchievementProgress {
   xp: number;
   level: number;
+  maxLevel?: number;
+  rankTitle?: string;
   xpToNextLevel: number;
   nextLevelXp: number;
   levelProgressPercent: number;
@@ -120,6 +123,7 @@ export interface LearningEventInput {
     | "correct_answer"
     | "phonics_time"
     | "vocab_saved"
+    | "practice_completed"
     | "theme_changed"
     | "font_changed"
     | "ruler_used"
@@ -133,12 +137,72 @@ export interface LearningEventInput {
   durationSeconds?: number;
 }
 
-export const getAchievementProgress = () => apiFetch<AchievementProgress>("/me/achievements");
-export const recordLearningEvent = (event: LearningEventInput) =>
-  apiFetch<{ accepted: boolean; awardedXp: number; totalXp: number }>("/me/achievements/events", {
+const PENDING_XP_EVENTS_KEY = "lexiease:pending-xp-events";
+
+function readPendingXpEvents(): LearningEventInput[] {
+  try {
+    const raw = window.localStorage.getItem(PENDING_XP_EVENTS_KEY);
+    return raw ? (JSON.parse(raw) as LearningEventInput[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingXpEvents(events: LearningEventInput[]): void {
+  try {
+    if (events.length === 0) {
+      window.localStorage.removeItem(PENDING_XP_EVENTS_KEY);
+    } else {
+      window.localStorage.setItem(PENDING_XP_EVENTS_KEY, JSON.stringify(events.slice(-50)));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+async function postLearningEvent(event: LearningEventInput) {
+  return apiFetch<{ accepted: boolean; awardedXp: number; totalXp: number }>("/me/achievements/events", {
     method: "POST",
     body: JSON.stringify(event),
   });
+}
+
+export const getAchievementProgress = () => apiFetch<AchievementProgress>("/me/achievements");
+export const recordLearningEvent = async (event: LearningEventInput) => {
+  if (!tokenStore.get()) {
+    return { accepted: false, awardedXp: 0, totalXp: 0 };
+  }
+  const pending = readPendingXpEvents();
+  if (pending.length > 0) {
+    const remaining: LearningEventInput[] = [];
+    for (const queued of pending) {
+      try {
+        await postLearningEvent(queued);
+      } catch {
+        remaining.push(queued);
+      }
+    }
+    writePendingXpEvents(remaining);
+  }
+  try {
+    const result = await postLearningEvent(event);
+    if (result.accepted && result.awardedXp >= 25 && typeof window !== "undefined" && window.location.pathname !== "/achievement" && isAchievementNotificationsEnabled()) {
+      try {
+        window.localStorage.setItem("lexiease:nav-dot:achievement", "1");
+        window.dispatchEvent(new Event("lexiease:nav-badges-changed"));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return result;
+  } catch (err) {
+    const current = readPendingXpEvents();
+    if (!current.some((item) => item.eventKey === event.eventKey)) {
+      writePendingXpEvents([...current, event]);
+    }
+    throw err;
+  }
+};
 
 export type FontFamily = "inter" | "lexend" | "arial" | "verdana" | "opendyslexic" | "merriweather";
 export type ThemeName = "white" | "cream" | "mint" | "blue" | "dark" | "navy";

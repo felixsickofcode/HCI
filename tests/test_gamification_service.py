@@ -31,6 +31,24 @@ class FakeRepository:
     def list_events(self, user_id):
         return list(self.events.values())
 
+    def count_events_by_type(self, user_id, event_type):
+        return sum(1 for e in self.events.values() if e.event_type == event_type)
+
+    def count_distinct_lessons(self, user_id):
+        return len({e.lesson_id for e in self.events.values() if e.event_type == "lesson_completed" and e.lesson_id})
+
+    def count_events_since(self, user_id, event_type, since):
+        return sum(
+            1 for e in self.events.values()
+            if e.event_type == event_type and e.created_at >= since
+        )
+
+    def sum_duration_since(self, user_id, event_type, since):
+        return sum(
+            e.duration_seconds for e in self.events.values()
+            if e.event_type == event_type and e.created_at >= since
+        )
+
     def commit(self):
         pass
 
@@ -140,3 +158,30 @@ def test_correct_answer_daily_cap():
     ))
     assert over_cap.accepted is False
     assert over_cap.awarded_xp == 0
+
+
+def test_practice_milestones_award_first_and_ten():
+    repo = FakeRepository()
+    service = GamificationService(repo)
+    first = service.record_event(1, LearningEventCreate(
+        event_key="practice:1", event_type="practice_completed"
+    ))
+    assert first.accepted is True
+    assert first.awarded_xp == 35
+    for i in range(2, 11):
+        service.record_event(1, LearningEventCreate(
+            event_key=f"practice:{i}", event_type="practice_completed"
+        ))
+    progress = service.get_achievements(1)
+    assert "practice_first" in progress.achievements
+    assert "practice_10" in progress.achievements
+
+
+def test_level_20_and_rank_titles():
+    lvl, to_next, _, pct = GamificationService.level_progress(7000)
+    assert lvl == 20
+    assert to_next == 0
+    assert pct == 100
+    assert GamificationService.rank_title(0) == "Người mới bắt đầu"
+    assert GamificationService.rank_title(6) == "Độc giả chăm chỉ"
+    assert GamificationService.rank_title(20) == "Huyền thoại LexiEase"

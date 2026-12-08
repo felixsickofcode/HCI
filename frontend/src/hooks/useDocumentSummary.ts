@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError } from '../lib/api';
+import { ApiError, recordLearningEvent } from '../lib/api';
 import { contentVersion } from '../lib/assist';
 import type { ReadingBlock } from '../lib/document';
 import { summarizeDocument, toSummarySegments } from '../lib/summary';
@@ -138,6 +138,7 @@ export function useDocumentSummary(
 
         setResult(response);
         setActiveItemId(response.items[0]?.id ?? null);
+        void recordLearningEvent({ eventKey: `summary:${Date.now()}`, eventType: 'summary_used' }).catch(() => undefined);
         return response;
       } catch (cause) {
         if (reqSeq === sequenceRef.current && !abort.signal.aborted) {

@@ -1,5 +1,32 @@
 export const ACHIEVEMENT_TOAST_ENABLED_KEY = 'lexiease:achievement:toast-enabled';
 
+export function isAchievementNotificationsEnabled(): boolean {
+  try {
+    return window.localStorage.getItem(ACHIEVEMENT_TOAST_ENABLED_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export interface RankTier {
+  minLevel: number;
+  maxLevel: number;
+  title: string;
+  icon: string;
+}
+
+export const RANK_TIERS: RankTier[] = [
+  { minLevel: 0, maxLevel: 1, title: 'Người mới bắt đầu', icon: 'eco' },
+  { minLevel: 2, maxLevel: 3, title: 'Mầm non đọc chữ', icon: 'potted_plant' },
+  { minLevel: 4, maxLevel: 5, title: 'Người bạn của chữ', icon: 'menu_book' },
+  { minLevel: 6, maxLevel: 8, title: 'Độc giả chăm chỉ', icon: 'auto_stories' },
+  { minLevel: 9, maxLevel: 11, title: 'Người khám phá ngôn từ', icon: 'explore' },
+  { minLevel: 12, maxLevel: 14, title: 'Chiến binh đọc hiểu', icon: 'shield' },
+  { minLevel: 15, maxLevel: 17, title: 'Học giả kiên trì', icon: 'school' },
+  { minLevel: 18, maxLevel: 19, title: 'Bậc thầy ngôn ngữ', icon: 'psychology' },
+  { minLevel: 20, maxLevel: 20, title: 'Huyền thoại LexiEase', icon: 'workspace_premium' },
+];
+
 export interface BadgeInfo {
   title: string;
   description: string;
@@ -41,4 +68,8 @@ export const BADGE_INFO: Record<string, BadgeInfo> = {
   library_visit: { title: 'Thủ thư cần mẫn', description: 'Mở kho tài liệu mẫu', icon: 'local_library', difficulty: 1, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(155 75% 40%), hsl(195 85% 46%))', xpReward: 25 },
   feedback_sent: { title: 'Người đóng góp', description: 'Gửi góp ý cải thiện ứng dụng', icon: 'rate_review', difficulty: 2, accentClass: 'text-on-primary border-error', accentGradient: 'linear-gradient(135deg, hsl(340 85% 54%), hsl(15 90% 54%))', xpReward: 50 },
   all_rounder: { title: 'Khám phá toàn diện', description: 'Đạt ít nhất 10 huy hiệu', icon: 'emoji_events', difficulty: 3, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(45 98% 50%), hsl(320 85% 54%))', xpReward: 250 },
+  practice_first: { title: 'Bước khởi động tự do', description: 'Hoàn thành lượt luyện tập tự do đầu tiên', icon: 'fitness_center', difficulty: 1, accentClass: 'text-on-primary border-primary', accentGradient: 'linear-gradient(135deg, hsl(195 86% 48%), hsl(235 82% 58%))', xpReward: 30 },
+  practice_10: { title: 'Chăm chỉ luyện tập', description: 'Hoàn thành 10 lượt luyện tập tự do', icon: 'bolt', difficulty: 2, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(35 95% 52%), hsl(12 90% 54%))', xpReward: 75 },
+  practice_25: { title: 'Kiên trì mỗi ngày', description: 'Hoàn thành 25 lượt luyện tập tự do', icon: 'military_tech', difficulty: 3, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(145 78% 42%), hsl(185 84% 46%))', xpReward: 150 },
+  study_3h: { title: 'Ba giờ bền bỉ', description: 'Tích lũy đủ 3 giờ học và luyện tập', icon: 'hourglass_bottom', difficulty: 3, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(270 78% 56%), hsl(320 82% 56%))', xpReward: 300 },
 };

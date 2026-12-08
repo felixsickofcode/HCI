@@ -4,6 +4,7 @@ import { FeedbackBanner, ReadingCard, TagMarker } from '../../components/common'
 import { CatalogSkeleton } from '../../components/reading/CatalogSkeleton';
 import { useOpenArticle } from '../../hooks/useOpenArticle';
 import { loadCatalog } from '../../lib/articles';
+import { recordLearningEvent } from '../../lib/api';
 import type { ArticleCatalog, ArticleSummary } from '../../lib/articles';
 
 const ALL = 'Tất cả';
@@ -34,6 +35,10 @@ export const Library: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
   const [sort, setSort] = useState<SortKey>('default');
+
+  useEffect(() => {
+    void recordLearningEvent({ eventKey: 'feature:library_visited', eventType: 'library_visited' }).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
