@@ -1,123 +1,89 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Header, Footer } from '../../components/layout';
-import { FEEDBACK_EMAIL } from '../../config/site';
+import { Button, FeedbackBanner, Input, Select, Textarea } from '../../components/common';
+import { submitFeedback, type FeedbackFeature, type FeedbackInput, type FeedbackKind, type FeedbackReceipt } from '../../lib/feedback';
+import { ApiError } from '../../lib/api';
 
-const KINDS = ['Báo lỗi', 'Góp ý', 'Khác'] as const;
-type Kind = (typeof KINDS)[number];
+const KINDS: { key: FeedbackKind; label: string }[] = [
+  { key: 'experience', label: 'Góp ý trải nghiệm' }, { key: 'bug', label: 'Báo lỗi' }, { key: 'suggestion', label: 'Đề xuất cải tiến' },
+];
+const FEATURES: { key: FeedbackFeature; label: string }[] = [
+  { key: 'reading', label: 'Giao diện đọc' }, { key: 'upload', label: 'Tải tài liệu' }, { key: 'speech', label: 'Nghe đọc' },
+  { key: 'explanation', label: 'Giải nghĩa từ' }, { key: 'summary', label: 'Tóm tắt' }, { key: 'vocabulary', label: 'Từ khó' },
+  { key: 'phonics', label: 'Học đa giác quan' }, { key: 'achievement', label: 'Thành tựu' }, { key: 'account', label: 'Tài khoản' }, { key: 'other', label: 'Khác' },
+];
+const RATINGS = ['Rất khó', 'Khó', 'Bình thường', 'Dễ', 'Rất dễ'];
+const EMPTY = { feature: '', message: '', steps: '', expectedResult: '', benefit: '', replyEmail: '', easeRating: 0 };
+type Draft = typeof EMPTY;
+type Errors = Partial<Record<keyof Draft, string>>;
+const labelClass = 'block text-sm font-label font-emphasis leading-relaxed text-on-surface';
+const FieldError = ({ id, children }: { id: string; children?: string }) => children ? <p id={id} role="alert" className="mt-2 text-sm leading-relaxed text-error">{children}</p> : null;
 
-/**
- * Góp ý: chưa có API riêng, nên bấm gửi sẽ mở ứng dụng email với nội dung điền sẵn
- * gửi tới FEEDBACK_EMAIL (đặt trong frontend/.env).
- */
 export const Feedback: React.FC = () => {
-  const [kind, setKind] = useState<Kind>('Góp ý');
-  const [message, setMessage] = useState('');
-  const [replyTo, setReplyTo] = useState('');
-  const [error, setError] = useState('');
-  const [opened, setOpened] = useState(false);
-  const ready = FEEDBACK_EMAIL.length > 0;
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!message.trim()) {
-      setError('Bạn hãy viết vài dòng góp ý trước khi gửi.');
-      return;
+  const [kind, setKind] = useState<FeedbackKind>('experience');
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [errors, setErrors] = useState<Errors>({});
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [receipt, setReceipt] = useState<FeedbackReceipt | null>(null);
+  const sending = useRef(false);
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (receipt) notice.current?.focus(); }, [receipt]);
+  function change<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft(current => ({ ...current, [key]: value }));
+    setErrors(current => ({ ...current, [key]: undefined })); setReceipt(null);
+  }
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); if (sending.current) return;
+    const next: Errors = {};
+    if (!FEATURES.some(feature => feature.key === draft.feature)) next.feature = 'Bạn hãy chọn phần muốn góp ý.';
+    if (kind === 'experience' && !draft.easeRating) next.easeRating = 'Bạn hãy chọn mức độ dễ sử dụng.';
+    if (kind !== 'experience' && !draft.message.trim()) next.message = 'Bạn hãy viết nội dung góp ý.';
+    const email = draft.replyEmail.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.replyEmail = 'Email chưa đúng định dạng.';
+    setErrors(next); setFailure(''); setNeedsLogin(false); setReceipt(null); if (Object.keys(next).length) return;
+    const input: FeedbackInput = { kind, feature: draft.feature as FeedbackFeature, message: draft.message.trim() };
+    if (email) input.replyEmail = email;
+    if (kind === 'experience') input.easeRating = draft.easeRating;
+    if (kind === 'bug') { if (draft.steps.trim()) input.steps = draft.steps.trim(); if (draft.expectedResult.trim()) input.expectedResult = draft.expectedResult.trim(); }
+    if (kind === 'suggestion' && draft.benefit.trim()) input.benefit = draft.benefit.trim();
+    sending.current = true; setPending(true);
+    try { const result = await submitFeedback(input); setReceipt(result); setDraft(EMPTY); }
+    catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setNeedsLogin(true);
+        setFailure('Phiên đăng nhập đã hết hạn. Bạn hãy đăng nhập lại rồi gửi góp ý.');
+      } else if (error instanceof ApiError && error.status === 422) {
+        if (/e-?mail/i.test(error.message)) setErrors({ replyEmail: 'Email chưa đúng định dạng.' });
+        else setFailure('Thông tin chưa hợp lệ. Bạn hãy kiểm tra nội dung và email rồi gửi lại.');
+      } else setFailure('Chưa gửi được góp ý. Nội dung được giữ lại, bạn hãy thử gửi lại.');
     }
-    setError('');
-    const body = `${message.trim()}${replyTo.trim() ? `\n\nEmail để trả lời: ${replyTo.trim()}` : ''}`;
-    window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`[LexiEase] ${kind}`)}&body=${encodeURIComponent(body)}`;
-    setOpened(true);
-  };
-
-  return (
-    <div className="min-h-screen bg-background font-body text-on-surface flex flex-col">
-      <Header />
-      <main className="w-full flex-1 mx-auto max-w-2xl px-6 pb-20 pt-32">
-        <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-display text-on-surface">Góp ý</h1>
-        <p className="mt-4 text-lg text-on-surface-variant leading-relaxed">
-          Chỗ nào khó đọc, khó bấm hay bị lỗi, bạn cứ viết lại. Mỗi góp ý đều được đọc.
-        </p>
-
-        <form onSubmit={submit} noValidate className="mt-10 flex flex-col gap-6">
-          <fieldset>
-            <legend className="text-sm font-label font-emphasis text-on-surface">Loại góp ý</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {KINDS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={kind === item}
-                  onClick={() => setKind(item)}
-                  className={`min-h-[44px] rounded-full px-4 text-sm font-label font-emphasis transition-colors ${
-                    kind === item ? 'bg-on-surface text-surface' : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div>
-            <label htmlFor="feedback-message" className="text-sm font-label font-emphasis text-on-surface">
-              Nội dung
-            </label>
-            <textarea
-              id="feedback-message"
-              rows={6}
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                if (error) setError('');
-              }}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'feedback-error' : undefined}
-              className={`mt-2 block w-full resize-y rounded-card border bg-surface-container-lowest px-4 py-3 text-base leading-relaxed text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                error ? 'border-error focus:border-error' : 'border-outline-variant focus:border-primary'
-              }`}
-              placeholder="Ví dụ: chữ ở trang đọc hơi nhỏ trên điện thoại…"
-            />
-            {error && (
-              <p id="feedback-error" role="alert" className="mt-2 text-sm text-error">
-                {error}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="feedback-email" className="text-sm font-label font-emphasis text-on-surface">
-              Email để chúng tôi trả lời <span className="font-normal text-on-surface-variant">(không bắt buộc)</span>
-            </label>
-            <input
-              id="feedback-email"
-              type="email"
-              autoComplete="email"
-              value={replyTo}
-              onChange={(e) => setReplyTo(e.target.value)}
-              className="mt-2 block min-h-[44px] w-full rounded-control border border-outline-variant bg-surface-container-lowest px-4 text-base text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="submit"
-              disabled={!ready}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-6 text-base font-label font-emphasis text-on-primary transition-colors hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Gửi góp ý
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
-            </button>
-            <p aria-live="polite" className="text-sm text-on-surface-variant">
-              {!ready
-                ? 'Mục góp ý đang được thiết lập, bạn quay lại sau nhé.'
-                : opened
-                  ? 'Ứng dụng email đã mở với nội dung điền sẵn, bạn chỉ cần bấm gửi.'
-                  : 'Bấm gửi sẽ mở ứng dụng email của bạn.'}
-            </p>
-          </div>
-        </form>
-      </main>
-      <Footer />
-    </div>
-  );
+    finally { sending.current = false; setPending(false); }
+  }
+  const messageLabel = kind === 'bug' ? 'Điều gì đã xảy ra? *' : kind === 'suggestion' ? 'Bạn muốn thay đổi điều gì? *' : 'Chỗ nào khiến bạn khó dùng? (không bắt buộc)';
+  const optionalText = (key: 'steps' | 'expectedResult' | 'benefit', label: string) => <div><label htmlFor={`feedback-${key}`} className={labelClass}>{label} (không bắt buộc)</label><Textarea id={`feedback-${key}`} rows={3} maxLength={2000} value={draft[key]} onChange={event => change(key, event.target.value)} className="mt-2" /></div>;
+  return <div className="min-h-screen bg-background font-body text-on-surface flex flex-col">
+    <Header />
+    <main className="w-full flex-1 mx-auto max-w-2xl px-6 pb-20 pt-32">
+      <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-display">Góp ý</h1>
+      <p className="mt-4 text-lg text-on-surface-variant leading-relaxed">Chọn loại góp ý và cho chúng tôi biết trải nghiệm của bạn.</p>
+      <p className="mt-3 text-sm text-on-surface-variant leading-relaxed">Không cần đăng nhập. Các mục có dấu * là bắt buộc.</p>
+      {receipt && <div ref={notice} tabIndex={-1} className="mt-6"><FeedbackBanner type="correct" message="Đã gửi góp ý. Cảm ơn bạn!" /><p className="mt-2 text-sm leading-relaxed">Mã góp ý: {receipt.id}</p></div>}
+      <form onSubmit={submit} noValidate className="mt-8" aria-busy={pending}>
+        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
+          <legend className="sr-only">Nội dung góp ý</legend>
+          <fieldset><legend className={labelClass}>Loại góp ý</legend><div className="mt-2 flex flex-wrap gap-2">{KINDS.map(item => <Button key={item.key} type="button" size="sm" variant={kind === item.key ? 'primary' : 'secondary'} aria-pressed={kind === item.key} onClick={() => { setKind(item.key); setErrors({}); setFailure(''); setReceipt(null); }}>{item.label}</Button>)}</div></fieldset>
+          <div><label htmlFor="feedback-feature" className={labelClass}>Phần liên quan *</label><Select id="feedback-feature" required value={draft.feature} onChange={event => change('feature', event.target.value)} aria-invalid={Boolean(errors.feature)} aria-describedby={errors.feature ? 'feedback-feature-error' : undefined} className="mt-2"><option value="">Chọn một phần</option>{FEATURES.map(feature => <option key={feature.key} value={feature.key}>{feature.label}</option>)}</Select><FieldError id="feedback-feature-error">{errors.feature}</FieldError></div>
+          {kind === 'experience' && <fieldset aria-describedby={errors.easeRating ? 'feedback-rating-error' : undefined}><legend className={labelClass}>Mức độ dễ sử dụng *</legend><div className="mt-2 flex flex-wrap gap-2">{RATINGS.map((rating, index) => <Button key={rating} type="button" size="sm" variant={draft.easeRating === index + 1 ? 'primary' : 'secondary'} aria-pressed={draft.easeRating === index + 1} onClick={() => change('easeRating', index + 1)}>{rating}</Button>)}</div><FieldError id="feedback-rating-error">{errors.easeRating}</FieldError></fieldset>}
+          <div><label htmlFor="feedback-message" className={labelClass}>{messageLabel}</label><Textarea id="feedback-message" rows={4} maxLength={3000} required={kind !== 'experience'} value={draft.message} onChange={event => change('message', event.target.value)} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'feedback-message-help feedback-message-error' : 'feedback-message-help'} className="mt-2" /><p id="feedback-message-help" className="mt-2 text-sm text-on-surface-variant leading-relaxed">Tối đa 3.000 ký tự.</p><FieldError id="feedback-message-error">{errors.message}</FieldError></div>
+          {kind === 'bug' && <>{optionalText('steps', 'Bạn đã thao tác thế nào?')}{optionalText('expectedResult', 'Bạn mong đợi kết quả gì?')}</>}
+          {kind === 'suggestion' && optionalText('benefit', 'Thay đổi này giúp bạn làm gì?')}
+          <div><label htmlFor="feedback-email" className={labelClass}>Email để nhận phản hồi (không bắt buộc)</label><Input id="feedback-email" type="email" autoComplete="email" maxLength={254} value={draft.replyEmail} onChange={event => change('replyEmail', event.target.value)} aria-invalid={Boolean(errors.replyEmail)} aria-describedby={errors.replyEmail ? 'feedback-email-error' : undefined} containerClassName="mt-2" /><FieldError id="feedback-email-error">{errors.replyEmail}</FieldError></div>
+          <div className="flex flex-wrap items-center gap-4"><Button type="submit" disabled={pending} icon={pending ? undefined : 'send'}>{pending ? 'Đang gửi…' : 'Gửi góp ý'}</Button><p role="status" className="text-sm text-on-surface-variant leading-relaxed">{pending ? 'Đang gửi góp ý, bạn chờ một chút nhé.' : 'Góp ý được gửi trực tiếp trên trang này.'}</p></div>
+        </fieldset>
+        {failure && <p role="alert" className="mt-4 text-base leading-relaxed text-error">{failure}{needsLogin && <> <a href="/login" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Đăng nhập lại (thẻ mới)</a></>}</p>}
+      </form>
+    </main><Footer />
+  </div>;
 };

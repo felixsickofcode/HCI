@@ -41,6 +41,7 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
 
     try {
       const result = await extractText(file, signal);
+      signal?.throwIfAborted();
       if (result.newAchievements?.length) {
         const title = BADGE_INFO[result.newAchievements[0]]?.title ?? 'Huy hiệu tài liệu mới';
         if (user) {

@@ -1,15 +1,14 @@
 import {
   COLUMN_PX, FONT_STACKS, LIMITS, columnChToPx, columnPxToCh,
-  type Patch, type ReadingAssistSettings, type ThemePalette,
+  type Patch, type ReadingAssistSettings,
 } from '../../../context/DisplaySettingsProvider';
 import type { DisplaySettings, FontFamily } from '../../../lib/api';
 import { ReaderSlider } from './ReaderSlider';
-import { ThemeDock } from '../../../components/common';
+import { Button, ThemeDock } from '../../../components/common';
 
 const FONT_LABELS: Record<FontFamily, string> = {
   inter: 'Inter',
   lexend: 'Lexend',
-  atkinson: 'Atkinson',
   arial: 'Arial',
   verdana: 'Verdana',
   merriweather: 'Merriweather',
@@ -17,18 +16,17 @@ const FONT_LABELS: Record<FontFamily, string> = {
 };
 
 // Thứ tự hiển thị theo mẫu thiết kế (Inter mặc định), OpenDyslexic giữ cuối để hỗ trợ dyslexia.
-const FONT_ORDER: FontFamily[] = ['inter', 'lexend', 'atkinson', 'verdana', 'arial', 'merriweather', 'opendyslexic'];
+const FONT_ORDER: FontFamily[] = ['inter', 'lexend', 'verdana', 'arial', 'merriweather', 'opendyslexic'];
 
 interface AppearancePanelProps {
   settings: DisplaySettings;
   assist: ReadingAssistSettings;
-  theme: ThemePalette;
   onChange: (patch: Patch) => void;
   onAssistChange: (patch: Partial<ReadingAssistSettings>) => void;
 }
 
 // Nội dung tab "Giao diện": màu sắc, phông chữ, khoảng cách — theo mẫu "LexiEase Trang đọc".
-export function AppearancePanel({ settings: s, assist, theme, onChange, onAssistChange }: AppearancePanelProps) {
+export function AppearancePanel({ settings: s, assist, onChange, onAssistChange }: AppearancePanelProps) {
   return (
     <>
       {/* Cùng một ô chọn màu nền với trang chủ (đổi theme cả trang web) */}
@@ -36,30 +34,21 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
         <ThemeDock value={s.theme} onChange={(theme) => onChange({ theme })} />
       </section>
 
-      <section aria-label="Phông chữ" className="grid grid-cols-3 gap-2">
-        {FONT_ORDER.map((key) => {
-          const active = s.fontFamily === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onChange({ fontFamily: key })}
-              aria-pressed={active}
-              className="flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-card transition-colors"
-              style={{
-                fontFamily: FONT_STACKS[key],
-                border: active ? `2px solid ${theme.accent}` : `1px solid ${theme.border}`,
-                backgroundColor: active ? theme.accentSoft : 'transparent',
-                color: theme.fg,
-              }}
-            >
-              <span className="text-[22px] leading-none">Ag</span>
-              <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
-                {FONT_LABELS[key]}
-              </span>
-            </button>
-          );
-        })}
+      <section aria-label="Phông chữ" className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        {FONT_ORDER.map((key) => (
+          <Button
+            key={key}
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => onChange({ fontFamily: key })}
+            aria-pressed={s.fontFamily === key}
+            className="h-[72px] min-w-0 flex-col !gap-0.5 !rounded-card !px-0 aria-pressed:border-primary aria-pressed:bg-primary-fixed"
+          >
+            <span aria-hidden="true" className="text-[22px] leading-none" style={{ fontFamily: FONT_STACKS[key] }}>Ag</span>
+            <span className="whitespace-nowrap font-normal text-on-surface-variant">{FONT_LABELS[key]}</span>
+          </Button>
+        ))}
       </section>
 
       <section aria-label="Khoảng cách" className="flex flex-col gap-4">
@@ -113,7 +102,7 @@ export function AppearancePanel({ settings: s, assist, theme, onChange, onAssist
           display={`${columnChToPx(s.columnWidth)}px`}
           min={COLUMN_PX[0]}
           max={COLUMN_PX[1]}
-          step={20}
+          step={40}
           ariaLabel="Độ rộng trang"
           ariaValueText={`${columnChToPx(s.columnWidth)} pixel`}
           onChange={(v) => onChange({ columnWidth: columnPxToCh(v) })}

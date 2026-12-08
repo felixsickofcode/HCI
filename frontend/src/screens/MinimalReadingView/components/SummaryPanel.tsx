@@ -45,8 +45,6 @@ export function SummaryPanel({
   onToggleSwapLayout,
   speechSupported,
   segmentOrder,
-  onEnterSummaryView: _onEnterSummaryView,
-  onExitSummaryView: _onExitSummaryView,
   onGenerate,
   onReadSummary,
   onReadItem,

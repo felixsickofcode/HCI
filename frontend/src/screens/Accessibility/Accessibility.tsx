@@ -12,7 +12,7 @@ const FEATURES = [
   {
     icon: 'font_download',
     title: 'Phông dễ đọc',
-    text: 'Atkinson Hyperlegible, Lexend, OpenDyslexic, Inter, Verdana, Arial, Merriweather.',
+    text: 'Inter, Lexend, Verdana, Arial, Merriweather, OpenDyslexic.',
   },
   {
     icon: 'palette',

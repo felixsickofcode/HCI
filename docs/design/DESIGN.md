@@ -30,7 +30,7 @@ Thiết kế cũ trên Google Stitch (chỉ để tham khảo lịch sử): [HCI
 
 ### 2.1 Cách hoạt động
 
-- Có **6 theme**, trùng 6 màu nền của trang đọc: **Trắng** (mặc định), **Kem ấm**, **Bạc hà**, **Xanh êm** (sáng) và **Tối**, **Đen** (tối). Khóa kỹ thuật: `white`, `cream`, `mint`, `blue`, `dark`, `navy` (Đen vẫn dùng khóa `navy`).
+- Có **6 theme**, trùng 6 màu nền của trang đọc: **Trắng** (mặc định), **Kem ấm**, **Bạc hà**, **Xanh êm** (sáng) và **Tối**, **Đen** (tối). Khóa kỹ thuật: `white`, `cream`, `mint`, `blue`, `dark`, `navy`. Đen giữ khóa `navy`; cài đặt phông cũ `atkinson` chuyển sang `inter`.
 - Token màu trong `tailwind.config.js` có dạng `rgb(var(--c-<tên>) / <alpha-value>)`, nên dùng được `/opacity` (ví dụ `bg-primary/20`). Giá trị nằm trong `src/theme.css`, mỗi theme đủ 58 token, sinh bằng script.
 - Màu sinh bằng script `frontend/scripts/theme/gen_theme.py` (dữ liệu Kem ấm ở `cream.json` cạnh script). Không sửa tay `theme.css`.
 - Theme gắn bằng `data-theme` trên `<html>`. Theme tối thêm lớp `dark` và `color-scheme: dark`. Khối `:root` (Trắng) phải đứng **đầu** `theme.css`, vì `:root` và `[data-theme]` cùng độ ưu tiên, khối viết sau sẽ thắng.
@@ -128,8 +128,8 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 ## 3. Typography
 
 - **Một họ chữ: Inter** (Google Fonts, trục độ đậm 300–700) cho `font-headline`, `font-display`, `font-body`, `font-label`. Không dùng serif ở giao diện.
-- **Phông trong trang đọc** do người dùng chọn (`FONT_STACKS`), giữ đủ 7 phông: Inter, Lexend, Atkinson Hyperlegible, Verdana, Arial, Merriweather, OpenDyslexic. Inter, Atkinson Hyperlegible nạp từ Google Fonts trong `index.css`; Lexend (400/700), OpenDyslexic (400), Merriweather (400/700) nạp bằng `@fontsource` trong `main.tsx`; Verdana, Arial có sẵn trên máy. Bài luyện âm dùng cố định Lexend (`LESSON_FONT_CLASS`).
-  - Lưu ý: **OpenDyslexic và Atkinson Hyperlegible thiếu một số chữ có dấu tiếng Việt** (ă, ơ, ư, dấu thanh chồng…); chữ thiếu sẽ hiện bằng phông dự phòng. Nhóm vẫn giữ hai phông này để người dùng tự chọn.
+- **Phông trong trang đọc** do người dùng chọn (`FONT_STACKS`), giữ đủ 6 phông: Inter, Lexend, Verdana, Arial, Merriweather, OpenDyslexic. Inter nạp từ Google Fonts trong `index.css`; Lexend (400/700), OpenDyslexic (400), Merriweather (400/700) nạp bằng `@fontsource` trong `main.tsx`; Verdana, Arial có sẵn trên máy. Bài luyện âm dùng cố định Lexend (`LESSON_FONT_CLASS`).
+  - Lưu ý: **OpenDyslexic thiếu một số chữ có dấu tiếng Việt** (ă, ơ, ư, dấu thanh chồng…); chữ thiếu sẽ hiện bằng phông dự phòng. Người dùng vẫn có thể chọn phông này.
   - Thêm phông mới: nạp bằng `@fontsource` (có subset `vietnamese`, nạp cả 400 và 700 để không bị đậm giả), không thêm `@import` Google Fonts.
 
 **Kiểu chữ (bắt buộc ở mọi trang):**
@@ -144,7 +144,7 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 | Làm mờ chữ | Cấm `text-…/NN`, `opacity-…` trên chữ, placeholder mờ. Chữ phụ dùng `on-surface-variant` hoặc `outline` |
 | Cỡ nhỏ nhất | **14px** (`text-sm`). Cấm `text-xs` và mọi `text-[9px]` … `text-[13px]` |
 | Dòng đoạn văn | ≥ 1.5 (`leading-relaxed` trở lên); cách nhau giữa đoạn ≥ 1.5em |
-| Độ rộng đoạn văn | Ngoài trang đọc ≤ 70 ký tự (`max-w-prose`); trang đọc 45–75 ký tự theo cài đặt |
+| Độ rộng đoạn văn | Ngoài trang đọc và Từ khó ≤ 70 ký tự (`max-w-prose`); hai trang này dùng khung 560–960px theo cài đặt, tự co khi mở sidebar |
 | Chịu được giãn chữ | Bố cục không vỡ khi người dùng giãn chữ 0.2em, giãn từ 0.4em, dòng 2.6 |
 
 | Token | Giá trị | Ghi chú |
@@ -348,9 +348,8 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 ### 9.3 Trang phụ
 
 - **Trợ năng** (`/tro-nang`, `src/screens/Accessibility/`): 8 mục icon + một dòng (chỉnh chữ, phông dễ đọc, 6 màu nền, chế độ tập trung, nghe đọc to, giải nghĩa và tóm tắt, giảm chuyển động, dùng bằng bàn phím). Cuối trang có link sang Góp ý.
-- **Góp ý** (`/gop-y`, `src/screens/Feedback/`): chọn loại (Báo lỗi / Góp ý / Khác), ô nội dung (bắt buộc, báo lỗi ngay dưới ô), email để trả lời (không bắt buộc).
-  - Bấm Gửi mở ứng dụng email với nội dung điền sẵn, gửi tới `VITE_FEEDBACK_EMAIL` (đặt trong `frontend/.env`).
-  - Chưa đặt biến này thì nút Gửi bị khóa, kèm dòng thông báo.
+- **Góp ý** (`/gop-y`, `src/screens/Feedback/`): ba loại Trải nghiệm / Báo lỗi / Đề xuất cải tiến, chọn tính năng liên quan. Trải nghiệm cần mức độ dễ dùng; hai loại còn lại cần nội dung. Email phản hồi không bắt buộc.
+  - Gửi trực tiếp qua `POST /api/v1/feedback`, chỉ báo thành công khi server đã lưu; đang gửi khóa form, lỗi giữ nội dung để thử lại. Không bắt buộc đăng nhập.
 
 ### 9.4 Thanh trượt (`.range-slider` trong `index.css`)
 
@@ -384,7 +383,7 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 2. Không chữ nhỏ hơn 14px, không `text-xs`.
 3. Không `italic`, `<em>`, `text-justify`, `font-light`.
 4. Không chữ bị làm mờ (`text-…/NN`, `opacity` trên chữ).
-5. Đoạn văn line-height ≥ 1.5, rộng ≤ 70 ký tự.
+5. Đoạn văn line-height ≥ 1.5; ngoài trang đọc và Từ khó, rộng ≤ 70 ký tự.
 6. Nút ≥ 44px, có vòng focus; nút icon có `aria-label`.
 7. Dùng component có sẵn (mục 9) thay vì tự viết.
 8. Đã thử bằng bàn phím, ở màn 360px, ở cả theme sáng và theme tối, và khi bật giảm chuyển động.

@@ -140,7 +140,7 @@ export const recordLearningEvent = (event: LearningEventInput) =>
     body: JSON.stringify(event),
   });
 
-export type FontFamily = "inter" | "lexend" | "atkinson" | "arial" | "verdana" | "opendyslexic" | "merriweather";
+export type FontFamily = "inter" | "lexend" | "arial" | "verdana" | "opendyslexic" | "merriweather";
 export type ThemeName = "white" | "cream" | "mint" | "blue" | "dark" | "navy";
 
 export interface FocusSettings {
@@ -160,10 +160,16 @@ export interface DisplaySettings {
   focus: FocusSettings;
 }
 
+// Dữ liệu đã lưu có thể chứa phông hoặc màu của phiên bản cũ.
+export type StoredDisplaySettings = Omit<DisplaySettings, "fontFamily" | "theme"> & {
+  fontFamily: string;
+  theme: string;
+};
+
 export interface DisplaySettingsRead {
   version: number;
   updatedAt: string;
-  display: DisplaySettings;
+  display: StoredDisplaySettings;
 }
 
 export const getDisplaySettings = () => apiFetch<DisplaySettingsRead>("/me/display-settings");

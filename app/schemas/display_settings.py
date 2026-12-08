@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 from app.schemas.base import CamelModel
 
@@ -28,13 +28,18 @@ class FocusSettings(CamelModel):
 class DisplaySettings(CamelModel):
     """Bộ cài đặt hiển thị. Trường thiếu sẽ lấy giá trị mặc định."""
 
-    font_family: Literal["inter", "lexend", "atkinson", "arial", "verdana", "opendyslexic", "merriweather"] = "lexend"
+    font_family: Literal["inter", "lexend", "arial", "verdana", "opendyslexic", "merriweather"] = "lexend"
     font_size: int = Field(default=20, ge=16, le=32)
     line_height: float = Field(default=1.8, ge=1.5, le=2.6)
     letter_spacing: float = Field(default=0.02, ge=0, le=0.2)
     theme: Literal["white", "cream", "mint", "blue", "dark", "navy"] = "white"
     column_width: int = Field(default=60, ge=30, le=80)
     focus: FocusSettings = Field(default_factory=FocusSettings)
+
+    @field_validator("font_family", mode="before")
+    @classmethod
+    def normalize_retired_font(cls, value):
+        return "inter" if value == "atkinson" else value
 
 
 class DisplaySettingsWrite(CamelModel):

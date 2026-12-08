@@ -21,7 +21,6 @@ Chạy trong `frontend/`:
 Biến môi trường (đặt trong `frontend/.env.local`, không commit):
 - `VITE_API_URL`: địa chỉ backend, mặc định `http://localhost:8000`.
 - `VITE_API_PREFIX`: mặc định `/api/v1`.
-- `VITE_FEEDBACK_EMAIL`: địa chỉ nhận góp ý của trang `/gop-y` (để trống thì nút Gửi bị khóa).
 
 Backend phải cho phép `http://localhost:5173` trong `BACKEND_CORS_ORIGINS` (file `.env` ở gốc).
 

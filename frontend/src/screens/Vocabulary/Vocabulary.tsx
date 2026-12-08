@@ -367,6 +367,7 @@ export function Vocabulary() {
         open={appearanceOpen}
         onClose={closeAppearance}
         closeRef={closeRef}
+        appearance
         footer={(
           <button
             type="button"
@@ -391,7 +392,6 @@ export function Vocabulary() {
         <AppearancePanel
           settings={settings}
           assist={assist}
-          theme={theme}
           onChange={update}
           onAssistChange={updateAssist}
         />
@@ -401,7 +401,6 @@ export function Vocabulary() {
           tools={APPEARANCE_TOOLS}
           activeKey={appearanceOpen ? 'appearance' : null}
           onPick={toggleAppearance}
-          theme={theme}
           buttonRefs={railRefs}
         />
       )}
