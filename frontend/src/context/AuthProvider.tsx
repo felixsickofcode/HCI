@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getMe,
   login as loginRequest,
+  loginWithGoogle as loginWithGoogleRequest,
   register as registerRequest,
   tokenStore,
 } from '../lib/api';
@@ -68,27 +69,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return () => { active = false; window.removeEventListener('storage', onStorage); };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const response = await loginRequest(email, password);
+  const adoptToken = useCallback(async (accessToken: string) => {
     setUser(null);
     setIsLoading(true);
-    tokenStore.set(response.access_token);
-    setToken(response.access_token);
+    tokenStore.set(accessToken);
+    setToken(accessToken);
     try {
       const currentUser = await getMe();
-      if (tokenStore.get() !== response.access_token) throw new DOMException('Account changed', 'AbortError');
+      if (tokenStore.get() !== accessToken) throw new DOMException('Account changed', 'AbortError');
       setUser(currentUser);
     } catch (error) {
-      if (tokenStore.get() === response.access_token) {
+      if (tokenStore.get() === accessToken) {
         tokenStore.clear();
         setToken(null);
         setUser(null);
       }
       throw error;
     } finally {
-      if (tokenStore.get() === response.access_token || tokenStore.get() === null) setIsLoading(false);
+      if (tokenStore.get() === accessToken || tokenStore.get() === null) setIsLoading(false);
     }
   }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const response = await loginRequest(email, password);
+    await adoptToken(response.access_token);
+  }, [adoptToken]);
+
+  const loginWithGoogle = useCallback(async (idToken: string) => {
+    const response = await loginWithGoogleRequest(idToken);
+    await adoptToken(response.access_token);
+  }, [adoptToken]);
 
   const register = useCallback(async (email: string, fullName: string, password: string) => {
     await registerRequest(email, fullName, password);
@@ -107,8 +117,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, isLoading, login, register, logout, setCurrentUser }),
-    [user, token, isLoading, login, register, logout, setCurrentUser],
+    () => ({ user, token, isLoading, login, loginWithGoogle, register, logout, setCurrentUser }),
+    [user, token, isLoading, login, loginWithGoogle, register, logout, setCurrentUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

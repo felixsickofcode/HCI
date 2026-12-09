@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context';
 
@@ -7,6 +7,8 @@ type AuthMode = 'login' | 'register';
 export interface AuthProps {
   initialMode?: AuthMode;
 }
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
 interface AuthFieldProps {
   id: string;
@@ -69,6 +71,12 @@ const friendlyError = (error: unknown): string => {
   if (normalized.includes('not authenticated')) {
     return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
   }
+  if (normalized.includes('invalid google token') || normalized.includes('not verified')) {
+    return 'Không xác thực được tài khoản Google. Vui lòng thử lại.';
+  }
+  if (normalized.includes('not configured')) {
+    return 'Đăng nhập bằng Google chưa được bật trên máy chủ.';
+  }
   if (normalized.includes('failed to fetch') || normalized.includes('networkerror')) {
     return 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối và thử lại.';
   }
@@ -94,7 +102,7 @@ const benefits = [
 ];
 
 export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
-  const { user, isLoading, login, register } = useAuth();
+  const { user, isLoading, login, loginWithGoogle, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -107,12 +115,49 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const googleButtonRef = useRef<HTMLDivElement>(null);
 
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/';
 
   useEffect(() => {
     if (!isLoading && user) navigate(redirectTo, { replace: true });
   }, [isLoading, user, navigate, redirectTo]);
+
+  // Nút Google của Google Identity Services: tải script một lần rồi render nút gốc của Google.
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || !googleButtonRef.current) return;
+    const container = googleButtonRef.current;
+
+    const renderButton = () => {
+      if (!window.google || !container) return;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => {
+          setError('');
+          setSubmitting(true);
+          loginWithGoogle(response.credential).catch((err) => setError(friendlyError(err))).finally(() => setSubmitting(false));
+        },
+      });
+      window.google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        locale: 'vi',
+        width: container.clientWidth || 320,
+      });
+    };
+
+    if (window.google) {
+      renderButton();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = renderButton;
+    document.head.appendChild(script);
+  }, [loginWithGoogle]);
 
   const switchMode = (nextMode: AuthMode) => {
     if (nextMode === mode) return;
@@ -289,6 +334,17 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
                     Đăng ký
                   </button>
                 </div>
+
+                {GOOGLE_CLIENT_ID && (
+                  <div className="mt-5">
+                    <div ref={googleButtonRef} className="flex min-h-[44px] justify-center" />
+                    <div className="my-4 flex items-center gap-3" aria-hidden="true">
+                      <span className="h-px flex-1 bg-outline-variant" />
+                      <span className="font-body text-sm text-on-surface-variant">hoặc</span>
+                      <span className="h-px flex-1 bg-outline-variant" />
+                    </div>
+                  </div>
+                )}
 
                 {error && (
                   <div className="mt-5 flex items-start gap-3 rounded-card border border-error/15 bg-error-container/40 px-4 py-3 text-sm text-on-error-container">

@@ -16,7 +16,7 @@ const guest = {
   isLoading: false,
   login: async () => {},
   register: async () => {},
-  logout: () => {},
+  logout: () => {}, loginWithGoogle: async () => {},
 };
 
 beforeEach(() => {

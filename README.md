@@ -49,6 +49,7 @@ Bài tập lớn môn **Tương tác người – máy (HCI)**: *Multi-Profile I
    | `SECRET_KEY` | Chuỗi ngẫu nhiên dài ≥ 32 ký tự để ký JWT |
    | `BACKEND_CORS_ORIGINS` | Địa chỉ frontend, mặc định đã có `http://localhost:5173` |
    | `GROQ_API_KEY` | Khoá Groq cho giải nghĩa từ và tóm tắt bằng AI. Để trống thì hai chức năng này báo không khả dụng; tóm tắt trích câu (không dùng AI) vẫn chạy |
+   | `GOOGLE_CLIENT_ID` | Client ID của Google OAuth để bật đăng nhập bằng Google. Để trống thì tắt tính năng |
    | `TESSERACT_CMD` | Đường dẫn `tesseract.exe` nếu không có trong PATH |
 4. Tạo bảng và chạy:
    ```powershell
@@ -66,6 +67,15 @@ npm run dev
 ```
 
 Mở http://localhost:5173. Backend khác địa chỉ mặc định thì đặt `VITE_API_URL` trong `frontend/.env.local`.
+
+#### Đăng nhập bằng Google
+
+Cần một Client ID OAuth từ [Google Cloud Console](https://console.cloud.google.com/apis/credentials) (loại *Web application*, Authorized JavaScript origins gồm `http://localhost:5173`):
+
+1. Backend: `GOOGLE_CLIENT_ID=<client id>` trong `.env` (xem `.env.example`), khởi động lại server.
+2. Frontend: `VITE_GOOGLE_CLIENT_ID=<cùng client id>` trong `frontend/.env.local`, khởi động lại `npm run dev`.
+
+Thiếu một trong hai thì nút Google không hiện và API trả 503. Tài khoản Google trùng email tài khoản đã có sẽ được nối vào tài khoản đó.
 
 ### Kiểm thử
 

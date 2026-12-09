@@ -15,7 +15,7 @@ const guest: AuthContextValue = {
   isLoading: false,
   login: async () => {},
   register: async () => {},
-  logout: () => {},
+  logout: () => {}, loginWithGoogle: async () => {},
 };
 
 const renderPhonics = (initialEntry = '/phonics/bai-01') =>
