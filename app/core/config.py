@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     SUMMARY_MIN_CHARS: int = 300
 
     GROQ_API_KEY: str | None = None
+
+    GOOGLE_CLIENT_ID: str | None = None
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_TIMEOUT_SECONDS: float = Field(20.0, gt=0)
 

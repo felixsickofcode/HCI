@@ -9,7 +9,7 @@ import { useDocument } from '../../context';
 import { Library } from './Library';
 import { sampleArticles } from '../../lib/articles';
 
-const guest = { user: null, token: null, isLoading: false, login: async () => {}, register: async () => {}, logout: () => {} };
+const guest = { user: null, token: null, isLoading: false, login: async () => {}, loginWithGoogle: async () => {}, register: async () => {}, logout: () => {} };
 
 const ReadingProbe = () => {
   const { document } = useDocument();

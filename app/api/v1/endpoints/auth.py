@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException, status
 
+import jwt
+
 from app.api.deps import CurrentUser, GamificationServiceDep, UserServiceDep
-from app.core.security import create_access_token
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
+from app.core.config import settings
+from app.core.security import create_access_token, verify_google_id_token
+from app.schemas.auth import GoogleLoginRequest, LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.user import UserCreate, UserRead
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -24,6 +27,30 @@ def login(data: LoginRequest, service: UserServiceDep, gamification: Gamificatio
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
         )
+    gamification.record_login(user.id)
+    return TokenResponse(access_token=create_access_token(user.id))
+
+
+@router.post("/google", response_model=TokenResponse)
+def google_login(data: GoogleLoginRequest, service: UserServiceDep, gamification: GamificationServiceDep):
+    if not settings.GOOGLE_CLIENT_ID:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google login is not configured",
+        )
+    try:
+        claims = verify_google_id_token(data.id_token)
+    except jwt.PyJWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Google token",
+        )
+    if not claims.get("email_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google email is not verified",
+        )
+    user = service.get_or_create_google_user(claims["email"], claims.get("name"))
     gamification.record_login(user.id)
     return TokenResponse(access_token=create_access_token(user.id))
 

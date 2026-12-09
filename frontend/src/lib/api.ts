@@ -90,6 +90,12 @@ export const login = (email: string, password: string) =>
     body: JSON.stringify({ email, password }),
   });
 
+export const loginWithGoogle = (idToken: string) =>
+  apiFetch<TokenResponse>("/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken }),
+  });
+
 export const register = (email: string, full_name: string | null, password: string) =>
   apiFetch<AuthUser>("/auth/register", {
     method: "POST",

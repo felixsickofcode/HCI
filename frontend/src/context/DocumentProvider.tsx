@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { extractText } from '../lib/api';
 import { BADGE_INFO } from '../data/achievements';
 import {
@@ -19,9 +19,38 @@ export interface DocumentProviderProps {
   children: React.ReactNode;
 }
 
+const READING_DOC_STORAGE_KEY = 'lexiease:reading-document';
+
+const readStoredDocument = (): ReadingDocument | null => {
+  try {
+    const raw = sessionStorage.getItem(READING_DOC_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ReadingDocument;
+    return parsed.blocks?.length ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) => {
-  const [document, setDocument] = useState<ReadingDocument | null>(null);
+  const [document, setDocument] = useState<ReadingDocument | null>(() => readStoredDocument());
   const user = useContext(AuthContext)?.user;
+
+  // Reload trang không mất bài đọc: lưu vào sessionStorage (cùng tab), khôi phục khi mount lại.
+  // `originalFile` là File nên không serialize được — sau reload chỉ mất chế độ xem tài liệu gốc.
+  useEffect(() => {
+    try {
+      if (!document) {
+        sessionStorage.removeItem(READING_DOC_STORAGE_KEY);
+      } else {
+        const restorable: ReadingDocument = { ...document };
+        delete restorable.originalFile;
+        sessionStorage.setItem(READING_DOC_STORAGE_KEY, JSON.stringify(restorable));
+      }
+    } catch {
+      // sessionStorage bị chặn hoặc quá hạn mức: bỏ qua, reload mất bài đọc như trước
+    }
+  }, [document]);
 
   const submitPastedText = useCallback((raw: string) => {
     const problem = validatePastedText(raw);

@@ -14,7 +14,7 @@ vi.mock('./useVocabulary', () => ({
 const auth = {
   user: { id: 1, email: 'reader@example.com', fullName: 'Reader', isActive: true, createdAt: '' },
   token: 'token-a', isLoading: false,
-  login: async () => {}, register: async () => {}, logout: () => {},
+  login: async () => {}, loginWithGoogle: async () => {}, register: async () => {}, logout: () => {},
 };
 const doc = { ...buildPastedDocument('Em học sinh học.'), id: 'doc-1', title: 'Bài đọc' };
 const selection: WordSelection = {
