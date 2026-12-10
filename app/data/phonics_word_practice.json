@@ -1,0 +1,5764 @@
+{
+  "bai-01": {
+    "lessonId": "bai-01",
+    "chapterId": "chapter-1",
+    "title": "Âm và chữ",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:a",
+          "symbol": "a"
+        },
+        {
+          "id": "step1:sound:c",
+          "symbol": "c"
+        },
+        {
+          "id": "step1:sound:o",
+          "symbol": "o"
+        },
+        {
+          "id": "step1:sound:ô",
+          "symbol": "ô"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "cà"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "cá"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "cỏ"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "cọ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:ca",
+          "result": "ca"
+        },
+        {
+          "id": "step2:co",
+          "result": "co"
+        },
+        {
+          "id": "step2:cô",
+          "result": "cô"
+        },
+        {
+          "id": "step2:cà",
+          "result": "cà"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:cà",
+          "word": "cà",
+          "consonant": "c",
+          "vowel": "a",
+          "tone": "huyền",
+          "chips": [
+            "o",
+            "a",
+            "ô",
+            "c"
+          ]
+        },
+        {
+          "id": "step3:cò",
+          "word": "cò",
+          "consonant": "c",
+          "vowel": "o",
+          "tone": "huyền",
+          "chips": [
+            "a",
+            "c",
+            "ô",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:cổ",
+          "word": "cổ",
+          "consonant": "c",
+          "vowel": "ô",
+          "tone": "hỏi",
+          "chips": [
+            "o",
+            "ô",
+            "c",
+            "a"
+          ]
+        },
+        {
+          "id": "step3:ca",
+          "word": "ca",
+          "consonant": "c",
+          "vowel": "a",
+          "tone": null,
+          "chips": [
+            "ô",
+            "c",
+            "a",
+            "o"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:cá",
+          "answer": "cá",
+          "options": [
+            "cà",
+            "cá",
+            "ca"
+          ]
+        },
+        {
+          "id": "step4:cỏ",
+          "answer": "cỏ",
+          "options": [
+            "co",
+            "cỏ",
+            "cô"
+          ]
+        },
+        {
+          "id": "step4:cọ",
+          "answer": "cọ",
+          "options": [
+            "cọ",
+            "có",
+            "cô"
+          ]
+        },
+        {
+          "id": "step4:cô",
+          "answer": "cô",
+          "options": [
+            "co",
+            "cô",
+            "cỏ"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:cà",
+          "word": "cà"
+        },
+        {
+          "id": "step5:cá",
+          "word": "cá"
+        },
+        {
+          "id": "step5:cỏ",
+          "word": "cỏ"
+        },
+        {
+          "id": "step5:cọ",
+          "word": "cọ"
+        },
+        {
+          "id": "step5:cô",
+          "word": "cô"
+        }
+      ]
+    },
+    "contentVersion": "phonics-a041be7c6592761fa65f"
+  },
+  "bai-02": {
+    "lessonId": "bai-02",
+    "chapterId": "chapter-1",
+    "title": "ơ, d, đ, e, ê, l",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ơ",
+          "symbol": "ơ"
+        },
+        {
+          "id": "step1:sound:d",
+          "symbol": "d"
+        },
+        {
+          "id": "step1:sound:đ",
+          "symbol": "đ"
+        },
+        {
+          "id": "step1:sound:e",
+          "symbol": "e"
+        },
+        {
+          "id": "step1:sound:ê",
+          "symbol": "ê"
+        },
+        {
+          "id": "step1:sound:l",
+          "symbol": "l"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "dè"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "đá"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "đỏ"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "lọ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:dơ",
+          "result": "dơ"
+        },
+        {
+          "id": "step2:đe",
+          "result": "đe"
+        },
+        {
+          "id": "step2:lê",
+          "result": "lê"
+        },
+        {
+          "id": "step2:đơ",
+          "result": "đơ"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:dơ",
+          "word": "dơ",
+          "consonant": "d",
+          "vowel": "ơ",
+          "tone": null,
+          "chips": [
+            "d",
+            "đ",
+            "ơ",
+            "e"
+          ]
+        },
+        {
+          "id": "step3:đỏ",
+          "word": "đỏ",
+          "consonant": "đ",
+          "vowel": "o",
+          "tone": "hỏi",
+          "chips": [
+            "đ",
+            "l",
+            "o",
+            "ơ"
+          ]
+        },
+        {
+          "id": "step3:lê",
+          "word": "lê",
+          "consonant": "l",
+          "vowel": "ê",
+          "tone": null,
+          "chips": [
+            "l",
+            "d",
+            "e",
+            "ê"
+          ]
+        },
+        {
+          "id": "step3:dè",
+          "word": "dè",
+          "consonant": "d",
+          "vowel": "e",
+          "tone": "huyền",
+          "chips": [
+            "d",
+            "l",
+            "e",
+            "ê"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:đở",
+          "answer": "đở",
+          "options": [
+            "đơ",
+            "đở",
+            "đờ"
+          ]
+        },
+        {
+          "id": "step4:lế",
+          "answer": "lế",
+          "options": [
+            "lề",
+            "lế",
+            "lê"
+          ]
+        },
+        {
+          "id": "step4:đẹ",
+          "answer": "đẹ",
+          "options": [
+            "đẹ",
+            "đé",
+            "đe"
+          ]
+        },
+        {
+          "id": "step4:lơ",
+          "answer": "lơ",
+          "options": [
+            "lơ",
+            "lờ",
+            "lê"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:lê",
+          "word": "lê"
+        },
+        {
+          "id": "step5:đỏ",
+          "word": "đỏ"
+        },
+        {
+          "id": "step5:dè",
+          "word": "dè"
+        },
+        {
+          "id": "step5:đơ",
+          "word": "đơ"
+        },
+        {
+          "id": "step5:đá",
+          "word": "đá"
+        },
+        {
+          "id": "step5:lọ",
+          "word": "lọ"
+        }
+      ]
+    },
+    "contentVersion": "phonics-a93b2e78d5d4029b7e56"
+  },
+  "bai-03": {
+    "lessonId": "bai-03",
+    "chapterId": "chapter-1",
+    "title": "b, g, h, i, ia và thanh ngã",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:b",
+          "symbol": "b"
+        },
+        {
+          "id": "step1:sound:g",
+          "symbol": "g"
+        },
+        {
+          "id": "step1:sound:h",
+          "symbol": "h"
+        },
+        {
+          "id": "step1:sound:i",
+          "symbol": "i"
+        },
+        {
+          "id": "step1:sound:ia",
+          "symbol": "ia"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "bà"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "bí"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "bỉ"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "bễ"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "bị"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:bi",
+          "result": "bi"
+        },
+        {
+          "id": "step2:ga",
+          "result": "ga"
+        },
+        {
+          "id": "step2:hồ",
+          "result": "hồ"
+        },
+        {
+          "id": "step2:bia",
+          "result": "bia"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:bi",
+          "word": "bi",
+          "consonant": "b",
+          "vowel": "i",
+          "tone": null,
+          "chips": [
+            "b",
+            "g",
+            "i",
+            "ia"
+          ]
+        },
+        {
+          "id": "step3:gà",
+          "word": "gà",
+          "consonant": "g",
+          "vowel": "a",
+          "tone": "huyền",
+          "chips": [
+            "g",
+            "h",
+            "a",
+            "i"
+          ]
+        },
+        {
+          "id": "step3:hồ",
+          "word": "hồ",
+          "consonant": "h",
+          "vowel": "ô",
+          "tone": "huyền",
+          "chips": [
+            "h",
+            "b",
+            "ô",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:bịa",
+          "word": "bịa",
+          "consonant": "b",
+          "vowel": "ia",
+          "tone": "nặng",
+          "chips": [
+            "b",
+            "h",
+            "ia",
+            "i"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:bí",
+          "answer": "bí",
+          "options": [
+            "bì",
+            "bí",
+            "bị"
+          ]
+        },
+        {
+          "id": "step4:gỗ",
+          "answer": "gỗ",
+          "options": [
+            "gỗ",
+            "gổ",
+            "gồ"
+          ]
+        },
+        {
+          "id": "step4:hà",
+          "answer": "hà",
+          "options": [
+            "há",
+            "hả",
+            "hà"
+          ]
+        },
+        {
+          "id": "step4:bia",
+          "answer": "bia",
+          "options": [
+            "bi",
+            "bia",
+            "bìa"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:bi",
+          "word": "bi"
+        },
+        {
+          "id": "step5:hồ",
+          "word": "hồ"
+        },
+        {
+          "id": "step5:gà",
+          "word": "gà"
+        },
+        {
+          "id": "step5:bí",
+          "word": "bí"
+        },
+        {
+          "id": "step5:gỗ",
+          "word": "gỗ"
+        },
+        {
+          "id": "step5:bà",
+          "word": "bà"
+        }
+      ]
+    },
+    "contentVersion": "phonics-e4f6fca323844fb55771"
+  },
+  "bai-04": {
+    "lessonId": "bai-04",
+    "chapterId": "chapter-1",
+    "title": "gh, gi, k, kh, m",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:gh",
+          "symbol": "gh"
+        },
+        {
+          "id": "step1:sound:gi",
+          "symbol": "gi"
+        },
+        {
+          "id": "step1:sound:k",
+          "symbol": "k"
+        },
+        {
+          "id": "step1:sound:kh",
+          "symbol": "kh"
+        },
+        {
+          "id": "step1:sound:m",
+          "symbol": "m"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "mè"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "khế"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "kẻ"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "giã"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "mạ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:ghe",
+          "result": "ghe"
+        },
+        {
+          "id": "step2:gia",
+          "result": "gia"
+        },
+        {
+          "id": "step2:kê",
+          "result": "kê"
+        },
+        {
+          "id": "step2:kho",
+          "result": "kho"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:ghế",
+          "word": "ghế",
+          "consonant": "gh",
+          "vowel": "ê",
+          "tone": "sắc",
+          "chips": [
+            "gh",
+            "kh",
+            "ê",
+            "e"
+          ]
+        },
+        {
+          "id": "step3:gió",
+          "word": "gió",
+          "consonant": "gi",
+          "vowel": "o",
+          "tone": "sắc",
+          "chips": [
+            "gi",
+            "k",
+            "o",
+            "a"
+          ]
+        },
+        {
+          "id": "step3:kẻ",
+          "word": "kẻ",
+          "consonant": "k",
+          "vowel": "e",
+          "tone": "hỏi",
+          "chips": [
+            "k",
+            "m",
+            "e",
+            "ê"
+          ]
+        },
+        {
+          "id": "step3:mẹ",
+          "word": "mẹ",
+          "consonant": "m",
+          "vowel": "e",
+          "tone": "nặng",
+          "chips": [
+            "m",
+            "kh",
+            "e",
+            "a"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:ghế",
+          "answer": "ghế",
+          "options": [
+            "ghề",
+            "ghế",
+            "ghẻ"
+          ]
+        },
+        {
+          "id": "step4:già",
+          "answer": "già",
+          "options": [
+            "giá",
+            "giả",
+            "già"
+          ]
+        },
+        {
+          "id": "step4:khô",
+          "answer": "khô",
+          "options": [
+            "khô",
+            "khổ",
+            "khố"
+          ]
+        },
+        {
+          "id": "step4:mở",
+          "answer": "mở",
+          "options": [
+            "mờ",
+            "mở",
+            "mỡ"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:ghe",
+          "word": "ghe"
+        },
+        {
+          "id": "step5:kho",
+          "word": "kho"
+        },
+        {
+          "id": "step5:ghế",
+          "word": "ghế"
+        },
+        {
+          "id": "step5:gió",
+          "word": "gió"
+        },
+        {
+          "id": "step5:mẹ",
+          "word": "mẹ"
+        },
+        {
+          "id": "step5:khế",
+          "word": "khế"
+        }
+      ]
+    },
+    "contentVersion": "phonics-4fc87d465b5ccc44317c"
+  },
+  "bai-05": {
+    "lessonId": "bai-05",
+    "chapterId": "chapter-2",
+    "title": "n, nh, ng, ngh",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:n",
+          "symbol": "n"
+        },
+        {
+          "id": "step1:sound:nh",
+          "symbol": "nh"
+        },
+        {
+          "id": "step1:sound:ng",
+          "symbol": "ng"
+        },
+        {
+          "id": "step1:sound:ngh",
+          "symbol": "ngh"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "nhà"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "ngó"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "nghỉ"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "ngã"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "nạ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:na",
+          "result": "na"
+        },
+        {
+          "id": "step2:nho",
+          "result": "nho"
+        },
+        {
+          "id": "step2:ngô",
+          "result": "ngô"
+        },
+        {
+          "id": "step2:nghe",
+          "result": "nghe"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:nơ",
+          "word": "nơ",
+          "consonant": "n",
+          "vowel": "ơ",
+          "tone": null,
+          "chips": [
+            "n",
+            "nh",
+            "ơ",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:nhà",
+          "word": "nhà",
+          "consonant": "nh",
+          "vowel": "a",
+          "tone": "huyền",
+          "chips": [
+            "nh",
+            "ng",
+            "a",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:ngô",
+          "word": "ngô",
+          "consonant": "ng",
+          "vowel": "ô",
+          "tone": null,
+          "chips": [
+            "ng",
+            "n",
+            "ô",
+            "ơ"
+          ]
+        },
+        {
+          "id": "step3:nghệ",
+          "word": "nghệ",
+          "consonant": "ngh",
+          "vowel": "ê",
+          "tone": "nặng",
+          "chips": [
+            "ngh",
+            "nh",
+            "ê",
+            "e"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:nạ",
+          "answer": "nạ",
+          "options": [
+            "nà",
+            "nạ",
+            "ná"
+          ]
+        },
+        {
+          "id": "step4:nhỏ",
+          "answer": "nhỏ",
+          "options": [
+            "nhỏ",
+            "nhọ",
+            "nhó"
+          ]
+        },
+        {
+          "id": "step4:ngỡ",
+          "answer": "ngỡ",
+          "options": [
+            "ngờ",
+            "ngỡ",
+            "ngở"
+          ]
+        },
+        {
+          "id": "step4:nghỉ",
+          "answer": "nghỉ",
+          "options": [
+            "nghỉ",
+            "nghị",
+            "nghi"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:nho",
+          "word": "nho"
+        },
+        {
+          "id": "step5:ngô",
+          "word": "ngô"
+        },
+        {
+          "id": "step5:nghe",
+          "word": "nghe"
+        },
+        {
+          "id": "step5:nơ",
+          "word": "nơ"
+        },
+        {
+          "id": "step5:nhà",
+          "word": "nhà"
+        },
+        {
+          "id": "step5:nghỉ",
+          "word": "nghỉ"
+        }
+      ]
+    },
+    "contentVersion": "phonics-daf83aa7e9c5a1aaad18"
+  },
+  "bai-06": {
+    "lessonId": "bai-06",
+    "chapterId": "chapter-2",
+    "title": "p, ph, qu, r, s, x",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:p",
+          "symbol": "p"
+        },
+        {
+          "id": "step1:sound:ph",
+          "symbol": "ph"
+        },
+        {
+          "id": "step1:sound:qu",
+          "symbol": "qu"
+        },
+        {
+          "id": "step1:sound:r",
+          "symbol": "r"
+        },
+        {
+          "id": "step1:sound:s",
+          "symbol": "s"
+        },
+        {
+          "id": "step1:sound:x",
+          "symbol": "x"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "rồ"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "phố"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "quả"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "xã"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "sọ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:phở",
+          "result": "phở"
+        },
+        {
+          "id": "step2:qua",
+          "result": "qua"
+        },
+        {
+          "id": "step2:rổ",
+          "result": "rổ"
+        },
+        {
+          "id": "step2:xe",
+          "result": "xe"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:phố",
+          "word": "phố",
+          "consonant": "ph",
+          "vowel": "ô",
+          "tone": "sắc",
+          "chips": [
+            "ph",
+            "qu",
+            "ô",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:quà",
+          "word": "quà",
+          "consonant": "qu",
+          "vowel": "a",
+          "tone": "huyền",
+          "chips": [
+            "qu",
+            "r",
+            "a",
+            "e"
+          ]
+        },
+        {
+          "id": "step3:sẻ",
+          "word": "sẻ",
+          "consonant": "s",
+          "vowel": "e",
+          "tone": "hỏi",
+          "chips": [
+            "s",
+            "x",
+            "e",
+            "ê"
+          ]
+        },
+        {
+          "id": "step3:xô",
+          "word": "xô",
+          "consonant": "x",
+          "vowel": "ô",
+          "tone": null,
+          "chips": [
+            "x",
+            "p",
+            "ô",
+            "o"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:phở",
+          "answer": "phở",
+          "options": [
+            "phở",
+            "phờ",
+            "phớ"
+          ]
+        },
+        {
+          "id": "step4:quả",
+          "answer": "quả",
+          "options": [
+            "quá",
+            "quả",
+            "quạ"
+          ]
+        },
+        {
+          "id": "step4:rổ",
+          "answer": "rổ",
+          "options": [
+            "rồ",
+            "rổ",
+            "rỗ"
+          ]
+        },
+        {
+          "id": "step4:xã",
+          "answer": "xã",
+          "options": [
+            "xả",
+            "xã",
+            "xá"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:phở",
+          "word": "phở"
+        },
+        {
+          "id": "step5:rổ",
+          "word": "rổ"
+        },
+        {
+          "id": "step5:xe",
+          "word": "xe"
+        },
+        {
+          "id": "step5:phố",
+          "word": "phố"
+        },
+        {
+          "id": "step5:quà",
+          "word": "quà"
+        },
+        {
+          "id": "step5:sẻ",
+          "word": "sẻ"
+        }
+      ]
+    },
+    "contentVersion": "phonics-962d77bc9ab77fc9cc52"
+  },
+  "bai-07": {
+    "lessonId": "bai-07",
+    "chapterId": "chapter-2",
+    "title": "t, th, tr, ch",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:t",
+          "symbol": "t"
+        },
+        {
+          "id": "step1:sound:th",
+          "symbol": "th"
+        },
+        {
+          "id": "step1:sound:tr",
+          "symbol": "tr"
+        },
+        {
+          "id": "step1:sound:ch",
+          "symbol": "ch"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "trà"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "tó"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "thỏ"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "chữ"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "tạ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:ta",
+          "result": "ta"
+        },
+        {
+          "id": "step2:tho",
+          "result": "tho"
+        },
+        {
+          "id": "step2:tre",
+          "result": "tre"
+        },
+        {
+          "id": "step2:cho",
+          "result": "cho"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:tô",
+          "word": "tô",
+          "consonant": "t",
+          "vowel": "ô",
+          "tone": null,
+          "chips": [
+            "t",
+            "th",
+            "ô",
+            "o"
+          ]
+        },
+        {
+          "id": "step3:thỏ",
+          "word": "thỏ",
+          "consonant": "th",
+          "vowel": "o",
+          "tone": "hỏi",
+          "chips": [
+            "th",
+            "tr",
+            "o",
+            "ô"
+          ]
+        },
+        {
+          "id": "step3:trà",
+          "word": "trà",
+          "consonant": "tr",
+          "vowel": "a",
+          "tone": "huyền",
+          "chips": [
+            "tr",
+            "ch",
+            "a",
+            "e"
+          ]
+        },
+        {
+          "id": "step3:chợ",
+          "word": "chợ",
+          "consonant": "ch",
+          "vowel": "ơ",
+          "tone": "nặng",
+          "chips": [
+            "ch",
+            "t",
+            "ơ",
+            "o"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:tạ",
+          "answer": "tạ",
+          "options": [
+            "tà",
+            "tá",
+            "tạ"
+          ]
+        },
+        {
+          "id": "step4:thơ",
+          "answer": "thơ",
+          "options": [
+            "thơ",
+            "thờ",
+            "thở"
+          ]
+        },
+        {
+          "id": "step4:tre",
+          "answer": "tre",
+          "options": [
+            "trẻ",
+            "tre",
+            "trè"
+          ]
+        },
+        {
+          "id": "step4:chú",
+          "answer": "chú",
+          "options": [
+            "chù",
+            "chủ",
+            "chú"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:tre",
+          "word": "tre"
+        },
+        {
+          "id": "step5:thỏ",
+          "word": "thỏ"
+        },
+        {
+          "id": "step5:trà",
+          "word": "trà"
+        },
+        {
+          "id": "step5:chợ",
+          "word": "chợ"
+        },
+        {
+          "id": "step5:thơ",
+          "word": "thơ"
+        },
+        {
+          "id": "step5:chú",
+          "word": "chú"
+        }
+      ]
+    },
+    "contentVersion": "phonics-c19b0019f5bf56723d3e"
+  },
+  "bai-08": {
+    "lessonId": "bai-08",
+    "chapterId": "chapter-2",
+    "title": "u, ư, ua, ưa, v, y",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:u",
+          "symbol": "u"
+        },
+        {
+          "id": "step1:sound:ư",
+          "symbol": "ư"
+        },
+        {
+          "id": "step1:sound:ua",
+          "symbol": "ua"
+        },
+        {
+          "id": "step1:sound:ưa",
+          "symbol": "ưa"
+        },
+        {
+          "id": "step1:sound:v",
+          "symbol": "v"
+        },
+        {
+          "id": "step1:sound:y",
+          "symbol": "y"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "vù"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "vú"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "cử"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "vũ"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "cụ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:vu",
+          "result": "vu"
+        },
+        {
+          "id": "step2:cư",
+          "result": "cư"
+        },
+        {
+          "id": "step2:mua",
+          "result": "mua"
+        },
+        {
+          "id": "step2:trưa",
+          "result": "trưa"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:vũ",
+          "word": "vũ",
+          "consonant": "v",
+          "vowel": "u",
+          "tone": "ngã",
+          "chips": [
+            "v",
+            "m",
+            "u",
+            "ư"
+          ]
+        },
+        {
+          "id": "step3:cử",
+          "word": "cử",
+          "consonant": "c",
+          "vowel": "ư",
+          "tone": "hỏi",
+          "chips": [
+            "c",
+            "v",
+            "ư",
+            "u"
+          ]
+        },
+        {
+          "id": "step3:múa",
+          "word": "múa",
+          "consonant": "m",
+          "vowel": "ua",
+          "tone": "sắc",
+          "chips": [
+            "m",
+            "tr",
+            "ua",
+            "ưa"
+          ]
+        },
+        {
+          "id": "step3:dừa",
+          "word": "dừa",
+          "consonant": "d",
+          "vowel": "ưa",
+          "tone": "huyền",
+          "chips": [
+            "d",
+            "v",
+            "ưa",
+            "ua"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:vở",
+          "answer": "vở",
+          "options": [
+            "vờ",
+            "vở",
+            "vỡ"
+          ]
+        },
+        {
+          "id": "step4:chữ",
+          "answer": "chữ",
+          "options": [
+            "chử",
+            "chữ",
+            "chứ"
+          ]
+        },
+        {
+          "id": "step4:cua",
+          "answer": "cua",
+          "options": [
+            "cua",
+            "của",
+            "cùa"
+          ]
+        },
+        {
+          "id": "step4:mưa",
+          "answer": "mưa",
+          "options": [
+            "mưa",
+            "mửa",
+            "mứa"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:mua",
+          "word": "mua"
+        },
+        {
+          "id": "step5:trưa",
+          "word": "trưa"
+        },
+        {
+          "id": "step5:múa",
+          "word": "múa"
+        },
+        {
+          "id": "step5:dừa",
+          "word": "dừa"
+        },
+        {
+          "id": "step5:vở",
+          "word": "vở"
+        },
+        {
+          "id": "step5:mưa",
+          "word": "mưa"
+        }
+      ]
+    },
+    "contentVersion": "phonics-3f70815020ab61dea1df"
+  },
+  "bai-09": {
+    "lessonId": "bai-09",
+    "chapterId": "chapter-3",
+    "title": "am, ap, ăm, ăp, âm, âp",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:am",
+          "symbol": "am"
+        },
+        {
+          "id": "step1:sound:ap",
+          "symbol": "ap"
+        },
+        {
+          "id": "step1:sound:ăm",
+          "symbol": "ăm"
+        },
+        {
+          "id": "step1:sound:ăp",
+          "symbol": "ăp"
+        },
+        {
+          "id": "step1:sound:âm",
+          "symbol": "âm"
+        },
+        {
+          "id": "step1:sound:âp",
+          "symbol": "âp"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "làm"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "cáp"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "tắm"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "nẫm"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "cặp"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:cam",
+          "result": "cam"
+        },
+        {
+          "id": "step2:đạp",
+          "result": "đạp"
+        },
+        {
+          "id": "step2:tăm",
+          "result": "tăm"
+        },
+        {
+          "id": "step2:mâm",
+          "result": "mâm"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:cam",
+          "word": "cam",
+          "consonant": "c",
+          "vowel": "am",
+          "tone": null,
+          "chips": [
+            "c",
+            "am",
+            "ap",
+            "ăm"
+          ]
+        },
+        {
+          "id": "step3:cặp",
+          "word": "cặp",
+          "consonant": "c",
+          "vowel": "ăp",
+          "tone": "nặng",
+          "chips": [
+            "c",
+            "ăp",
+            "ăm",
+            "ap"
+          ]
+        },
+        {
+          "id": "step3:nấm",
+          "word": "nấm",
+          "consonant": "n",
+          "vowel": "âm",
+          "tone": "sắc",
+          "chips": [
+            "n",
+            "âm",
+            "âp",
+            "am"
+          ]
+        },
+        {
+          "id": "step3:tập",
+          "word": "tập",
+          "consonant": "t",
+          "vowel": "âp",
+          "tone": "nặng",
+          "chips": [
+            "t",
+            "âp",
+            "ăp",
+            "ap"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:làm",
+          "answer": "làm",
+          "options": [
+            "làm",
+            "lám",
+            "lạm"
+          ]
+        },
+        {
+          "id": "step4:cáp",
+          "answer": "cáp",
+          "options": [
+            "cạp",
+            "cáp",
+            "cặp"
+          ]
+        },
+        {
+          "id": "step4:tắm",
+          "answer": "tắm",
+          "options": [
+            "tăm",
+            "tắm",
+            "tầm"
+          ]
+        },
+        {
+          "id": "step4:thấp",
+          "answer": "thấp",
+          "options": [
+            "thấp",
+            "thập",
+            "thắp"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:cam",
+          "word": "cam"
+        },
+        {
+          "id": "step5:đạp",
+          "word": "đạp"
+        },
+        {
+          "id": "step5:tăm",
+          "word": "tăm"
+        },
+        {
+          "id": "step5:mâm",
+          "word": "mâm"
+        },
+        {
+          "id": "step5:cặp",
+          "word": "cặp"
+        },
+        {
+          "id": "step5:nấm",
+          "word": "nấm"
+        }
+      ]
+    },
+    "contentVersion": "phonics-ed993e117d9dc6d309f8"
+  },
+  "bai-10": {
+    "lessonId": "bai-10",
+    "chapterId": "chapter-3",
+    "title": "em, ep, êm, êp, im, ip",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:em",
+          "symbol": "em"
+        },
+        {
+          "id": "step1:sound:ep",
+          "symbol": "ep"
+        },
+        {
+          "id": "step1:sound:êm",
+          "symbol": "êm"
+        },
+        {
+          "id": "step1:sound:êp",
+          "symbol": "êp"
+        },
+        {
+          "id": "step1:sound:im",
+          "symbol": "im"
+        },
+        {
+          "id": "step1:sound:ip",
+          "symbol": "ip"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "mềm"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "bếp"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "kẻm"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "nhẽm"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "đẹp"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:tem",
+          "result": "tem"
+        },
+        {
+          "id": "step2:đêm",
+          "result": "đêm"
+        },
+        {
+          "id": "step2:chim",
+          "result": "chim"
+        },
+        {
+          "id": "step2:bếp",
+          "result": "bếp"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:tem",
+          "word": "tem",
+          "consonant": "t",
+          "vowel": "em",
+          "tone": null,
+          "chips": [
+            "t",
+            "em",
+            "ep",
+            "êm"
+          ]
+        },
+        {
+          "id": "step3:đẹp",
+          "word": "đẹp",
+          "consonant": "đ",
+          "vowel": "ep",
+          "tone": "nặng",
+          "chips": [
+            "đ",
+            "ep",
+            "êp",
+            "em"
+          ]
+        },
+        {
+          "id": "step3:đêm",
+          "word": "đêm",
+          "consonant": "đ",
+          "vowel": "êm",
+          "tone": null,
+          "chips": [
+            "đ",
+            "êm",
+            "em",
+            "im"
+          ]
+        },
+        {
+          "id": "step3:kịp",
+          "word": "kịp",
+          "consonant": "k",
+          "vowel": "ip",
+          "tone": "nặng",
+          "chips": [
+            "k",
+            "ip",
+            "im",
+            "êp"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:xem",
+          "answer": "xem",
+          "options": [
+            "xem",
+            "xém",
+            "xèm"
+          ]
+        },
+        {
+          "id": "step4:nếp",
+          "answer": "nếp",
+          "options": [
+            "nếp",
+            "nệp",
+            "nép"
+          ]
+        },
+        {
+          "id": "step4:tìm",
+          "answer": "tìm",
+          "options": [
+            "tím",
+            "tìm",
+            "tim"
+          ]
+        },
+        {
+          "id": "step4:nhịp",
+          "answer": "nhịp",
+          "options": [
+            "nhíp",
+            "nhịp",
+            "nhẹp"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:tem",
+          "word": "tem"
+        },
+        {
+          "id": "step5:đêm",
+          "word": "đêm"
+        },
+        {
+          "id": "step5:chim",
+          "word": "chim"
+        },
+        {
+          "id": "step5:bếp",
+          "word": "bếp"
+        },
+        {
+          "id": "step5:đẹp",
+          "word": "đẹp"
+        },
+        {
+          "id": "step5:kịp",
+          "word": "kịp"
+        }
+      ]
+    },
+    "contentVersion": "phonics-54e689b545e5c1f67f6f"
+  },
+  "bai-11": {
+    "lessonId": "bai-11",
+    "chapterId": "chapter-3",
+    "title": "iêm, yêm, iêp, om, op, ôm, ôp",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:iêm",
+          "symbol": "iêm"
+        },
+        {
+          "id": "step1:sound:yêm",
+          "symbol": "yêm"
+        },
+        {
+          "id": "step1:sound:iêp",
+          "symbol": "iêp"
+        },
+        {
+          "id": "step1:sound:om",
+          "symbol": "om"
+        },
+        {
+          "id": "step1:sound:op",
+          "symbol": "op"
+        },
+        {
+          "id": "step1:sound:ôm",
+          "symbol": "ôm"
+        },
+        {
+          "id": "step1:sound:ôp",
+          "symbol": "ôp"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "liềm"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "yếm"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "mỏm"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "diễm"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "hộp"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:tiêm",
+          "result": "tiêm"
+        },
+        {
+          "id": "step2:thiếp",
+          "result": "thiếp"
+        },
+        {
+          "id": "step2:chôm",
+          "result": "chôm"
+        },
+        {
+          "id": "step2:hộp",
+          "result": "hộp"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:tiêm",
+          "word": "tiêm",
+          "consonant": "t",
+          "vowel": "iêm",
+          "tone": null,
+          "chips": [
+            "t",
+            "iêm",
+            "iêp",
+            "om"
+          ]
+        },
+        {
+          "id": "step3:họp",
+          "word": "họp",
+          "consonant": "h",
+          "vowel": "op",
+          "tone": "nặng",
+          "chips": [
+            "h",
+            "op",
+            "om",
+            "ôp"
+          ]
+        },
+        {
+          "id": "step3:tôm",
+          "word": "tôm",
+          "consonant": "t",
+          "vowel": "ôm",
+          "tone": null,
+          "chips": [
+            "t",
+            "ôm",
+            "om",
+            "iêm"
+          ]
+        },
+        {
+          "id": "step3:hộp",
+          "word": "hộp",
+          "consonant": "h",
+          "vowel": "ôp",
+          "tone": "nặng",
+          "chips": [
+            "h",
+            "ôp",
+            "op",
+            "ôm"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:liềm",
+          "answer": "liềm",
+          "options": [
+            "liềm",
+            "liếm",
+            "lịm"
+          ]
+        },
+        {
+          "id": "step4:nhóm",
+          "answer": "nhóm",
+          "options": [
+            "nhom",
+            "nhóm",
+            "nhòm"
+          ]
+        },
+        {
+          "id": "step4:cốm",
+          "answer": "cốm",
+          "options": [
+            "cốm",
+            "cộm",
+            "cóm"
+          ]
+        },
+        {
+          "id": "step4:lốp",
+          "answer": "lốp",
+          "options": [
+            "lộp",
+            "lốp",
+            "lóp"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:tiêm",
+          "word": "tiêm"
+        },
+        {
+          "id": "step5:thiếp",
+          "word": "thiếp"
+        },
+        {
+          "id": "step5:hộp",
+          "word": "hộp"
+        },
+        {
+          "id": "step5:tôm",
+          "word": "tôm"
+        },
+        {
+          "id": "step5:liềm",
+          "word": "liềm"
+        },
+        {
+          "id": "step5:yếm",
+          "word": "yếm"
+        }
+      ]
+    },
+    "contentVersion": "phonics-d28d240b4e4aa010702e"
+  },
+  "bai-12": {
+    "lessonId": "bai-12",
+    "chapterId": "chapter-3",
+    "title": "ơm, ơp, um, up, uôm, ươm, ươp",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ơm",
+          "symbol": "ơm"
+        },
+        {
+          "id": "step1:sound:ơp",
+          "symbol": "ơp"
+        },
+        {
+          "id": "step1:sound:um",
+          "symbol": "um"
+        },
+        {
+          "id": "step1:sound:up",
+          "symbol": "up"
+        },
+        {
+          "id": "step1:sound:uôm",
+          "symbol": "uôm"
+        },
+        {
+          "id": "step1:sound:ươm",
+          "symbol": "ươm"
+        },
+        {
+          "id": "step1:sound:ươp",
+          "symbol": "ươp"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "chùm"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "bướm"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "lởm"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "hũm"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "lợp"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:cơm",
+          "result": "cơm"
+        },
+        {
+          "id": "step2:chùm",
+          "result": "chùm"
+        },
+        {
+          "id": "step2:nhuộm",
+          "result": "nhuộm"
+        },
+        {
+          "id": "step2:bướm",
+          "result": "bướm"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:cơm",
+          "word": "cơm",
+          "consonant": "c",
+          "vowel": "ơm",
+          "tone": null,
+          "chips": [
+            "c",
+            "ơm",
+            "ơp",
+            "um"
+          ]
+        },
+        {
+          "id": "step3:lợp",
+          "word": "lợp",
+          "consonant": "l",
+          "vowel": "ơp",
+          "tone": "nặng",
+          "chips": [
+            "l",
+            "ơp",
+            "ơm",
+            "up"
+          ]
+        },
+        {
+          "id": "step3:chùm",
+          "word": "chùm",
+          "consonant": "ch",
+          "vowel": "um",
+          "tone": "huyền",
+          "chips": [
+            "ch",
+            "um",
+            "uôm",
+            "ươm"
+          ]
+        },
+        {
+          "id": "step3:bướm",
+          "word": "bướm",
+          "consonant": "b",
+          "vowel": "ươm",
+          "tone": "sắc",
+          "chips": [
+            "b",
+            "ươm",
+            "ươp",
+            "uôm"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:rơm",
+          "answer": "rơm",
+          "options": [
+            "rơm",
+            "rờm",
+            "rớm"
+          ]
+        },
+        {
+          "id": "step4:búp",
+          "answer": "búp",
+          "options": [
+            "bụp",
+            "búp",
+            "bớp"
+          ]
+        },
+        {
+          "id": "step4:muỗm",
+          "answer": "muỗm",
+          "options": [
+            "muổm",
+            "muỗm",
+            "muồm"
+          ]
+        },
+        {
+          "id": "step4:mướp",
+          "answer": "mướp",
+          "options": [
+            "mướp",
+            "mượp",
+            "mớp"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:cơm",
+          "word": "cơm"
+        },
+        {
+          "id": "step5:chùm",
+          "word": "chùm"
+        },
+        {
+          "id": "step5:nhuộm",
+          "word": "nhuộm"
+        },
+        {
+          "id": "step5:bướm",
+          "word": "bướm"
+        },
+        {
+          "id": "step5:búp",
+          "word": "búp"
+        },
+        {
+          "id": "step5:mướp",
+          "word": "mướp"
+        }
+      ]
+    },
+    "contentVersion": "phonics-d6f1c0afe242210154c5"
+  },
+  "bai-13": {
+    "lessonId": "bai-13",
+    "chapterId": "chapter-4",
+    "title": "an, at, ăn, ăt, ân, ât",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:an",
+          "symbol": "an"
+        },
+        {
+          "id": "step1:sound:at",
+          "symbol": "at"
+        },
+        {
+          "id": "step1:sound:ăn",
+          "symbol": "ăn"
+        },
+        {
+          "id": "step1:sound:ăt",
+          "symbol": "ăt"
+        },
+        {
+          "id": "step1:sound:ân",
+          "symbol": "ân"
+        },
+        {
+          "id": "step1:sound:ât",
+          "symbol": "ât"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "bàn"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "hát"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "bắn"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "nhẫn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "mặt"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:bàn",
+          "result": "bàn"
+        },
+        {
+          "id": "step2:hát",
+          "result": "hát"
+        },
+        {
+          "id": "step2:khăn",
+          "result": "khăn"
+        },
+        {
+          "id": "step2:chân",
+          "result": "chân"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:bàn",
+          "word": "bàn",
+          "consonant": "b",
+          "vowel": "an",
+          "tone": "huyền",
+          "chips": [
+            "b",
+            "an",
+            "at",
+            "ăn"
+          ]
+        },
+        {
+          "id": "step3:mắt",
+          "word": "mắt",
+          "consonant": "m",
+          "vowel": "ăt",
+          "tone": "sắc",
+          "chips": [
+            "m",
+            "ăt",
+            "ăn",
+            "at"
+          ]
+        },
+        {
+          "id": "step3:cân",
+          "word": "cân",
+          "consonant": "c",
+          "vowel": "ân",
+          "tone": null,
+          "chips": [
+            "c",
+            "ân",
+            "ât",
+            "an"
+          ]
+        },
+        {
+          "id": "step3:đất",
+          "word": "đất",
+          "consonant": "đ",
+          "vowel": "ât",
+          "tone": "sắc",
+          "chips": [
+            "đ",
+            "ât",
+            "ăt",
+            "at"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:nhàn",
+          "answer": "nhàn",
+          "options": [
+            "nhàn",
+            "nhán",
+            "nhạn"
+          ]
+        },
+        {
+          "id": "step4:cắt",
+          "answer": "cắt",
+          "options": [
+            "cát",
+            "cắt",
+            "cất"
+          ]
+        },
+        {
+          "id": "step4:nhẫn",
+          "answer": "nhẫn",
+          "options": [
+            "nhẩn",
+            "nhẫn",
+            "nhận"
+          ]
+        },
+        {
+          "id": "step4:gật",
+          "answer": "gật",
+          "options": [
+            "gất",
+            "gật",
+            "gặt"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:bàn",
+          "word": "bàn"
+        },
+        {
+          "id": "step5:hát",
+          "word": "hát"
+        },
+        {
+          "id": "step5:khăn",
+          "word": "khăn"
+        },
+        {
+          "id": "step5:chân",
+          "word": "chân"
+        },
+        {
+          "id": "step5:mắt",
+          "word": "mắt"
+        },
+        {
+          "id": "step5:đất",
+          "word": "đất"
+        }
+      ]
+    },
+    "contentVersion": "phonics-2286ca9e27aa43e99411"
+  },
+  "bai-14": {
+    "lessonId": "bai-14",
+    "chapterId": "chapter-4",
+    "title": "en, et, ên, êt, in, it",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:en",
+          "symbol": "en"
+        },
+        {
+          "id": "step1:sound:et",
+          "symbol": "et"
+        },
+        {
+          "id": "step1:sound:ên",
+          "symbol": "ên"
+        },
+        {
+          "id": "step1:sound:êt",
+          "symbol": "êt"
+        },
+        {
+          "id": "step1:sound:in",
+          "symbol": "in"
+        },
+        {
+          "id": "step1:sound:it",
+          "symbol": "it"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "đèn"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "nến"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "nhện"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "lẽn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "vịt"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:sen",
+          "result": "sen"
+        },
+        {
+          "id": "step2:nến",
+          "result": "nến"
+        },
+        {
+          "id": "step2:chín",
+          "result": "chín"
+        },
+        {
+          "id": "step2:vịt",
+          "result": "vịt"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:đèn",
+          "word": "đèn",
+          "consonant": "đ",
+          "vowel": "en",
+          "tone": "huyền",
+          "chips": [
+            "đ",
+            "en",
+            "et",
+            "ên"
+          ]
+        },
+        {
+          "id": "step3:tết",
+          "word": "tết",
+          "consonant": "t",
+          "vowel": "êt",
+          "tone": "sắc",
+          "chips": [
+            "t",
+            "êt",
+            "et",
+            "ên"
+          ]
+        },
+        {
+          "id": "step3:pin",
+          "word": "pin",
+          "consonant": "p",
+          "vowel": "in",
+          "tone": null,
+          "chips": [
+            "p",
+            "in",
+            "it",
+            "en"
+          ]
+        },
+        {
+          "id": "step3:vịt",
+          "word": "vịt",
+          "consonant": "v",
+          "vowel": "it",
+          "tone": "nặng",
+          "chips": [
+            "v",
+            "it",
+            "êt",
+            "et"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:kèn",
+          "answer": "kèn",
+          "options": [
+            "kèn",
+            "kén",
+            "kẹn"
+          ]
+        },
+        {
+          "id": "step4:nhện",
+          "answer": "nhện",
+          "options": [
+            "nhến",
+            "nhện",
+            "nhền"
+          ]
+        },
+        {
+          "id": "step4:chín",
+          "answer": "chín",
+          "options": [
+            "chín",
+            "chìn",
+            "chịn"
+          ]
+        },
+        {
+          "id": "step4:mít",
+          "answer": "mít",
+          "options": [
+            "mịt",
+            "mít",
+            "mét"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:sen",
+          "word": "sen"
+        },
+        {
+          "id": "step5:nến",
+          "word": "nến"
+        },
+        {
+          "id": "step5:chín",
+          "word": "chín"
+        },
+        {
+          "id": "step5:vịt",
+          "word": "vịt"
+        },
+        {
+          "id": "step5:đèn",
+          "word": "đèn"
+        },
+        {
+          "id": "step5:mít",
+          "word": "mít"
+        }
+      ]
+    },
+    "contentVersion": "phonics-ace124ca0b07d65c717b"
+  },
+  "bai-15": {
+    "lessonId": "bai-15",
+    "chapterId": "chapter-4",
+    "title": "iên, iêt, yên, yêt, on, ot, ôn, ôt",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:iên",
+          "symbol": "iên"
+        },
+        {
+          "id": "step1:sound:iêt",
+          "symbol": "iêt"
+        },
+        {
+          "id": "step1:sound:yên",
+          "symbol": "yên"
+        },
+        {
+          "id": "step1:sound:yêt",
+          "symbol": "yêt"
+        },
+        {
+          "id": "step1:sound:on",
+          "symbol": "on"
+        },
+        {
+          "id": "step1:sound:ot",
+          "symbol": "ot"
+        },
+        {
+          "id": "step1:sound:ôn",
+          "symbol": "ôn"
+        },
+        {
+          "id": "step1:sound:ôt",
+          "symbol": "ôt"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "tiền"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "viết"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "biển"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "diễn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "một"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:biển",
+          "result": "biển"
+        },
+        {
+          "id": "step2:viết",
+          "result": "viết"
+        },
+        {
+          "id": "step2:con",
+          "result": "con"
+        },
+        {
+          "id": "step2:bốn",
+          "result": "bốn"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:tiền",
+          "word": "tiền",
+          "consonant": "t",
+          "vowel": "iên",
+          "tone": "huyền",
+          "chips": [
+            "t",
+            "iên",
+            "iêt",
+            "ôn"
+          ]
+        },
+        {
+          "id": "step3:viết",
+          "word": "viết",
+          "consonant": "v",
+          "vowel": "iêt",
+          "tone": "sắc",
+          "chips": [
+            "v",
+            "iêt",
+            "iên",
+            "ot"
+          ]
+        },
+        {
+          "id": "step3:nón",
+          "word": "nón",
+          "consonant": "n",
+          "vowel": "on",
+          "tone": "sắc",
+          "chips": [
+            "n",
+            "on",
+            "ôn",
+            "ot"
+          ]
+        },
+        {
+          "id": "step3:một",
+          "word": "một",
+          "consonant": "m",
+          "vowel": "ôt",
+          "tone": "nặng",
+          "chips": [
+            "m",
+            "ôt",
+            "ot",
+            "ôn"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:biển",
+          "answer": "biển",
+          "options": [
+            "biền",
+            "biển",
+            "biến"
+          ]
+        },
+        {
+          "id": "step4:ngọt",
+          "answer": "ngọt",
+          "options": [
+            "ngót",
+            "ngọt",
+            "ngột"
+          ]
+        },
+        {
+          "id": "step4:bốn",
+          "answer": "bốn",
+          "options": [
+            "bốn",
+            "bồn",
+            "bộn"
+          ]
+        },
+        {
+          "id": "step4:tốt",
+          "answer": "tốt",
+          "options": [
+            "tột",
+            "tốt",
+            "tót"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:biển",
+          "word": "biển"
+        },
+        {
+          "id": "step5:viết",
+          "word": "viết"
+        },
+        {
+          "id": "step5:tiền",
+          "word": "tiền"
+        },
+        {
+          "id": "step5:nón",
+          "word": "nón"
+        },
+        {
+          "id": "step5:một",
+          "word": "một"
+        },
+        {
+          "id": "step5:ngọt",
+          "word": "ngọt"
+        }
+      ]
+    },
+    "contentVersion": "phonics-ef94df3f032460996615"
+  },
+  "bai-16": {
+    "lessonId": "bai-16",
+    "chapterId": "chapter-4",
+    "title": "ơn, ơt, un, ut, ưt, uôn, uôt, ươn, ươt",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ơn",
+          "symbol": "ơn"
+        },
+        {
+          "id": "step1:sound:ơt",
+          "symbol": "ơt"
+        },
+        {
+          "id": "step1:sound:un",
+          "symbol": "un"
+        },
+        {
+          "id": "step1:sound:ut",
+          "symbol": "ut"
+        },
+        {
+          "id": "step1:sound:ưt",
+          "symbol": "ưt"
+        },
+        {
+          "id": "step1:sound:uôn",
+          "symbol": "uôn"
+        },
+        {
+          "id": "step1:sound:uôt",
+          "symbol": "uôt"
+        },
+        {
+          "id": "step1:sound:ươn",
+          "symbol": "ươn"
+        },
+        {
+          "id": "step1:sound:ươt",
+          "symbol": "ươt"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "vườn"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "ớt"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "củn"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "muộn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "chuột"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:sơn",
+          "result": "sơn"
+        },
+        {
+          "id": "step2:bút",
+          "result": "bút"
+        },
+        {
+          "id": "step2:chuột",
+          "result": "chuột"
+        },
+        {
+          "id": "step2:vườn",
+          "result": "vườn"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:lớn",
+          "word": "lớn",
+          "consonant": "l",
+          "vowel": "ơn",
+          "tone": "sắc",
+          "chips": [
+            "l",
+            "ơn",
+            "ơt",
+            "un"
+          ]
+        },
+        {
+          "id": "step3:bút",
+          "word": "bút",
+          "consonant": "b",
+          "vowel": "ut",
+          "tone": "sắc",
+          "chips": [
+            "b",
+            "ut",
+            "ưt",
+            "ơt"
+          ]
+        },
+        {
+          "id": "step3:buồn",
+          "word": "buồn",
+          "consonant": "b",
+          "vowel": "uôn",
+          "tone": "huyền",
+          "chips": [
+            "b",
+            "uôn",
+            "uôt",
+            "ươn"
+          ]
+        },
+        {
+          "id": "step3:lướt",
+          "word": "lướt",
+          "consonant": "l",
+          "vowel": "ươt",
+          "tone": "sắc",
+          "chips": [
+            "l",
+            "ươt",
+            "ươn",
+            "uôt"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:sơn",
+          "answer": "sơn",
+          "options": [
+            "sơn",
+            "sờn",
+            "sớn"
+          ]
+        },
+        {
+          "id": "step4:nứt",
+          "answer": "nứt",
+          "options": [
+            "nứt",
+            "nụt",
+            "nút"
+          ]
+        },
+        {
+          "id": "step4:chuột",
+          "answer": "chuột",
+          "options": [
+            "chuốt",
+            "chuột",
+            "chượt"
+          ]
+        },
+        {
+          "id": "step4:vườn",
+          "answer": "vườn",
+          "options": [
+            "vườn",
+            "vươn",
+            "vượn"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:sơn",
+          "word": "sơn"
+        },
+        {
+          "id": "step5:bút",
+          "word": "bút"
+        },
+        {
+          "id": "step5:chuột",
+          "word": "chuột"
+        },
+        {
+          "id": "step5:vườn",
+          "word": "vườn"
+        },
+        {
+          "id": "step5:buồn",
+          "word": "buồn"
+        },
+        {
+          "id": "step5:lướt",
+          "word": "lướt"
+        }
+      ]
+    },
+    "contentVersion": "phonics-60eceea142bd60e62889"
+  },
+  "bai-17": {
+    "lessonId": "bai-17",
+    "chapterId": "chapter-5",
+    "title": "ang, ac, ăng, ăc, âng, âc",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ang",
+          "symbol": "ang"
+        },
+        {
+          "id": "step1:sound:ac",
+          "symbol": "ac"
+        },
+        {
+          "id": "step1:sound:ăng",
+          "symbol": "ăng"
+        },
+        {
+          "id": "step1:sound:ăc",
+          "symbol": "ăc"
+        },
+        {
+          "id": "step1:sound:âng",
+          "symbol": "âng"
+        },
+        {
+          "id": "step1:sound:âc",
+          "symbol": "âc"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "làng"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "bác"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "bảng"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "vững"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "bậc"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:bảng",
+          "result": "bảng"
+        },
+        {
+          "id": "step2:bác",
+          "result": "bác"
+        },
+        {
+          "id": "step2:trăng",
+          "result": "trăng"
+        },
+        {
+          "id": "step2:vâng",
+          "result": "vâng"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:làng",
+          "word": "làng",
+          "consonant": "l",
+          "vowel": "ang",
+          "tone": "huyền",
+          "chips": [
+            "l",
+            "ang",
+            "ac",
+            "ăng"
+          ]
+        },
+        {
+          "id": "step3:bắc",
+          "word": "bắc",
+          "consonant": "b",
+          "vowel": "ăc",
+          "tone": "sắc",
+          "chips": [
+            "b",
+            "ăc",
+            "ac",
+            "ăng"
+          ]
+        },
+        {
+          "id": "step3:tầng",
+          "word": "tầng",
+          "consonant": "t",
+          "vowel": "âng",
+          "tone": "huyền",
+          "chips": [
+            "t",
+            "âng",
+            "âc",
+            "ang"
+          ]
+        },
+        {
+          "id": "step3:gấc",
+          "word": "gấc",
+          "consonant": "g",
+          "vowel": "âc",
+          "tone": "sắc",
+          "chips": [
+            "g",
+            "âc",
+            "ăc",
+            "ac"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:vàng",
+          "answer": "vàng",
+          "options": [
+            "vàng",
+            "váng",
+            "vạng"
+          ]
+        },
+        {
+          "id": "step4:mặc",
+          "answer": "mặc",
+          "options": [
+            "mắc",
+            "mặc",
+            "mạc"
+          ]
+        },
+        {
+          "id": "step4:nâng",
+          "answer": "nâng",
+          "options": [
+            "nâng",
+            "nầng",
+            "nấng"
+          ]
+        },
+        {
+          "id": "step4:nhấc",
+          "answer": "nhấc",
+          "options": [
+            "nhấc",
+            "nhậc",
+            "nhắc"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:bảng",
+          "word": "bảng"
+        },
+        {
+          "id": "step5:bác",
+          "word": "bác"
+        },
+        {
+          "id": "step5:trăng",
+          "word": "trăng"
+        },
+        {
+          "id": "step5:vàng",
+          "word": "vàng"
+        },
+        {
+          "id": "step5:gấc",
+          "word": "gấc"
+        },
+        {
+          "id": "step5:mặc",
+          "word": "mặc"
+        }
+      ]
+    },
+    "contentVersion": "phonics-1e1174253fcce9ad06e6"
+  },
+  "bai-18": {
+    "lessonId": "bai-18",
+    "chapterId": "chapter-5",
+    "title": "eng, ec, iêng, yêng, iêc, ong, oc, ông, ôc",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:eng",
+          "symbol": "eng"
+        },
+        {
+          "id": "step1:sound:ec",
+          "symbol": "ec"
+        },
+        {
+          "id": "step1:sound:iêng",
+          "symbol": "iêng"
+        },
+        {
+          "id": "step1:sound:yêng",
+          "symbol": "yêng"
+        },
+        {
+          "id": "step1:sound:iêc",
+          "symbol": "iêc"
+        },
+        {
+          "id": "step1:sound:ong",
+          "symbol": "ong"
+        },
+        {
+          "id": "step1:sound:oc",
+          "symbol": "oc"
+        },
+        {
+          "id": "step1:sound:ông",
+          "symbol": "ông"
+        },
+        {
+          "id": "step1:sound:ôc",
+          "symbol": "ôc"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "chiêng"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "sóc"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "bỏng"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "tiễng"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "tiệc"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:xẻng",
+          "result": "xẻng"
+        },
+        {
+          "id": "step2:tiếng",
+          "result": "tiếng"
+        },
+        {
+          "id": "step2:sóc",
+          "result": "sóc"
+        },
+        {
+          "id": "step2:bông",
+          "result": "bông"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:xẻng",
+          "word": "xẻng",
+          "consonant": "x",
+          "vowel": "eng",
+          "tone": "hỏi",
+          "chips": [
+            "x",
+            "eng",
+            "ec",
+            "ong"
+          ]
+        },
+        {
+          "id": "step3:tiếng",
+          "word": "tiếng",
+          "consonant": "t",
+          "vowel": "iêng",
+          "tone": "sắc",
+          "chips": [
+            "t",
+            "iêng",
+            "iêc",
+            "ông"
+          ]
+        },
+        {
+          "id": "step3:sóc",
+          "word": "sóc",
+          "consonant": "s",
+          "vowel": "oc",
+          "tone": "sắc",
+          "chips": [
+            "s",
+            "oc",
+            "ôc",
+            "ong"
+          ]
+        },
+        {
+          "id": "step3:gốc",
+          "word": "gốc",
+          "consonant": "g",
+          "vowel": "ôc",
+          "tone": "sắc",
+          "chips": [
+            "g",
+            "ôc",
+            "oc",
+            "ông"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:tiếng",
+          "answer": "tiếng",
+          "options": [
+            "tiềng",
+            "tiếng",
+            "tiểng"
+          ]
+        },
+        {
+          "id": "step4:tiệc",
+          "answer": "tiệc",
+          "options": [
+            "tiếc",
+            "tiệc",
+            "téc"
+          ]
+        },
+        {
+          "id": "step4:bóng",
+          "answer": "bóng",
+          "options": [
+            "bòng",
+            "bóng",
+            "bổng"
+          ]
+        },
+        {
+          "id": "step4:cốc",
+          "answer": "cốc",
+          "options": [
+            "cộc",
+            "cốc",
+            "cóc"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:xẻng",
+          "word": "xẻng"
+        },
+        {
+          "id": "step5:tiếng",
+          "word": "tiếng"
+        },
+        {
+          "id": "step5:sóc",
+          "word": "sóc"
+        },
+        {
+          "id": "step5:bông",
+          "word": "bông"
+        },
+        {
+          "id": "step5:tiệc",
+          "word": "tiệc"
+        },
+        {
+          "id": "step5:cốc",
+          "word": "cốc"
+        }
+      ]
+    },
+    "contentVersion": "phonics-cbe05e0a3c9949d8bffc"
+  },
+  "bai-19": {
+    "lessonId": "bai-19",
+    "chapterId": "chapter-5",
+    "title": "ung, uc, ưng, ưc, uông, uôc, ương, ươc",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ung",
+          "symbol": "ung"
+        },
+        {
+          "id": "step1:sound:uc",
+          "symbol": "uc"
+        },
+        {
+          "id": "step1:sound:ưng",
+          "symbol": "ưng"
+        },
+        {
+          "id": "step1:sound:ưc",
+          "symbol": "ưc"
+        },
+        {
+          "id": "step1:sound:uông",
+          "symbol": "uông"
+        },
+        {
+          "id": "step1:sound:uôc",
+          "symbol": "uôc"
+        },
+        {
+          "id": "step1:sound:ương",
+          "symbol": "ương"
+        },
+        {
+          "id": "step1:sound:ươc",
+          "symbol": "ươc"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "rừng"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "nước"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "thủng"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "dũng"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "lực"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:chung",
+          "result": "chung"
+        },
+        {
+          "id": "step2:rừng",
+          "result": "rừng"
+        },
+        {
+          "id": "step2:chuông",
+          "result": "chuông"
+        },
+        {
+          "id": "step2:trường",
+          "result": "trường"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:cúc",
+          "word": "cúc",
+          "consonant": "c",
+          "vowel": "uc",
+          "tone": "sắc",
+          "chips": [
+            "c",
+            "uc",
+            "ung",
+            "ưc"
+          ]
+        },
+        {
+          "id": "step3:rừng",
+          "word": "rừng",
+          "consonant": "r",
+          "vowel": "ưng",
+          "tone": "huyền",
+          "chips": [
+            "r",
+            "ưng",
+            "ung",
+            "ưc"
+          ]
+        },
+        {
+          "id": "step3:chuông",
+          "word": "chuông",
+          "consonant": "ch",
+          "vowel": "uông",
+          "tone": null,
+          "chips": [
+            "ch",
+            "uông",
+            "uôc",
+            "ương"
+          ]
+        },
+        {
+          "id": "step3:nước",
+          "word": "nước",
+          "consonant": "n",
+          "vowel": "ươc",
+          "tone": "sắc",
+          "chips": [
+            "n",
+            "ươc",
+            "ương",
+            "uôc"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:thùng",
+          "answer": "thùng",
+          "options": [
+            "thùng",
+            "thúng",
+            "thủng"
+          ]
+        },
+        {
+          "id": "step4:mực",
+          "answer": "mực",
+          "options": [
+            "mức",
+            "mực",
+            "mục"
+          ]
+        },
+        {
+          "id": "step4:thuốc",
+          "answer": "thuốc",
+          "options": [
+            "thuốc",
+            "thuộc",
+            "thước"
+          ]
+        },
+        {
+          "id": "step4:đường",
+          "answer": "đường",
+          "options": [
+            "đương",
+            "đường",
+            "đưỡng"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:rừng",
+          "word": "rừng"
+        },
+        {
+          "id": "step5:chuông",
+          "word": "chuông"
+        },
+        {
+          "id": "step5:trường",
+          "word": "trường"
+        },
+        {
+          "id": "step5:cúc",
+          "word": "cúc"
+        },
+        {
+          "id": "step5:nước",
+          "word": "nước"
+        },
+        {
+          "id": "step5:mực",
+          "word": "mực"
+        }
+      ]
+    },
+    "contentVersion": "phonics-716c321ba14cacdfd0f5"
+  },
+  "bai-20": {
+    "lessonId": "bai-20",
+    "chapterId": "chapter-5",
+    "title": "anh, ach, ênh, êch, inh, ich",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:anh",
+          "symbol": "anh"
+        },
+        {
+          "id": "step1:sound:ach",
+          "symbol": "ach"
+        },
+        {
+          "id": "step1:sound:ênh",
+          "symbol": "ênh"
+        },
+        {
+          "id": "step1:sound:êch",
+          "symbol": "êch"
+        },
+        {
+          "id": "step1:sound:inh",
+          "symbol": "inh"
+        },
+        {
+          "id": "step1:sound:ich",
+          "symbol": "ich"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "cành"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "sách"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "cảnh"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "tĩnh"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "lịch"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:xanh",
+          "result": "xanh"
+        },
+        {
+          "id": "step2:sách",
+          "result": "sách"
+        },
+        {
+          "id": "step2:kênh",
+          "result": "kênh"
+        },
+        {
+          "id": "step2:bình",
+          "result": "bình"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:cành",
+          "word": "cành",
+          "consonant": "c",
+          "vowel": "anh",
+          "tone": "huyền",
+          "chips": [
+            "c",
+            "anh",
+            "ach",
+            "inh"
+          ]
+        },
+        {
+          "id": "step3:sách",
+          "word": "sách",
+          "consonant": "s",
+          "vowel": "ach",
+          "tone": "sắc",
+          "chips": [
+            "s",
+            "ach",
+            "anh",
+            "êch"
+          ]
+        },
+        {
+          "id": "step3:tếch",
+          "word": "tếch",
+          "consonant": "t",
+          "vowel": "êch",
+          "tone": "sắc",
+          "chips": [
+            "t",
+            "êch",
+            "ênh",
+            "ich"
+          ]
+        },
+        {
+          "id": "step3:lịch",
+          "word": "lịch",
+          "consonant": "l",
+          "vowel": "ich",
+          "tone": "nặng",
+          "chips": [
+            "l",
+            "ich",
+            "inh",
+            "ach"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:xanh",
+          "answer": "xanh",
+          "options": [
+            "xanh",
+            "xảnh",
+            "xành"
+          ]
+        },
+        {
+          "id": "step4:gạch",
+          "answer": "gạch",
+          "options": [
+            "gách",
+            "gạch",
+            "gệch"
+          ]
+        },
+        {
+          "id": "step4:bệnh",
+          "answer": "bệnh",
+          "options": [
+            "bến",
+            "bệnh",
+            "bình"
+          ]
+        },
+        {
+          "id": "step4:kính",
+          "answer": "kính",
+          "options": [
+            "kính",
+            "kình",
+            "kịnh"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:xanh",
+          "word": "xanh"
+        },
+        {
+          "id": "step5:sách",
+          "word": "sách"
+        },
+        {
+          "id": "step5:kênh",
+          "word": "kênh"
+        },
+        {
+          "id": "step5:bình",
+          "word": "bình"
+        },
+        {
+          "id": "step5:cành",
+          "word": "cành"
+        },
+        {
+          "id": "step5:kính",
+          "word": "kính"
+        }
+      ]
+    },
+    "contentVersion": "phonics-322ff87b2a1bcd0fea20"
+  },
+  "bai-21": {
+    "lessonId": "bai-21",
+    "chapterId": "chapter-6",
+    "title": "ai, ay, oi, ây, ôi, ơi",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ai",
+          "symbol": "ai"
+        },
+        {
+          "id": "step1:sound:ay",
+          "symbol": "ay"
+        },
+        {
+          "id": "step1:sound:oi",
+          "symbol": "oi"
+        },
+        {
+          "id": "step1:sound:ây",
+          "symbol": "ây"
+        },
+        {
+          "id": "step1:sound:ôi",
+          "symbol": "ôi"
+        },
+        {
+          "id": "step1:sound:ơi",
+          "symbol": "ơi"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "đồi"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "mái"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "thỏi"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "lỗi"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "lợi"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:mai",
+          "result": "mai"
+        },
+        {
+          "id": "step2:tay",
+          "result": "tay"
+        },
+        {
+          "id": "step2:côi",
+          "result": "côi"
+        },
+        {
+          "id": "step2:trời",
+          "result": "trời"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:hái",
+          "word": "hái",
+          "consonant": "h",
+          "vowel": "ai",
+          "tone": "sắc",
+          "chips": [
+            "h",
+            "ai",
+            "ay",
+            "oi"
+          ]
+        },
+        {
+          "id": "step3:mây",
+          "word": "mây",
+          "consonant": "m",
+          "vowel": "ây",
+          "tone": null,
+          "chips": [
+            "m",
+            "ây",
+            "ay",
+            "ôi"
+          ]
+        },
+        {
+          "id": "step3:đồi",
+          "word": "đồi",
+          "consonant": "đ",
+          "vowel": "ôi",
+          "tone": "huyền",
+          "chips": [
+            "đ",
+            "ôi",
+            "oi",
+            "ơi"
+          ]
+        },
+        {
+          "id": "step3:bơi",
+          "word": "bơi",
+          "consonant": "b",
+          "vowel": "ơi",
+          "tone": null,
+          "chips": [
+            "b",
+            "ơi",
+            "ôi",
+            "ai"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:gái",
+          "answer": "gái",
+          "options": [
+            "gài",
+            "gái",
+            "gải"
+          ]
+        },
+        {
+          "id": "step4:chạy",
+          "answer": "chạy",
+          "options": [
+            "cháy",
+            "chảy",
+            "chạy"
+          ]
+        },
+        {
+          "id": "step4:cây",
+          "answer": "cây",
+          "options": [
+            "cây",
+            "cầy",
+            "cấy"
+          ]
+        },
+        {
+          "id": "step4:mới",
+          "answer": "mới",
+          "options": [
+            "mời",
+            "mới",
+            "mợi"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:mai",
+          "word": "mai"
+        },
+        {
+          "id": "step5:tay",
+          "word": "tay"
+        },
+        {
+          "id": "step5:mây",
+          "word": "mây"
+        },
+        {
+          "id": "step5:đồi",
+          "word": "đồi"
+        },
+        {
+          "id": "step5:bơi",
+          "word": "bơi"
+        },
+        {
+          "id": "step5:cây",
+          "word": "cây"
+        }
+      ]
+    },
+    "contentVersion": "phonics-2885cab8cb7d8d73f288"
+  },
+  "bai-22": {
+    "lessonId": "bai-22",
+    "chapterId": "chapter-6",
+    "title": "ui, ưi, uôi, ươi, ao, eo, au, âu",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:ui",
+          "symbol": "ui"
+        },
+        {
+          "id": "step1:sound:ưi",
+          "symbol": "ưi"
+        },
+        {
+          "id": "step1:sound:uôi",
+          "symbol": "uôi"
+        },
+        {
+          "id": "step1:sound:ươi",
+          "symbol": "ươi"
+        },
+        {
+          "id": "step1:sound:ao",
+          "symbol": "ao"
+        },
+        {
+          "id": "step1:sound:eo",
+          "symbol": "eo"
+        },
+        {
+          "id": "step1:sound:au",
+          "symbol": "au"
+        },
+        {
+          "id": "step1:sound:âu",
+          "symbol": "âu"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "đèo"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "túi"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "gửi"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "muỗi"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "đậu"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:vui",
+          "result": "vui"
+        },
+        {
+          "id": "step2:chuối",
+          "result": "chuối"
+        },
+        {
+          "id": "step2:sao",
+          "result": "sao"
+        },
+        {
+          "id": "step2:cầu",
+          "result": "cầu"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:túi",
+          "word": "túi",
+          "consonant": "t",
+          "vowel": "ui",
+          "tone": "sắc",
+          "chips": [
+            "t",
+            "ui",
+            "ưi",
+            "uôi"
+          ]
+        },
+        {
+          "id": "step3:gửi",
+          "word": "gửi",
+          "consonant": "g",
+          "vowel": "ưi",
+          "tone": "hỏi",
+          "chips": [
+            "g",
+            "ưi",
+            "ui",
+            "ươi"
+          ]
+        },
+        {
+          "id": "step3:mèo",
+          "word": "mèo",
+          "consonant": "m",
+          "vowel": "eo",
+          "tone": "huyền",
+          "chips": [
+            "m",
+            "eo",
+            "ao",
+            "au"
+          ]
+        },
+        {
+          "id": "step3:đậu",
+          "word": "đậu",
+          "consonant": "đ",
+          "vowel": "âu",
+          "tone": "nặng",
+          "chips": [
+            "đ",
+            "âu",
+            "au",
+            "ao"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:núi",
+          "answer": "núi",
+          "options": [
+            "nùi",
+            "núi",
+            "nụi"
+          ]
+        },
+        {
+          "id": "step4:bưởi",
+          "answer": "bưởi",
+          "options": [
+            "bười",
+            "bưởi",
+            "bưới"
+          ]
+        },
+        {
+          "id": "step4:chào",
+          "answer": "chào",
+          "options": [
+            "chào",
+            "cháo",
+            "chảo"
+          ]
+        },
+        {
+          "id": "step4:màu",
+          "answer": "màu",
+          "options": [
+            "màu",
+            "máu",
+            "mẫu"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:vui",
+          "word": "vui"
+        },
+        {
+          "id": "step5:chuối",
+          "word": "chuối"
+        },
+        {
+          "id": "step5:túi",
+          "word": "túi"
+        },
+        {
+          "id": "step5:gửi",
+          "word": "gửi"
+        },
+        {
+          "id": "step5:mèo",
+          "word": "mèo"
+        },
+        {
+          "id": "step5:đậu",
+          "word": "đậu"
+        }
+      ]
+    },
+    "contentVersion": "phonics-389c416fc608c7018965"
+  },
+  "bai-23": {
+    "lessonId": "bai-23",
+    "chapterId": "chapter-6",
+    "title": "êu, iu, iêu, yêu, ưu, ươu",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:êu",
+          "symbol": "êu"
+        },
+        {
+          "id": "step1:sound:iu",
+          "symbol": "iu"
+        },
+        {
+          "id": "step1:sound:iêu",
+          "symbol": "iêu"
+        },
+        {
+          "id": "step1:sound:yêu",
+          "symbol": "yêu"
+        },
+        {
+          "id": "step1:sound:ưu",
+          "symbol": "ưu"
+        },
+        {
+          "id": "step1:sound:ươu",
+          "symbol": "ươu"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "chiều"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "xíu"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "hiểu"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "phễu"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "rượu"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:kêu",
+          "result": "kêu"
+        },
+        {
+          "id": "step2:dịu",
+          "result": "dịu"
+        },
+        {
+          "id": "step2:diều",
+          "result": "diều"
+        },
+        {
+          "id": "step2:hươu",
+          "result": "hươu"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:kêu",
+          "word": "kêu",
+          "consonant": "k",
+          "vowel": "êu",
+          "tone": null,
+          "chips": [
+            "k",
+            "êu",
+            "iu",
+            "iêu"
+          ]
+        },
+        {
+          "id": "step3:xíu",
+          "word": "xíu",
+          "consonant": "x",
+          "vowel": "iu",
+          "tone": "sắc",
+          "chips": [
+            "x",
+            "iu",
+            "êu",
+            "ưu"
+          ]
+        },
+        {
+          "id": "step3:chiều",
+          "word": "chiều",
+          "consonant": "ch",
+          "vowel": "iêu",
+          "tone": "huyền",
+          "chips": [
+            "ch",
+            "iêu",
+            "êu",
+            "ươu"
+          ]
+        },
+        {
+          "id": "step3:hươu",
+          "word": "hươu",
+          "consonant": "h",
+          "vowel": "ươu",
+          "tone": null,
+          "chips": [
+            "h",
+            "ươu",
+            "ưu",
+            "iêu"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:lều",
+          "answer": "lều",
+          "options": [
+            "lều",
+            "lếu",
+            "lệu"
+          ]
+        },
+        {
+          "id": "step4:hiểu",
+          "answer": "hiểu",
+          "options": [
+            "hiều",
+            "hiểu",
+            "hiếu"
+          ]
+        },
+        {
+          "id": "step4:cừu",
+          "answer": "cừu",
+          "options": [
+            "cừu",
+            "cứu",
+            "cửu"
+          ]
+        },
+        {
+          "id": "step4:bướu",
+          "answer": "bướu",
+          "options": [
+            "bướu",
+            "bượu",
+            "bếu"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:kêu",
+          "word": "kêu"
+        },
+        {
+          "id": "step5:diều",
+          "word": "diều"
+        },
+        {
+          "id": "step5:hươu",
+          "word": "hươu"
+        },
+        {
+          "id": "step5:chiều",
+          "word": "chiều"
+        },
+        {
+          "id": "step5:hiểu",
+          "word": "hiểu"
+        },
+        {
+          "id": "step5:cừu",
+          "word": "cừu"
+        }
+      ]
+    },
+    "contentVersion": "phonics-dd8039fd7bca07a77ed7"
+  },
+  "bai-24": {
+    "lessonId": "bai-24",
+    "chapterId": "chapter-7",
+    "title": "oa, oe, uê, uơ, uy, uya",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:oa",
+          "symbol": "oa"
+        },
+        {
+          "id": "step1:sound:oe",
+          "symbol": "oe"
+        },
+        {
+          "id": "step1:sound:uê",
+          "symbol": "uê"
+        },
+        {
+          "id": "step1:sound:uơ",
+          "symbol": "uơ"
+        },
+        {
+          "id": "step1:sound:uy",
+          "symbol": "uy"
+        },
+        {
+          "id": "step1:sound:uya",
+          "symbol": "uya"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "hòa"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "khóe"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "thủy"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "lũy"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "huệ"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:hoa",
+          "result": "hoa"
+        },
+        {
+          "id": "step2:xòe",
+          "result": "xòe"
+        },
+        {
+          "id": "step2:huệ",
+          "result": "huệ"
+        },
+        {
+          "id": "step2:khuya",
+          "result": "khuya"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:hoa",
+          "word": "hoa",
+          "consonant": "h",
+          "vowel": "oa",
+          "tone": null,
+          "chips": [
+            "h",
+            "oa",
+            "oe",
+            "uy"
+          ]
+        },
+        {
+          "id": "step3:xòe",
+          "word": "xòe",
+          "consonant": "x",
+          "vowel": "oe",
+          "tone": "huyền",
+          "chips": [
+            "x",
+            "oe",
+            "oa",
+            "uê"
+          ]
+        },
+        {
+          "id": "step3:huệ",
+          "word": "huệ",
+          "consonant": "h",
+          "vowel": "uê",
+          "tone": "nặng",
+          "chips": [
+            "h",
+            "uê",
+            "oe",
+            "uơ"
+          ]
+        },
+        {
+          "id": "step3:khuya",
+          "word": "khuya",
+          "consonant": "kh",
+          "vowel": "uya",
+          "tone": null,
+          "chips": [
+            "kh",
+            "uya",
+            "uy",
+            "oa"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:họa",
+          "answer": "họa",
+          "options": [
+            "hòa",
+            "hóa",
+            "họa"
+          ]
+        },
+        {
+          "id": "step4:khỏe",
+          "answer": "khỏe",
+          "options": [
+            "khòe",
+            "khỏe",
+            "khóe"
+          ]
+        },
+        {
+          "id": "step4:thủy",
+          "answer": "thủy",
+          "options": [
+            "thùy",
+            "thủy",
+            "thúy"
+          ]
+        },
+        {
+          "id": "step4:khuya",
+          "answer": "khuya",
+          "options": [
+            "khuy",
+            "khuya",
+            "khùa"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:hoa",
+          "word": "hoa"
+        },
+        {
+          "id": "step5:xòe",
+          "word": "xòe"
+        },
+        {
+          "id": "step5:huệ",
+          "word": "huệ"
+        },
+        {
+          "id": "step5:khuya",
+          "word": "khuya"
+        },
+        {
+          "id": "step5:khỏe",
+          "word": "khỏe"
+        },
+        {
+          "id": "step5:thủy",
+          "word": "thủy"
+        }
+      ]
+    },
+    "contentVersion": "phonics-c5949ab6f1bb3fcd9c9c"
+  },
+  "bai-25": {
+    "lessonId": "bai-25",
+    "chapterId": "chapter-7",
+    "title": "oam, oăm, oan, oat, oăn, oăt, uân, uât",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:oam",
+          "symbol": "oam"
+        },
+        {
+          "id": "step1:sound:oăm",
+          "symbol": "oăm"
+        },
+        {
+          "id": "step1:sound:oan",
+          "symbol": "oan"
+        },
+        {
+          "id": "step1:sound:oat",
+          "symbol": "oat"
+        },
+        {
+          "id": "step1:sound:oăn",
+          "symbol": "oăn"
+        },
+        {
+          "id": "step1:sound:oăt",
+          "symbol": "oăt"
+        },
+        {
+          "id": "step1:sound:uân",
+          "symbol": "uân"
+        },
+        {
+          "id": "step1:sound:uât",
+          "symbol": "uât"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "toàn"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "toán"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "hoản"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "ngoãn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "luật"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:toán",
+          "result": "toán"
+        },
+        {
+          "id": "step2:hoạt",
+          "result": "hoạt"
+        },
+        {
+          "id": "step2:xoăn",
+          "result": "xoăn"
+        },
+        {
+          "id": "step2:xuân",
+          "result": "xuân"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:toán",
+          "word": "toán",
+          "consonant": "t",
+          "vowel": "oan",
+          "tone": "sắc",
+          "chips": [
+            "t",
+            "oan",
+            "oat",
+            "oam"
+          ]
+        },
+        {
+          "id": "step3:xoăn",
+          "word": "xoăn",
+          "consonant": "x",
+          "vowel": "oăn",
+          "tone": null,
+          "chips": [
+            "x",
+            "oăn",
+            "oăt",
+            "oăm"
+          ]
+        },
+        {
+          "id": "step3:xuân",
+          "word": "xuân",
+          "consonant": "x",
+          "vowel": "uân",
+          "tone": null,
+          "chips": [
+            "x",
+            "uân",
+            "uât",
+            "oan"
+          ]
+        },
+        {
+          "id": "step3:luật",
+          "word": "luật",
+          "consonant": "l",
+          "vowel": "uât",
+          "tone": "nặng",
+          "chips": [
+            "l",
+            "uât",
+            "uân",
+            "oat"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:ngoan",
+          "answer": "ngoan",
+          "options": [
+            "ngoan",
+            "ngoàn",
+            "ngoán"
+          ]
+        },
+        {
+          "id": "step4:thoát",
+          "answer": "thoát",
+          "options": [
+            "thoát",
+            "thoạt",
+            "thoắt"
+          ]
+        },
+        {
+          "id": "step4:xoắn",
+          "answer": "xoắn",
+          "options": [
+            "xoăn",
+            "xoắn",
+            "xoẳn"
+          ]
+        },
+        {
+          "id": "step4:tuần",
+          "answer": "tuần",
+          "options": [
+            "tuần",
+            "tuấn",
+            "tuận"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:toán",
+          "word": "toán"
+        },
+        {
+          "id": "step5:xuân",
+          "word": "xuân"
+        },
+        {
+          "id": "step5:luật",
+          "word": "luật"
+        },
+        {
+          "id": "step5:ngoan",
+          "word": "ngoan"
+        },
+        {
+          "id": "step5:thoát",
+          "word": "thoát"
+        },
+        {
+          "id": "step5:tuần",
+          "word": "tuần"
+        }
+      ]
+    },
+    "contentVersion": "phonics-8c6a174c17cd4e50c343"
+  },
+  "bai-26": {
+    "lessonId": "bai-26",
+    "chapterId": "chapter-7",
+    "title": "oen, oet, uyên, uyêt, uyn, uyt, oang, oac",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:oen",
+          "symbol": "oen"
+        },
+        {
+          "id": "step1:sound:oet",
+          "symbol": "oet"
+        },
+        {
+          "id": "step1:sound:uyên",
+          "symbol": "uyên"
+        },
+        {
+          "id": "step1:sound:uyêt",
+          "symbol": "uyêt"
+        },
+        {
+          "id": "step1:sound:uyn",
+          "symbol": "uyn"
+        },
+        {
+          "id": "step1:sound:uyt",
+          "symbol": "uyt"
+        },
+        {
+          "id": "step1:sound:oang",
+          "symbol": "oang"
+        },
+        {
+          "id": "step1:sound:oac",
+          "symbol": "oac"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "thuyền"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "tuyết"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "chuyển"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "nhoẽn"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "suỵt"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:nhoẻn",
+          "result": "nhoẻn"
+        },
+        {
+          "id": "step2:thuyền",
+          "result": "thuyền"
+        },
+        {
+          "id": "step2:tuyết",
+          "result": "tuyết"
+        },
+        {
+          "id": "step2:khoác",
+          "result": "khoác"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:hoen",
+          "word": "hoen",
+          "consonant": "h",
+          "vowel": "oen",
+          "tone": null,
+          "chips": [
+            "h",
+            "oen",
+            "oet",
+            "uyn"
+          ]
+        },
+        {
+          "id": "step3:thuyền",
+          "word": "thuyền",
+          "consonant": "th",
+          "vowel": "uyên",
+          "tone": "huyền",
+          "chips": [
+            "th",
+            "uyên",
+            "uyêt",
+            "oang"
+          ]
+        },
+        {
+          "id": "step3:suỵt",
+          "word": "suỵt",
+          "consonant": "s",
+          "vowel": "uyt",
+          "tone": "nặng",
+          "chips": [
+            "s",
+            "uyt",
+            "uyn",
+            "oet"
+          ]
+        },
+        {
+          "id": "step3:khoác",
+          "word": "khoác",
+          "consonant": "kh",
+          "vowel": "oac",
+          "tone": "sắc",
+          "chips": [
+            "kh",
+            "oac",
+            "oang",
+            "uyêt"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:toét",
+          "answer": "toét",
+          "options": [
+            "toét",
+            "toẹt",
+            "tuýt"
+          ]
+        },
+        {
+          "id": "step4:chuyện",
+          "answer": "chuyện",
+          "options": [
+            "chuyến",
+            "chuyện",
+            "chuyển"
+          ]
+        },
+        {
+          "id": "step4:huýt",
+          "answer": "huýt",
+          "options": [
+            "huỵt",
+            "huýt",
+            "hoét"
+          ]
+        },
+        {
+          "id": "step4:hoang",
+          "answer": "hoang",
+          "options": [
+            "hoang",
+            "hoàng",
+            "hoáng"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:thuyền",
+          "word": "thuyền"
+        },
+        {
+          "id": "step5:tuyết",
+          "word": "tuyết"
+        },
+        {
+          "id": "step5:khoác",
+          "word": "khoác"
+        },
+        {
+          "id": "step5:chuyện",
+          "word": "chuyện"
+        },
+        {
+          "id": "step5:huýt",
+          "word": "huýt"
+        },
+        {
+          "id": "step5:hoang",
+          "word": "hoang"
+        }
+      ]
+    },
+    "contentVersion": "phonics-8b8fb4ac520f96493923"
+  },
+  "bai-27": {
+    "lessonId": "bai-27",
+    "chapterId": "chapter-7",
+    "title": "oăng, oăc, oanh, oach, uênh, uêch, uynh, uych",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:oăng",
+          "symbol": "oăng"
+        },
+        {
+          "id": "step1:sound:oăc",
+          "symbol": "oăc"
+        },
+        {
+          "id": "step1:sound:oanh",
+          "symbol": "oanh"
+        },
+        {
+          "id": "step1:sound:oach",
+          "symbol": "oach"
+        },
+        {
+          "id": "step1:sound:uênh",
+          "symbol": "uênh"
+        },
+        {
+          "id": "step1:sound:uêch",
+          "symbol": "uêch"
+        },
+        {
+          "id": "step1:sound:uynh",
+          "symbol": "uynh"
+        },
+        {
+          "id": "step1:sound:uych",
+          "symbol": "uych"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "quành"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "khách"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "hoảng"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "nguệch"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "huỵch"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:doanh",
+          "result": "doanh"
+        },
+        {
+          "id": "step2:khuếch",
+          "result": "khuếch"
+        },
+        {
+          "id": "step2:phuynh",
+          "result": "phuynh"
+        },
+        {
+          "id": "step2:huỵch",
+          "result": "huỵch"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:hoặc",
+          "word": "hoặc",
+          "consonant": "h",
+          "vowel": "oăc",
+          "tone": "nặng",
+          "chips": [
+            "h",
+            "oăc",
+            "oăng",
+            "oach"
+          ]
+        },
+        {
+          "id": "step3:doanh",
+          "word": "doanh",
+          "consonant": "d",
+          "vowel": "oanh",
+          "tone": null,
+          "chips": [
+            "d",
+            "oanh",
+            "oach",
+            "uynh"
+          ]
+        },
+        {
+          "id": "step3:khuếch",
+          "word": "khuếch",
+          "consonant": "kh",
+          "vowel": "uêch",
+          "tone": "sắc",
+          "chips": [
+            "kh",
+            "uêch",
+            "uênh",
+            "uych"
+          ]
+        },
+        {
+          "id": "step3:huỵch",
+          "word": "huỵch",
+          "consonant": "h",
+          "vowel": "uych",
+          "tone": "nặng",
+          "chips": [
+            "h",
+            "uych",
+            "uynh",
+            "oach"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:ngoắc",
+          "answer": "ngoắc",
+          "options": [
+            "ngoắc",
+            "ngoặc",
+            "ngoác"
+          ]
+        },
+        {
+          "id": "step4:hoạch",
+          "answer": "hoạch",
+          "options": [
+            "hoách",
+            "hoạch",
+            "huỵch"
+          ]
+        },
+        {
+          "id": "step4:tuềnh",
+          "answer": "tuềnh",
+          "options": [
+            "tuềnh",
+            "tuếnh",
+            "tình"
+          ]
+        },
+        {
+          "id": "step4:quýnh",
+          "answer": "quýnh",
+          "options": [
+            "quýnh",
+            "quỳnh",
+            "quỵch"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:huỵch",
+          "word": "huỵch"
+        },
+        {
+          "id": "step5:hoặc",
+          "word": "hoặc"
+        },
+        {
+          "id": "step5:ngoắc",
+          "word": "ngoắc"
+        },
+        {
+          "id": "step5:quành",
+          "word": "quành"
+        },
+        {
+          "id": "step5:khách",
+          "word": "khách"
+        },
+        {
+          "id": "step5:hoảng",
+          "word": "hoảng"
+        }
+      ]
+    },
+    "contentVersion": "phonics-10fa07b12bdde8fbea58"
+  },
+  "bai-28": {
+    "lessonId": "bai-28",
+    "chapterId": "chapter-7",
+    "title": "oai, oay, uây và vần ít gặp",
+    "step1": {
+      "sounds": [
+        {
+          "id": "step1:sound:oai",
+          "symbol": "oai"
+        },
+        {
+          "id": "step1:sound:oay",
+          "symbol": "oay"
+        },
+        {
+          "id": "step1:sound:uây",
+          "symbol": "uây"
+        }
+      ],
+      "tones": [
+        {
+          "id": "step1:tone:huyền",
+          "name": "huyền",
+          "example": "loài"
+        },
+        {
+          "id": "step1:tone:sắc",
+          "name": "sắc",
+          "example": "xoáy"
+        },
+        {
+          "id": "step1:tone:hỏi",
+          "name": "hỏi",
+          "example": "ngoải"
+        },
+        {
+          "id": "step1:tone:ngã",
+          "name": "ngã",
+          "example": "khoãi"
+        },
+        {
+          "id": "step1:tone:nặng",
+          "name": "nặng",
+          "example": "ngoại"
+        }
+      ]
+    },
+    "step2": {
+      "items": [
+        {
+          "id": "step2:khoai",
+          "result": "khoai"
+        },
+        {
+          "id": "step2:xoay",
+          "result": "xoay"
+        },
+        {
+          "id": "step2:khuấy",
+          "result": "khuấy"
+        },
+        {
+          "id": "step2:ngoại",
+          "result": "ngoại"
+        }
+      ]
+    },
+    "step3": {
+      "items": [
+        {
+          "id": "step3:khoai",
+          "word": "khoai",
+          "consonant": "kh",
+          "vowel": "oai",
+          "tone": null,
+          "chips": [
+            "kh",
+            "oai",
+            "oay",
+            "uây"
+          ]
+        },
+        {
+          "id": "step3:xoay",
+          "word": "xoay",
+          "consonant": "x",
+          "vowel": "oay",
+          "tone": null,
+          "chips": [
+            "x",
+            "oay",
+            "oai",
+            "uây"
+          ]
+        },
+        {
+          "id": "step3:khuấy",
+          "word": "khuấy",
+          "consonant": "kh",
+          "vowel": "uây",
+          "tone": "sắc",
+          "chips": [
+            "kh",
+            "uây",
+            "oay",
+            "oai"
+          ]
+        },
+        {
+          "id": "step3:ngoại",
+          "word": "ngoại",
+          "consonant": "ng",
+          "vowel": "oai",
+          "tone": "nặng",
+          "chips": [
+            "ng",
+            "oai",
+            "uây",
+            "oay"
+          ]
+        }
+      ]
+    },
+    "step4": {
+      "items": [
+        {
+          "id": "step4:xoài",
+          "answer": "xoài",
+          "options": [
+            "xoài",
+            "xoáy",
+            "xoại"
+          ]
+        },
+        {
+          "id": "step4:xoáy",
+          "answer": "xoáy",
+          "options": [
+            "xoay",
+            "xoáy",
+            "xoày"
+          ]
+        },
+        {
+          "id": "step4:quậy",
+          "answer": "quậy",
+          "options": [
+            "quấy",
+            "quậy",
+            "quẩy"
+          ]
+        },
+        {
+          "id": "step4:thoải",
+          "answer": "thoải",
+          "options": [
+            "thoài",
+            "thoải",
+            "thoái"
+          ]
+        }
+      ]
+    },
+    "step5": {
+      "items": [
+        {
+          "id": "step5:khoai",
+          "word": "khoai"
+        },
+        {
+          "id": "step5:xoay",
+          "word": "xoay"
+        },
+        {
+          "id": "step5:khuấy",
+          "word": "khuấy"
+        },
+        {
+          "id": "step5:ngoại",
+          "word": "ngoại"
+        },
+        {
+          "id": "step5:xoài",
+          "word": "xoài"
+        },
+        {
+          "id": "step5:quậy",
+          "word": "quậy"
+        }
+      ]
+    },
+    "contentVersion": "phonics-cc92fa0a39a7a2b96362"
+  }
+}

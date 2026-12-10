@@ -19,6 +19,7 @@ export interface Step4QuizSectionProps {
   onGoHome: () => void;
   onNextLesson?: () => void;
   onFreePractice?: () => void;
+  finalActionLabel?: string;
 }
 
 const FOCUS_RING =
@@ -42,6 +43,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   onGoHome,
   onNextLesson,
   onFreePractice,
+  finalActionLabel = 'Kết thúc bài',
 }) => {
   if (step4Item >= items.length) {
     return (
@@ -163,7 +165,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
           onClick={onAdvance}
           className="mt-5"
         >
-          {step4Item < items.length - 1 ? 'Câu tiếp theo' : 'Kết thúc bài'}
+          {step4Item < items.length - 1 ? 'Câu tiếp theo' : finalActionLabel}
         </Button>
       ) : (
         <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 font-label text-sm text-on-surface-variant">

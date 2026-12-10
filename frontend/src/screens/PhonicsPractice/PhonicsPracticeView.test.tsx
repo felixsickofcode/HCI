@@ -1,12 +1,39 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhonicsPracticeView } from './PhonicsPracticeView';
 import { PHONICS_GUEST_PROGRESS_KEY } from './usePhonicsProgress';
+import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
 import { AuthContext, type AuthContextValue } from '../../context/auth-context';
 import { DisplaySettingsProvider } from '../../context/DisplaySettingsProvider';
 import { GLYPH_FONT_LABELS, GLYPHS } from '../../data/phonics/glyphData';
 import { StrokeGuide } from '../../components/phonics/StrokeGuide';
+import { allPhonicsLessons } from '../../data/lessons/allLessons';
+import * as wordReadingApi from '../../lib/word-reading';
+import { deferred } from '../../test/word-recording-mock';
+import type { WordPracticeCatalog } from '../../types/word-reading';
+
+const practiceCatalog = (lessonId: string): WordPracticeCatalog => {
+  const lesson = allPhonicsLessons[lessonId];
+  const words = [...new Set([
+    ...lesson.step2.examples.map((item) => item.result),
+    ...lesson.step3.items.map((item) => item.word),
+    ...lesson.step4.items.map((item) => item.answer),
+  ])].slice(0, 5);
+  return {
+    lessonId,
+    chapterId: 'chapter-1',
+    contentVersion: `test-${lessonId}`,
+    items: words.map((word) => ({ id: `step5:${word}`, word })),
+    learningItems: [
+      ...lesson.step1.sounds.map((item, index) => ({ id: `step1:sound:${item.symbol}`, step: 1, index, kind: 'sound' })),
+      ...lesson.step1.tones.map((item, index) => ({ id: `step1:tone:${item.name}`, step: 1, index, kind: 'tone' })),
+      ...lesson.step2.examples.map((item, index) => ({ id: `step2:${item.result}`, step: 2, index, kind: 'example' })),
+      ...lesson.step3.items.map((item, index) => ({ id: `step3:${item.word}`, step: 3, index, kind: 'blend' })),
+      ...lesson.step4.items.map((item, index) => ({ id: `step4:${item.answer}`, step: 4, index, kind: 'quiz' })),
+    ],
+  };
+};
 
 // Khách chưa đăng nhập: DisplaySettingsProvider gọi useAuth nên cần AuthContext.
 const guest: AuthContextValue = {
@@ -35,6 +62,25 @@ describe('PhonicsPracticeView', () => {
   beforeEach(() => {
     localStorage.removeItem('reader-nav-collapsed');
     localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
+    Object.keys(localStorage).filter((key) => key.startsWith(PHONICS_SESSION_PREFIX))
+      .forEach((key) => localStorage.removeItem(key));
+    vi.spyOn(wordReadingApi, 'getWordPracticeCatalog').mockImplementation(async (lessonId) => practiceCatalog(lessonId));
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the step selected before the learning catalog finishes loading', async () => {
+    const catalog = deferred<WordPracticeCatalog>();
+    vi.mocked(wordReadingApi.getWordPracticeCatalog).mockReturnValue(catalog.promise);
+    renderPhonics();
+
+    fireEvent.click(screen.getByRole('button', { name: /Luyện đọc từ/ }));
+    expect(screen.getByRole('button', { name: /Luyện đọc từ/ })).toHaveAttribute('aria-current', 'step');
+
+    await act(async () => { catalog.resolve(practiceCatalog('bai-01')); });
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Luyện đọc từ/ })).toHaveAttribute('aria-current', 'step'));
+    expect(screen.getByRole('heading', { name: 'Luyện đọc từ' })).toBeInTheDocument();
   });
 
   it('renders four Elkonin exercises and the Step 3 footer controls', () => {

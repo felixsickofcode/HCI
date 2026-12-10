@@ -13,8 +13,7 @@ interface UsePhonicsTelemetryOptions {
   user: AuthUser | null;
   activeLessonId: string;
   lessonAvailable: boolean;
-  currentStep: number;
-  step4Item: number;
+  lessonCompleted: boolean;
   onToast: (toast: PhonicsToast) => void;
 }
 
@@ -25,8 +24,7 @@ export function usePhonicsTelemetry({
   user,
   activeLessonId,
   lessonAvailable,
-  currentStep,
-  step4Item,
+  lessonCompleted,
   onToast,
 }: UsePhonicsTelemetryOptions) {
   const awardedStep3Ref = useRef<Set<number>>(new Set());
@@ -68,7 +66,7 @@ export function usePhonicsTelemetry({
   }, [activeLessonId, lessonAvailable, user]);
 
   useEffect(() => {
-    if (currentStep !== 4 || step4Item !== 4 || completedRef.current || !user) return;
+    if (!lessonCompleted || completedRef.current || !user) return;
     completedRef.current = true;
     void recordLearningEvent({
       eventKey: `lesson:${activeLessonId}:completed`,
@@ -94,7 +92,7 @@ export function usePhonicsTelemetry({
         }
       })
       .catch(() => undefined);
-  }, [activeLessonId, currentStep, onToast, step4Item, user]);
+  }, [activeLessonId, lessonCompleted, onToast, user]);
 
   const awardStep3Answer = useCallback(
     (exerciseIndex: number) => {

@@ -11,6 +11,8 @@ from app.api.v1.endpoints import (
     tts,
     users,
     vocabulary,
+    learning_results,
+    word_reading,
 )
 
 api_router = APIRouter()
@@ -24,3 +26,5 @@ api_router.include_router(summary.router)
 api_router.include_router(llm_assist.router)
 api_router.include_router(achievements.router)
 api_router.include_router(tts.router)
+api_router.include_router(learning_results.router)
+api_router.include_router(word_reading.router)

@@ -16,9 +16,10 @@ export interface ElkoninItem {
 interface ElkoninExerciseProps {
   item: ElkoninItem;
   exerciseIndex: number;
-  onReplay: (audio: string, text?: string) => void;
+  onReplay: (audio: string, text?: string, automatic?: boolean) => void;
   onStateChange: (state: { isReady: boolean; isCorrect: boolean }) => void;
   onAnswerFeedback?: (correct: boolean) => void;
+  onSubmitAnswer?: (answer: { consonant: string; vowel: string; tone: string | null }) => void;
 }
 
 export interface ElkoninExerciseHandle {
@@ -45,6 +46,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   onReplay,
   onStateChange,
   onAnswerFeedback,
+  onSubmitAnswer,
 }, ref) => {
   const [consonant, setConsonant] = useState<string | null>(null);
   const [vowel, setVowel] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   }, [onReplay]);
 
   useEffect(() => {
-    onReplayRef.current(item.audio, item.word);
+    onReplayRef.current(item.audio, item.word, true);
   }, [exerciseIndex, item.audio, item.word]);
 
   useEffect(() => {
@@ -89,16 +91,17 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
 
   const checkAnswer = () => {
     if (isCorrect || !consonant || !vowel) return;
+    onSubmitAnswer?.({ consonant, vowel, tone });
     const toneMatches = item.tone === null ? tone === null : tone === item.tone;
     if (consonant === item.consonant && vowel === item.vowel && toneMatches) {
       setIsCorrect(true);
       setFeedback({ type: 'correct', message: 'Đúng rồi!' });
       onAnswerFeedback?.(true);
-      onReplay(item.audio, item.word);
+      onReplay(item.audio, item.word, true);
     } else {
       setFeedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
       onAnswerFeedback?.(false);
-      onReplay(item.audio, item.word);
+      onReplay(item.audio, item.word, true);
     }
   };
 

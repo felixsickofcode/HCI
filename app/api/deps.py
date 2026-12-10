@@ -24,6 +24,10 @@ from app.services.llm_provider import GroqProvider
 from app.repositories.gamification_repository import GamificationRepository
 from app.services.gamification_service import GamificationService
 from app.services.tts_service import EdgeTtsProvider, TtsService
+from app.repositories.learning_result_repository import LearningResultRepository
+from app.services.learning_result_service import LearningResultService
+from app.services.groq_asr_provider import GroqAsrProvider
+from app.services.word_reading_service import WordReadingService
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -177,3 +181,22 @@ def get_tts_service() -> TtsService:
 
 
 TtsServiceDep = Annotated[TtsService, Depends(get_tts_service)]
+
+
+def get_learning_result_service(db: DbSession) -> LearningResultService:
+    return LearningResultService(LearningResultRepository(db))
+
+
+LearningResultServiceDep = Annotated[LearningResultService, Depends(get_learning_result_service)]
+
+_word_reading_service = WordReadingService(
+    GroqAsrProvider(settings.GROQ_API_KEY, timeout=settings.GROQ_ASR_TIMEOUT_SECONDS, model=settings.GROQ_ASR_MODEL),
+    hourly_limit=settings.ASR_HOURLY_LIMIT,
+)
+
+
+def get_word_reading_service() -> WordReadingService:
+    return _word_reading_service
+
+
+WordReadingServiceDep = Annotated[WordReadingService, Depends(get_word_reading_service)]

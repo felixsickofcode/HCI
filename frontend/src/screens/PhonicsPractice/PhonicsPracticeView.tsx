@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FeedbackBanner, ToastNotice } from '../../components/common';
+import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
 import { ReadingNav, SidebarTrigger } from '../../components/layout';
 import {
   ElkoninExercise,
@@ -18,24 +18,12 @@ import { PhonicsHeader } from './components/PhonicsHeader';
 import { Step1MultisensorySection } from './components/Step1MultisensorySection';
 import { Step3HeaderBar } from './components/Step3HeaderBar';
 import { Step4QuizSection } from './components/Step4QuizSection';
+import { Step5WordReadingSection } from './components/Step5WordReadingSection';
 import { usePhonicsLessonState } from './usePhonicsLessonState';
+import { usePhonicsLearningSession } from './usePhonicsLearningSession';
+import { usePhonicsLearningTracking, useReturnFocus } from './usePhonicsLearningTracking';
 import { usePhonicsProgress } from './usePhonicsProgress';
 import type { PhonicsToast } from './usePhonicsTelemetry';
-
-// Khi một bảng hoặc ngăn kéo đóng lại, trả focus về nút đã mở nó (docs/design/DESIGN.md).
-const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonElement | null>) => {
-  const wasOpenRef = useRef(false);
-  useEffect(() => {
-    if (isOpen) {
-      wasOpenRef.current = true;
-      return;
-    }
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      triggerRef.current?.focus();
-    }
-  }, [isOpen, triggerRef]);
-};
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
@@ -44,17 +32,26 @@ const STEP_TITLES = [
   'Xem và nghe cách ghép',
   'Nghe và tự ghép',
   'Tự đọc',
+  'Luyện đọc từ',
 ];
 
 export const PhonicsPracticeView: React.FC = () => {
-  const navigate = useNavigate();
   const { lessonId } = useParams<{ lessonId?: string }>();
   const auth = React.useContext(AuthContext);
+  return <PhonicsLessonView key={`${lessonId ?? 'bai-01'}:${auth?.user?.id ?? 'guest'}`} lessonId={lessonId ?? 'bai-01'} />;
+};
+
+const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
+  const navigate = useNavigate();
+  const auth = React.useContext(AuthContext);
   const user = auth?.user ?? null;
-  const activeLessonId = lessonId || 'bai-01';
+  const activeLessonId = lessonId;
   const activeLesson = getPhonicsLessonById(activeLessonId);
   const lessonAvailable = Boolean(activeLesson);
   const lessonData = activeLesson ?? allPhonicsLessons['bai-01'];
+  const learning = usePhonicsLearningSession(user, lessonData, lessonAvailable);
+  const [completionError, setCompletionError] = useState<string | null>(null);
+  const onLearningAction = learning.recordAction;
 
   const [toast, setToast] = useState<PhonicsToast | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(() => {
@@ -107,14 +104,22 @@ export const PhonicsPracticeView: React.FC = () => {
     play,
     stop,
     onToast: setToast,
+    onLearningAction,
+    onNavigate: learning.markInteracted,
   });
 
   const { completedLessonIds, markCompleted } = usePhonicsProgress(user);
+  const { wordCursor, wordResults, setWordCursor } = usePhonicsLearningTracking(learning, lesson, lessonData);
 
   const handleReplayStep3 = useCallback(
-    (audio: string, text?: string) => play(audio, false, undefined, text),
-    [play],
+    (audio: string, text?: string, automatic = false) => {
+      const item = lessonData.step3.items[lesson.step3Exercise];
+      if (item) void onLearningAction(`step3:${item.word}`, 'listened', { automatic });
+      play(audio, false, undefined, text);
+    },
+    [lessonData.step3.items, lesson.step3Exercise, onLearningAction, play],
   );
+
 
   useEffect(() => {
     if (!user || !lessonAvailable) return;
@@ -137,10 +142,21 @@ export const PhonicsPracticeView: React.FC = () => {
     };
   }, [activeLessonId, lesson.currentStep, lesson.step3Exercise, lesson.step4Item]);
 
-  // Câu cuối của bước 4 xong thì đánh dấu bài đã hoàn thành (dấu ✓ trong danh mục).
-  const handleAdvanceStep4 = () => {
-    if (lesson.step4Item >= lessonData.step4.items.length - 1) markCompleted(activeLessonId);
-    lesson.advanceStep4();
+  const handleComplete = async () => {
+    await learning.complete();
+    markCompleted(activeLessonId);
+    lesson.finishStep5();
+  };
+
+  const handleRestart = async () => {
+    try {
+      await learning.restart();
+      setWordCursor('');
+      setCompletionError(null);
+      lesson.resetLesson();
+    } catch (cause) {
+      setCompletionError(cause instanceof Error ? cause.message : 'Chưa lưu được kết quả. Hãy thử lại.');
+    }
   };
 
   useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
@@ -186,7 +202,7 @@ export const PhonicsPracticeView: React.FC = () => {
   const lessonIds = Object.keys(allPhonicsLessons);
   const nextLessonId = lessonIds[lessonIds.indexOf(activeLessonId) + 1];
 
-  const isCompletedScreen = lesson.currentStep === 4 && lesson.step4Item >= lessonData.step4.items.length;
+  const isCompletedScreen = lesson.step5Completed;
   const lessonCode = String(lessonData.number).padStart(2, '0');
   const learnedSummary = `${lessonData.step1.sounds.map((s) => s.symbol).join(', ')}; dấu ${lessonData.step1.tones.map((t) => t.name).join(', ')}`;
 
@@ -214,6 +230,13 @@ export const PhonicsPracticeView: React.FC = () => {
             className="-ml-1 mt-0.5 sm:-ml-3"
           />
         </div>
+
+        {(learning.error || completionError) && (
+          <div className="w-full max-w-6xl mx-auto flex flex-wrap items-center gap-3 py-2" role="alert">
+            <p className="font-label text-sm text-on-surface-variant leading-relaxed">{completionError ?? learning.error}</p>
+            <Button variant="secondary" size="sm" onClick={learning.retry}>Thử lưu lại</Button>
+          </div>
+        )}
         <div className="w-full max-w-6xl mx-auto shrink-0">
           <PhonicsHeader
             title={`Bài ${lessonCode} – ${lessonData.title}`}
@@ -225,7 +248,7 @@ export const PhonicsPracticeView: React.FC = () => {
             currentStep={lesson.currentStep}
             totalSteps={STEP_TITLES.length}
             stepTitles={STEP_TITLES}
-            onStepClick={lesson.selectStep}
+            onStepClick={isCompletedScreen ? undefined : lesson.selectStep}
           />
 
           {lesson.currentStep === 1 && (
@@ -268,7 +291,13 @@ export const PhonicsPracticeView: React.FC = () => {
               onChangeFontStyle={lesson.setStrokeFontStyle}
               isPlaying={isPlaying}
               activeUrl={activeUrl}
-              onPlayAudio={(url, text) => play(url, false, undefined, text)}
+              onPlayAudio={(url, text) => {
+                const sound = lessonData.step1.sounds[lesson.step1Screen];
+                const tone = lessonData.step1.tones.find((value) => value.example === text);
+                const itemId = sound ? `step1:sound:${sound.symbol}` : tone ? `step1:tone:${tone.name}` : null;
+                if (itemId) void onLearningAction(itemId, 'listened', { automatic: false });
+                play(url, false, undefined, text);
+              }}
             />
           )}
 
@@ -290,6 +319,7 @@ export const PhonicsPracticeView: React.FC = () => {
               exerciseIndex={lesson.step3Exercise}
               onReplay={handleReplayStep3}
               onStateChange={lesson.handleStep3StateChange}
+              onSubmitAnswer={(answer) => { void onLearningAction(`step3:${lessonData.step3.items[lesson.step3Exercise].word}`, 'answer_submitted', answer); }}
               onAnswerFeedback={(correct) =>
                 setToast(
                   correct
@@ -309,27 +339,48 @@ export const PhonicsPracticeView: React.FC = () => {
             />
           )}
 
-          {lesson.currentStep === 4 && (
+          {(lesson.currentStep === 4 || isCompletedScreen) && (
             <Step4QuizSection
               items={lessonData.step4.items}
-              step4Item={lesson.step4Item}
+              step4Item={isCompletedScreen ? lessonData.step4.items.length : lesson.step4Item}
               step4Choice={lesson.step4Choice}
               step4Dimmed={lesson.step4Dimmed}
               learnedSummary={learnedSummary}
               isPlaying={isPlaying}
               activeUrl={activeUrl}
-              onPlayAudio={(url) => play(url, false, undefined, lessonData.step4.items[lesson.step4Item]?.answer)}
+              onPlayAudio={(url) => {
+                const item = lessonData.step4.items[lesson.step4Item];
+                if (item) void onLearningAction(`step4:${item.answer}`, 'listened', { automatic: false });
+                play(url, false, undefined, item?.answer);
+              }}
               onChoose={lesson.chooseStep4}
-              onAdvance={handleAdvanceStep4}
-              onRestart={lesson.resetLesson}
+              onAdvance={lesson.advanceStep4}
+              onRestart={() => { void handleRestart(); }}
               onGoHome={() => navigate('/')}
               onNextLesson={nextLessonId ? () => handleSelectLesson(nextLessonId) : undefined}
               onFreePractice={() => navigate('/phonics/practice')}
+              finalActionLabel="Sang bước 5"
+            />
+          )}
+
+          {lesson.currentStep === 5 && !isCompletedScreen && (
+            <Step5WordReadingSection
+              key={learning.sessionId ?? 'loading'}
+              lessonId={activeLessonId}
+              sessionId={learning.ready ? learning.sessionId : null}
+              authenticated={Boolean(user)}
+              catalog={learning.catalog ?? undefined}
+              onAction={onLearningAction}
+              onResult={learning.refresh}
+              onCursorChange={setWordCursor}
+              onComplete={handleComplete}
+              initialItemId={wordCursor || learning.session?.currentItemId || undefined}
+              initialResults={wordResults}
             />
           )}
         </section>
 
-        {!isCompletedScreen && (
+        {!isCompletedScreen && lesson.currentStep < 5 && (
           <PhonicsFooterNav
             currentStep={lesson.currentStep}
             step3Exercise={lesson.step3Exercise}

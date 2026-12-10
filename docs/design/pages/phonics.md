@@ -7,14 +7,14 @@
 
 Dạy âm và chữ tiếng Việt theo cách đa giác quan: **nhìn** (chữ to, nét viết), **nghe** (âm mẫu), **vận động** (viết theo bằng tay, kéo thả), rồi **tự làm**.
 
-Hiện có một bài: **Bài 01 – Âm và chữ** (âm a, c, o, ô; dấu huyền, sắc, hỏi, nặng), khoảng 40 phút. Nội dung lấy từ `src/data/lessons/`. Khi người học đã đăng nhập, mỗi câu trả lời đúng được ghi XP (`recordLearningEvent`).
+Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons.ts` và `phonicsCurriculum.ts`. Mỗi bài có 5 bước; bước cuối luyện đọc 4–6 từ bằng micro. Khi đăng nhập, app lưu kết quả từng mục của cả 5 bước riêng với XP. Chi tiết API và dữ liệu: [word-reading.md](../../modules/word-reading.md).
 
 ## 2. Bố cục
 
 ```
 ┌──────────────┬──────────────────────────────────────────────────┐
-│ ReadingNav   │ Đầu bài: tên bài · thời lượng · "Tiến độ: x/4"    │
-│ (dùng chung  │ LessonStepper: 4 ô bước                           │
+│ ReadingNav   │ Đầu bài: tên bài · "Tiến độ: x/5"                │
+│ (dùng chung  │ LessonStepper: 5 ô bước                           │
 │  + danh mục  │ [Thanh phụ của bước: Step1SubNav / số bài tập]    │
 │              │ [FeedbackBanner: gợi ý / đúng / thử lại]          │
 │              │ ── Khu nội dung của bước ──                       │
@@ -26,9 +26,9 @@ Hiện có một bài: **Bài 01 – Âm và chữ** (âm a, c, o, ô; dấu huy
 | :--- | :--- |
 | Trang | Không dùng Header/Footer chung; dùng **ReadingNav** bên trái dùng chung với `/reading` và `/vocabulary` (thu gọn được, đồng bộ `reader-nav-collapsed`), chỉ hiện danh mục bài học phonics khi ở `/phonics` và thanh bên đang mở rộng. Nút `SidebarTrigger` đầu trang: ≥ 1024px thì thu gọn/mở rộng, dưới 1024px thì thanh bên ẩn và nút này mở ngăn kéo (đủ 3 trang chính + danh mục): focus vào nút đóng, Tab chạy vòng trong ngăn kéo, đóng bằng `Esc`, nút đóng hoặc bấm ngoài thì trả focus về nút đã mở. Ngăn kéo và nền mờ hiện dần 150ms (`animate-ui-fade`), tắt khi giảm chuyển động |
 | Vùng chính | `max-w-6xl`, lề `px-4 sm:px-6 lg:px-8`. Trên màn ≥ 1280px, trang vừa đúng một màn hình (`xl:h-screen`), vùng nội dung chính cuộn dọc bên trong (`xl:overflow-y-auto`) khi phóng to 200% |
-| Đầu bài | H1 tên bài + chip thời lượng (icon `schedule`) + "Tiến độ: x/4 bước" bên phải |
+| Đầu bài | H1 tên bài + "Tiến độ: x/5 bước" bên phải |
 | Khu nội dung | Chiếm phần còn lại, mỗi bước một bố cục riêng (mục 4) |
-| Thanh điều hướng | Dưới cùng: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Ẩn ở màn hoàn thành |
+| Thanh điều hướng | Bước 1–4: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Bước 5 dùng nút riêng **Bỏ qua từ này** và **Từ tiếp theo** / **Hoàn thành bài**. Ẩn thanh chung ở bước 5 và màn hoàn thành |
 
 ### Danh mục bài học (`PhonicsLessonTree`)
 
@@ -38,7 +38,7 @@ Hiện có một bài: **Bài 01 – Âm và chữ** (âm a, c, o, ô; dấu huy
 - Mở/đóng chương: danh sách trượt cao dần + hiện dần trong 0.3s (lưới `grid-rows` 0fr → 1fr), mũi tên xoay cùng lúc; tắt khi giảm chuyển động. Chương đang đóng có `inert` nên Tab không vào. Mặc định mở chương chứa bài đang học.
 - Thu gọn thanh bên: danh mục giữ độ rộng 272px và mờ dần 0.2s tuyến tính, không xuống dòng trong lúc đổi độ rộng.
 - **Bàn phím** (mẫu tree WAI-ARIA, chỉ một mục nhận Tab): ↑/↓ chuyển mục, → mở chương / vào bài đầu, ← đóng chương / về chương, Home/End, Enter/Space mở bài.
-- **Tiến trình:** đã đăng nhập thì lấy `completedLessons` từ `GET /api/v1/me/achievements` (sự kiện `lesson_completed`, ghi khi xong câu cuối bước 4). Khách lưu ở localStorage `lexiease:phonics:guest-completed`; khi đăng nhập thì gửi lên tài khoản rồi xoá khỏi máy (`usePhonicsProgress`).
+- **Tiến trình:** đã đăng nhập thì lấy `completedLessons` từ `GET /api/v1/me/achievements`. Chỉ đánh dấu bài hoàn thành và ghi `lesson_completed` sau khi kết thúc bước 5; đọc hoặc bỏ qua đủ các từ đều được tiếp tục. Khách lưu dấu hoàn thành ở `lexiease:phonics:guest-completed`; khi đăng nhập thì đồng bộ dấu này (`usePhonicsProgress`). Dữ liệu từng mục và vị trí đang học dùng lượt học riêng, không suy ra từ XP.
 
 ## 3. Màu
 
@@ -58,20 +58,29 @@ Hiện có một bài: **Bài 01 – Âm và chữ** (âm a, c, o, ô; dấu huy
 - Đáp án đúng ở bước 4: viền `primary`, nền `primary-fixed`. Lựa chọn đã thử: viền **nét đứt** `outline`, nền `surface-container`.
 
 
-## 4. Bốn bước của bài học
+## 4. Năm bước của bài học
 
 | Bước | Tên | Người học làm gì | Bố cục và thành phần |
 | :--- | :--- | :--- | :--- |
-| 1 | **Học đa giác quan** | Xem chữ được viết từng nét, nghe âm, viết theo bằng tay và đọc to | `Step1SubNav`: 4 âm + 1 mục thanh điệu, đánh dấu ô đã xem. Mỗi âm chia 2 cột ≥ 1280px: trái 2/3 là **StrokeGuide** (chữ lớn, nét vẽ động, nút phát âm), phải 1/3 là thẻ hướng dẫn giác quan + thẻ **Tuỳ chỉnh nét**. Mục cuối là **ToneCardsDisplay** (các thẻ dấu thanh, bấm để nghe) |
+| 1 | **Học đa giác quan** | Xem chữ được viết từng nét, nghe âm, viết theo bằng tay và đọc to | `Step1SubNav`: các âm của bài + mục thanh điệu, đánh dấu ô đã xem. Mỗi âm chia 2 cột ≥ 1280px: trái 2/3 là **StrokeGuide**, phải 1/3 là hướng dẫn giác quan và kiểu chữ mẫu. Mục cuối là **ToneCardsDisplay** |
 | 2 | **Xem và nghe cách ghép** | Bấm một ví dụ để nghe ghép phụ âm + vần + dấu thành tiếng | **GuidedBlendingGrid**: lưới ví dụ, phần đang đọc được tô theo từng pha ghép |
 | 3 | **Nghe và tự ghép** | Nghe âm mẫu rồi bấm hoặc kéo thẻ âm vào ô, chọn/bỏ dấu, bấm **Kiểm tra** | Hàng số bài tập (1–4, bài đã đúng hiện ✓). **ElkoninExercise**: ô Phụ âm + (ô Dấu trên ô Nguyên âm) → ô Kết quả; bên dưới là thẻ âm 80–100px và thẻ dấu 64–72px. Dòng phản hồi có chỗ giữ sẵn (`min-h-[52px]`) để không đẩy thẻ |
-| 4 | **Tự đọc** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn (bấm hoặc phím 1/2/3) | "Câu x / 4", nút **Nghe lại**, 3 thẻ đáp án cao 120–170px (số thứ tự góc trái, chữ `Lexend` cỡ lớn màu `on-surface` đồng nhất). Đúng thì hiện **Câu tiếp theo** / **Kết thúc bài** |
-| — | **Hoàn thành** | Xem tóm tắt bài, học lại hoặc về trang chủ | Thẻ `rounded-panel`, icon ăn mừng nền `tertiary-fixed`, H2, danh sách đã học, 2 nút **Học lại** (phụ) · **Về trang chủ** (chính) |
+| 4 | **Tự đọc** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn; tên UI giữ như hiện tại | "Câu x / 4", **Nghe lại**, 3 thẻ đáp án và phím 1/2/3. Đúng thì hiện **Câu tiếp theo**; câu cuối là **Sang bước 5** |
+| 5 | **Luyện đọc từ** | Đọc một từ, thu bằng micro, xem transcript và phản hồi; có thể nghe mẫu, nghe bản thu, thu lại hoặc bỏ qua | `Step5WordReadingSection`: mỗi màn một từ Lexend lớn, "Từ x / n", **Nghe mẫu**, **Bắt đầu thu** / **Dừng thu**, trình phát bản thu, vùng phản hồi và nút chuyển từ. Micro cần đăng nhập và lượt học sẵn sàng |
+| — | **Hoàn thành** | Xem lời xác nhận và nội dung đã học, chọn học lại hoặc sang bài khác | Dùng lại màn hoàn thành cũ sau bước 5: **Học lại**, **Bài tiếp theo** khi có, **Luyện tập tự do**, **Về trang chủ**. Chưa có tổng kết kết quả hoặc gợi ý luyện lại cuối bài/chương |
 
 Quy tắc chung của các bước:
-- Chỉ bấm được các bước đã tới (`LessonStepper`); bước chưa tới bị khóa.
+- Khi đang học có thể bấm các bước 1–5 (`LessonStepper`); khi đã hoàn thành thì ngừng chuyển bước, muốn học lại tạo lượt mới.
 - Mỗi bước có đúng một hành động chính ở góc phải dưới.
 - **Tiếp tục** bị khóa khi chưa xong yêu cầu của bước (ví dụ bước 3 chưa ghép đúng).
+
+### Bước 5: micro và phản hồi
+
+- Micro chỉ mở khi bấm **Bắt đầu thu**, tự dừng sau tối đa 15 giây. Rời bước, đổi bài hoặc hủy thì dừng track và thu hồi URL bản thu trên máy.
+- **Nghe mẫu** và bản thu không phát cùng lúc với thu âm; lúc đang thu/nhận dạng thì khóa nghe mẫu. Khách vẫn nghe mẫu và bỏ qua được.
+- Phản hồi dùng **Khớp với từ cần đọc** (`correct`), **Chưa khớp với từ cần đọc** (`tryAgain`) hoặc **Máy chưa nghe rõ lần này** (`info`); hiện "Máy nghe được: …" khi có transcript. Đây là đối chiếu chữ nhận dạng, chưa có điểm phát âm tự động.
+- Lỗi micro, tệp hoặc dịch vụ hiện riêng với kết quả đọc. Lỗi mạng/dịch vụ tạm thời cho **Gửi lại bản thu** với cùng mã lượt thu; lỗi tệp yêu cầu thu lại. Người học luôn có thể **Bỏ qua từ này**; kết quả nhận dạng đến muộn không ghi đè lựa chọn bỏ qua.
+- Có một kết quả nhận dạng bất kỳ thì có thể sang từ tiếp theo; từ cuối hiện **Hoàn thành bài**. Hoàn thành hoạt động không có nghĩa mọi từ đều đọc khớp.
 
 ## 5. Chữ
 
@@ -80,7 +89,7 @@ Quy tắc chung của các bước:
 | **Chữ bài học** (âm, tiếng, thẻ, ô ghép) | **Lexend** cố định (`LESSON_FONT_CLASS`), không theo cài đặt phông của trang đọc: đủ dấu tiếng Việt, hình chữ ổn định cho trẻ và người mới học |
 | Chữ cái mẫu (`LetterDisplay`) | sm 24 → 30px (ô ≥ 48px) · md 36 → 48px (ô ≥ 72px) · lg 60 → 72px (ô ≥ 96px); đậm 700 |
 | Chữ trong ô ghép và thẻ âm | 36–48px, đậm 700; kết quả ghép đúng màu `primary` |
-| H1 tên bài | 36px, 700, `tracking-display` (chuẩn H1 chung, giữ cỡ nhỏ nhất vì màn bài học phải vừa một màn hình) |
+| H1 tên bài | 30 → 36px (`text-3xl sm:text-4xl`), 700, `tracking-display` |
 | H2 trong bước | 24px, 600 (màn hoàn thành 30px) |
 | Chữ hướng dẫn | 16px (`text-base`), nhãn phụ 14px (tối thiểu) |
 
@@ -95,7 +104,7 @@ Quy tắc chung của các bước:
 - **Trạng thái được chọn:** `ring-4 ring-primary`. Chưa chọn: `ring-1 ring-outline-variant`.
 - **Focus:** viền `primary` 2px, cách 2px (`FOCUS_RING`), trên mọi nút và ô.
 - **Chuyển động:** dùng hệ chung `animate-ui-fade` / `animate-ui-enter` (150ms) khi đổi âm, đổi câu, hiện phản hồi; nhấn thu `scale-press` (0.98). Nét viết của StrokeGuide chạy theo tốc độ người học chọn và dừng khi xong; tắt khi giảm chuyển động.
-- **Âm thanh:** chỉ phát khi người học bấm; đổi bước hoặc đổi bài tập thì dừng âm đang phát.
+- **Âm thanh:** phát khi người học bấm; bước 4 có phát mẫu tự động khi vào câu. Đổi bước hoặc đổi bài tập thì dừng âm đang phát.
 
 
 ## 7. Văn phong
@@ -103,15 +112,15 @@ Quy tắc chung của các bước:
 - Xưng "bạn", câu ngắn, khích lệ nhẹ: "Đúng rồi!", "Chưa khớp lần này", "Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé."
 - Hướng dẫn nói rõ hành động: "Chọn hoặc kéo thẻ âm vào ô tương ứng", "Đọc tiếng và chọn cách viết đúng".
 - Không chê, không đếm số lần sai. Lựa chọn đã thử chỉ ghi "Đã thử".
-- Khi chọn sai: không màu đỏ, không dấu X, không âm báo lỗi; làm mờ nhẹ lựa chọn đã thử và cho thử lại không giới hạn.
+- Khi chọn chưa đúng: không màu đỏ, không dấu X, không âm báo lỗi; lựa chọn đã thử dùng viền nét đứt và nhãn **Đã thử**, cho thử lại.
 - Không chấm điểm %, không có màn hình "thua". Lời khen ngắn, ấm áp.
-- Quy định cho bài mới (bài 01 chưa có): hiện gợi ý sau 2 lần chọn sai liên tiếp.
+- Không biến lỗi nhận dạng hoặc "máy chưa nghe rõ" thành lời chê về khả năng đọc.
 
 ## 8. Component
 
 | Component | Vai trò |
 | :--- | :--- |
-| `LessonStepper` | 4 ô bước, ô hiện tại nền `primary`, ô đã xong nền `primary-fixed` + ✓ |
+| `LessonStepper` | Trang truyền 5 ô bước; ô hiện tại nền `primary`, ô trước đó nền `primary-fixed` + ✓ |
 | `Step1SubNav` | Chọn âm trong bước 1, đánh dấu đã xem |
 | `StrokeGuide` | Chữ lớn + nét viết động + nút phát âm |
 | `StrokeCustomizerModal` | Màu nét (5 sắc xanh), tốc độ, độ dày, 3 kiểu chữ đứng (Lexend, Không chân, Đều nét; không italic) |
@@ -120,6 +129,9 @@ Quy tắc chung của các bước:
 | `ElkoninExercise` | Bài tập ghép âm (ô Elkonin) |
 | `LetterDisplay` | Chữ cái có màu loại âm, 3 cỡ |
 | `AudioButton` | Nút nghe / nghe lại, có trạng thái đang phát |
+| `Step5WordReadingSection` | Từ lớn, micro, nghe mẫu/bản thu, phản hồi và chuyển từ |
+| `useWordRecording` / `useWordReadingPractice` | Vòng đời micro, bản thu, nhận dạng và thử lại; tách lỗi kỹ thuật với kết quả |
+| `usePhonicsLearningSession` | Lưu và khôi phục lượt học, kết quả từng mục; khách lưu cục bộ, tài khoản lưu riêng trên server |
 | `ReadingNav` (layout) | Thanh điều hướng trái dùng chung với `/reading`, `/vocabulary`; hiện danh mục bài học phonics khi ở `/phonics` |
 | `PhonicsLessonTree` (layout) | Danh mục bài dạng cây trong `ReadingNav`: ô tìm kiếm + chương → bài, dấu ✓ cho bài đã xong |
 
