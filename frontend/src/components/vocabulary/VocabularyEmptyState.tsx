@@ -60,7 +60,7 @@ export function VocabularyEmptyState({
         </p>
 
         <Link
-          to={hasActiveDocument ? '/reading' : '/'}
+          to={hasActiveDocument ? '/reading/document' : '/'}
           className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-label text-sm font-strong shadow-card-subtle transition-transform active:scale-[0.98]"
           style={{
             background: theme.isDark

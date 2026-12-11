@@ -1,4 +1,8 @@
-# Trang đọc (`/reading`, `src/screens/MinimalReadingView/`)
+# Trang chọn bài `/reading` và trình đọc `/reading/document`
+
+`/reading` là màn Hỗ trợ đọc với thư viện nhỏ ba bài và khung dán/tải văn bản; Nút Đọc tiếp mở tài liệu đang đọc. Trình đọc hiện có nằm ở `/reading/document`. Bài thư viện có phần luyện từng câu bằng micro, câu hỏi đọc hiểu/xem lại câu nguồn và kết quả riêng cuối bài. Dùng token, component common và công cụ đọc hiện có. Chi tiết dữ liệu/STT: [reading-lessons.md](../../modules/reading-lessons.md).
+
+Mỗi bài mẫu có một tiêu đề, bảy câu trong ba đoạn theo mạch mở đầu → sự việc → kết thúc. Hiển thị thành đoạn văn liền mạch; mỗi câu vẫn là một mục luyện micro. Nghe mẫu tô đúng câu trong đoạn; xem nguồn của câu hỏi tô đúng câu liên quan. Nội dung đủ dài cho ngưỡng tóm tắt mặc định.
 
 > Chỉ ghi phần riêng của trang đọc. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md). Đường dẫn `src/…` tính từ thư mục `frontend/`.
 > Trang Từ khó (`/vocabulary`) dùng chung khung `.reader-shell`, thanh trượt và bảng Giao diện với trang đọc nên áp cùng các quy định ở đây.

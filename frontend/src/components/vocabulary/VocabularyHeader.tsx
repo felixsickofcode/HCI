@@ -96,7 +96,7 @@ export function VocabularyHeader({ total, user, ready, hasActiveDocument, theme 
         )}
 
         <Link
-          to={hasActiveDocument ? '/reading' : '/'}
+          to={hasActiveDocument ? '/reading/document' : '/'}
           aria-label={hasActiveDocument ? 'Tiếp tục đọc' : 'Mở văn bản'}
           className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-strong shadow-card-subtle transition-transform active:scale-[0.98]"
           style={{

@@ -22,7 +22,7 @@ const renderLibrary = () => render(
       <DocumentProvider>
         <Routes>
           <Route path="/library" element={<Library />} />
-          <Route path="/reading" element={<ReadingProbe />} />
+          <Route path="/reading/document" element={<ReadingProbe />} />
         </Routes>
       </DocumentProvider>
     </AuthContext.Provider>

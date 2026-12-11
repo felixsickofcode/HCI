@@ -17,7 +17,7 @@ export const HeroSection: React.FC = () => {
   const handleStartReading = () => {
     try {
       submitPastedText(inputValue);
-      navigate('/reading');
+      navigate('/reading/document');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
     }
@@ -31,7 +31,7 @@ export const HeroSection: React.FC = () => {
     setIsLoading(true);
     try {
       await submitFile(file, controller.signal);
-      navigate('/reading');
+      navigate('/reading/document');
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');

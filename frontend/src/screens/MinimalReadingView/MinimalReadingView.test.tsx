@@ -56,6 +56,20 @@ function renderReader(narrow = false) {
 
 const dialogName = 'Đọc văn bản khác';
 
+it('keeps word explanation open for a queued scroll event with no movement, and closes on a new scroll', async () => {
+  const view = renderReader();
+  const area = screen.getByLabelText('Nội dung tài liệu', { exact: true });
+  const word = view.container.querySelector<HTMLElement>('[data-token-start="0"]')!;
+  await userEvent.click(word);
+  const popup = screen.getByRole('dialog', { name: 'Giải nghĩa Đây' });
+  expect(popup).toBeInTheDocument();
+  fireEvent.scroll(area);
+  expect(popup).toBeInTheDocument();
+  area.scrollTop = 40;
+  fireEvent.scroll(area);
+  expect(screen.queryByRole('dialog', { name: 'Giải nghĩa Đây' })).not.toBeInTheDocument();
+});
+
 beforeEach(() => {
   stop.mockClear();
   localStorage.clear();

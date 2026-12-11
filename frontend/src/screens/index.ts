@@ -7,5 +7,6 @@ export * from './PhonicsPractice/PhonicsPracticeView';
 export * from './Vocabulary/Vocabulary';
 export * from './Achievement/Achievement';
 export * from './Library/Library';
+export * from './ReadingHome/ReadingHome';
 export * from './Accessibility/Accessibility';
 export * from './Feedback/Feedback';

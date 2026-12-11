@@ -23,8 +23,9 @@ const source = [
 async function openReader(page: Page) {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill(source);
-  await page.getByRole('button', { name: /Đọc ngay/ }).click();
-  await expect(page).toHaveURL(/\/reading$/);
+  await page.locator('button[aria-label="Đọc ngay"]').click();
+  await expect(page).toHaveURL(/\/reading\/document$/);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return page.locator('[data-block-type="paragraph"]').filter({ hasText: passage });
 }
 
@@ -38,7 +39,8 @@ async function placeWord(page: Page, paragraph: Locator, side: 'top' | 'bottom')
     const reader = element.closest<HTMLElement>('.doc')!;
     const area = reader.getBoundingClientRect();
     const rect = token.getBoundingClientRect();
-    reader.scrollTop += position === 'bottom' ? rect.bottom - (area.bottom - 28) : rect.top - (area.top + 28);
+    // Leave room for the floating audio player so clicking does not recenter the token.
+    reader.scrollTop += position === 'bottom' ? rect.bottom - (area.bottom - 120) : rect.top - (area.top + 28);
   }, side);
   await settleScroll(page);
 }
@@ -68,6 +70,7 @@ test('guest highlights one occurrence, keeps it across reader navigation, and re
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
   await nav.getByRole('link', { name: 'Từ khó', exact: true }).click();
   await nav.getByRole('link', { name: 'Hỗ trợ đọc', exact: true }).click();
+  await page.getByRole('link', { name: 'Đọc tiếp', exact: true }).click();
   await expect(page.locator('.reader-saved-highlight')).toHaveText('sinh');
   await placeWord(page, paragraph, 'bottom');
   await word.click();
@@ -144,7 +147,8 @@ for (const position of ['top', 'bottom'] as const) {
     await placeWord(page, paragraph, position);
     await paragraph.locator(`[data-token-start="${passage.lastIndexOf('sinh học')}"]`).click();
     const popup = page.getByRole('dialog', { name: 'Giải nghĩa sinh', exact: true });
-    await expect(popup).toHaveAttribute('data-placement', position === 'bottom' ? 'top' : 'bottom');
+    // Large text on a short viewport may use the supported overlay fallback.
+    await expect(popup).toHaveAttribute('data-placement', position === 'bottom' ? /^(top|overlay)$/ : 'bottom');
     await expectContained(page, popup);
     const originalScroll = await page.getByLabel('Nội dung tài liệu', { exact: true }).evaluate(el => el.scrollTop);
     await expect(popup).toHaveCSS('width', '390px');

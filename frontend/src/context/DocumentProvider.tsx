@@ -58,10 +58,10 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
     setDocument(buildPastedDocument(raw));
   }, []);
 
-  const submitArticle = useCallback((title: string, body: string) => {
+  const submitArticle = useCallback((title: string, body: string, readingLessonId?: string) => {
     const problem = validatePastedText(body);
     if (problem) throw new Error(problem);
-    setDocument(buildArticleDocument(title, body));
+    setDocument(buildArticleDocument(title, body, readingLessonId));
   }, []);
 
   const submitFile = useCallback(async (file: File, signal?: AbortSignal) => {

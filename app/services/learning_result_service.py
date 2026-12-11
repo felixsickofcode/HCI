@@ -20,6 +20,11 @@ RETRYABLE_SPEECH_ERRORS = {
 
 def flatten_catalog(catalog: dict[str, Any]) -> list[dict[str, Any]]:
     """Freeze canonical targets with a content version, independent of UI indices."""
+    if catalog.get("kind") == "reading":
+        return [
+            *({"itemId": item["id"], "step": 5, "kind": "sentence_reading", "target": item["text"]} for item in catalog["sentences"]),
+            *({"itemId": item["id"], "step": 4, "kind": "reading_question", "target": item["answer"], "options": item["options"]} for item in catalog["questions"]),
+        ]
     items: list[dict[str, Any]] = []
     for item in catalog["step1"]["sounds"]:
         items.append({"itemId": item["id"], "step": 1, "kind": "sound", "target": item["symbol"]})
@@ -46,6 +51,10 @@ class LearningResultService:
     def _catalog(self, lesson_id: str) -> dict[str, Any]:
         if self.catalog_loader is not None:
             return self.catalog_loader(lesson_id)
+        if lesson_id.startswith("reading:"):
+            from app.services.reading_lesson_service import reading_catalog
+
+            return reading_catalog(lesson_id)
         from app.services.word_reading_service import get_lesson_catalog
 
         return get_lesson_catalog(lesson_id)
@@ -97,7 +106,7 @@ class LearningResultService:
             id=str(payload.session_id), user_id=user_id, lesson_id=payload.lesson_id,
             chapter_id=catalog["chapterId"], content_version=payload.content_version,
             catalog_snapshot={"items": items, "catalog": catalog}, status="in_progress", action_sequence=0,
-            current_step=1, current_item_id=items[0]["itemId"],
+            current_step=items[0]["step"], current_item_id=items[0]["itemId"],
         )
         self.repository.add(session)
         try:
@@ -156,7 +165,9 @@ class LearningResultService:
         if result["outcome"] in {"correct", "incorrect", "matched", "not_matched"} and action.sequence >= item.latest_valid_sequence:
             item.latest_valid_result = record
             item.latest_valid_sequence = action.sequence
-        if item.step == 5 or result["outcome"] == "correct":
+        if item.kind == "reading_question":
+            item.status = "completed" if result["outcome"] == "correct" else "in_progress"
+        elif item.step == 5 or result["outcome"] == "correct":
             item.status = "completed"
         elif item.status != "completed":
             item.status = "in_progress"
@@ -186,7 +197,7 @@ class LearningResultService:
                 outcome = {"outcome": "correct" if data["choice"] == item.target else "incorrect", "answer": data}
             else:
                 raise InvalidRequestError("Mục này không nhận đáp án chọn hoặc ghép âm.")
-        elif payload.action_type == "skipped" and item.step != 5:
+        elif payload.action_type == "skipped" and item.step != 5 and item.kind != "reading_question":
             raise InvalidRequestError("Chỉ có thể bỏ qua mục đọc từ ở bước 5.")
         elif payload.action_type == "listened" and (set(data) - {"automatic"} or not isinstance(data.get("automatic", False), bool)):
             raise InvalidRequestError("Dữ liệu nghe mẫu chưa hợp lệ.")
@@ -322,7 +333,12 @@ class LearningResultService:
         session = self.require_session(user_id, session_id, lock=True)
         if session.status == "completed":
             return self._read(session)
-        words = [item for item in self.repository.list_items(session.id) if item.step == 5]
+        items = self.repository.list_items(session.id)
+        words = [item for item in items if item.step == 5]
+        if session.catalog_snapshot["catalog"].get("kind") == "reading":
+            questions = [item for item in items if item.kind == "reading_question"]
+            if any(item.status != "skipped" and item.latest_result is None for item in questions):
+                raise ConflictError("Bạn hãy trả lời hoặc chọn bỏ qua các câu hỏi còn lại.")
         if not words or any(item.status not in {"completed", "skipped"} for item in words):
             raise ConflictError("Bạn hãy đọc hoặc chọn bỏ qua các từ còn lại trước khi kết thúc bài.")
         if any(self.repository.pending_speech(session.id, item.item_id) for item in words):

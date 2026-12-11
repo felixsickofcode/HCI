@@ -30,6 +30,16 @@ function fire(utterance: SpeechSynthesisUtterance, name: 'start' | 'end' | 'boun
   handler?.(data);
 }
 
+it('announces speech before playback so active recording can stop first', () => {
+  const events: string[] = [];
+  const beforeSpeech = () => events.push('stop-recording');
+  window.addEventListener('lexiease:speech:start', beforeSpeech);
+  vi.mocked(window.speechSynthesis.speak).mockImplementation(() => { events.push('speak'); });
+  controller.speak({ segments: [{ id: 'sample', text: 'Nghe mẫu', kind: 'paragraph' }], rate: 1, voice: null });
+  expect(events).toEqual(['stop-recording', 'speak']);
+  window.removeEventListener('lexiease:speech:start', beforeSpeech);
+});
+
 it('reads only the excerpt, maps highlight offsets to the original paragraph, then ends', () => {
   const boundary = vi.fn();
   const status = vi.fn();

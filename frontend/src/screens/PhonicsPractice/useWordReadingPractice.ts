@@ -16,11 +16,12 @@ export interface WordReadingPracticeOptions {
   authenticated: boolean;
   onAction?: RecordWordReadingAction;
   onComplete: () => void | Promise<void>;
-  onCursorChange?: (itemId: string) => void;
+  onCursorChange?: (itemId: string) => void | Promise<void>;
   onResult?: (result: WordReadingResult) => void | Promise<void>;
   initialItemId?: string;
   initialResults?: Record<string, WordReadingInitialResult>;
   beforeRecording?: () => void;
+  checkSpeech?: typeof checkWordReading;
 }
 
 function recognitionMessage(error: unknown): string {
@@ -48,6 +49,7 @@ export function useWordReadingPractice({
   initialItemId,
   initialResults = {},
   beforeRecording,
+  checkSpeech = checkWordReading,
 }: WordReadingPracticeOptions) {
   const [itemIndex, setItemIndex] = useState(() => Math.max(0, catalog.items.findIndex((item) => item.id === initialItemId)));
   const [results, setResults] = useState<Record<string, WordReadingInitialResult>>(initialResults);
@@ -77,7 +79,7 @@ export function useWordReadingPractice({
     setCanRetryRecognition(false);
     setError(null);
     try {
-      const response = await checkWordReading(input, controller.signal);
+      const response = await checkSpeech(input, controller.signal);
       if (!mountedRef.current || generation !== generationRef.current) return;
       if (response.itemId !== input.itemId || response.attemptId !== input.attemptId) {
         throw new Error('Mismatched recognition response');
@@ -105,7 +107,7 @@ export function useWordReadingPractice({
         abortRef.current = null;
       }
     }
-  }, [cancelRequest, onResult]);
+  }, [cancelRequest, checkSpeech, onResult]);
 
   const handleRecorded = useCallback((audio: Blob) => {
     if (!authenticated || !sessionId || !item) return;
@@ -171,7 +173,7 @@ export function useWordReadingPractice({
         await onComplete();
       } else {
         const nextIndex = itemIndex + 1;
-        onCursorChange?.(catalog.items[nextIndex].id);
+        await onCursorChange?.(catalog.items[nextIndex].id);
         setItemIndex(nextIndex);
       }
     } catch {

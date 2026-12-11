@@ -1,0 +1,62 @@
+[
+  {
+    "id": "reading:chu-meo-cua-lan",
+    "title": "Chú mèo của Lan",
+    "description": "Cùng Lan chăm sóc một chú mèo nhỏ.",
+    "icon": "pets",
+    "sentences": [
+      {"id": "sentence:1", "text": "Lan có một con mèo."},
+      {"id": "sentence:2", "text": "Buổi sáng, Lan cho mèo ăn."},
+      {"id": "sentence:3", "text": "Ăn xong, mèo nằm bên cửa sổ."},
+      {"id": "sentence:4", "text": "Qua khung cửa, mèo tò mò nhìn những chiếc lá rung nhẹ trong gió."},
+      {"id": "sentence:5", "text": "Lan mang quả bóng vải tới, rủ mèo chơi trên tấm thảm."},
+      {"id": "sentence:6", "text": "Mèo đẩy quả bóng bằng chân rồi nhanh nhẹn chạy theo để bắt lại."},
+      {"id": "sentence:7", "text": "Chiều đến, Lan chải bộ lông mềm, còn mèo cuộn tròn ngủ trong chiếc giỏ."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Ai cho mèo ăn?", "options": ["Lan", "Mẹ", "Bố"], "answer": "Lan", "sourceSentenceId": "sentence:2"},
+      {"id": "question:2", "prompt": "Chiều đến, mèo ngủ ở đâu?", "options": ["Trên tấm thảm", "Trong chiếc giỏ", "Bên cửa sổ"], "answer": "Trong chiếc giỏ", "sourceSentenceId": "sentence:7"}
+    ]
+  },
+  {
+    "id": "reading:buoi-sang-o-vuon",
+    "title": "Buổi sáng ở vườn",
+    "description": "Theo Nam ra vườn vào một buổi sáng.",
+    "icon": "local_florist",
+    "sentences": [
+      {"id": "sentence:1", "text": "Buổi sáng, Nam ra vườn cùng bà."},
+      {"id": "sentence:2", "text": "Nam tưới nước cho luống rau."},
+      {"id": "sentence:3", "text": "Một con bướm vàng đậu trên bông hoa."},
+      {"id": "sentence:4", "text": "Bà chỉ cho Nam những nụ hoa còn khép, đang chờ nắng ấm."},
+      {"id": "sentence:5", "text": "Nam nhặt lá khô bỏ vào giỏ để lối đi trong vườn gọn gàng."},
+      {"id": "sentence:6", "text": "Trước khi vào nhà, hai bà cháu cùng hái một rổ rau xanh."},
+      {"id": "sentence:7", "text": "Nam rửa tay sạch sẽ rồi kể cho mẹ nghe về con bướm vừa gặp."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Nam ra vườn cùng ai?", "options": ["Bà", "Bố", "Bạn"], "answer": "Bà", "sourceSentenceId": "sentence:1"},
+      {"id": "question:2", "prompt": "Trước khi vào nhà, hai bà cháu cùng hái gì?", "options": ["Một rổ rau xanh", "Một giỏ lá khô", "Những nụ hoa"], "answer": "Một rổ rau xanh", "sourceSentenceId": "sentence:6"}
+    ]
+  },
+  {
+    "id": "reading:chiec-o-mau-xanh",
+    "title": "Chiếc ô màu xanh",
+    "description": "Một chiếc ô giúp hai bạn cùng về nhà.",
+    "icon": "umbrella",
+    "sentences": [
+      {"id": "sentence:1", "text": "Tan học, trời bắt đầu mưa."},
+      {"id": "sentence:2", "text": "Mai mở chiếc ô màu xanh."},
+      {"id": "sentence:3", "text": "Mai che ô cho bạn Hà cùng về nhà."},
+      {"id": "sentence:4", "text": "Hai bạn đi chậm trên vỉa hè, tránh những vũng nước nhỏ."},
+      {"id": "sentence:5", "text": "Gặp một đoạn đường trơn, Mai nắm tay Hà và nhắc bạn bước cẩn thận."},
+      {"id": "sentence:6", "text": "Đến cổng nhà, Hà mỉm cười cảm ơn vì Mai đã chia sẻ chiếc ô."},
+      {"id": "sentence:7", "text": "Mai thấy vui, gấp ô lại rồi đặt ngay ngắn bên cửa cho ráo nước."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Chiếc ô của Mai có màu gì?", "options": ["Vàng", "Xanh", "Đỏ"], "answer": "Xanh", "sourceSentenceId": "sentence:2"},
+      {"id": "question:2", "prompt": "Vì sao Hà cảm ơn Mai?", "options": ["Mai đã chia sẻ chiếc ô", "Mai đã mang cặp giúp Hà", "Mai đã cho Hà mượn sách"], "answer": "Mai đã chia sẻ chiếc ô", "sourceSentenceId": "sentence:6"}
+    ]
+  }
+]

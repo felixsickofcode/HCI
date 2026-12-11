@@ -122,6 +122,11 @@ class WordReadingService:
         lesson = catalog if catalog is not None else get_lesson_catalog(lesson_id)
         if lesson.get("lessonId") != lesson_id:
             raise SpeechInputError("Phiên luyện đọc không khớp bài học.")
+        if lesson.get("kind") == "reading":
+            for item in lesson["sentences"]:
+                if item["id"] == item_id:
+                    return item["text"]
+            raise SpeechInputError("Câu luyện đọc không thuộc bài này. Hãy chọn lại câu trong bài.")
         for item in lesson["step5"]["items"]:
             if item["id"] == item_id:
                 return item["word"]
@@ -167,9 +172,14 @@ class WordReadingService:
         result = await self.provider.transcribe(audio, mime, safe_filename)
         if result.duration is not None and result.duration > MAX_AUDIO_SECONDS:
             raise SpeechInputError("Hãy ghi âm một từ trong tối đa 15 giây.")
+        compare = compare_transcript
+        if catalog and catalog.get("kind") == "reading":
+            from app.services.reading_lesson_service import compare_sentence
+
+            compare = compare_sentence
         return SpeechRecognitionResult(
             transcript=result.text,
-            outcome=compare_transcript(expected, result),
+            outcome=compare(expected, result),
             provider=self.provider.provider,
             model=self.provider.model,
         )
