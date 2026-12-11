@@ -1,13 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DocumentFormats, DropZoneInput } from '../../../components/common';
+import { DocumentReplacementDialog } from '../../../components/reading/DocumentReplacementDialog';
 import { useDocument } from '../../../context';
+import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
+import { validatePastedText } from '../../../lib/document';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
 import { sampleTexts } from '../../../mocks';
 
 export const HeroSection: React.FC = () => {
   const navigate = useNavigate();
   const { submitPastedText, submitFile } = useDocument();
+  const { pendingReplacement, requestReplacement, cancelReplacement, confirmReplacement } = useDocumentReplacement();
   const [inputValue, setInputValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -15,12 +19,17 @@ export const HeroSection: React.FC = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const handleStartReading = () => {
-    try {
-      submitPastedText(inputValue);
-      navigate('/reading/document');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
-    }
+    const validationError = validatePastedText(inputValue);
+    if (validationError) { setError(validationError); return; }
+    setError(null);
+    requestReplacement({ nextTitle: 'Văn bản vừa dán', previewText: inputValue, onConfirm: () => {
+      try {
+        submitPastedText(inputValue);
+        navigate('/reading/document');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      }
+    } });
   };
 
   const handleFileSelect = async (file: File) => {
@@ -143,6 +152,7 @@ export const HeroSection: React.FC = () => {
         {/* Định dạng hỗ trợ + bảo mật: icon kèm nhãn ngắn thay cho câu dài */}
         <DocumentFormats data-reveal />
       </div>
+      <DocumentReplacementDialog replacement={pendingReplacement} onCancel={cancelReplacement} onConfirm={confirmReplacement} />
     </section>
   );
 };

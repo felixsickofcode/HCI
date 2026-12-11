@@ -3,7 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card, DocumentFormats, DropZoneInput, FeedbackBanner } from '../../components/common';
 import { ReadingNav } from '../../components/layout/ReadingNav';
 import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
+import { DocumentReplacementDialog } from '../../components/reading/DocumentReplacementDialog';
 import { useAuth, useDocument } from '../../context';
+import { useDocumentReplacement } from '../../hooks/useDocumentReplacement';
+import { validatePastedText } from '../../lib/document';
 import { buildReadingLessonText, getReadingLessons, type ReadingLesson } from '../../lib/reading-lessons';
 import { ReadingLibraryHero } from './components/ReadingLibraryHero';
 import { ReadingLessonCard } from './components/ReadingLessonCard';
@@ -19,6 +22,7 @@ function subscribeSidebar(listener: () => void) {
 export const ReadingHome: React.FC = () => {
   const { user, logout } = useAuth();
   const { document, submitArticle, submitPastedText, submitFile } = useDocument();
+  const { pendingReplacement, requestReplacement, cancelReplacement, confirmReplacement } = useDocumentReplacement();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -66,12 +70,19 @@ export const ReadingHome: React.FC = () => {
     else setMobileSidebarOpen(value => !value);
   };
   function openLesson(lesson: ReadingLesson) {
-    submitArticle(lesson.title, buildReadingLessonText(lesson), lesson.id);
-    navigate('/reading/document');
+    requestReplacement({ nextTitle: lesson.title, onConfirm: () => {
+      submitArticle(lesson.title, buildReadingLessonText(lesson), lesson.id);
+      navigate('/reading/document');
+    } });
   }
   function openText() {
-    try { submitPastedText(text); navigate('/reading/document'); }
-    catch (error) { setInputError(error instanceof Error ? error.message : 'Bạn hãy thử mở lại văn bản.'); }
+    const error = validatePastedText(text);
+    if (error) { setInputError(error); return; }
+    setInputError(null);
+    requestReplacement({ nextTitle: 'Văn bản vừa dán', previewText: text, onConfirm: () => {
+      try { submitPastedText(text); navigate('/reading/document'); }
+      catch (error) { setInputError(error instanceof Error ? error.message : 'Bạn hãy thử mở lại văn bản.'); }
+    } });
   }
   async function openFile(file: File) {
     if (extraction.current) return;
@@ -127,5 +138,6 @@ export const ReadingHome: React.FC = () => {
         </section>
       </div>
     </main>
+    <DocumentReplacementDialog replacement={pendingReplacement} onCancel={cancelReplacement} onConfirm={confirmReplacement} />
   </div>;
 };

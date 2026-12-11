@@ -146,11 +146,38 @@ it('mở từ cuối bài rồi thay tài liệu đã dán và dừng giọng đ
   await user.type(within(dialog).getByRole('textbox'), 'Một câu mới để đọc.');
   await user.click(within(dialog).getByRole('button', { name: 'Đọc ngay' }));
 
+  const confirmation = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
+  expect(within(confirmation).getByText('Tài liệu đang đọc')).toBeInTheDocument();
+  expect(within(confirmation).getByText('Một câu mới để đọc.')).toBeInTheDocument();
+  expect(stop).not.toHaveBeenCalled();
+  await user.click(within(confirmation).getByRole('button', { name: 'Mở văn bản mới' }));
+
   expect(screen.queryByRole('dialog', { name: dialogName })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Tài liệu đang đọc' })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Văn bản đã dán' })).toBeInTheDocument();
   expect(screen.getByLabelText('Nội dung tài liệu')).toHaveFocus();
   expect(stop).toHaveBeenCalledTimes(1);
+});
+
+it.each(['Giữ văn bản hiện tại', 'Đóng', 'Escape'])('hủy xác nhận bằng %s giữ bài cũ và khôi phục nội dung đang nhập', async (action) => {
+  const user = userEvent.setup();
+  renderReader();
+  const previous = sessionStorage.getItem('lexiease:reading-document');
+  await user.click(within(screen.getByRole('toolbar')).getByRole('button', { name: dialogName }));
+  const dialog = screen.getByRole('dialog', { name: dialogName });
+  await user.type(within(dialog).getByRole('textbox'), 'Đoạn văn vẫn còn khi hủy.');
+  await user.click(within(dialog).getByRole('button', { name: 'Đọc ngay' }));
+  const confirmation = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
+  expect(within(confirmation).getByRole('button', { name: 'Giữ văn bản hiện tại' })).toHaveFocus();
+
+  if (action === 'Escape') fireEvent(confirmation, new Event('cancel', { cancelable: true }));
+  else await user.click(within(confirmation).getByRole('button', { name: action }));
+
+  const input = within(screen.getByRole('dialog', { name: dialogName })).getByRole('textbox');
+  expect(input).toHaveValue('Đoạn văn vẫn còn khi hủy.');
+  expect(input).toHaveFocus();
+  expect(sessionStorage.getItem('lexiease:reading-document')).toBe(previous);
+  expect(stop).not.toHaveBeenCalled();
 });
 
 it('giữ tài liệu đang đọc và hiển thị lỗi khi tệp không trích xuất được', async () => {
