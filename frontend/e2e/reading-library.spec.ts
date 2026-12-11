@@ -44,8 +44,8 @@ test('library, source review, comprehension results, reload and replay', async (
   await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
   await expect(page.getByText(`${lessons[0].sentences.length} câu đã bỏ qua`, { exact: true })).toBeVisible();
-  await expect(page.getByText('0 câu đúng lần đầu', { exact: true })).toBeVisible();
-  await expect(page.getByText('1 / 2 câu đúng ở lần gần nhất', { exact: true })).toBeVisible();
+  await expect(page.getByText('Đã trả lời 1 / 2 câu hỏi.', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 / 2 câu đúng ở lần gần nhất.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
   await page.getByRole('button', { name: 'Luyện lại bài', exact: true }).click();

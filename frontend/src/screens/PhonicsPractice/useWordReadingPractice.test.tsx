@@ -20,6 +20,20 @@ describe('useWordReadingPractice', () => {
   beforeEach(() => { media = installWordRecordingMock(); vi.mocked(checkWordReading).mockReset(); });
   afterEach(() => { media.restore(); vi.restoreAllMocks(); });
 
+  it('does not count a last-item skip again when retrying a lost completion response', async () => {
+    let skipCount = 0;
+    let finishCount = 0;
+    const { result } = renderHook(() => useWordReadingPractice({ catalog: { ...catalog, items: [catalog.items[0]] }, sessionId: 'round', authenticated: false,
+      onAction: async (_id, type) => { if (type === 'skipped') skipCount += 1; },
+      onComplete: async () => { finishCount += 1; if (finishCount === 1) throw new Error('lost completion response'); } }));
+    await act(async () => { await result.current.advance(true); });
+    expect(result.current.error).not.toBeNull();
+    await act(async () => { await result.current.advance(true); });
+    expect(skipCount).toBe(1);
+    expect(finishCount).toBe(2);
+    expect(result.current.error).toBeNull();
+  });
+
   it('reuses the same attempt id and audio when retrying a failed upload', async () => {
     vi.mocked(checkWordReading).mockRejectedValueOnce(new ApiError('unavailable', 503))
       .mockImplementationOnce(async (input) => recognition(input));

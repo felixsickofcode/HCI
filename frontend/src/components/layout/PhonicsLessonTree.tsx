@@ -198,6 +198,8 @@ export function PhonicsLessonTree({
                     )}
                   </button>
 
+                  {open && <Link to={`/phonics/${chapter.lessons[0].id}?results=${chapter.id}`} aria-label={`Kết quả ${chapter.shortTitle}`}
+                    className="ml-8 inline-flex min-h-[44px] items-center rounded-control px-2 text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Kết quả chương</Link>}
                   {/* Mở/đóng: chiều cao trượt 0 → đủ (lưới 0fr → 1fr) + hiện dần, 0.3s một lần; tắt khi giảm chuyển động. */}
                   <div
                     className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${

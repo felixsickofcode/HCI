@@ -271,11 +271,12 @@ describe('PhonicsPracticeView', () => {
     expect(chapter2).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('shows a check for lessons a guest has completed', () => {
+  it('does not infer evidence-based completion from an old XP completion flag', () => {
     localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01']));
     renderPhonics();
 
-    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô, đã học xong' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toBeInTheDocument();
+    expect(screen.queryByRole('treeitem', { name: /Bài 1:.*đã học xong/ })).not.toBeInTheDocument();
     expect(screen.getByRole('treeitem', { name: 'Bài 2: ơ, d, đ, e, ê, l' })).toBeInTheDocument();
   });
 });

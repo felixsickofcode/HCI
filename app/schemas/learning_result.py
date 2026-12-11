@@ -7,13 +7,14 @@ from pydantic import Field, field_validator
 from app.schemas.base import CamelModel
 
 
-ActionType = Literal["viewed", "listened", "answer_submitted", "skipped", "review_requested", "technical_error", "checkpoint"]
+ActionType = Literal["viewed", "listened", "answer_submitted", "skipped", "review_requested", "technical_error", "checkpoint", "word_explained", "word_selected", "passage_listened", "source_reviewed", "review_feedback"]
 
 
 class LearningSessionCreate(CamelModel):
     session_id: UUID
     lesson_id: str = Field(min_length=1, max_length=64)
     content_version: str = Field(min_length=1, max_length=80)
+    review_item_ids: list[str] | None = Field(default=None, min_length=1, max_length=200)
 
 
 class LearningActionCreate(CamelModel):
@@ -49,6 +50,22 @@ class LearningItemRead(CamelModel):
     latest_valid_result: dict[str, Any] | None
     last_error: dict[str, Any] | None
     updated_at: datetime
+    review_updated_at: datetime | None = None
+
+
+class LearningProgress(CamelModel):
+    total: int
+    completed: int
+    remaining: int
+    is_complete: bool
+    missing_item_ids: list[str]
+
+
+class LearningSupport(CamelModel):
+    words: list[dict[str, Any]] = Field(default_factory=list)
+    passage_listen_count: int = 0
+    source_review_count: int = 0
+    explain_count: int = 0
 
 
 class LearningSessionRead(CamelModel):
@@ -63,3 +80,21 @@ class LearningSessionRead(CamelModel):
     updated_at: datetime
     finished_at: datetime | None
     items: list[LearningItemRead]
+    review_item_ids: list[str] | None = None
+    progress: LearningProgress
+    support: LearningSupport = Field(default_factory=LearningSupport)
+
+
+class LearningLessonSummary(CamelModel):
+    lesson_id: str
+    content_version: str
+    items: list[LearningItemRead]
+    progress: LearningProgress
+    support: LearningSupport = Field(default_factory=LearningSupport)
+
+
+class LearningChapterRead(CamelModel):
+    chapter_id: str
+    is_complete: bool
+    completed_lesson_ids: list[str]
+    lessons: list[LearningLessonSummary]

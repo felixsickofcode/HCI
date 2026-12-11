@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { useReadingLessonSession } from './useReadingLessonSession';
+import { useReadingLessonSession, newSession } from './useReadingLessonSession';
 import type { ReadingLesson } from '../../lib/reading-lessons';
 import * as api from '../../lib/learning-results';
 import { ApiError } from '../../lib/api';
@@ -17,6 +17,49 @@ export const lesson: ReadingLesson = {
 };
 
 beforeEach(() => { sessionStorage.clear(); vi.resetAllMocks(); });
+const newGuestSession = () => newSession(lesson);
+
+it('opens a review containing only the selected question and keeps the first round', async () => {
+  const hook = renderHook(() => useReadingLessonSession(lesson, null));
+  await waitFor(() => expect(hook.result.current.ready).toBe(true));
+  const original = hook.result.current.session!.sessionId;
+  await act(async () => { await hook.result.current.record('question:1', 'answer_submitted', { choice: 'Nam' }); });
+  await act(async () => { await hook.result.current.restart(['question:1']); });
+  expect(hook.result.current.session!.items.map(item => item.itemId)).toEqual(['question:1']);
+  expect(hook.result.current.session!.reviewItemIds).toEqual(['question:1']);
+  expect(Object.keys(sessionStorage).some(key => key.includes(original))).toBe(true);
+});
+
+it('counts word support once per actual action without inventing answers', async () => {
+  const hook = renderHook(() => useReadingLessonSession(lesson, null));
+  await waitFor(() => expect(hook.result.current.ready).toBe(true));
+  await act(async () => { await hook.result.current.record('sentence:1', 'word_explained', { word: 'Lan' }); });
+  await act(async () => { await hook.result.current.record('sentence:1', 'word_selected', { word: 'Lan' }); });
+  expect(hook.result.current.session!.support?.words).toEqual([expect.objectContaining({ word: 'Lan', explainCount: 1, selected: true })]);
+  expect(hook.result.current.session!.items[0].attemptCount).toBe(0);
+});
+
+it('keeps the current exercise when explaining a word', async () => {
+  const hook = renderHook(() => useReadingLessonSession(lesson, null));
+  await waitFor(() => expect(hook.result.current.ready).toBe(true));
+  await act(async () => { await hook.result.current.record('question:1', 'checkpoint'); });
+  await act(async () => { await hook.result.current.record('sentence:1', 'word_explained', { word: 'Lan' }); });
+  expect(hook.result.current.session!.currentItemId).toBe('question:1');
+  expect(hook.result.current.session!.currentStep).toBe(4);
+});
+
+it('clears recovered review scope before starting a full reading again', async () => {
+  const initial = { ...newGuestSession(), reviewItemIds: ['question:1'], items: newGuestSession().items.filter(item => item.itemId === 'question:1') };
+  const key = `lexiease:reading:session:7:${lesson.id}:${lesson.contentVersion}`;
+  sessionStorage.setItem(key, JSON.stringify({ session: initial, pending: null, restartId: 'recovered', restartScope: ['question:1'] }));
+  vi.mocked(api.createLearningSession).mockImplementation(async payload => ({ ...newGuestSession(), sessionId: payload.sessionId, reviewItemIds: payload.reviewItemIds,
+    items: newGuestSession().items.filter(item => !payload.reviewItemIds || payload.reviewItemIds.includes(item.itemId)) }));
+  const hook = renderHook(() => useReadingLessonSession(lesson, 7));
+  await waitFor(() => expect(hook.result.current.ready).toBe(true));
+  await act(async () => { await hook.result.current.restart(); });
+  expect(hook.result.current.session!.items).toHaveLength(2);
+  expect(hook.result.current.session!.reviewItemIds).toBeUndefined();
+});
 
 it('keeps guest first/latest results, skipped microphone, and completion across remount', async () => {
   const first = renderHook(() => useReadingLessonSession(lesson, null));
@@ -29,10 +72,12 @@ it('keeps guest first/latest results, skipped microphone, and completion across 
   expect(item.firstResult?.outcome).toBe('incorrect');
   expect(item.latestResult?.outcome).toBe('correct');
   expect(item.reviewRequested).toBe(true);
-  expect(first.result.current.session?.status).toBe('completed');
+  expect(first.result.current.session?.status).toBe('in_progress');
+  expect(first.result.current.session?.finishedAt).not.toBeNull();
   first.unmount();
   const second = renderHook(() => useReadingLessonSession(lesson, null));
-  await waitFor(() => expect(second.result.current.session?.status).toBe('completed'));
+  await waitFor(() => expect(second.result.current.session?.finishedAt).not.toBeNull());
+  expect(second.result.current.session?.status).toBe('in_progress');
   expect(api.createLearningSession).not.toHaveBeenCalled();
 });
 

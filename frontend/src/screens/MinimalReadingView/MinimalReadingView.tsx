@@ -36,6 +36,7 @@ import { SummaryReadingSection } from './components/SummaryReadingSection';
 import { TableOfContents } from './components/TableOfContents';
 import { NEW_DOCUMENT_LABEL, NewDocumentDialog } from './components/NewDocumentDialog';
 import { ReadingLessonPractice } from './components/ReadingLessonPractice';
+import { recordReadingActivity } from '../../lib/reading-activity';
 
 const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
@@ -115,7 +116,21 @@ export const MinimalReadingView: React.FC = () => {
 
   const { selection: wordSelection, result: wordResult, loading: wordLoading,
     error: wordError, needsLogin: wordNeedsLogin, choose: chooseWord, explain: explainWord, clear: clearWord } = useWordExplanation(doc?.id, blocks);
-  const wordSave = useSaveSelectedWord(doc, wordSelection, explainWord);
+  const explainTracked = useCallback(async () => {
+    const lessonId = doc?.readingLessonId;
+    const learnerId = user?.id ?? null;
+    const result = await explainWord();
+    if (result && lessonId) recordReadingActivity({ lessonId, userId: learnerId, type: 'word_explained', word: result.term });
+    return result;
+  }, [doc?.readingLessonId, user?.id, explainWord]);
+  const wordSave = useSaveSelectedWord(doc, wordSelection, explainTracked);
+  const reviewWordRequest = useRef<string | null>(null);
+  useEffect(() => {
+    if (reviewWordRequest.current && wordSelection?.selectedText === reviewWordRequest.current) {
+      reviewWordRequest.current = null;
+      void explainTracked();
+    }
+  }, [wordSelection, explainTracked]);
   const chooseWordAtCurrentScroll = useCallback((selection: Parameters<typeof chooseWord>[0]) => {
     const main = mainRef.current;
     selectionScroll.current = main ? { top: main.scrollTop, left: main.scrollLeft } : null;
@@ -871,7 +886,10 @@ export const MinimalReadingView: React.FC = () => {
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
                         highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
-                        onToggleHighlight={() => toggleHighlight(doc.id, wordSelection)}
+                        onToggleHighlight={() => {
+                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText, selected: !isRangeHighlighted(doc.highlights ?? [], wordSelection) });
+                          toggleHighlight(doc.id, wordSelection);
+                        }}
                         readingAreaRef={mainRef}
                         result={wordResult}
                         loading={wordLoading}
@@ -880,8 +898,11 @@ export const MinimalReadingView: React.FC = () => {
                         signedIn={wordSave.signedIn}
                         saveStatus={wordSave.status}
                         saveError={wordSave.error}
-                        onExplain={explainWord}
-                        onSave={() => { void wordSave.save(wordResult); }}
+                        onExplain={explainTracked}
+                        onSave={() => {
+                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText });
+                          void wordSave.save(wordResult);
+                        }}
                         onRead={() => { stopPracticeAudio.current?.(); speech.readSelection(); }}
                         speechSupported={isSpeechSupported()}
                         onClose={closeWord}
@@ -891,6 +912,21 @@ export const MinimalReadingView: React.FC = () => {
 
                     {doc.readingLessonId && (authLoading ? <p role="status" className="my-8 text-base text-on-surface-variant">Đang xác định tài khoản để mở lượt luyện…</p> : <ReadingLessonPractice key={`${doc.id}:${user?.id ?? 'guest'}`} lessonId={doc.readingLessonId}
                       documentText={doc.text} userId={user?.id ?? null} stopSpeech={speech.stop} registerStop={registerPracticeStop}
+                      onWord={(word) => {
+                        const block = blocks.find(item => item.text.toLocaleLowerCase('vi').includes(word.toLocaleLowerCase('vi')));
+                        if (!block) return;
+                        speech.stop();
+                        const element = Array.from(mainRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? []).find(item => item.dataset.segmentId === block.id);
+                        element?.scrollIntoView({ block: 'center', behavior: 'instant' });
+                        const start = block.text.toLocaleLowerCase('vi').indexOf(word.toLocaleLowerCase('vi'));
+                        requestAnimationFrame(() => {
+                          const rect = element?.getBoundingClientRect();
+                          const selectedText = block.text.slice(start, start + word.length);
+                          reviewWordRequest.current = selectedText;
+                          chooseWordAtCurrentScroll({ segmentId: block.id, contextText: block.text, selectedText, start, end: start + word.length,
+                            rect: { left: rect?.left ?? 20, top: rect?.top ?? 100, bottom: (rect?.top ?? 100) + 40 } });
+                        });
+                      }}
                       onSource={(location) => {
                         const block = blocks[location.blockIndex];
                         if (!block) return;
@@ -965,7 +1001,10 @@ export const MinimalReadingView: React.FC = () => {
               progressLabel={capsuleProgressLabel}
               progress={speechProgress}
               totalLabel={capsuleTotalLabel}
-              onPlay={() => { stopPracticeAudio.current?.(); speech.play(); }}
+              onPlay={() => {
+                if (doc?.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'passage_listened' });
+                stopPracticeAudio.current?.(); speech.play();
+              }}
               onPause={speech.pause}
               onResume={() => { stopPracticeAudio.current?.(); speech.resume(); }}
               onRateCycle={speech.cycleRate}

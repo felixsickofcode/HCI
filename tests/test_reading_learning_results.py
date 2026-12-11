@@ -41,7 +41,10 @@ def test_reading_session_requires_questions_and_sentences_before_completion(read
         service.complete(uid, sid)
     for question in lesson["questions"]:
         act(service, uid, sid, question["id"], "skipped")
-    assert service.complete(uid, sid).status == "completed"
+    ended = service.complete(uid, sid)
+    assert ended.status == "in_progress"
+    assert ended.finished_at is not None
+    assert ended.progress.completed == 0
 
 
 def test_answers_keep_first_latest_and_retries_do_not_invent_attempts(reading_session):

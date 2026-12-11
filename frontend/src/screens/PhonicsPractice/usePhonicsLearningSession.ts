@@ -8,6 +8,7 @@ import {
 import { getWordPracticeCatalog } from '../../lib/word-reading';
 import type { Bai01Lesson } from '../../types/phonics';
 import type { WordPracticeCatalog } from '../../types/word-reading';
+import { learningProgress } from '../../lib/learning-progress';
 
 export const PHONICS_SESSION_PREFIX = 'lexiease:phonics:learning-session:';
 
@@ -72,7 +73,7 @@ function applyAction(session: LearningSession, action: LearningAction, lesson: B
     if (step <= 2) item.status = 'completed';
   }
   if (action.actionType === 'skipped') { item.skipCount += 1; item.status = 'skipped'; }
-  if (action.actionType === 'review_requested') item.reviewRequested = action.payload.requested !== false;
+  if (action.actionType === 'review_requested') { item.reviewRequested = action.payload.requested !== false; item.reviewUpdatedAt = now; }
   if (action.actionType === 'technical_error') {
     item.technicalErrorCount += 1;
     item.lastError = { code: String(action.payload.code ?? 'unknown'), recordedAt: now };
@@ -93,7 +94,7 @@ function applyAction(session: LearningSession, action: LearningAction, lesson: B
     item.status = correct ? 'completed' : 'in_progress';
   }
   return {
-    ...session, updatedAt: now,
+    ...session, updatedAt: now, finishedAt: null,
     ...(action.actionType === 'checkpoint' ? { currentStep: step, currentItemId: action.itemId } : {}),
     items: [...session.items.filter((value) => value.itemId !== item.itemId), item],
   };
@@ -139,8 +140,9 @@ function mergePendingRefresh(remote: LearningSession, optimistic: LearningSessio
 }
 
 /** One durable queue per learner and lesson; server results remain the account's source of truth. */
-export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Lesson, enabled = true) {
-  const key = `${PHONICS_SESSION_PREFIX}${user?.id ?? 'guest'}:${lesson.id}`;
+export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Lesson, enabled = true, review?: { itemIds: string[]; runId: string }) {
+  const key = `${PHONICS_SESSION_PREFIX}${user?.id ?? 'guest'}:${lesson.id}${review ? `:review:${review.runId}` : ''}`;
+  const [reviewIds] = useState(review?.itemIds);
   const userId = user?.id ?? null;
   const [initialStored] = useState(() => readStored(key));
   const storedRef = useRef<StoredSession | null>(initialStored);
@@ -216,22 +218,30 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
     const controller = new AbortController();
     const load = async () => {
       try {
-        const nextCatalog = await getWordPracticeCatalog(lesson.id, controller.signal);
+        const fullCatalog = await getWordPracticeCatalog(lesson.id, controller.signal);
+        const nextCatalog = reviewIds ? { ...fullCatalog,
+          items: fullCatalog.items.filter(item => reviewIds.includes(item.id)),
+          learningItems: fullCatalog.learningItems?.filter(item => reviewIds.includes(item.id)),
+        } : fullCatalog;
         if (controller.signal.aborted) return;
         setCatalog(nextCatalog);
-        const cached = storedRef.current?.catalog.contentVersion === nextCatalog.contentVersion ? storedRef.current : null;
+        let cached = storedRef.current?.catalog.contentVersion === nextCatalog.contentVersion ? storedRef.current : null;
+        if (reviewIds && cached?.session.finishedAt && !cached.pending.length) {
+          localStorage.setItem(`${key}:history:${cached.session.sessionId}`, JSON.stringify(cached));
+          cached = null;
+        }
         if (!cached && storedRef.current) {
           localStorage.setItem(`${key}:history:${storedRef.current.session.sessionId}`, JSON.stringify(storedRef.current));
         }
-        let next = cached?.session ?? makeSession(lessonRef.current, nextCatalog);
+        let next = cached?.session ?? { ...makeSession(lessonRef.current, nextCatalog), reviewItemIds: reviewIds };
         if (userId !== null) {
           if (cached) {
             // Re-open this exact UUID before considering another tab's active session.
-            next = await createLearningSession({ sessionId: cached.session.sessionId, lessonId: lesson.id, contentVersion: nextCatalog.contentVersion });
+            next = await createLearningSession({ sessionId: cached.session.sessionId, lessonId: lesson.id, contentVersion: nextCatalog.contentVersion, reviewItemIds: reviewIds });
           } else {
-            const active = await getActiveLearningSession(lesson.id, nextCatalog.contentVersion);
+            const active = reviewIds ? null : await getActiveLearningSession(lesson.id, nextCatalog.contentVersion);
             if (controller.signal.aborted) return;
-            next = active ?? await createLearningSession({ sessionId: next.sessionId, lessonId: lesson.id, contentVersion: nextCatalog.contentVersion });
+            next = active ?? await createLearningSession({ sessionId: next.sessionId, lessonId: lesson.id, contentVersion: nextCatalog.contentVersion, reviewItemIds: reviewIds });
           }
         }
         if (controller.signal.aborted || generation !== generationRef.current) return;
@@ -272,7 +282,7 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
       controller.abort();
       window.removeEventListener('online', retryOnOnline);
     };
-  }, [enabled, flush, key, lesson.id, loadAttempt, persistDraft, publish, userId]);
+  }, [enabled, flush, key, lesson.id, loadAttempt, persistDraft, publish, userId, reviewIds]);
 
   const recordAction = useCallback((itemId: string, actionType: LearningActionType, payload: Record<string, unknown> = {}) => {
     if (storedRef.current?.session.status === 'completed') return Promise.resolve();
@@ -302,17 +312,18 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
     }
     const next = userRef.current
       ? await completeLearningSession(storedRef.current.session.sessionId)
-      : { ...storedRef.current.session, status: 'completed' as const, finishedAt: new Date().toISOString() };
+      : { ...storedRef.current.session, status: learningProgress(storedRef.current.session.items).isComplete ? 'completed' as const : 'in_progress' as const, finishedAt: new Date().toISOString() };
     if (userRef.current) lastServerTimestamp.current = Math.max(lastServerTimestamp.current, serverTimestamp(next.updatedAt));
     publish({ ...storedRef.current, session: next });
+    return next;
   }, [flush, publish]);
 
   const restart = useCallback(async () => {
     if (!catalog) return;
     await flush();
     if (userRef.current && pending.current.length) throw new Error('Hãy lưu kết quả đang chờ trước khi học lại.');
-    let next = makeSession(lessonRef.current, catalog);
-    if (userRef.current) next = await createLearningSession({ sessionId: next.sessionId, lessonId: lesson.id, contentVersion: catalog.contentVersion });
+    let next: LearningSession = { ...makeSession(lessonRef.current, catalog), reviewItemIds: reviewIds };
+    if (userRef.current) next = await createLearningSession({ sessionId: next.sessionId, lessonId: lesson.id, contentVersion: catalog.contentVersion, reviewItemIds: reviewIds });
     if (storedRef.current) localStorage.setItem(`${key}:history:${storedRef.current.session.sessionId}`, JSON.stringify(storedRef.current));
     pending.current = [];
     viewed.current.clear();
@@ -321,7 +332,7 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
     lastServerTimestamp.current = userRef.current ? serverTimestamp(next.updatedAt) : 0;
     refreshSequence.current += 1;
     publish({ session: next, catalog, pending: [] });
-  }, [catalog, flush, key, lesson.id, publish]);
+  }, [catalog, flush, key, lesson.id, publish, reviewIds]);
 
   const refresh = useCallback(async () => {
     if (!userRef.current || !readyRef.current || !storedRef.current) return;

@@ -20,6 +20,7 @@ export interface Step4QuizSectionProps {
   onNextLesson?: () => void;
   onFreePractice?: () => void;
   finalActionLabel?: string;
+  busy?: boolean;
 }
 
 const FOCUS_RING =
@@ -44,6 +45,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   onNextLesson,
   onFreePractice,
   finalActionLabel = 'Kết thúc bài',
+  busy = false,
 }) => {
   if (step4Item >= items.length) {
     return (
@@ -116,7 +118,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
               onClick={() => {
                 if (!isCorrect) onChoose(option);
               }}
-              disabled={isCorrect}
+              disabled={isCorrect || busy}
               aria-label={`Lựa chọn ${index + 1}: ${option}${isAnswerShown ? ', đúng rồi' : ''}${isTried ? ', đã thử' : ''}`}
               className={`relative min-h-[120px] sm:min-h-[170px] rounded-panel border-2 flex flex-col items-center justify-center gap-2 pt-9 pb-3 px-3 transition-ui enabled:active:scale-press ${FOCUS_RING} ${
                 isAnswerShown
@@ -163,6 +165,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
           size="lg"
           icon={step4Item < items.length - 1 ? 'arrow_forward' : 'flag'}
           onClick={onAdvance}
+          disabled={busy}
           className="mt-5"
         >
           {step4Item < items.length - 1 ? 'Câu tiếp theo' : finalActionLabel}

@@ -15,6 +15,7 @@ interface SentenceReadingPracticeProps {
   authenticated: boolean;
   busy: boolean;
   initialItemId?: string;
+  itemIds?: string[];
   onAction: (id: string, type: LearningActionType, payload?: Record<string, unknown>) => Promise<unknown>;
   onRefresh: () => Promise<unknown>;
   onComplete: () => void | Promise<void>;
@@ -28,7 +29,7 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
   const { settings } = useDisplaySettings();
   const audioRef = useRef<HTMLAudioElement>(null);
   const catalog = useMemo(() => ({ lessonId: props.lesson.id, chapterId: 'reading-library', contentVersion: props.lesson.contentVersion,
-    items: props.lesson.sentences.map(item => ({ id: item.id, word: item.text })) }), [props.lesson]);
+    items: props.lesson.sentences.filter(item => !props.itemIds || props.itemIds.includes(item.id)).map(item => ({ id: item.id, word: item.text })) }), [props.lesson, props.itemIds]);
   const initialResults = useMemo(() => Object.fromEntries(props.items.filter(item => item.step === 5).map(item => [item.itemId, {
     outcome: item.latestResult?.outcome, transcript: item.latestResult?.transcript, skipped: item.status === 'skipped',
   }])) as Record<string, WordReadingInitialResult>, [props.items]);
@@ -63,7 +64,7 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
       <p className="font-emphasis text-on-surface" style={{ fontFamily: FONT_STACKS[settings.fontFamily], fontSize: settings.fontSize, lineHeight: settings.lineHeight }}>{item.word}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button type="button" variant="secondary" icon="volume_up" iconPosition="left" disabled={disabled || recordingBusy}
-          onClick={() => { audioRef.current?.pause(); void practice.recordListen(); props.onListen(itemIndex, item.word); }}>Nghe mẫu</Button>
+          onClick={() => { audioRef.current?.pause(); void practice.recordListen(); props.onListen(props.lesson.sentences.findIndex(sentence => sentence.id === item.id), item.word); }}>Nghe mẫu</Button>
         {recording.status === 'recording' ? <Button type="button" icon="stop" iconPosition="left" onClick={recording.stop}>Dừng thu</Button>
           : recording.status === 'requesting' ? <Button type="button" variant="secondary" onClick={recording.cancel}>Hủy thu</Button>
             : <Button type="button" icon="mic" iconPosition="left" disabled={!props.authenticated || disabled} onClick={() => void practice.start()}>{recording.audioUrl || result?.outcome ? 'Thu lại' : 'Bấm để đọc'}</Button>}

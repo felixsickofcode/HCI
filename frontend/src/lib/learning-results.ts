@@ -7,7 +7,7 @@ export type LearningActionType =
   | 'skipped'
   | 'review_requested'
   | 'technical_error'
-  | 'checkpoint';
+  | 'checkpoint' | 'word_explained' | 'word_selected' | 'passage_listened' | 'source_reviewed' | 'review_feedback';
 
 export type LearningOutcome = 'correct' | 'incorrect' | 'matched' | 'not_matched' | 'unclear';
 
@@ -39,6 +39,7 @@ export interface LearningItemResult {
   latestValidResult: LearningOutcomeRecord | null;
   lastError: { code: string; recordedAt: string } | null;
   updatedAt: string;
+  reviewUpdatedAt?: string | null;
 }
 
 export interface LearningSession {
@@ -53,7 +54,32 @@ export interface LearningSession {
   updatedAt: string;
   finishedAt: string | null;
   items: LearningItemResult[];
+  reviewItemIds?: string[] | null;
+  progress?: LearningProgress;
+  support?: LearningSupport;
 }
+
+export interface LearningProgress {
+  total: number; completed: number; remaining: number; isComplete: boolean; missingItemIds: string[];
+}
+export interface LearningSupport {
+  words: Array<{ word: string; explainCount: number; selected: boolean; selectedAt?: string }>;
+  passageListenCount: number; sourceReviewCount: number; explainCount: number;
+  sourceReviews?: Array<{ itemId: string; recordedAt: string }>;
+}
+export interface LearningLessonSummary {
+  lessonId: string; contentVersion: string; items: LearningItemResult[]; progress: LearningProgress;
+  support?: LearningSupport;
+}
+export interface LearningChapterSummary {
+  chapterId: string; isComplete: boolean; completedLessonIds: string[]; lessons: LearningLessonSummary[];
+}
+
+export const getChapterLearningSummary = (chapterId: string) =>
+  apiFetch<LearningChapterSummary>(`/me/learning-sessions/chapters/${encodeURIComponent(chapterId)}`);
+
+export const getLessonLearningSummary = (lessonId: string) =>
+  apiFetch<LearningLessonSummary>(`/me/learning-sessions/lessons/${encodeURIComponent(lessonId)}`);
 
 export interface LearningAction {
   actionId: string;
@@ -66,6 +92,7 @@ export interface LearningSessionCreate {
   sessionId: string;
   lessonId: string;
   contentVersion: string;
+  reviewItemIds?: string[];
 }
 
 export const createLearningSession = (payload: LearningSessionCreate) =>

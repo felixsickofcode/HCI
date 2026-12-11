@@ -28,7 +28,7 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 | Vùng chính | `max-w-6xl`, lề `px-4 sm:px-6 lg:px-8`. Trên màn ≥ 1280px, trang vừa đúng một màn hình (`xl:h-screen`), vùng nội dung chính cuộn dọc bên trong (`xl:overflow-y-auto`) khi phóng to 200% |
 | Đầu bài | H1 tên bài + "Tiến độ: x/5 bước" bên phải |
 | Khu nội dung | Chiếm phần còn lại, mỗi bước một bố cục riêng (mục 4) |
-| Thanh điều hướng | Bước 1–4: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Bước 5 dùng nút riêng **Bỏ qua từ này** và **Từ tiếp theo** / **Hoàn thành bài**. Ẩn thanh chung ở bước 5 và màn hoàn thành |
+| Thanh điều hướng | Bước 1–4: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Bước 5 dùng nút riêng **Bỏ qua từ này** và **Từ tiếp theo** / **Xem kết quả**. Ẩn thanh chung ở bước 5 và màn hoàn thành |
 
 ### Danh mục bài học (`PhonicsLessonTree`)
 
@@ -38,7 +38,7 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 - Mở/đóng chương: danh sách trượt cao dần + hiện dần trong 0.3s (lưới `grid-rows` 0fr → 1fr), mũi tên xoay cùng lúc; tắt khi giảm chuyển động. Chương đang đóng có `inert` nên Tab không vào. Mặc định mở chương chứa bài đang học.
 - Thu gọn thanh bên: danh mục giữ độ rộng 272px và mờ dần 0.2s tuyến tính, không xuống dòng trong lúc đổi độ rộng.
 - **Bàn phím** (mẫu tree WAI-ARIA, chỉ một mục nhận Tab): ↑/↓ chuyển mục, → mở chương / vào bài đầu, ← đóng chương / về chương, Home/End, Enter/Space mở bài.
-- **Tiến trình:** đã đăng nhập thì lấy `completedLessons` từ `GET /api/v1/me/achievements`. Chỉ đánh dấu bài hoàn thành và ghi `lesson_completed` sau khi kết thúc bước 5; đọc hoặc bỏ qua đủ các từ đều được tiếp tục. Khách lưu dấu hoàn thành ở `lexiease:phonics:guest-completed`; khi đăng nhập thì đồng bộ dấu này (`usePhonicsProgress`). Dữ liệu từng mục và vị trí đang học dùng lượt học riêng, không suy ra từ XP.
+- **Tiến trình:** lấy từ kết quả từng mục chuẩn của chương; XP vẫn dùng API thành tựu hiện có. Dấu hoàn thành lấy từ bằng chứng từng mục của tất cả các bài/chương, độc lập XP. Bỏ qua cho kết thúc lượt nhưng giữ phần còn thiếu. Khách giữ dữ liệu riêng trên máy, không tự nhập kết quả/XP vào tài khoản. Chi tiết ở [learning-summary.md](../../modules/learning-summary.md).
 
 ## 3. Màu
 
@@ -67,7 +67,7 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 | 3 | **Nghe và tự ghép** | Nghe âm mẫu rồi bấm hoặc kéo thẻ âm vào ô, chọn/bỏ dấu, bấm **Kiểm tra** | Hàng số bài tập (1–4, bài đã đúng hiện ✓). **ElkoninExercise**: ô Phụ âm + (ô Dấu trên ô Nguyên âm) → ô Kết quả; bên dưới là thẻ âm 80–100px và thẻ dấu 64–72px. Dòng phản hồi có chỗ giữ sẵn (`min-h-[52px]`) để không đẩy thẻ |
 | 4 | **Tự đọc** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn; tên UI giữ như hiện tại | "Câu x / 4", **Nghe lại**, 3 thẻ đáp án và phím 1/2/3. Đúng thì hiện **Câu tiếp theo**; câu cuối là **Sang bước 5** |
 | 5 | **Luyện đọc từ** | Đọc một từ, thu bằng micro, xem transcript và phản hồi; có thể nghe mẫu, nghe bản thu, thu lại hoặc bỏ qua | `Step5WordReadingSection`: mỗi màn một từ Lexend lớn, "Từ x / n", **Nghe mẫu**, **Bắt đầu thu** / **Dừng thu**, trình phát bản thu, vùng phản hồi và nút chuyển từ. Micro cần đăng nhập và lượt học sẵn sàng |
-| — | **Hoàn thành** | Xem lời xác nhận và nội dung đã học, chọn học lại hoặc sang bài khác | Dùng lại màn hoàn thành cũ sau bước 5: **Học lại**, **Bài tiếp theo** khi có, **Luyện tập tự do**, **Về trang chủ**. Chưa có tổng kết kết quả hoặc gợi ý luyện lại cuối bài/chương |
+| — | **Hoàn thành** | Xem lời xác nhận và nội dung đã học, chọn học lại hoặc sang bài khác | Dùng lại màn hoàn thành cũ sau bước 5: **Học lại**, **Bài tiếp theo** khi có, **Luyện tập tự do**, **Về trang chủ**. Kết thúc lượt mở kết quả/tiến độ chương và chọn đúng mục ôn; xem mục Phần 3 bên dưới |
 
 Quy tắc chung của các bước:
 - Khi đang học có thể bấm các bước 1–5 (`LessonStepper`); khi đã hoàn thành thì ngừng chuyển bước, muốn học lại tạo lượt mới.
@@ -80,7 +80,7 @@ Quy tắc chung của các bước:
 - **Nghe mẫu** và bản thu không phát cùng lúc với thu âm; lúc đang thu/nhận dạng thì khóa nghe mẫu. Khách vẫn nghe mẫu và bỏ qua được.
 - Phản hồi dùng **Khớp với từ cần đọc** (`correct`), **Chưa khớp với từ cần đọc** (`tryAgain`) hoặc **Máy chưa nghe rõ lần này** (`info`); hiện "Máy nghe được: …" khi có transcript. Đây là đối chiếu chữ nhận dạng, chưa có điểm phát âm tự động.
 - Lỗi micro, tệp hoặc dịch vụ hiện riêng với kết quả đọc. Lỗi mạng/dịch vụ tạm thời cho **Gửi lại bản thu** với cùng mã lượt thu; lỗi tệp yêu cầu thu lại. Người học luôn có thể **Bỏ qua từ này**; kết quả nhận dạng đến muộn không ghi đè lựa chọn bỏ qua.
-- Có một kết quả nhận dạng bất kỳ thì có thể sang từ tiếp theo; từ cuối hiện **Hoàn thành bài**. Hoàn thành hoạt động không có nghĩa mọi từ đều đọc khớp.
+- Có một kết quả nhận dạng bất kỳ thì có thể sang từ tiếp theo; từ cuối hiện **Xem kết quả**. Hoàn thành hoạt động không có nghĩa mọi từ đều đọc khớp.
 
 ## 5. Chữ
 
@@ -138,3 +138,8 @@ Quy tắc chung của các bước:
 ## 9. Lịch sử dọn code
 
 Đã đưa trang về quy định chung (12/2026): màu loại âm có bộ cho theme tối; H1 đúng chuẩn; bo góc dùng tên token (`rounded-control` / `rounded-card` / `rounded-panel`); xóa 7 component không trang nào dùng (`LearningToolbar`, `MultisensoryOptionCard`, `VisualLetterCard`, `AudioWaveformPlayer`, `ListenAndChoose`, `KeywordCard`, `SoundBoxes`); màu nét mặc định chỉ khai báo một chỗ.
+
+
+## Phần 3: Kết quả chương và ôn
+
+Mở bằng **Kết quả chương** ở đầu bài hoặc liên kết trong cây chương. Màn tổng kết giữ khung/typography/token hiện có, trình bày bài và bài tập đã làm, đọc từ, mục còn thiếu, nghe mẫu đã dùng. Chương đang dở dùng lời nhắc trung tính, không báo đã hoàn thành. Chọn các ô 44px rồi bấm **Ôn lại phần đã chọn** để dùng lại đúng bài tập/công cụ. Chương đủ có nút sang chương tiếp; chương cuối mở Thành tựu. Lần đầu/gần nhất nằm trong dữ liệu cho nhóm đối chiếu, không gộp thành điểm năng lực.

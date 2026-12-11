@@ -6,9 +6,10 @@ import {
   type LearningOutcomeRecord, type LearningSession,
 } from '../../lib/learning-results';
 import type { ReadingLesson } from '../../lib/reading-lessons';
+import { learningProgress } from '../../lib/learning-progress';
 
 const STORAGE_PREFIX = 'lexiease:reading:session:';
-interface Stored { session: LearningSession; pending: LearningAction | null; restartId?: string | null }
+interface Stored { session: LearningSession; pending: LearningAction | null; restartId?: string | null; restartScope?: string[] }
 
 function readStored(key: string, lesson: ReadingLesson): Stored | null {
   try {
@@ -18,7 +19,7 @@ function readStored(key: string, lesson: ReadingLesson): Stored | null {
   } catch { return null; }
 }
 
-function newSession(lesson: ReadingLesson): LearningSession {
+export function newSession(lesson: ReadingLesson, reviewItemIds?: string[]): LearningSession {
   const now = new Date().toISOString();
   const items: LearningItemResult[] = [
     ...lesson.sentences.map(item => ({ itemId: item.id, target: item.text, kind: 'sentence_reading', step: 5 })),
@@ -26,20 +27,24 @@ function newSession(lesson: ReadingLesson): LearningSession {
   ].map(item => ({ ...item, status: 'not_started', attemptCount: 0, listenCount: 0,
     automaticListenCount: 0, skipCount: 0, technicalErrorCount: 0, reviewRequested: false,
     firstResult: null, latestResult: null, latestValidResult: null, lastError: null, updatedAt: now }));
+  const selected = reviewItemIds ? items.filter(item => reviewItemIds.includes(item.itemId)) : items;
   return { sessionId: crypto.randomUUID(), lessonId: lesson.id, chapterId: 'reading-library', contentVersion: lesson.contentVersion,
-    status: 'in_progress', currentStep: 5, currentItemId: items[0]?.itemId ?? null,
-    startedAt: now, updatedAt: now, finishedAt: null, items };
+    status: 'in_progress', currentStep: selected[0]?.step ?? 5, currentItemId: selected[0]?.itemId ?? null,
+    startedAt: now, updatedAt: now, finishedAt: null, items: selected, reviewItemIds,
+    support: { words: [], passageListenCount: 0, sourceReviewCount: 0, explainCount: 0 } };
 }
 
 function guestAction(session: LearningSession, action: LearningAction, lesson: ReadingLesson): LearningSession {
-  if (session.status !== 'in_progress') throw new Error('Lượt luyện đã kết thúc. Bạn hãy chọn Luyện lại bài.');
+  const supportAction = ['review_requested', 'word_explained', 'word_selected', 'passage_listened', 'source_reviewed', 'review_feedback'].includes(action.actionType);
+  if (session.status !== 'in_progress' && !supportAction) throw new Error('Lượt luyện đã kết thúc. Bạn hãy chọn Luyện lại bài.');
   const now = new Date().toISOString();
   const items = session.items.map(original => {
-    if (original.itemId !== action.itemId) return original;
+    if (original.itemId !== (action.actionType === 'source_reviewed' ? action.payload.sourceItemId ?? action.itemId : action.itemId)) return original;
     const item = { ...original, updatedAt: now };
     if (action.actionType === 'skipped') { item.status = 'skipped'; item.skipCount += 1; }
     if (action.actionType === 'listened') item.listenCount += 1;
-    if (action.actionType === 'review_requested') item.reviewRequested = action.payload.requested !== false;
+    if (action.actionType === 'review_requested') { item.reviewRequested = action.payload.requested !== false; item.reviewUpdatedAt = now; }
+    if (action.actionType === 'source_reviewed') { item.reviewRequested = true; item.reviewUpdatedAt = now; }
     if (action.actionType === 'answer_submitted') {
       const question = lesson.questions.find(question => question.id === item.itemId);
       if (!question || !question.options.includes(String(action.payload.choice))) throw new Error('Bạn hãy chọn đáp án trong câu hỏi.');
@@ -50,8 +55,22 @@ function guestAction(session: LearningSession, action: LearningAction, lesson: R
     }
     return item;
   });
-  return { ...session, items, updatedAt: now, currentItemId: action.itemId,
-    currentStep: items.find(item => item.itemId === action.itemId)?.step ?? session.currentStep };
+  const support = structuredClone(session.support ?? { words: [], passageListenCount: 0, sourceReviewCount: 0, explainCount: 0 });
+  if (action.actionType === 'passage_listened') support.passageListenCount += 1;
+  if (action.actionType === 'source_reviewed') {
+    support.sourceReviewCount += 1;
+    support.sourceReviews = [...(support.sourceReviews ?? []), { itemId: String(action.payload.sourceItemId ?? action.itemId), recordedAt: now }];
+  }
+  if (action.actionType === 'word_explained' || action.actionType === 'word_selected') {
+    const word = String(action.payload.word);
+    const entry = support.words.find(item => item.word === word) ?? { word, explainCount: 0, selected: false };
+    if (!support.words.includes(entry)) support.words.push(entry);
+    if (action.actionType === 'word_explained') { entry.explainCount += 1; support.explainCount += 1; }
+    else { entry.selected = action.payload.selected !== false; entry.selectedAt = now; }
+  }
+  return { ...session, items, support, updatedAt: now, finishedAt: supportAction ? session.finishedAt : null,
+    currentItemId: supportAction ? session.currentItemId : action.itemId,
+    currentStep: supportAction ? session.currentStep : items.find(item => item.itemId === action.itemId)?.step ?? session.currentStep };
 }
 
 /** Serialized account-scoped saves; a failed request keeps its UUID for retry. */
@@ -65,12 +84,13 @@ export function useReadingLessonSession(lesson: ReadingLesson, userId: number | 
   const current = useRef<LearningSession | null>(null);
   const pending = useRef<LearningAction | null>(null);
   const restartId = useRef<string | null>(null);
+  const restartScope = useRef<string[] | undefined>(undefined);
   const generation = useRef(0);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const persist = useCallback(() => {
     if (!current.current) return;
-    try { sessionStorage.setItem(key, JSON.stringify({ session: current.current, pending: pending.current, restartId: restartId.current })); }
+    try { sessionStorage.setItem(key, JSON.stringify({ session: current.current, pending: pending.current, restartId: restartId.current, restartScope: restartScope.current })); }
     catch { setError('Chưa lưu được tiến độ trên máy. Bạn hãy giữ trang này mở và thử lại.'); }
   }, [key]);
   const publish = useCallback((value: LearningSession, epoch: number) => {
@@ -87,7 +107,8 @@ export function useReadingLessonSession(lesson: ReadingLesson, userId: number | 
       const saved = readStored(key, lesson);
       let value = saved?.session ?? newSession(lesson);
       restartId.current = saved?.restartId ?? null;
-      if (restartId.current) value = { ...newSession(lesson), sessionId: restartId.current };
+      restartScope.current = saved?.restartScope;
+      if (restartId.current) value = { ...newSession(lesson, restartScope.current), sessionId: restartId.current };
       try {
         if (userId !== null) {
           let remote: LearningSession | null = null;
@@ -100,12 +121,12 @@ export function useReadingLessonSession(lesson: ReadingLesson, userId: number | 
           if (!remote) {
             // Store the intended session UUID before create, to recover a lost response.
             current.current = value; persist();
-            remote = await createLearningSession({ sessionId: value.sessionId, lessonId: lesson.id, contentVersion: lesson.contentVersion });
+            remote = await createLearningSession({ sessionId: value.sessionId, lessonId: lesson.id, contentVersion: lesson.contentVersion, reviewItemIds: value.reviewItemIds ?? undefined });
           }
           value = remote;
         }
         if (generation.current !== epoch) return;
-        restartId.current = null;
+        restartId.current = null; restartScope.current = undefined;
         pending.current = value.status !== 'completed' && saved?.session.sessionId === value.sessionId ? saved.pending : null;
         publish(value, epoch); setReady(true);
         if (pending.current) setError('Có kết quả chưa gửi xong. Bạn hãy bấm Thử lưu lại.');
@@ -159,7 +180,7 @@ export function useReadingLessonSession(lesson: ReadingLesson, userId: number | 
     if (same) return current.current!;
     const active = current.current;
     if (!active || generation.current !== epoch) throw new Error('Bạn hãy mở lại lượt luyện.');
-    if (active.status === 'completed') return active;
+    if (active.status === 'completed' && !['review_requested', 'word_explained', 'word_selected', 'passage_listened', 'source_reviewed', 'review_feedback'].includes(actionType)) return active;
     const action: LearningAction = { actionId: crypto.randomUUID(), itemId, actionType, payload };
     if (userId === null) publish(guestAction(active, action, lesson), epoch);
     else { pending.current = action; persist(); await flush(epoch); }
@@ -179,23 +200,26 @@ export function useReadingLessonSession(lesson: ReadingLesson, userId: number | 
     else {
       if (active.items.some(item => item.status !== 'skipped' && !item.latestResult)) throw new Error('Bạn hãy làm hoặc bỏ qua các mục còn lại.');
       const now = new Date().toISOString();
-      publish({ ...active, status: 'completed', finishedAt: now, updatedAt: now }, epoch);
+      publish({ ...active, status: learningProgress(active.items).isComplete ? 'completed' : 'in_progress', finishedAt: now, updatedAt: now }, epoch);
     }
   }), [enqueue, flush, publish, userId]);
 
-  const restart = useCallback(() => enqueue(async epoch => {
+  const restart = useCallback((reviewItemIds?: string[]) => enqueue(async epoch => {
     await flush(epoch);
-    const next = newSession(lesson);
+    if (reviewItemIds && (!reviewItemIds.length || reviewItemIds.some(id => ![...lesson.sentences, ...lesson.questions].some(item => item.id === id)))) throw new Error('Bạn hãy chọn mục thuộc bài đọc để ôn.');
+    const next = newSession(lesson, reviewItemIds);
+    if (current.current) sessionStorage.setItem(`${key}:history:${current.current.sessionId}`, JSON.stringify({ session: current.current }));
     pending.current = null;
     if (userId === null) publish(next, epoch);
     else {
       restartId.current ??= next.sessionId;
+      restartScope.current ??= reviewItemIds;
       persist();
-      const response = await createLearningSession({ sessionId: restartId.current, lessonId: lesson.id, contentVersion: lesson.contentVersion });
+      const response = await createLearningSession({ sessionId: restartId.current, lessonId: lesson.id, contentVersion: lesson.contentVersion, reviewItemIds: restartScope.current });
       if (generation.current !== epoch) return;
-      restartId.current = null; publish(response, epoch);
+      restartId.current = null; restartScope.current = undefined; publish(response, epoch);
     }
-  }), [enqueue, flush, lesson, persist, publish, userId]);
+  }), [enqueue, flush, key, lesson, persist, publish, userId]);
 
   const retry = () => {
     if (!ready) setReload(value => value + 1);

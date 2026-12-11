@@ -152,12 +152,12 @@ def test_complete_requires_handled_words_and_keeps_skip_and_review(learning_serv
     updated = service.record_action(user_id, session.session_id, action(words[0].item_id, "review_requested"))
     assert find_item(updated, words[0].item_id).review_requested is True
     result = service.complete(user_id, session.session_id)
-    assert result.status == "completed" and result.finished_at is not None
-    assert service.active(user_id, "bai-01", session.content_version) is None
+    assert result.status == "in_progress" and result.finished_at is not None
+    assert service.active(user_id, "bai-01", session.content_version).session_id == session.session_id
     assert all(item.attempt_count == 0 for item in result.items)
     assert service.complete(user_id, session.session_id).finished_at == result.finished_at
-    with pytest.raises(ConflictError):
-        service.record_action(user_id, session.session_id, action(words[0].item_id, "viewed"))
+    resumed = service.record_action(user_id, session.session_id, action(words[0].item_id, "viewed"))
+    assert resumed.finished_at is None
 
 
 def test_catalog_version_conflict_and_session_snapshot(learning_service):
@@ -256,7 +256,7 @@ def test_skip_cancels_pending_recognition_and_late_result_cannot_replace_it(lear
     assert item.latest_result is None
     for word in words[1:]:
         service.record_action(user_id, session.session_id, action(word.item_id, "skipped"))
-    assert service.complete(user_id, session.session_id).status == "completed"
+    assert service.complete(user_id, session.session_id).status == "in_progress"
 
 
 def test_failed_old_recording_cannot_retry_while_new_recording_is_processing(learning_service):

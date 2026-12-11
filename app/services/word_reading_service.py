@@ -41,6 +41,13 @@ def get_lesson_catalog(lesson_id: str) -> dict:
     return deepcopy(lesson)
 
 
+def get_chapter_catalogs(chapter_id: str) -> list[dict]:
+    lessons = [deepcopy(lesson) for lesson in _catalog().values() if lesson["chapterId"] == chapter_id]
+    if not lessons:
+        raise NotFoundError("Không tìm thấy chương học này.")
+    return lessons
+
+
 def normalize_spoken_word(text: str) -> str:
     text = unicodedata.normalize("NFC", text).casefold().strip()
     while text and unicodedata.category(text[0]).startswith("P"):

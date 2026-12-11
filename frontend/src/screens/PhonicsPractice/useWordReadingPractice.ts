@@ -60,6 +60,7 @@ export function useWordReadingPractice({
   const abortRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
   const pendingAttemptRef = useRef<WordReadingSpeechInput | null>(null);
+  const savedSkips = useRef(new Set(Object.entries(initialResults).filter(([, result]) => result.skipped).map(([id]) => id)));
   const mountedRef = useRef(true);
   const item = catalog.items[itemIndex];
   const result = results[item?.id];
@@ -127,6 +128,7 @@ export function useWordReadingPractice({
 
   const start = useCallback(async () => {
     if (!authenticated || !sessionId || !item) return;
+    savedSkips.current.delete(item.id);
     cancelRequest();
     const generation = generationRef.current;
     pendingAttemptRef.current = null;
@@ -163,8 +165,9 @@ export function useWordReadingPractice({
     setAdvancing(true);
     setError(null);
     try {
-      if (skip) {
+      if (skip && !savedSkips.current.has(item.id)) {
         await onAction?.(item.id, 'skipped');
+        savedSkips.current.add(item.id);
         if (!mountedRef.current) return;
         setResults((current) => ({ ...current, [item.id]: { ...current[item.id], skipped: true } }));
       }

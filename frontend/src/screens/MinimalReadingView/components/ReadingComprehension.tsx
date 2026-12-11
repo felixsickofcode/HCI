@@ -46,7 +46,7 @@ export const ReadingComprehension: React.FC<ReadingComprehensionProps> = props =
   }
   async function viewSource() {
     setShowSource(true); onSource(question.sourceSentenceId);
-    try { await onAction(question.id, 'review_requested'); } catch { /* may retry */ }
+    try { await onAction(question.id, 'source_reviewed'); } catch { /* may retry */ }
   }
 
   return <section aria-labelledby="comprehension-title" className="space-y-5">

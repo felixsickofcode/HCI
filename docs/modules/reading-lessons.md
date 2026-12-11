@@ -8,7 +8,7 @@ Nguồn chuẩn `app/data/reading_lessons.json`: mỗi bài có bảy câu ngắ
 
 Tài liệu từ thư viện có `readingLessonId`, được giữ khi reload trong cùng tab. Chỉ tài liệu có metadata này mới có phần luyện. Văn bản dán/tệp nhập không được tự sinh câu hỏi hoặc gửi nội dung lên ASR. Nếu học liệu đã đổi khác văn bản đang mở, giao diện yêu cầu chọn lại bài.
 
-Luồng: chọn bài → đọc bằng công cụ hiện có → luyện đọc từng câu → câu hỏi → kết quả bài. Micro là tùy chọn; có thể bỏ qua từng câu/câu hỏi. Câu hỏi sai cho xem lại đúng câu trong bài và chọn lại đáp án. Kết quả tách riêng câu nhận dạng khớp/chưa khớp/chưa rõ/bỏ qua với đáp án đọc hiểu lần đầu/gần nhất. Có lựa chọn xem lại và luyện lại bài.
+Luồng: chọn bài → đọc bằng công cụ hiện có → luyện đọc từng câu → câu hỏi → kết quả bài. Micro là tùy chọn; có thể bỏ qua từng câu/câu hỏi. Câu hỏi sai cho xem lại đúng câu trong bài và chọn lại đáp án. Kết quả tách riêng câu nhận dạng khớp/chưa khớp/chưa rõ/bỏ qua với đọc hiểu; first/latest giữ trong dữ liệu đối chiếu. Có lựa chọn xem nguồn, nghĩa từ, ôn riêng mục đã chọn và luyện lại toàn bài.
 
 ## STT dùng lại
 
@@ -20,7 +20,7 @@ Nghe mẫu dùng chính controller đọc to của trang đọc. Bắt đầu th
 
 ## Lưu kết quả
 
-Dùng lại API `/me/learning-sessions` và ba bảng learning evidence đã có. `lessonId` bài đọc có tiền tố `reading:`, catalog có `kind=reading`; câu là mục `sentence_reading` bước 5, câu hỏi là `reading_question` bước 4. Backend chấm đáp án theo snapshot. Hoàn thành yêu cầu mọi câu đã nhận dạng/bỏ qua và mọi câu hỏi đã trả lời/bỏ qua. Không cộng kết quả hai hoạt động thành một điểm chung; không thêm quy tắc XP hay tổng kết chương của phần 3.
+Dùng lại API `/me/learning-sessions` và ba bảng learning evidence đã có. `lessonId` bài đọc có tiền tố `reading:`, catalog có `kind=reading`; câu là mục `sentence_reading` bước 5, câu hỏi là `reading_question` bước 4. Backend chấm đáp án theo snapshot. Kết thúc lượt cho phép bỏ qua; trạng thái hoàn thành chỉ dùng khi đủ bằng chứng, còn mục bỏ qua/chưa rõ hiện riêng. Không cộng kết quả hai hoạt động thành một điểm chung. Tổng hợp nhiều lượt, đếm công cụ và ôn đúng mục xem [learning-summary.md](learning-summary.md).
 
 Người đăng nhập lấy/lưu lượt học của tài khoản, yêu cầu gửi lại dùng cùng UUID. Khách lưu câu hỏi và mục bỏ qua trong `sessionStorage` theo bài, không gọi ASR; không tự đưa kết quả khách sang tài khoản. Khóa `lexiease:reading:session:<user|guest>:<lessonId>:<version>` giữ bản đang làm và yêu cầu lưu còn chờ. Rời bài giữa chừng không đánh dấu hoàn thành.
 

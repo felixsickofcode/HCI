@@ -1,6 +1,6 @@
 # Luyện đọc từ và dữ liệu từng mục
 
-Trang `/phonics/:lessonId` có 5 bước cho 28 bài trong 7 chương. Bước 5 cho đọc 4–6 từ của mỗi bài bằng micro, đối chiếu transcript với từ cần đọc và lưu bằng chứng từng mục của cả 5 bước. Bài đọc ngắn/đọc hiểu (phần 1) chưa triển khai. Tổng kết kết quả cuối bài/chương và gợi ý luyện lại vẫn thuộc phần 3 riêng.
+Trang `/phonics/:lessonId` có 5 bước cho 28 bài trong 7 chương. Bước 5 cho đọc 4–6 từ của mỗi bài bằng micro, đối chiếu transcript với từ cần đọc và lưu bằng chứng từng mục của cả 5 bước. Thư viện bài đọc/đọc hiểu xem [reading-lessons.md](reading-lessons.md). Tiến độ theo bằng chứng, tổng kết chương và ôn đúng mục xem [learning-summary.md](learning-summary.md).
 
 ## Luồng và công nghệ
 
@@ -56,7 +56,7 @@ Mọi đường dẫn dưới đây có tiền tố `/api/v1`. JSON dùng camelC
 | `GET /me/learning-sessions?lessonId=…&contentVersion=…` | Lượt đang học gần nhất, hoặc `null` | Bắt buộc |
 | `GET /me/learning-sessions/{sessionId}` | Lượt học của chính người dùng | Bắt buộc |
 | `POST /me/learning-sessions/{sessionId}/actions` | `{actionId,itemId,actionType,payload}` | Bắt buộc |
-| `POST /me/learning-sessions/{sessionId}/complete` | Hoàn thành khi mọi từ bước 5 đã có kết quả hoặc được bỏ qua, không còn nhận dạng chạy | Bắt buộc |
+| `POST /me/learning-sessions/{sessionId}/complete` | Kết thúc lượt khi các từ đã được xử lý/bỏ qua, không còn nhận dạng chạy; chỉ hoàn thành nếu đủ bằng chứng của toàn phạm vi | Bắt buộc |
 
 Client gửi thao tác `viewed`, `listened`, `answer_submitted`, `skipped`, `review_requested`, `technical_error`, `checkpoint`. Đáp án bước 3 là `{consonant,vowel,tone}`, bước 4 là `{choice}` và được server chấm theo snapshot. Kết quả ASR chỉ được service nội bộ ghi.
 

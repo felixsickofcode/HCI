@@ -77,3 +77,8 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 - Bảng Giao diện và Hỗ trợ đọc cùng rộng 360px. Bảng Giao diện có đệm ngang 12px, sáu phông ba cột trên máy tính, hai cột ở màn nhỏ; tên phông giữ một dòng.
 - Hàng sáu màu giữ kiểu dock, có khoảng trống phía trên để hiện chú thích khi hover hoặc focus. Chỉ cuộn dọc trong bảng.
 - Icon Đọc văn bản khác sau ba công cụ, có nút tương ứng trên di động; nút cuối bài dùng cùng hộp thoại. Dán văn bản hoặc chọn PDF/DOCX/ảnh; hủy/lỗi giữ tài liệu cũ. Chuyển thành công dừng giọng đọc cũ; Escape đóng và trả focus.
+
+
+## Kết quả và ôn bài thư viện — phần 3
+
+Khung kết quả cuối bài tách đọc thành tiếng và đọc hiểu, giữ riêng chưa rõ/bỏ qua, không coi bỏ qua là luyện đủ. Người học chọn câu/câu hỏi muốn ôn; lượt ôn chỉ mở các mục đã chọn, sau đó tổng hợp lại toàn bài. Xem nguồn mở đúng câu, xem nghĩa mở đúng vùng chọn với popover hiện có. Từ đã bỏ đánh dấu và chưa từng tra không xuất hiện trong gợi ý. Nghe/giải nghĩa là công cụ đã dùng, không suy ra đọc yếu. Có câu hỏi ngắn về độ hữu ích của gợi ý. API/quy tắc: [learning-summary.md](../../modules/learning-summary.md).

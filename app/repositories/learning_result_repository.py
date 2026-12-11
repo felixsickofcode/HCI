@@ -23,12 +23,30 @@ class LearningResultRepository:
         if content_version is not None:
             statement = statement.where(LearningSession.content_version == content_version)
         # A late upload from an older attempt must not replace the newer "Học lại" session.
-        return self.db.scalar(statement.order_by(LearningSession.started_at.desc()).limit(1))
+        return next((session for session in self.db.scalars(statement.order_by(LearningSession.started_at.desc()))
+                     if not session.catalog_snapshot.get("reviewItemIds")), None)
 
     def list_items(self, session_id: str) -> list[LearningItemResult]:
         return list(self.db.scalars(select(LearningItemResult).where(
             LearningItemResult.session_id == session_id,
         ).order_by(LearningItemResult.position)))
+
+    def chapter_sessions(self, user_id: int, chapter_id: str) -> list[LearningSession]:
+        return list(self.db.scalars(select(LearningSession).where(
+            LearningSession.user_id == user_id, LearningSession.chapter_id == chapter_id,
+        ).order_by(LearningSession.started_at, LearningSession.id)))
+
+    def lesson_sessions(self, user_id: int, lesson_id: str, content_version: str) -> list[LearningSession]:
+        return list(self.db.scalars(select(LearningSession).where(
+            LearningSession.user_id == user_id, LearningSession.lesson_id == lesson_id,
+            LearningSession.content_version == content_version,
+        ).order_by(LearningSession.started_at, LearningSession.id)))
+
+    def support_actions(self, session_id: str) -> list[LearningItemAction]:
+        return list(self.db.scalars(select(LearningItemAction).where(
+            LearningItemAction.session_id == session_id,
+            LearningItemAction.action_type.in_(["word_explained", "word_selected", "passage_listened", "source_reviewed", "review_requested"]),
+        ).order_by(LearningItemAction.sequence)))
 
     def get_item(self, session_id: str, item_id: str) -> LearningItemResult | None:
         return self.db.scalar(select(LearningItemResult).where(

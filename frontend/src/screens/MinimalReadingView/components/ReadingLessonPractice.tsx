@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, FeedbackBanner } from '../../../components/common';
+import { Button, FeedbackBanner } from '../../../components/common';
 import { getReadingLesson, locateReadingSentence, type ReadingLesson, type ReadingSentenceLocation } from '../../../lib/reading-lessons';
 import { useReadingLessonSession } from '../useReadingLessonSession';
 import { ReadingComprehension } from './ReadingComprehension';
 import { SentenceReadingPractice } from './SentenceReadingPractice';
+import { ReadingLessonResults } from './ReadingLessonResults';
+import { useReadingLessonSummary } from '../useReadingLessonSummary';
+import { READING_ACTIVITY_EVENT, type ReadingActivity } from '../../../lib/reading-activity';
 
 interface ReadingLessonPracticeProps {
   lessonId: string;
   documentText: string;
+  onWord: (word: string) => void;
   userId: number | null;
   onSource: (location: ReadingSentenceLocation) => void;
   onListen: (location: ReadingSentenceLocation) => void;
@@ -27,11 +31,35 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
     if (location) props.onSource(location);
   };
   const activePhase = phase ?? (session?.currentStep === 4 ? 'questions' : 'speech');
-  const finished = session?.status === 'completed';
-  const sentences = items.filter(item => item.kind === 'sentence_reading');
-  const questions = items.filter(item => item.kind === 'reading_question');
-  const wrongSentences = sentences.filter(item => item.status !== 'skipped' && item.latestResult?.outcome === 'not_matched');
-  const reviewQuestions = questions.filter(item => item.reviewRequested || item.latestResult?.outcome === 'incorrect' || item.status === 'skipped');
+  const finished = Boolean(session?.finishedAt) || session?.status === 'completed';
+  const summary = useReadingLessonSummary(lesson, session, props.userId);
+  const queued = useRef<ReadingActivity[]>([]);
+  const current = useRef(learning);
+  const practiceQuestions = session?.reviewItemIds ? lesson.questions.filter(item => session.reviewItemIds!.includes(item.id)) : lesson.questions;
+  useEffect(() => { current.current = learning; });
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const activity = (event as CustomEvent<ReadingActivity>).detail;
+      if (activity.lessonId !== lesson.id || activity.userId !== props.userId) return;
+      const learning = current.current;
+      const target = learning.session?.items[0]?.itemId;
+      const payload = activity.word ? { word: activity.word, ...(activity.selected !== undefined ? { selected: activity.selected } : {}) } : {};
+      if (learning.ready && target) void learning.record(target, activity.type, payload).catch(() => {});
+      else queued.current.push(activity);
+    };
+    window.addEventListener(READING_ACTIVITY_EVENT, listener);
+    return () => window.removeEventListener(READING_ACTIVITY_EVENT, listener);
+  }, [lesson.id, props.userId]);
+  useEffect(() => {
+    if (!learning.ready || !session?.items[0]) return;
+    const pending = queued.current.splice(0);
+    for (const activity of pending) void learning.record(session.items[0].itemId, activity.type,
+      activity.word ? { word: activity.word, ...(activity.selected !== undefined ? { selected: activity.selected } : {}) } : {}).catch(() => {});
+  }, [learning, session]);
+  const restart = (ids?: string[]) => {
+    props.stopSpeech();
+    void learning.restart(ids).then(() => setPhase(null)).catch(() => {});
+  };
 
   return <div className="my-10 border-t border-outline-variant pt-8 font-body text-on-surface">
     <p className="mb-5 text-sm leading-relaxed text-on-surface-variant">Đọc thành tiếng → Câu hỏi → Kết quả bài đọc</p>
@@ -40,51 +68,27 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
       <Button variant="secondary" disabled={learning.busy} onClick={learning.retry}>{learning.ready ? 'Thử lưu lại' : 'Thử mở lại lượt luyện'}</Button>
     </div>}
     {!learning.ready && !learning.error && <p role="status" className="text-base text-on-surface-variant">Đang chuẩn bị lượt luyện…</p>}
-    {learning.ready && session && (finished ? <section aria-labelledby="reading-result-title" className="space-y-5">
-      <h2 id="reading-result-title" className="text-2xl font-strong">Kết quả bài đọc</h2>
-      <FeedbackBanner type="correct" message="Bạn đã kết thúc bài luyện. Bạn có thể xem lại hoặc chọn bài khác." />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card hoverable={false} className="!p-5 motion-reduce:transition-none">
-          <h3 className="mb-3 text-xl font-strong">Đọc thành tiếng</h3>
-          <ul className="space-y-2 text-base leading-relaxed">
-            <li>{sentences.filter(item => item.status !== 'skipped' && item.latestResult?.outcome === 'matched').length} câu có nội dung nhận dạng khớp</li>
-            <li>{wrongSentences.length} câu cần xem lại</li>
-            <li>{sentences.filter(item => item.status !== 'skipped' && item.latestResult?.outcome === 'unclear').length} câu máy chưa nghe rõ</li>
-            <li>{sentences.filter(item => item.status === 'skipped').length} câu đã bỏ qua</li>
-          </ul>
-        </Card>
-        <Card hoverable={false} className="!p-5 motion-reduce:transition-none">
-          <h3 className="mb-3 text-xl font-strong">Đọc hiểu</h3>
-          <ul className="space-y-2 text-base leading-relaxed">
-            <li>{questions.filter(item => item.firstResult?.outcome === 'correct').length} câu đúng lần đầu</li>
-            <li>{questions.filter(item => item.status !== 'skipped' && item.latestResult?.outcome === 'correct').length} / {lesson.questions.length} câu đúng ở lần gần nhất</li>
-            <li>{questions.filter(item => item.status === 'skipped').length} câu hỏi đã bỏ qua</li>
-          </ul>
-        </Card>
-      </div>
-      {(wrongSentences.length > 0 || reviewQuestions.length > 0) && <div className="space-y-3">
-        <h3 className="text-xl font-strong">Bạn muốn xem lại phần nào?</h3>
-        <div className="flex flex-wrap gap-3">
-          {wrongSentences.map(item => <Button key={item.itemId} variant="secondary" onClick={() => source(item.itemId)}>Xem lại câu {lesson.sentences.findIndex(sentence => sentence.id === item.itemId) + 1}</Button>)}
-          {reviewQuestions.map(item => <Button key={item.itemId} variant="secondary" onClick={() => source(lesson.questions.find(question => question.id === item.itemId)!.sourceSentenceId)}>Xem lại câu hỏi {lesson.questions.findIndex(question => question.id === item.itemId) + 1}</Button>)}
-        </div>
-      </div>}
-      <div className="flex flex-wrap items-center gap-4">
-        <Button disabled={learning.busy} onClick={() => { void learning.restart().then(() => setPhase('speech')).catch(() => {}); }}>Luyện lại bài</Button>
-        <Link to="/reading" className="inline-flex min-h-[44px] items-center text-primary underline underline-offset-4">Chọn bài khác</Link>
-      </div>
-    </section> : activePhase === 'speech' ? <SentenceReadingPractice key={session.sessionId}
-      lesson={lesson} sessionId={session.sessionId} items={items} authenticated={props.userId !== null} busy={learning.busy}
+    {learning.ready && session && (finished ? (summary.error ? <div role="alert" className="space-y-3"><FeedbackBanner type="info" message={summary.error} /><Button onClick={summary.retry}>Tải lại kết quả bài đọc</Button></div>
+      : summary.value ? <ReadingLessonResults key={session.sessionId} lesson={lesson} items={summary.value.items} support={summary.value.support}
+        busy={learning.busy} onReview={restart} onRestart={() => restart()} onWord={props.onWord}
+        onSource={(id, questionId) => {
+          source(id);
+          const target = items.find(item => item.itemId === (questionId ?? id))?.itemId ?? items[0]?.itemId;
+          if (target) void learning.record(target, 'source_reviewed', { sourceItemId: questionId ?? id }).catch(() => {});
+        }}
+        onFeedback={helpful => { if (items[0]) void learning.record(items[0].itemId, 'review_feedback', { helpful }).catch(() => {}); }} />
+        : <p role="status">Đang tổng hợp kết quả bài đọc…</p>) : activePhase === 'speech' ? <SentenceReadingPractice key={session.sessionId}
+      lesson={lesson} itemIds={session.reviewItemIds ?? undefined} sessionId={session.sessionId} items={items} authenticated={props.userId !== null} busy={learning.busy}
       initialItemId={session.currentItemId ?? undefined} onAction={learning.record} onRefresh={learning.refresh}
-      onComplete={async () => { await learning.record(lesson.questions[0].id, 'checkpoint'); setPhase('questions'); }}
+      onComplete={async () => { if (!practiceQuestions.length) await learning.complete(); else { await learning.record(practiceQuestions[0].id, 'checkpoint'); setPhase('questions'); } }}
       onListen={(index) => {
         const location = locateReadingSentence(lesson, lesson.sentences[index].id);
         if (location) props.onListen(location);
       }} stopSpeech={props.stopSpeech} registerStop={props.registerStop} />
       : <>
-        <ReadingComprehension key={session.sessionId} lesson={lesson} items={items} busy={learning.busy}
+        <ReadingComprehension key={session.sessionId} lesson={{ ...lesson, questions: practiceQuestions }} items={items} busy={learning.busy}
           initialItemId={session.currentItemId ?? undefined} onAction={learning.record} onSource={source} onComplete={learning.complete} />
-        <Button variant="ghost" className="mt-5" disabled={learning.busy} onClick={() => setPhase('speech')}>Quay lại luyện đọc</Button>
+        {(!session.reviewItemIds || lesson.sentences.some(item => session.reviewItemIds!.includes(item.id))) && <Button variant="ghost" className="mt-5" disabled={learning.busy} onClick={() => setPhase('speech')}>Quay lại luyện đọc</Button>}
       </>)}
   </div>;
 };

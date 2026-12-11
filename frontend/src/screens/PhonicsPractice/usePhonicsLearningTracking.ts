@@ -1,3 +1,4 @@
+import { preloadPhonicsSpeech } from '../../hooks/usePhonicsAudio';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Bai01Lesson } from '../../types/phonics';
 import type { WordReadingInitialResult } from '../../types/word-reading';
@@ -16,7 +17,7 @@ export function useReturnFocus(isOpen: boolean, triggerRef: RefObject<HTMLButton
 }
 
 /** Restore a persisted snapshot, then record checkpoints without treating views as answers. */
-export function usePhonicsLearningTracking(learning: SessionState, lesson: LessonState, lessonData: Bai01Lesson) {
+export function usePhonicsLearningTracking(learning: SessionState, lesson: LessonState, lessonData: Bai01Lesson, paused = false) {
   const [hydratedSession, setHydratedSession] = useState<string | null>(null);
   const [wordCursor, setWordCursor] = useState('');
   useEffect(() => {
@@ -41,7 +42,7 @@ export function usePhonicsLearningTracking(learning: SessionState, lesson: Lesso
   }, [hydratedSession, learning.ready, learning.session, learning.interacted, lesson]);
 
   useEffect(() => {
-    if (lesson.step5Completed) return;
+    if (lesson.step5Completed || paused) return;
     if (!learning.interacted.current && (!learning.ready || hydratedSession !== learning.sessionId)) return;
     let itemId: string | undefined;
     if (lesson.currentStep === 1) {
@@ -60,7 +61,7 @@ export function usePhonicsLearningTracking(learning: SessionState, lesson: Lesso
     else if (lesson.currentStep === 4) itemId = `step4:${lessonData.step4.items[lesson.step4Item]?.answer}`;
     else itemId = wordCursor || (learning.session?.currentItemId?.startsWith('step5:') ? learning.session.currentItemId : learning.catalog?.items[0]?.id);
     if (itemId) learning.recordCursor(itemId);
-  }, [hydratedSession, learning, lesson.currentStep, lesson.step1Screen, lesson.step2Example, lesson.step3Exercise, lesson.step4Item, lesson.step5Completed, lessonData, wordCursor]);
+  }, [hydratedSession, learning, lesson.currentStep, lesson.step1Screen, lesson.step2Example, lesson.step3Exercise, lesson.step4Item, lesson.step5Completed, lessonData, wordCursor, paused]);
   const wordResults = useMemo<Record<string, WordReadingInitialResult>>(() => Object.fromEntries(
     (learning.session?.items ?? []).filter((item) => item.step === 5).map((item) => [item.itemId, {
       outcome: item.latestResult?.outcome === 'matched' || item.latestResult?.outcome === 'not_matched' || item.latestResult?.outcome === 'unclear' ? item.latestResult.outcome : undefined,
@@ -69,4 +70,21 @@ export function usePhonicsLearningTracking(learning: SessionState, lesson: Lesso
     }]),
   ), [learning.session?.items]);
   return { wordCursor, wordResults, setWordCursor };
+}
+
+export function usePhonicsSpeechPreload(enabled: boolean, lesson: LessonState, lessonData: Bai01Lesson) {
+  const { currentStep, step1Screen, step3Exercise, step4Item } = lesson;
+  useEffect(() => {
+    if (!enabled) return;
+    if (currentStep === 1) {
+      const sound = lessonData.step1.sounds[step1Screen];
+      if (sound?.readAs) preloadPhonicsSpeech([sound.readAs]);
+    } else if (currentStep === 3) {
+      const item = lessonData.step3.items[step3Exercise];
+      if (item?.word) preloadPhonicsSpeech([item.word]);
+    } else if (currentStep === 4) {
+      const item = lessonData.step4.items[step4Item];
+      if (item?.answer) preloadPhonicsSpeech([item.answer]);
+    }
+  }, [enabled, currentStep, step1Screen, step3Exercise, step4Item, lessonData]);
 }
