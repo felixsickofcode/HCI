@@ -93,18 +93,8 @@ export const ReadingHome: React.FC = () => {
       responsiveDrawer mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
     <main className="min-w-0 flex-1 overflow-y-auto" inert={!desktopSidebar && mobileSidebarOpen}>
       <header className="flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-outline-variant px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-2">
-          <SidebarTrigger ref={sidebarTrigger} collapsed={desktopSidebar ? collapsed : !mobileSidebarOpen} onClick={handleSidebarToggle} className="-ml-2" />
-          <nav aria-label="Vị trí trang" className="min-w-0 text-sm leading-relaxed text-on-surface-variant">
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <li>Hỗ trợ đọc</li>
-              <li aria-current="page" className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>Bài đọc có sẵn
-              </li>
-            </ol>
-          </nav>
-        </div>
-        {document && <Link to="/reading/document" className="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm font-emphasis text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <SidebarTrigger ref={sidebarTrigger} collapsed={desktopSidebar ? collapsed : !mobileSidebarOpen} onClick={handleSidebarToggle} className="-ml-2" />
+        {document && <Link to="/reading/document" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 py-2 font-label text-sm font-emphasis text-on-primary transition-colors hover:border-primary-container hover:bg-primary-container motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           Đọc tiếp<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
         </Link>}
       </header>

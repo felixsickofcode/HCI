@@ -691,7 +691,10 @@ export const MinimalReadingView: React.FC = () => {
       >
         <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
           <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
-          <Link to="/reading" className="inline-flex min-h-[44px] items-center text-sm text-primary underline underline-offset-4">{doc.readingLessonId ? 'Bài đọc có sẵn' : 'Chọn văn bản'}</Link>
+          <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            {doc.readingLessonId ? 'Bài đọc có sẵn' : 'Chọn văn bản'}
+          </Link>
 
           {narrow && (
             <div role="toolbar" aria-label="Công cụ đọc" className="flex items-center gap-1">

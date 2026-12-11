@@ -247,6 +247,26 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByRole('link', { name: 'Học đa giác quan' })).toHaveAttribute('href', '/phonics');
   });
 
+  it('places each chapter result after its lessons and reflects returning to the current activity', async () => {
+    renderPhonics();
+    const result = screen.getByRole('link', { name: 'Kết quả Chương 1' });
+    const lastLesson = screen.getByRole('treeitem', { name: 'Bài 4: gh, gi, k, kh, m' });
+    expect(lastLesson.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole('treeitem', { name: 'Chương 2' }));
+    const secondResult = screen.getByRole('link', { name: 'Kết quả Chương 2' });
+    const lastSecondLesson = screen.getByRole('treeitem', { name: /Bài 8:/ });
+    expect(lastSecondLesson.compareDocumentPosition(secondResult) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(secondResult).toHaveAttribute('href', '/phonics/bai-05?results=chapter-2');
+
+    fireEvent.click(result);
+    await screen.findByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học' });
+    expect(screen.getByRole('link', { name: 'Kết quả Chương 1' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).not.toHaveAttribute('aria-current');
+    fireEvent.click(screen.getByRole('button', { name: 'Trở lại bài đang học' }));
+    expect(screen.getByRole('link', { name: 'Kết quả Chương 1' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('toggles the sidebar with Ctrl+B', () => {
     renderPhonics();
 

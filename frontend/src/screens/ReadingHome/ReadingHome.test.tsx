@@ -86,4 +86,5 @@ it('keeps an empty library usable without inventing a fixed number of lessons', 
   expect(screen.getByRole('textbox')).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Đọc ngay' })).toBeDisabled();
   expect(screen.queryByRole('link', { name: 'Đọc tiếp' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Vị trí trang' })).not.toBeInTheDocument();
 });

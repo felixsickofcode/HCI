@@ -9,6 +9,7 @@ export interface PhonicsLessonTreeProps {
   activeLessonId?: string;
   completedLessonIds?: string[];
   onSelectLesson?: (id: string) => void;
+  showingResults?: boolean;
 }
 
 // "Bài 12: ơm, ơp…" → "12"; danh mục chỉ hiện số bài và các âm để bớt chữ.
@@ -29,6 +30,7 @@ export function PhonicsLessonTree({
   activeLessonId = 'bai-01',
   completedLessonIds = [],
   onSelectLesson,
+  showingResults = false,
 }: PhonicsLessonTreeProps) {
   const [query, setQuery] = useState('');
   const [openIds, setOpenIds] = useState<string[]>(() => {
@@ -164,6 +166,7 @@ export function PhonicsLessonTree({
           <ul role="tree" aria-label="Giáo trình" className="flex flex-col gap-0.5">
             {chapters.map((chapter) => {
               const open = isOpen(chapter.id);
+              const resultsActive = showingResults && chapter.lessons.some(lesson => lesson.id === activeLessonId);
               const allDone = chapter.lessons.every((lesson) => completed.has(lesson.id));
               const chapterItem: VisibleItem = { id: chapter.id, kind: 'chapter', chapterId: chapter.id };
               return (
@@ -198,8 +201,6 @@ export function PhonicsLessonTree({
                     )}
                   </button>
 
-                  {open && <Link to={`/phonics/${chapter.lessons[0].id}?results=${chapter.id}`} aria-label={`Kết quả ${chapter.shortTitle}`}
-                    className="ml-8 inline-flex min-h-[44px] items-center rounded-control px-2 text-sm text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Kết quả chương</Link>}
                   {/* Mở/đóng: chiều cao trượt 0 → đủ (lưới 0fr → 1fr) + hiện dần, 0.3s một lần; tắt khi giảm chuyển động. */}
                   <div
                     className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
@@ -210,7 +211,7 @@ export function PhonicsLessonTree({
                   >
                     <ul role="group" className="flex min-h-0 flex-col gap-0.5 overflow-hidden pt-0.5">
                       {chapter.lessons.map((lesson) => {
-                        const active = lesson.id === activeLessonId;
+                        const active = lesson.id === activeLessonId && !resultsActive;
                         const done = completed.has(lesson.id);
                         const lessonItem: VisibleItem = { id: lesson.id, kind: 'lesson', chapterId: chapter.id };
                         return (
@@ -250,6 +251,19 @@ export function PhonicsLessonTree({
                       })}
                     </ul>
                   </div>
+                  {open && <div className="mb-3 ml-[34px] mr-2 mt-3 border-t border-outline-variant pt-3">
+                    <Link to={`/phonics/${chapter.lessons[0].id}?results=${chapter.id}`}
+                      aria-label={`Kết quả ${chapter.shortTitle}`} aria-current={resultsActive ? 'page' : undefined}
+                      className={`flex min-h-[44px] items-center gap-2 rounded-full border px-3 py-2 font-label text-sm font-emphasis transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        resultsActive
+                          ? 'border-primary bg-primary-fixed text-on-primary-fixed-variant'
+                          : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary/40 hover:bg-primary-fixed hover:text-on-primary-fixed-variant'
+                      }`}>
+                      <span className="material-symbols-outlined shrink-0 text-[20px] text-primary" aria-hidden="true">bar_chart</span>
+                      <span className="min-w-0 flex-1">Kết quả chương</span>
+                      <span className="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">arrow_forward</span>
+                    </Link>
+                  </div>}
                 </li>
               );
             })}

@@ -12,12 +12,14 @@ test.beforeEach(async ({ page }) => {
 test('library uses the approved card layout, actual content and separate illustrations', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1250 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('display-settings', JSON.stringify({ theme: 'mint', reduceMotion: true })));
   await page.goto('/reading');
   await expect(page.getByRole('heading', { level: 1, name: 'Thư viện bài đọc' })).toBeVisible();
   await expect(page.getByText(`${lessons.length} bài đọc`, { exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Hỗ trợ đọc', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('tree')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Đọc tiếp', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Vị trí trang', exact: true })).toHaveCount(0);
   const cards = page.getByRole('article');
   await expect(cards).toHaveCount(lessons.length);
   const boxes = await cards.evaluateAll(elements => elements.map(element => {
@@ -40,6 +42,19 @@ test('library uses the approved card layout, actual content and separate illustr
   await expect(page).toHaveURL(/\/reading\/document$/);
   await expect(page.getByRole('heading', { level: 1, name: lessons[1].title, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng', exact: true })).toBeVisible();
+  const backToLibrary = page.getByRole('link', { name: 'Bài đọc có sẵn', exact: true });
+  await expect(backToLibrary).toHaveAttribute('href', '/reading');
+  await expect(backToLibrary).toHaveCSS('text-decoration-line', 'none');
+  await page.locator('main > header').screenshot({ path: info.outputPath('reader-back-action.png'), animations: 'disabled' });
+  await backToLibrary.click();
+  const resume = page.getByRole('link', { name: 'Đọc tiếp', exact: true });
+  await expect(resume).toHaveAttribute('href', '/reading/document');
+  await expect(resume).toHaveCSS('text-decoration-line', 'none');
+  expect((await resume.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.locator('main > header').screenshot({ path: info.outputPath('library-resume-action.png'), animations: 'disabled' });
+  await resume.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: lessons[1].title, exact: true })).toBeVisible();
 });
 
 test('the homepage and library share the exact format strip and mobile navigation stays usable', async ({ page }, info) => {

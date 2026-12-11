@@ -52,6 +52,38 @@ async function seedJourney(page: Page, complete = false) {
   await page.addInitScript(values => { for (const { key, value } of values) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, stored);
 }
 
+test('chapter result actions follow the lessons and retain keyboard navigation', async ({ page }, info) => {
+  await mockCatalogs(page);
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('reader-nav-collapsed', '0');
+    localStorage.setItem('display-settings', JSON.stringify({ theme: 'mint', reduceMotion: true }));
+  });
+  await page.goto('/phonics/bai-01');
+  const result = page.getByRole('link', { name: 'Kết quả Chương 1', exact: true });
+  const lastLesson = page.getByRole('treeitem', { name: 'Bài 4: gh, gi, k, kh, m', exact: true });
+  await expect(result).toBeVisible();
+  expect((await result.boundingBox())!.y).toBeGreaterThan((await lastLesson.boundingBox())!.y);
+  await expect(result).toHaveCSS('text-decoration-line', 'none');
+  await page.getByRole('navigation', { name: 'Điều hướng chính', exact: true }).screenshot({ path: info.outputPath('chapter-result-action.png'), animations: 'disabled' });
+  await result.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học', exact: true })).toBeVisible();
+  await expect(result).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô', exact: true })).not.toHaveAttribute('aria-current');
+  await page.getByRole('button', { name: 'Trở lại bài đang học', exact: true }).click();
+  await expect(result).not.toHaveAttribute('aria-current');
+  await expect(page.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('treeitem', { name: 'Chương 2', exact: true }).click();
+  const secondResult = page.getByRole('link', { name: 'Kết quả Chương 2', exact: true });
+  const lastSecondLesson = page.getByRole('treeitem', { name: /Bài 8:/ });
+  expect((await secondResult.boundingBox())!.y).toBeGreaterThan((await lastSecondLesson.boundingBox())!.y);
+  await secondResult.click();
+  await expect(page).toHaveURL(/\/phonics\/bai-05\?results=chapter-2$/);
+  await expect(secondResult).toHaveAttribute('aria-current', 'page');
+});
+
 test('journey uses actual lesson evidence and keeps the selected word states distinct', async ({ page }, info) => {
   await mockCatalogs(page);
   await seedJourney(page);

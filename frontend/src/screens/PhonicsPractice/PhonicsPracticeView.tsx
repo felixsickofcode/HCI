@@ -215,7 +215,7 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
         responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
+        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson, showingResults: isCompletedScreen }}
       />
 
       <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full ${isCompletedScreen ? '' : 'justify-between'}`}>
