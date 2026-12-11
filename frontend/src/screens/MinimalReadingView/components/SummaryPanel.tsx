@@ -180,7 +180,7 @@ export function SummaryPanel({
           </p>
           <Link
             to="/login"
-            state={{ from: '/reading' }}
+            state={{ from: '/reading/document' }}
             className="inline-flex w-full items-center justify-center rounded-card px-3.5 py-2.5 font-label text-sm font-strong transition-opacity hover:opacity-95"
             style={{ backgroundColor: theme.accent, color: theme.accentFg }}
           >

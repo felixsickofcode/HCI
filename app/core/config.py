@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str | None = None
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_TIMEOUT_SECONDS: float = Field(20.0, gt=0)
+    GROQ_ASR_MODEL: str = "whisper-large-v3"
+    GROQ_ASR_TIMEOUT_SECONDS: float = Field(30.0, gt=0)
+    ASR_HOURLY_LIMIT: int = Field(120, ge=1)
 
     STITCH_API_KEY: str | None = None
 

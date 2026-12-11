@@ -17,7 +17,7 @@ export function useOpenArticle() {
     try {
       const detail = await loadArticle(article.id);
       submitArticle(detail.title, detail.body);
-      navigate('/reading');
+      navigate('/reading/document');
     } catch (cause) {
       setError(
         cause instanceof Error && cause.message

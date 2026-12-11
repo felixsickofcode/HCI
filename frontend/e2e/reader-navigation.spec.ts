@@ -149,7 +149,8 @@ test('reading, vocabulary and phonics sidebars link between pages without showin
   await nav.getByRole('link', { name: 'Học đa giác quan', exact: true }).click();
   await shortcuts.getByRole('link', { name: 'Hỗ trợ đọc', exact: true }).click();
   await expect(page).toHaveURL(/\/reading$/);
-  await expect(nav.getByRole('link', { name: 'LexiEase — Trang chủ', exact: true }).locator('.uppercase')).toHaveText('Hỗ trợ đọc');
+  await expect(page.getByRole('heading', { name: 'Bài đọc có sẵn' })).toBeVisible();
+  await page.getByRole('link', { name: 'Đọc tiếp', exact: true }).click();
   await expect(page.getByLabel('Nội dung tài liệu', { exact: true })).toContainText('Buổi sáng em đọc sách ở nhà.');
 });
 
@@ -165,7 +166,7 @@ test('main sidebar opens vocabulary and returns to the current document', async 
   await expect(page.getByRole('heading', { name: 'Từ khó' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Giao diện', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'Tiếp tục đọc' }).click();
-  await expect(page).toHaveURL(/\/reading$/);
+  await expect(page).toHaveURL(/\/reading\/document$/);
   await expect(main.locator('[data-segment-id]').first()).toContainText('Đoạn 1.');
   await page.getByRole('link', { name: 'Trang chủ', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Văn bản cần đọc' })).toBeVisible();

@@ -12,10 +12,12 @@ interface UsePhonicsLessonStateOptions {
   play: (url: string, slow?: boolean, onEnded?: () => void, text?: string) => void;
   stop: () => void;
   onToast: (toast: PhonicsToast) => void;
+  onLearningAction?: (itemId: string, actionType: 'listened' | 'answer_submitted', payload?: Record<string, unknown>) => void;
+  onNavigate?: () => void;
 }
 
 /**
- * Quản lý toàn bộ trạng thái 4 bước, tuỳ chỉnh nét viết và phím tắt cho trang luyện âm.
+ * Quản lý trạng thái năm bước và các lần nộp bài, tách với dữ liệu thưởng XP.
  */
 export function usePhonicsLessonState({
   lessonData,
@@ -25,6 +27,8 @@ export function usePhonicsLessonState({
   play,
   stop,
   onToast,
+  onLearningAction,
+  onNavigate,
 }: UsePhonicsLessonStateOptions) {
   const [currentStep, setCurrentStep] = useState(1);
   const [step1Screen, setStep1Screen] = useState(0);
@@ -43,6 +47,7 @@ export function usePhonicsLessonState({
   const [step4Choice, setStep4Choice] = useState<string | null>(null);
   const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
+  const [step5Completed, setStep5Completed] = useState(false);
 
   const timeoutRefs = useRef<number[]>([]);
 
@@ -50,8 +55,7 @@ export function usePhonicsLessonState({
     user,
     activeLessonId,
     lessonAvailable,
-    currentStep,
-    step4Item,
+    lessonCompleted: step5Completed,
     onToast,
   });
 
@@ -63,23 +67,28 @@ export function usePhonicsLessonState({
   useEffect(() => () => clearTimeouts(), [clearTimeouts]);
 
   useEffect(() => {
-    if (currentStep !== 4) return;
+    if (currentStep !== 4 || step5Completed) return;
     const item = lessonData.step4.items[step4Item];
     if (!item) return;
-    const id = window.setTimeout(() => play(item.audio, false, undefined, item.answer), 80);
+    const id = window.setTimeout(() => {
+      onLearningAction?.(`step4:${item.answer}`, 'listened', { automatic: true });
+      play(item.audio, false, undefined, item.answer);
+    }, 80);
     return () => window.clearTimeout(id);
-  }, [currentStep, step4Item, lessonData.step4.items, play]);
+  }, [currentStep, step4Item, step5Completed, lessonData.step4.items, onLearningAction, play]);
 
   const selectStep1Tab = useCallback(
     (idx: number) => {
+      onNavigate?.();
       stop();
       setStep1Screen(idx);
       setViewedStep1Tabs((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
     },
-    [stop],
+    [onNavigate, stop],
   );
 
   const goBack = useCallback(() => {
+    onNavigate?.();
     if (currentStep === 1) {
       if (step1Screen > 0) {
         stop();
@@ -96,9 +105,10 @@ export function usePhonicsLessonState({
     }
     stop();
     setCurrentStep((value) => value - 1);
-  }, [currentStep, step1Screen, step3Exercise, stop]);
+  }, [currentStep, onNavigate, step1Screen, step3Exercise, stop]);
 
   const advanceStep4 = useCallback(() => {
+    onNavigate?.();
     const totalStep4 = lessonData.step4.items.length;
     if (step4Item < totalStep4 - 1) {
       setStep4Item((value) => value + 1);
@@ -106,12 +116,14 @@ export function usePhonicsLessonState({
       setStep4Dimmed([]);
       setStep4Feedback(null);
     } else {
-      setStep4Item(totalStep4);
+      stop();
+      setCurrentStep(5);
       setStep4Feedback(null);
     }
-  }, [lessonData.step4.items.length, step4Item]);
+  }, [lessonData.step4.items.length, onNavigate, step4Item, stop]);
 
   const goNext = useCallback(() => {
+    onNavigate?.();
     if (currentStep === 1) {
       if (step1Screen < lessonData.step1.sounds.length) {
         selectStep1Tab(step1Screen + 1);
@@ -144,6 +156,7 @@ export function usePhonicsLessonState({
   }, [
     advanceStep4,
     currentStep,
+    onNavigate,
     lessonData.step1.sounds.length,
     lessonData.step3.items.length,
     selectStep1Tab,
@@ -172,6 +185,7 @@ export function usePhonicsLessonState({
       setStep2Phase(-1);
       const example = lessonData.step2.examples[exampleIndex];
       if (!example) return;
+      onLearningAction?.(`step2:${example.result}`, 'listened', { automatic: false });
       if (example.parts) {
         const [first, second] = example.parts;
         const firstSound = lessonData.step1.sounds.find((sound) => sound.symbol === first);
@@ -190,7 +204,7 @@ export function usePhonicsLessonState({
         timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 700));
       }
     },
-    [clearTimeouts, lessonData.step1.sounds, lessonData.step2.examples, play],
+    [clearTimeouts, lessonData.step1.sounds, lessonData.step2.examples, onLearningAction, play],
   );
 
   const handleStep3StateChange = useCallback(
@@ -209,18 +223,20 @@ export function usePhonicsLessonState({
 
   const selectStep3Exercise = useCallback(
     (index: number) => {
+      onNavigate?.();
       setStep3Exercise(index);
       setStep3Ready(false);
       setStep3Correct(false);
       stop();
     },
-    [stop],
+    [onNavigate, stop],
   );
 
   const chooseStep4 = useCallback(
     (option: string) => {
       const item = lessonData.step4.items[step4Item];
       if (!item || step4Choice === item.answer) return;
+      onLearningAction?.(`step4:${item.answer}`, 'answer_submitted', { choice: option });
       if (option === item.answer) {
         setStep4Choice(option);
         setStep4Feedback({ type: 'correct', message: 'Đúng rồi!' });
@@ -244,7 +260,7 @@ export function usePhonicsLessonState({
         play(item.audio, true, undefined, item.answer);
       }
     },
-    [awardStep4Answer, lessonData.step4.items, onToast, play, step4Choice, step4Item, user],
+    [awardStep4Answer, lessonData.step4.items, onToast, onLearningAction, play, step4Choice, step4Item, user],
   );
 
   useEffect(() => {
@@ -277,14 +293,17 @@ export function usePhonicsLessonState({
     setStep4Choice(null);
     setStep4Dimmed([]);
     setStep4Feedback(null);
+    setStep5Completed(false);
   }, [clearTimeouts, resetTelemetry, stop]);
 
   const selectStep = useCallback(
     (step: number) => {
+      if (step5Completed || step < 1 || step > 5) return;
+      onNavigate?.();
       stop();
       setCurrentStep(step);
     },
-    [stop],
+    [onNavigate, step5Completed, stop],
   );
 
   return {
@@ -313,5 +332,36 @@ export function usePhonicsLessonState({
     goBack,
     goNext,
     resetLesson,
+    step5Completed,
+    finishStep5: () => setStep5Completed(true),
+    restoreProgress: (progress: {
+      currentStep: number;
+      currentItemId: string | null;
+      completed: boolean;
+      correctItemIds: string[];
+      viewedItemIds: string[];
+    }) => {
+      stop();
+      setCurrentStep(progress.currentStep);
+      setStep5Completed(progress.completed);
+      setViewedStep1Tabs(lessonData.step1.sounds.flatMap((sound, index) =>
+        progress.viewedItemIds.includes(`step1:sound:${sound.symbol}`) ? [index] : [],
+      ));
+      const soundIndex = lessonData.step1.sounds.findIndex((s) => `step1:sound:${s.symbol}` === progress.currentItemId);
+      if (soundIndex >= 0) setStep1Screen(soundIndex);
+      else if (progress.currentItemId?.startsWith('step1:tone:')) setStep1Screen(lessonData.step1.sounds.length);
+      const exampleIndex = lessonData.step2.examples.findIndex((item) => `step2:${item.result}` === progress.currentItemId);
+      if (exampleIndex >= 0) setStep2Example(exampleIndex);
+      setStep3Completed(lessonData.step3.items.flatMap((item, index) =>
+        progress.correctItemIds.includes(`step3:${item.word}`) ? [index] : [],
+      ));
+      const blendIndex = lessonData.step3.items.findIndex((item) => `step3:${item.word}` === progress.currentItemId);
+      if (blendIndex >= 0) setStep3Exercise(blendIndex);
+      const quizIndex = lessonData.step4.items.findIndex((item) => `step4:${item.answer}` === progress.currentItemId);
+      if (quizIndex >= 0) {
+        setStep4Item(quizIndex);
+        if (progress.correctItemIds.includes(progress.currentItemId!)) setStep4Choice(lessonData.step4.items[quizIndex].answer);
+      }
+    },
   };
 }

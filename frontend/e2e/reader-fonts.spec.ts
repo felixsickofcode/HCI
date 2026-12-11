@@ -27,7 +27,7 @@ async function openReading(page: Page, text: string) {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill(text);
   await page.locator('button[aria-label="Đọc ngay"]').click();
-  await expect(page).toHaveURL(/\/reading$/);
+  await expect(page).toHaveURL(/\/reading\/document$/);
 }
 
 async function expectFont(target: Locator, font: string) {

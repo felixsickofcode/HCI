@@ -1,13 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DropZoneInput } from '../../../components/common';
+import { DocumentFormats, DropZoneInput } from '../../../components/common';
+import { DocumentReplacementDialog } from '../../../components/reading/DocumentReplacementDialog';
 import { useDocument } from '../../../context';
+import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
+import { validatePastedText } from '../../../lib/document';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
 import { sampleTexts } from '../../../mocks';
 
 export const HeroSection: React.FC = () => {
   const navigate = useNavigate();
   const { submitPastedText, submitFile } = useDocument();
+  const { pendingReplacement, requestReplacement, cancelReplacement, confirmReplacement } = useDocumentReplacement();
   const [inputValue, setInputValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -15,12 +19,17 @@ export const HeroSection: React.FC = () => {
   const abortRef = useRef<AbortController | null>(null);
 
   const handleStartReading = () => {
-    try {
-      submitPastedText(inputValue);
-      navigate('/reading');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
-    }
+    const validationError = validatePastedText(inputValue);
+    if (validationError) { setError(validationError); return; }
+    setError(null);
+    requestReplacement({ nextTitle: 'Văn bản vừa dán', previewText: inputValue, onConfirm: () => {
+      try {
+        submitPastedText(inputValue);
+        navigate('/reading/document');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      }
+    } });
   };
 
   const handleFileSelect = async (file: File) => {
@@ -31,7 +40,7 @@ export const HeroSection: React.FC = () => {
     setIsLoading(true);
     try {
       await submitFile(file, controller.signal);
-      navigate('/reading');
+      navigate('/reading/document');
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
@@ -141,35 +150,9 @@ export const HeroSection: React.FC = () => {
         </div>
 
         {/* Định dạng hỗ trợ + bảo mật: icon kèm nhãn ngắn thay cho câu dài */}
-        <ul
-          data-reveal
-          aria-label="Định dạng hỗ trợ"
-          className="mt-4 flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-label text-on-surface-variant select-none"
-        >
-          {[
-            { icon: 'description', label: 'Word' },
-            { icon: 'picture_as_pdf', label: 'PDF' },
-            { icon: 'image', label: 'Ảnh' },
-            { icon: 'content_paste', label: 'Văn bản dán' },
-          ].map(({ icon, label }) => (
-            <li key={label} className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">
-                {icon}
-              </span>
-              {label}
-            </li>
-          ))}
-          <li
-            className="flex items-center gap-1.5 sm:border-l sm:border-outline-variant sm:pl-5"
-            title="Tệp chỉ dùng để trích xuất chữ, không được lưu lại"
-          >
-            <span className="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">
-              lock
-            </span>
-            Không lưu tệp
-          </li>
-        </ul>
+        <DocumentFormats data-reveal />
       </div>
+      <DocumentReplacementDialog replacement={pendingReplacement} onCancel={cancelReplacement} onConfirm={confirmReplacement} />
     </section>
   );
 };

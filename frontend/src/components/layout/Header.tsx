@@ -187,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
         <div className="flex items-center gap-2">
           {readingDocument && location.pathname !== '/vocabulary' && (
             <Link
-              to="/reading"
+              to="/reading/document"
               className="hidden sm:inline-flex h-11 items-center justify-center rounded-full px-4 text-[15px] font-label font-emphasis text-primary transition-colors hover:bg-primary-fixed/50 select-none"
             >
               Đọc tiếp

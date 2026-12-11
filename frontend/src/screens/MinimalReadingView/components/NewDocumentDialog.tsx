@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, DropZoneInput } from '../../../components/common';
+import { DOCUMENT_REPLACEMENT_TITLE, DocumentReplacementContent } from '../../../components/reading/DocumentReplacementDialog';
 import { useDocument } from '../../../context';
+import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
+import { validatePastedText } from '../../../lib/document';
 
 export const NEW_DOCUMENT_LABEL = 'Đọc văn bản khác';
 
@@ -13,7 +16,10 @@ const readErrorMessage = (error: unknown) =>
 
 export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
   const { submitPastedText, submitFile } = useDocument();
+  const { pendingReplacement, requestReplacement, cancelReplacement, confirmReplacement } = useDocumentReplacement();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const confirmationCancelRef = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
   const extraction = useRef<AbortController | null>(null);
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +36,16 @@ export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (pendingReplacement) {
+      wasConfirming.current = true;
+      confirmationCancelRef.current?.focus();
+    } else if (wasConfirming.current) {
+      wasConfirming.current = false;
+      dialogRef.current?.querySelector('textarea')?.focus();
+    }
+  }, [pendingReplacement]);
+
   function finish(documentOpened: boolean) {
     dialogRef.current?.close();
     onDismiss(documentOpened);
@@ -42,18 +58,24 @@ export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
   }
 
   function dismiss() {
+    if (pendingReplacement) { cancelReplacement(); return; }
     cancelExtraction();
     finish(false);
   }
 
   function submitText() {
     if (extraction.current) return;
-    try {
-      submitPastedText(value);
-      finish(true);
-    } catch (error) {
-      setError(readErrorMessage(error));
-    }
+    const validationError = validatePastedText(value);
+    if (validationError) { setError(validationError); return; }
+    setError(null);
+    requestReplacement({ nextTitle: 'Văn bản vừa dán', previewText: value, onConfirm: () => {
+      try {
+        submitPastedText(value);
+        finish(true);
+      } catch (error) {
+        setError(readErrorMessage(error));
+      }
+    } });
   }
 
   async function selectFile(file: File) {
@@ -88,7 +110,15 @@ export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
         if (event.target === event.currentTarget) dismiss();
       }}
     >
-      <div className="p-4 sm:p-6">
+      {pendingReplacement ? <>
+        <div className="relative">
+          <h2 id="new-document-title" className="flex min-h-[64px] items-center border-b border-outline-variant pl-6 pr-16 text-xl font-strong">{DOCUMENT_REPLACEMENT_TITLE}</h2>
+          <Button type="button" variant="ghost" aria-label="Đóng" onClick={cancelReplacement} className="absolute right-3 top-2.5 h-11 w-11 !p-0">
+            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </Button>
+        </div>
+        <DocumentReplacementContent replacement={pendingReplacement} onCancel={cancelReplacement} onConfirm={confirmReplacement} cancelRef={confirmationCancelRef} />
+      </> : <div className="p-4 sm:p-6">
         <h2 id="new-document-title" className="mb-4 font-headline text-xl font-strong">{NEW_DOCUMENT_LABEL}</h2>
         <DropZoneInput
           value={value}
@@ -107,7 +137,7 @@ export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
         <div className="mt-2 flex justify-end">
           <Button type="button" variant="ghost" onClick={dismiss}>Hủy</Button>
         </div>
-      </div>
+      </div>}
     </dialog>
   );
 }

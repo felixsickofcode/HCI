@@ -52,6 +52,7 @@ export interface ReaderSpeech {
   cycleRate: () => void;
   changeVoice: (voiceURI: string) => void;
   readSelection: () => void;
+  readSegment: (segment: ReadingSegment) => void;
   readSummary: () => void;
   readSummaryItem: (itemId: string) => void;
 }
@@ -181,6 +182,15 @@ export function useReaderSpeech({
     speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
   };
 
+  const readSegment = (segment: ReadingSegment) => {
+    if (!segment.text.trim() || !isSpeechSupported()) return;
+    setError('');
+    setReadingMode('excerpt');
+    setActiveBoundary(null);
+    setCurrentSegmentIndex(0);
+    speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
+  };
+
   const cycleRate = () => {
     const nextRate = SPEECH_SPEEDS[(SPEECH_SPEEDS.indexOf(rate as typeof SPEECH_SPEEDS[number]) + 1) % SPEECH_SPEEDS.length];
     update({ speech: { rate: nextRate } });
@@ -222,6 +232,7 @@ export function useReaderSpeech({
     cycleRate,
     changeVoice,
     readSelection,
+    readSegment,
     readSummary,
     readSummaryItem,
   };

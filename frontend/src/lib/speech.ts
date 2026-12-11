@@ -1,5 +1,7 @@
 import { getAppVolume } from './audio-volume';
 
+export const SPEECH_START_EVENT = 'lexiease:speech:start';
+
 export interface ReadingSegment {
   id: string;
   text: string;
@@ -161,6 +163,7 @@ export class SpeechController {
       this.setStatus('error', 'Không có nội dung để đọc.');
       return;
     }
+    window.dispatchEvent(new Event(SPEECH_START_EVENT));
     this.cancelUtterances();
     this.segments = cleanSegments;
     this.segmentIndex = Math.min(

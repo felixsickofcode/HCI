@@ -5,7 +5,7 @@ import type { WordSelection } from '../lib/assist';
 export interface DocumentContextValue {
   document: ReadingDocument | null;
   submitPastedText: (raw: string) => void;
-  submitArticle: (title: string, body: string) => void;
+  submitArticle: (title: string, body: string, readingLessonId?: string) => void;
   submitFile: (file: File, signal?: AbortSignal) => Promise<void>;
   clearDocument: () => void;
   toggleHighlight: (documentId: string, selection: WordSelection) => void;

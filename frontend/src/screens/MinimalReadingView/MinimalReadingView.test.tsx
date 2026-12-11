@@ -32,10 +32,12 @@ function OpenInitialDocument() {
   return document ? <MinimalReadingView /> : null;
 }
 
-function renderReader(narrow = false) {
+function renderReader(narrow = false, viewport?: { narrow: boolean; listener?: () => void }) {
   vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
-    matches: narrow && query.includes('max-width'),
-    addEventListener: vi.fn(),
+    matches: (viewport?.narrow ?? narrow) && query.includes('max-width'),
+    addEventListener: vi.fn((_type: string, listener: () => void) => {
+      if (viewport && query === '(max-width: 767px)') viewport.listener = listener;
+    }),
     removeEventListener: vi.fn(),
   })));
   return render(
@@ -55,6 +57,32 @@ function renderReader(narrow = false) {
 }
 
 const dialogName = 'Đọc văn bản khác';
+
+it('collapses an expanded sidebar on a narrow viewport while keeping the manual toggle available', () => {
+  localStorage.setItem('reader-nav-collapsed', '0');
+  const viewport = { narrow: false, listener: undefined as (() => void) | undefined };
+  renderReader(false, viewport);
+  expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toBeInTheDocument();
+  act(() => { viewport.narrow = true; viewport.listener?.(); });
+  const trigger = screen.getByRole('button', { name: 'Mở rộng thanh bên' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(trigger);
+  expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toHaveAttribute('aria-expanded', 'true');
+});
+
+it('keeps word explanation open for a queued scroll event with no movement, and closes on a new scroll', async () => {
+  const view = renderReader();
+  const area = screen.getByLabelText('Nội dung tài liệu', { exact: true });
+  const word = view.container.querySelector<HTMLElement>('[data-token-start="0"]')!;
+  await userEvent.click(word);
+  const popup = screen.getByRole('dialog', { name: 'Giải nghĩa Đây' });
+  expect(popup).toBeInTheDocument();
+  fireEvent.scroll(area);
+  expect(popup).toBeInTheDocument();
+  area.scrollTop = 40;
+  fireEvent.scroll(area);
+  expect(screen.queryByRole('dialog', { name: 'Giải nghĩa Đây' })).not.toBeInTheDocument();
+});
 
 beforeEach(() => {
   stop.mockClear();
@@ -118,11 +146,38 @@ it('mở từ cuối bài rồi thay tài liệu đã dán và dừng giọng đ
   await user.type(within(dialog).getByRole('textbox'), 'Một câu mới để đọc.');
   await user.click(within(dialog).getByRole('button', { name: 'Đọc ngay' }));
 
+  const confirmation = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
+  expect(within(confirmation).getByText('Tài liệu đang đọc')).toBeInTheDocument();
+  expect(within(confirmation).getByText('Một câu mới để đọc.')).toBeInTheDocument();
+  expect(stop).not.toHaveBeenCalled();
+  await user.click(within(confirmation).getByRole('button', { name: 'Mở văn bản mới' }));
+
   expect(screen.queryByRole('dialog', { name: dialogName })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Tài liệu đang đọc' })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Văn bản đã dán' })).toBeInTheDocument();
   expect(screen.getByLabelText('Nội dung tài liệu')).toHaveFocus();
   expect(stop).toHaveBeenCalledTimes(1);
+});
+
+it.each(['Giữ văn bản hiện tại', 'Đóng', 'Escape'])('hủy xác nhận bằng %s giữ bài cũ và khôi phục nội dung đang nhập', async (action) => {
+  const user = userEvent.setup();
+  renderReader();
+  const previous = sessionStorage.getItem('lexiease:reading-document');
+  await user.click(within(screen.getByRole('toolbar')).getByRole('button', { name: dialogName }));
+  const dialog = screen.getByRole('dialog', { name: dialogName });
+  await user.type(within(dialog).getByRole('textbox'), 'Đoạn văn vẫn còn khi hủy.');
+  await user.click(within(dialog).getByRole('button', { name: 'Đọc ngay' }));
+  const confirmation = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
+  expect(within(confirmation).getByRole('button', { name: 'Giữ văn bản hiện tại' })).toHaveFocus();
+
+  if (action === 'Escape') fireEvent(confirmation, new Event('cancel', { cancelable: true }));
+  else await user.click(within(confirmation).getByRole('button', { name: action }));
+
+  const input = within(screen.getByRole('dialog', { name: dialogName })).getByRole('textbox');
+  expect(input).toHaveValue('Đoạn văn vẫn còn khi hủy.');
+  expect(input).toHaveFocus();
+  expect(sessionStorage.getItem('lexiease:reading-document')).toBe(previous);
+  expect(stop).not.toHaveBeenCalled();
 });
 
 it('giữ tài liệu đang đọc và hiển thị lỗi khi tệp không trích xuất được', async () => {

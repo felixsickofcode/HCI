@@ -16,6 +16,8 @@ const Probe: React.FC = () => {
     <div>
       <p data-testid="title">{document?.title ?? 'empty'}</p>
       <button onClick={() => submitPastedText('Xin chào')}>paste</button>
+      <button onClick={() => context?.submitArticle('Bài luyện', 'Lan có mèo.', 'reading:chu-meo-cua-lan')}>lesson</button>
+      <p data-testid="lesson-id">{document?.readingLessonId ?? 'none'}</p>
       <button onClick={clearDocument}>clear</button>
     </div>
   );
@@ -30,6 +32,17 @@ const renderWithProvider = () =>
 
 describe('DocumentProvider persistence', () => {
   beforeEach(() => sessionStorage.clear());
+
+  it('preserves the authored lesson id across reload and removes it for pasted text', async () => {
+    const first = renderWithProvider();
+    await userEvent.click(screen.getByText('lesson'));
+    expect(screen.getByTestId('lesson-id')).toHaveTextContent('reading:chu-meo-cua-lan');
+    first.unmount();
+    renderWithProvider();
+    expect(screen.getByTestId('lesson-id')).toHaveTextContent('reading:chu-meo-cua-lan');
+    await userEvent.click(screen.getByText('paste'));
+    expect(screen.getByTestId('lesson-id')).toHaveTextContent('none');
+  });
 
   it('khôi phục bài đọc đã lưu khi mount lại (giả lập reload)', async () => {
     const first = renderWithProvider();
