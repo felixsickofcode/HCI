@@ -3,6 +3,7 @@ import { getLessonLearningSummary, type LearningLessonSummary, type LearningSess
 import { learningProgress, mergeLearningItems } from '../../lib/learning-progress';
 import type { ReadingLesson } from '../../lib/reading-lessons';
 import { newSession } from './useReadingLessonSession';
+import { recentLearningRound } from '../../lib/learning-review';
 
 export function useReadingLessonSummary(lesson: ReadingLesson, session: LearningSession | null, userId: number | null) {
   const [value, setValue] = useState<LearningLessonSummary | null>(null);
@@ -25,15 +26,15 @@ export function useReadingLessonSummary(lesson: ReadingLesson, session: Learning
       }
       rounds.set(session!.sessionId, session!);
       const ordered = [...rounds.values()].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
-      const items = mergeLearningItems(newSession(lesson).items, ordered.map(round => round.items));
+      const items = mergeLearningItems(newSession(lesson).items, ordered.map(round => round.items.map(item => {
+        const sourceCreatedOldFlag = item.reviewRequested && !round.support?.reviewChoices?.some(choice => choice.itemId === item.itemId)
+          && round.support?.sourceReviews?.some(source => source.itemId === item.itemId && source.recordedAt === item.reviewUpdatedAt);
+        return sourceCreatedOldFlag ? { ...item, reviewRequested: false, reviewUpdatedAt: null } : item;
+      })));
       const support: LearningSupport = { words: [], explainCount: 0, passageListenCount: 0, sourceReviewCount: 0 };
       for (const round of ordered) {
-        for (const review of round.support?.sourceReviews ?? []) {
-          const target = items.find(item => item.itemId === review.itemId);
-          if (target && (!target.reviewUpdatedAt || Date.parse(review.recordedAt) >= Date.parse(target.reviewUpdatedAt))) {
-            target.reviewRequested = true; target.reviewUpdatedAt = review.recordedAt;
-          }
-        }
+        support.sourceReviews = [...(support.sourceReviews ?? []), ...(round.support?.sourceReviews ?? [])];
+        support.reviewFeedback = [...(support.reviewFeedback ?? []), ...(round.support?.reviewFeedback ?? [])];
         support.explainCount += round.support?.explainCount ?? 0;
         support.passageListenCount += round.support?.passageListenCount ?? 0;
         support.sourceReviewCount += round.support?.sourceReviewCount ?? 0;
@@ -46,7 +47,8 @@ export function useReadingLessonSummary(lesson: ReadingLesson, session: Learning
           else support.words.push({ ...word });
         }
       }
-      return { lessonId: lesson.id, contentVersion: lesson.contentVersion, items, progress: learningProgress(items), support };
+      return { lessonId: lesson.id, contentVersion: lesson.contentVersion, items, progress: learningProgress(items), support,
+        recentRound: recentLearningRound(ordered) };
     }
     void load().then(result => { if (!cancelled) { setValue(result); setError(''); } }).catch(() => {
       if (!cancelled) setError('Chưa tổng hợp được kết quả bài đọc. Bạn hãy thử tải lại.');

@@ -1,14 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const source = JSON.parse(readFileSync('../app/data/phonics_word_practice.json', 'utf8'))['bai-01'];
+const allCatalogs = JSON.parse(readFileSync('../app/data/phonics_word_practice.json', 'utf8'));
+const source = allCatalogs['bai-01'];
 const catalog = {
   lessonId: 'bai-01', chapterId: source.chapterId, contentVersion: source.contentVersion,
   items: source.step5.items,
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/v1/phonics/lessons/bai-01/word-practice', route => route.fulfill({ json: catalog }));
+  await page.route('**/api/v1/phonics/lessons/*/word-practice', route => {
+    const lessonId = new URL(route.request().url()).pathname.split('/').at(-2)!;
+    const lesson = allCatalogs[lessonId];
+    return route.fulfill({ json: { lessonId, chapterId: lesson.chapterId, contentVersion: lesson.contentVersion, items: lesson.step5.items,
+      learningItems: [
+        ...lesson.step1.sounds.map((item: { id: string }, index: number) => ({ id: item.id, index, step: 1, kind: 'sound' })),
+        ...lesson.step1.tones.map((item: { id: string }, index: number) => ({ id: item.id, index, step: 1, kind: 'tone' })),
+        ...[2, 3, 4].flatMap(step => lesson[`step${step}`].items.map((item: { id: string }, index: number) => ({ id: item.id, index, step, kind: 'exercise' }))),
+      ] } });
+  });
 });
 
 test('keeps the word cursor when switching steps and restores it after reload', async ({ page }) => {
@@ -26,7 +36,7 @@ test('keeps the word cursor when switching steps and restores it after reload', 
   await expect(page.getByText('Từ 3 / 5', { exact: true })).toBeVisible();
 });
 
-test('completes after the last word and starts a fresh five-step session on replay', async ({ page }) => {
+test('ends an all-skipped round without claiming completion and can resume missing work', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/phonics/bai-01');
@@ -36,9 +46,9 @@ test('completes after the last word and starts a fresh five-step session on repl
     await expect(page.getByText(`Từ ${i + 1} / ${catalog.items.length}`, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Bỏ qua từ này' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Bạn đã hoàn thành bài học!' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Nghe và tự ghép/ })).toBeDisabled();
-  await page.getByRole('button', { name: 'Học lại', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sang chương tiếp theo', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Trở lại bài đang học', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Âm a' })).toBeVisible();
   await expect(page.getByText('Tiến độ: 1/5 bước')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

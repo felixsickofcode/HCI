@@ -7,6 +7,7 @@ import {
 } from '../../lib/learning-results';
 import type { ReadingLesson } from '../../lib/reading-lessons';
 import { learningProgress } from '../../lib/learning-progress';
+import { resolveReviewIntent } from '../../lib/learning-review';
 
 const STORAGE_PREFIX = 'lexiease:reading:session:';
 interface Stored { session: LearningSession; pending: LearningAction | null; restartId?: string | null; restartScope?: string[] }
@@ -44,22 +45,30 @@ function guestAction(session: LearningSession, action: LearningAction, lesson: R
     if (action.actionType === 'skipped') { item.status = 'skipped'; item.skipCount += 1; }
     if (action.actionType === 'listened') item.listenCount += 1;
     if (action.actionType === 'review_requested') { item.reviewRequested = action.payload.requested !== false; item.reviewUpdatedAt = now; }
-    if (action.actionType === 'source_reviewed') { item.reviewRequested = true; item.reviewUpdatedAt = now; }
     if (action.actionType === 'answer_submitted') {
       const question = lesson.questions.find(question => question.id === item.itemId);
       if (!question || !question.options.includes(String(action.payload.choice))) throw new Error('Bạn hãy chọn đáp án trong câu hỏi.');
       const result: LearningOutcomeRecord = { actionId: action.actionId, recordedAt: now,
         outcome: action.payload.choice === question.answer ? 'correct' : 'incorrect', answer: { choice: String(action.payload.choice) } };
       item.attemptCount += 1; item.firstResult ??= result; item.latestResult = result; item.latestValidResult = result;
+      item.firstValidResult ??= result;
       item.status = result.outcome === 'correct' ? 'completed' : 'in_progress';
+      if (result.outcome === 'correct') resolveReviewIntent(item, now);
     }
     return item;
   });
   const support = structuredClone(session.support ?? { words: [], passageListenCount: 0, sourceReviewCount: 0, explainCount: 0 });
+  if (action.actionType === 'review_requested') {
+    support.reviewChoices = [...(support.reviewChoices ?? []).filter(choice => choice.itemId !== action.itemId),
+      { itemId: action.itemId, requested: action.payload.requested !== false, recordedAt: now }];
+  }
   if (action.actionType === 'passage_listened') support.passageListenCount += 1;
   if (action.actionType === 'source_reviewed') {
     support.sourceReviewCount += 1;
     support.sourceReviews = [...(support.sourceReviews ?? []), { itemId: String(action.payload.sourceItemId ?? action.itemId), recordedAt: now }];
+  }
+  if (action.actionType === 'review_feedback') {
+    support.reviewFeedback = [...(support.reviewFeedback ?? []), { helpful: action.payload.helpful === true, recordedAt: now }];
   }
   if (action.actionType === 'word_explained' || action.actionType === 'word_selected') {
     const word = String(action.payload.word);

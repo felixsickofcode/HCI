@@ -9,6 +9,7 @@ import { getWordPracticeCatalog } from '../../lib/word-reading';
 import type { Bai01Lesson } from '../../types/phonics';
 import type { WordPracticeCatalog } from '../../types/word-reading';
 import { learningProgress } from '../../lib/learning-progress';
+import { resolveReviewIntent } from '../../lib/learning-review';
 
 export const PHONICS_SESSION_PREFIX = 'lexiease:phonics:learning-session:';
 
@@ -72,6 +73,8 @@ function applyAction(session: LearningSession, action: LearningAction, lesson: B
     else item.listenCount += 1;
     if (step <= 2) item.status = 'completed';
   }
+  if ((action.actionType === 'viewed' && step === 1)
+    || (action.actionType === 'listened' && step <= 2 && !action.payload.automatic)) resolveReviewIntent(item, now);
   if (action.actionType === 'skipped') { item.skipCount += 1; item.status = 'skipped'; }
   if (action.actionType === 'review_requested') { item.reviewRequested = action.payload.requested !== false; item.reviewUpdatedAt = now; }
   if (action.actionType === 'technical_error') {
@@ -89,9 +92,11 @@ function applyAction(session: LearningSession, action: LearningAction, lesson: B
     };
     item.attemptCount += 1;
     item.firstResult ??= outcome;
+    item.firstValidResult ??= outcome;
     item.latestResult = outcome;
     item.latestValidResult = outcome;
     item.status = correct ? 'completed' : 'in_progress';
+    if (correct) resolveReviewIntent(item, now);
   }
   return {
     ...session, updatedAt: now, finishedAt: null,
@@ -129,10 +134,12 @@ function mergePendingRefresh(remote: LearningSession, optimistic: LearningSessio
       skipCount: Math.max(canonical.skipCount, local.skipCount),
       technicalErrorCount: Math.max(canonical.technicalErrorCount, local.technicalErrorCount),
       firstResult: canonical.firstResult ?? local.firstResult,
+      firstValidResult: canonical.firstValidResult ?? local.firstValidResult,
       ...(hasPendingAnswer ? { latestResult: local.latestResult, latestValidResult: local.latestValidResult } : {}),
       ...(lastActivity?.actionType === 'skipped' || hasPendingAnswer || canonical.status === 'not_started'
         ? { status: local.status } : {}),
-      ...(itemActions.some(action => action.actionType === 'review_requested') ? { reviewRequested: local.reviewRequested } : {}),
+      ...(itemActions.some(action => ['review_requested', 'answer_submitted', 'viewed', 'listened'].includes(action.actionType))
+        ? { reviewRequested: local.reviewRequested, reviewUpdatedAt: local.reviewUpdatedAt } : {}),
       ...(itemActions.some(action => action.actionType === 'technical_error') ? { lastError: local.lastError } : {}),
     });
   }

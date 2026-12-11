@@ -11,6 +11,7 @@ from app.models.learning_result import LearningItemAction, LearningItemResult, L
 from app.repositories.learning_result_repository import LearningResultRepository
 from app.schemas.learning_result import LearningActionCreate, LearningItemRead, LearningSessionCreate, LearningSessionRead, LearningSupport, LearningChapterRead, LearningLessonSummary
 from app.services.learning_progress import progress, merge_items
+from app.services.learning_history import apply_learning_history, recent_learning_round
 
 
 RETRYABLE_SPEECH_ERRORS = {
@@ -79,9 +80,10 @@ class LearningResultService:
 
     def _read(self, session: LearningSession) -> LearningSessionRead:
         items = [LearningItemRead.model_validate(item, from_attributes=True) for item in self.repository.list_items(session.id)]
+        actions = self.repository.list_actions(session.id)
         words: dict[str, dict[str, Any]] = {}
         support = LearningSupport()
-        for action in self.repository.support_actions(session.id):
+        for action in actions:
             if action.action_type in {"word_explained", "word_selected"}:
                 word = action.payload["word"]
                 entry = words.setdefault(word, {"word": word, "explainCount": 0, "selected": False})
@@ -95,7 +97,11 @@ class LearningResultService:
                 support.passage_listen_count += 1
             elif action.action_type == "source_reviewed":
                 support.source_review_count += 1
-        self._apply_review_actions(items, [session.id])
+                support.source_reviews.append({"itemId": action.payload.get("sourceItemId", action.item_id),
+                                               "recordedAt": action.created_at.isoformat()})
+            elif action.action_type == "review_feedback":
+                support.review_feedback.append({"helpful": action.payload["helpful"], "recordedAt": action.created_at.isoformat()})
+        apply_learning_history(items, actions)
         support.words = list(words.values())
         return LearningSessionRead(
             session_id=session.id, lesson_id=session.lesson_id, chapter_id=session.chapter_id,
@@ -114,21 +120,25 @@ class LearningResultService:
         for catalog in catalogs:
             matching = [session for session in sessions if session.lesson_id == catalog["lessonId"] and session.content_version == catalog["contentVersion"]]
             items = merge_items(flatten_catalog(catalog), matching)
-            lessons.append(LearningLessonSummary(lesson_id=catalog["lessonId"], content_version=catalog["contentVersion"], items=items, progress=progress(items)))
+            lessons.append(LearningLessonSummary(lesson_id=catalog["lessonId"], content_version=catalog["contentVersion"],
+                items=items, progress=progress(items), recent_round=recent_learning_round(matching)))
         done = [lesson.lesson_id for lesson in lessons if lesson.progress.is_complete]
-        return LearningChapterRead(chapter_id=chapter_id, is_complete=len(done) == len(lessons), completed_lesson_ids=done, lessons=lessons)
+        recent = recent_learning_round([lesson.recent_round for lesson in lessons if lesson.recent_round])
+        return LearningChapterRead(chapter_id=chapter_id, is_complete=len(done) == len(lessons),
+            completed_lesson_ids=done, lessons=lessons, recent_round=recent)
 
     def lesson_summary(self, user_id: int, lesson_id: str) -> LearningLessonSummary:
         catalog = self._catalog(lesson_id)
         sessions = [self._read(session) for session in self.repository.lesson_sessions(user_id, lesson_id, catalog["contentVersion"])]
         items = merge_items(flatten_catalog(catalog), sessions)
-        self._apply_review_actions(items, [session.session_id for session in sessions])
         support = LearningSupport()
         words: dict[str, dict[str, Any]] = {}
         for session in sessions:
             support.explain_count += session.support.explain_count
             support.passage_listen_count += session.support.passage_listen_count
             support.source_review_count += session.support.source_review_count
+            support.source_reviews.extend(session.support.source_reviews)
+            support.review_feedback.extend(session.support.review_feedback)
             for word in session.support.words:
                 merged = words.setdefault(word["word"], {"word": word["word"], "explainCount": 0, "selected": False})
                 merged["explainCount"] += word["explainCount"]
@@ -136,17 +146,8 @@ class LearningResultService:
                     merged["selected"] = word["selected"]
                     merged["selectedAt"] = word["selectedAt"]
         support.words = list(words.values())
-        return LearningLessonSummary(lesson_id=lesson_id, content_version=catalog["contentVersion"], items=items, progress=progress(items), support=support)
-
-    def _apply_review_actions(self, items: list[LearningItemRead], session_ids: list[str]) -> None:
-        indexed = {item.item_id: item for item in items}
-        actions = [action for session_id in session_ids for action in self.repository.support_actions(session_id)
-                   if action.action_type in {"source_reviewed", "review_requested"}]
-        for action in sorted(actions, key=lambda value: value.created_at):
-            target = indexed.get(action.payload.get("sourceItemId", action.item_id))
-            if target is not None:
-                target.review_requested = action.payload.get("requested", True)
-                target.review_updated_at = action.created_at
+        return LearningLessonSummary(lesson_id=lesson_id, content_version=catalog["contentVersion"], items=items,
+            progress=progress(items), support=support, recent_round=recent_learning_round(sessions))
 
     def get(self, user_id: int, session_id: str) -> LearningSessionRead:
         return self._read(self.require_session(user_id, session_id))
@@ -237,6 +238,8 @@ class LearningResultService:
         if result["outcome"] in {"correct", "incorrect", "matched", "not_matched"} and action.sequence >= item.latest_valid_sequence:
             item.latest_valid_result = record
             item.latest_valid_sequence = action.sequence
+            if result["outcome"] in {"correct", "matched"}:
+                item.review_requested = False
         if item.kind == "reading_question":
             item.status = "completed" if result["outcome"] == "correct" else "in_progress"
         elif item.step == 5 or result["outcome"] == "correct":
@@ -325,8 +328,6 @@ class LearningResultService:
             item.skip_count += 1
         elif payload.action_type == "review_requested":
             item.review_requested = data.get("requested", True)
-        elif payload.action_type == "source_reviewed" and data.get("sourceItemId", item.item_id) == item.item_id:
-            item.review_requested = True
         elif payload.action_type == "technical_error":
             item.technical_error_count += 1
             item.last_error = {"code": data["code"], "recordedAt": utcnow().isoformat()}

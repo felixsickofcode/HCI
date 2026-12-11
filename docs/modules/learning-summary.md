@@ -29,10 +29,19 @@ Tiến độ độc lập với XP. Bấm chuyển bước/checkpoint không t�
 ## Ba quy tắc nhận xét
 
 1. Từ chưa khớp hoặc người học chọn ôn: nghe mẫu/đọc lại. `unclear` chỉ mời thu lại hoặc bỏ qua.
-2. Câu hỏi chưa đúng, cần hỗ trợ hoặc đã xem nguồn: mở đúng câu/đoạn nguồn, có thể chọn trả lời lại.
+2. Câu hỏi có kết quả hợp lệ gần nhất chưa đúng hoặc người học chủ động chọn ôn: mở đúng câu/đoạn nguồn, có thể trả lời lại. Xem nguồn tự nó chỉ là bằng chứng đã dùng hỗ trợ.
 3. Từ đã tra hoặc đang được đánh dấu: mở nghĩa và vùng chọn trong reader. Bỏ chọn từ chưa từng tra sẽ loại khỏi danh sách; dùng lựa chọn gần nhất.
 
 Nghe/giải nghĩa là công cụ đã dùng, không suy ra năng lực yếu. Trẻ tự chọn/bỏ qua gợi ý; kết quả đọc từ và câu hỏi không gộp thành điểm chung. Chi tiết first/latest giữ trong dữ liệu để nhóm đối chiếu.
+
+## Vòng đời gợi ý và nhận xét qua lượt
+
+- `reviewRequested` là ý định hiện tại, không phải dấu đã từng vào màn ôn. Action `review_requested` còn hiệu lực tới khi được bỏ chọn hoặc có kết quả mới đúng/khớp; với bước 1–2 là thực hiện đúng hành động xem/nghe chủ động. Vào màn ôn, nghe mẫu ở bài tập chấm đáp án, bỏ qua, `unclear` hoặc lỗi mạng không giải quyết một kết quả chưa đúng/chưa khớp. `source_reviewed` không tạo ý định ôn.
+- Mục chưa làm hoặc bỏ qua mà chưa có bằng chứng hợp lệ thuộc phần còn thiếu, dẫn bằng nút tiếp tục. Các lý do ôn được tính từ kết quả/ý định hiện tại; không tái tạo từ cờ lịch sử sau khi kết quả đã được giải quyết.
+- Item read bổ sung `firstValidResult` (loại unclear/lỗi kỹ thuật) và `previousRoundResult` khi tổng hợp nhiều lượt. Lesson/chapter summary có `recentRound`, bỏ qua lượt mới hoàn toàn chưa có hoạt động và lọc đúng chủ tài khoản/phiên bản nội dung. `sourceReviews` giữ đúng mục và thời điểm để chỉ nhận xét việc xem nguồn trước đáp án mới. Không đổi các bảng hoặc cần migration.
+- Khách ghi kết quả hợp lệ đầu tiên và thời điểm kết thúc ý định ôn trong snapshot; dùng cùng quy tắc gộp và nhận xét. Khi đọc lịch sử bài đọc cũ, cờ sinh từ việc xem nguồn được loại nếu không có lựa chọn ôn chủ động tương ứng. Snapshot cũ không đủ lịch sử thì chỉ hiện nhận xét có dữ liệu chứng minh, không suy đoán lượt đầu hợp lệ. Phonics hiện lưu một lượt cho mỗi mục ôn, nên phần nhận xét gọi đúng **Phần ôn gần nhất** thay vì coi một mục là toàn bộ lượt chọn nhiều mục.
+- Phần **Để sau** là lựa chọn trình bày trong `sessionStorage` (`lexiease:review:deferred:`), theo tài khoản/hoạt động/phiên bản và bằng chứng tạo gợi ý. Có thể hiện lại, không sửa trạng thái hoàn thành và không đồng bộ lựa chọn này xuyên thiết bị. Bằng chứng mới không bị lựa chọn để sau cũ che mất.
+- Nhận xét tách lượt hiện tại/gần nhất với tiến độ tích lũy; so cùng mục và phiên bản. Phản hồi đọc thành tiếng nói độ khớp nhận dạng; thay đổi sau hỗ trợ không phải kết luận về khả năng đọc hay hiệu quả dài hạn. Phản hồi hữu ích của khách được lưu trong snapshot; UI chỉ xác nhận sau khi lưu.
 
 ## Thao tác hỗ trợ và dữ liệu
 

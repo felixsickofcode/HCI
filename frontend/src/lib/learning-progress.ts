@@ -1,4 +1,5 @@
 import type { LearningItemResult, LearningProgress } from './learning-results';
+import { learningTimestamp, normalizeReviewIntent } from './learning-review';
 
 export function learningItemDone(item: LearningItemResult): boolean {
   if (item.step === 1) return ['viewed', 'completed'].includes(item.status) || item.listenCount > 0;
@@ -14,18 +15,27 @@ export function learningProgress(items: LearningItemResult[]): LearningProgress 
 
 export function mergeLearningItems(definitions: LearningItemResult[], rounds: LearningItemResult[][]): LearningItemResult[] {
   return definitions.map(definition => {
-    const candidates = rounds.flatMap(items => items.filter(item => item.itemId === definition.itemId));
+    const candidates = rounds.flatMap(items => items.filter(item => item.itemId === definition.itemId)).map(normalizeReviewIntent);
     if (!candidates.length) return definition;
     const merged = { ...candidates.at(-1)! };
     for (const field of ['attemptCount', 'listenCount', 'automaticListenCount', 'skipCount', 'technicalErrorCount'] as const)
       merged[field] = candidates.reduce((sum, item) => sum + item[field], 0);
     for (const field of ['firstResult', 'latestResult', 'latestValidResult'] as const) {
-      const values = candidates.flatMap(item => item[field] ? [item[field]!] : []).sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
+      const values = candidates.flatMap(item => item[field] ? [item[field]!] : []).sort((a, b) => learningTimestamp(a.recordedAt) - learningTimestamp(b.recordedAt));
       merged[field] = (field === 'firstResult' ? values[0] : values.at(-1)) ?? null;
     }
+    const firstValid = candidates.flatMap(item => item.firstValidResult ? [item.firstValidResult]
+      : item.firstResult && item.firstResult.outcome !== 'unclear' ? [item.firstResult] : [])
+      .sort((a, b) => learningTimestamp(a.recordedAt) - learningTimestamp(b.recordedAt));
+    merged.firstValidResult = firstValid[0] ?? null;
+    const previousRounds = candidates.flatMap(item => item.latestValidResult ? [item.latestValidResult] : [])
+      .sort((a, b) => learningTimestamp(a.recordedAt) - learningTimestamp(b.recordedAt));
+    merged.previousRoundResult = previousRounds.length > 1 ? previousRounds.at(-2)! : null;
+    merged.lastError = candidates.flatMap(item => item.lastError ? [item.lastError] : [])
+      .sort((a, b) => learningTimestamp(a.recordedAt) - learningTimestamp(b.recordedAt)).at(-1) ?? null;
     const meaningful = candidates.filter(item => item.reviewRequested || item.skipCount || item.listenCount || item.latestResult || item.status !== 'not_started');
-    const latest = meaningful.sort((a, b) => Date.parse(a.updatedAt) - Date.parse(b.updatedAt)).at(-1) ?? merged;
-    const review = candidates.filter(item => item.reviewUpdatedAt).sort((a, b) => Date.parse(a.reviewUpdatedAt!) - Date.parse(b.reviewUpdatedAt!)).at(-1) ?? latest;
+    const latest = meaningful.sort((a, b) => learningTimestamp(a.updatedAt) - learningTimestamp(b.updatedAt)).at(-1) ?? merged;
+    const review = candidates.filter(item => item.reviewUpdatedAt).sort((a, b) => learningTimestamp(a.reviewUpdatedAt) - learningTimestamp(b.reviewUpdatedAt)).at(-1) ?? latest;
     merged.reviewRequested = review.reviewRequested;
     merged.reviewUpdatedAt = review.reviewUpdatedAt;
     merged.status = latest.status;

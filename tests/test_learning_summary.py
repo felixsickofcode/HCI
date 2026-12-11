@@ -109,8 +109,11 @@ def test_chapter_api_is_account_scoped_and_unknown_chapter_is_404(context, creat
     own = client.get('/api/v1/me/learning-sessions/chapters/chapter-1', headers=headers)
     assert own.status_code == 200
     assert own.json()['lessons'][0]['progress']['completed'] == 1
+    assert own.json()['recentRound']['sessionId'] == session.session_id
     _, other = create_user('summary-other@example.com')
-    assert client.get('/api/v1/me/learning-sessions/chapters/chapter-1', headers=other).json()['lessons'][0]['progress']['completed'] == 0
+    other_summary = client.get('/api/v1/me/learning-sessions/chapters/chapter-1', headers=other).json()
+    assert other_summary['lessons'][0]['progress']['completed'] == 0
+    assert other_summary['recentRound'] is None
     assert client.get('/api/v1/me/learning-sessions/chapters/no-such-chapter', headers=headers).status_code == 404
 
 
@@ -133,6 +136,29 @@ def test_reading_review_merges_back_into_whole_reading_and_keeps_tools(context):
     assert result.latest_valid_result['outcome'] == 'correct'
     assert summary.progress.completed == 1
     assert summary.support.words[0]['word'] == 'Lan'
+    assert result.first_valid_result['outcome'] == 'incorrect'
+    assert result.previous_round_result['outcome'] == 'incorrect'
+    assert summary.recent_round.session_id == review.session_id
+
+
+def test_matched_scoped_review_resolves_old_intent_without_untouched_replay_hiding_it(context):
+    uid, _, service = context
+    first = create(service, uid)
+    speech(service, uid, first, 'step5:cà', 'not_matched')
+    record(service, uid, first, 'step5:cà', 'review_requested')
+    review = create(service, uid, ['step5:cà'])
+    speech(service, uid, review, 'step5:cà', 'matched')
+    service.complete(uid, review.session_id)
+    create(service, uid)
+    summary = service.chapter_summary(uid, 'chapter-1')
+    value = next(item for item in summary.lessons[0].items if item.item_id == 'step5:cà')
+    assert not value.review_requested
+    assert value.previous_round_result['outcome'] == 'not_matched'
+    assert value.latest_valid_result['outcome'] == 'matched'
+    assert summary.recent_round.session_id == review.session_id
+    record(service, uid, first, 'step5:cà', 'review_requested')
+    assert next(item for item in service.chapter_summary(uid, 'chapter-1').lessons[0].items
+                if item.item_id == 'step5:cà').review_requested
 
 
 def test_support_keeps_cursor_and_targets_source_outside_review_scope(context):
@@ -149,7 +175,8 @@ def test_support_keeps_cursor_and_targets_source_outside_review_scope(context):
     review = service.create(uid, LearningSessionCreate(session_id=uuid4(), lesson_id=lesson['id'], content_version=lesson['contentVersion'], review_item_ids=[selected]))
     record(service, uid, review, selected, 'source_reviewed', {'sourceItemId': question})
     summary = service.lesson_summary(uid, lesson['id'])
-    assert next(item for item in summary.items if item.item_id == question).review_requested
+    assert not next(item for item in summary.items if item.item_id == question).review_requested
+    assert summary.support.source_reviews[-1]['itemId'] == question
     assert not next(item for item in summary.items if item.item_id == selected).review_requested
 
 

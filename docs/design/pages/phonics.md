@@ -142,4 +142,9 @@ Quy tắc chung của các bước:
 
 ## Phần 3: Kết quả chương và ôn
 
-Mở bằng **Kết quả chương** ở đầu bài hoặc liên kết trong cây chương. Màn tổng kết giữ khung/typography/token hiện có, trình bày bài và bài tập đã làm, đọc từ, mục còn thiếu, nghe mẫu đã dùng. Chương đang dở dùng lời nhắc trung tính, không báo đã hoàn thành. Chọn các ô 44px rồi bấm **Ôn lại phần đã chọn** để dùng lại đúng bài tập/công cụ. Chương đủ có nút sang chương tiếp; chương cuối mở Thành tựu. Lần đầu/gần nhất nằm trong dữ liệu cho nhóm đối chiếu, không gộp thành điểm năng lực.
+Mở bằng **Kết quả chương** ở đầu bài hoặc liên kết trong cây chương. Màn tổng kết giữ khung/typography/token hiện có, trình bày bài và bài tập đã làm, đọc từ, mục còn thiếu, nghe mẫu đã dùng. Chương đang dở dùng lời nhắc trung tính, không báo đã hoàn thành. Chương đủ có nút sang chương tiếp; chương cuối mở Thành tựu.
+
+- **Gom theo bài:** phần luyện tiếp có một hàng cho mỗi bài, mặc định đóng; chỉ một bài mở tại một thời điểm. Hàng ghi số phần có thể ôn, nội dung còn thiếu và số đã chọn. Vùng mở dùng dòng chọn gọn, hiện trước tối đa bốn mục rồi có **Xem thêm**; không có vùng cuộn lồng. Lựa chọn giữ nguyên khi đóng/mở bài, nút chung **Luyện … phần đã chọn** mở đúng phạm vi. Sau lượt ôn, quay lại bài đang mở.
+- **Tách học tiếp và ôn:** nội dung chưa làm/bỏ qua chưa có kết quả hợp lệ dẫn bằng **Tiếp tục bài …**. Mục có đáp án chưa đúng, nhận dạng chưa khớp/chưa rõ, lỗi mới hoặc yêu cầu ôn hiện tại mới vào phần ôn; xem nguồn/nghe mẫu không tự thành một nhu cầu ôn thường trực.
+- **Để sau:** ẩn lời mời cho đúng bằng chứng hiện tại trong phiên trình duyệt, tách theo người học/chương/phiên bản; có nút hiện lại. Kết quả mới tạo lý do mới sẽ hiện lại. Không làm thay đổi tiến độ hoặc kết quả trên server.
+- **Nhận xét:** khối **Ở lượt gần nhất** hoặc **Phần ôn gần nhất** mô tả đúng lượt/mục gần nhất có hoạt động và thay đổi có bằng chứng; số liệu bên dưới mang nhãn **Kết quả tích lũy đến nay**. Không gộp thành điểm năng lực, không gọi độ khớp transcript là điểm phát âm.

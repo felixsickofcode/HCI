@@ -40,6 +40,8 @@ export interface LearningItemResult {
   lastError: { code: string; recordedAt: string } | null;
   updatedAt: string;
   reviewUpdatedAt?: string | null;
+  firstValidResult?: LearningOutcomeRecord | null;
+  previousRoundResult?: LearningOutcomeRecord | null;
 }
 
 export interface LearningSession {
@@ -66,13 +68,17 @@ export interface LearningSupport {
   words: Array<{ word: string; explainCount: number; selected: boolean; selectedAt?: string }>;
   passageListenCount: number; sourceReviewCount: number; explainCount: number;
   sourceReviews?: Array<{ itemId: string; recordedAt: string }>;
+  reviewFeedback?: Array<{ helpful: boolean; recordedAt: string }>;
+  reviewChoices?: Array<{ itemId: string; requested: boolean; recordedAt: string }>;
 }
 export interface LearningLessonSummary {
   lessonId: string; contentVersion: string; items: LearningItemResult[]; progress: LearningProgress;
   support?: LearningSupport;
+  recentRound?: LearningSession | null;
 }
 export interface LearningChapterSummary {
   chapterId: string; isComplete: boolean; completedLessonIds: string[]; lessons: LearningLessonSummary[];
+  recentRound?: LearningSession | null;
 }
 
 export const getChapterLearningSummary = (chapterId: string) =>

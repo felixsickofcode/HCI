@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { Button, Card } from '../../../components/common';
 import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { LearningResultStats } from '../../../components/learning/LearningResultStats';
-import { LearningReviewChoice } from '../../../components/learning/LearningReviewChoice';
+import { LearningRoundFeedback } from '../../../components/learning/LearningRoundFeedback';
 import { phonicsCurriculum } from '../../../data/lessons/phonicsCurriculum';
 import { learningItemDone } from '../../../lib/learning-progress';
-import type { LearningChapterSummary, LearningItemResult } from '../../../lib/learning-results';
+import type { LearningChapterSummary } from '../../../lib/learning-results';
 import { LESSON_FONT_CLASS } from '../../../types/phonics';
+import { learningReviewReason } from '../../../lib/learning-review';
+import { useReviewDeferrals } from '../../../hooks/useReviewDeferrals';
+import { ChapterLessonReview } from './ChapterLessonReview';
 
 export interface ReviewTarget { lessonId: string; itemId: string; step: number; target: string }
 
@@ -15,35 +18,26 @@ export interface ChapterResultsProps {
   onReview: (items: ReviewTarget[]) => void;
   onContinue: () => void;
   onResume: (target: ReviewTarget) => void;
+  learnerId?: number | null;
+  initialExpandedLessonId?: string | null;
+  onExpandedLessonChange?: (lessonId: string | null) => void;
 }
 
-function reviewReason(item: LearningItemResult): string {
-  if (item.latestResult?.outcome === 'unclear') return 'Máy chưa nghe rõ · Có thể thu lại hoặc bỏ qua';
-  if (!learningItemDone(item)) {
-    if (item.status === 'skipped') return 'Đã bỏ qua · Chưa tính là làm đủ';
-    if (item.lastError) return 'Chưa có kết quả · Bạn có thể thử lại';
-    if (item.step === 1) return 'Chưa xem · Xem và nghe âm mẫu';
-    if (item.step === 2) return 'Chưa nghe · Nghe lại cách ghép';
-    return 'Chưa làm · Luyện theo nhịp của bạn';
-  }
-  if (item.latestValidResult?.outcome === 'not_matched') return 'Chưa khớp · Nghe mẫu rồi đọc lại';
-  if (item.latestValidResult?.outcome === 'incorrect') return 'Chưa đúng · Bạn có thể thử lại';
-  return 'Bạn đã chọn ôn lại mục này';
-}
-
-export const ChapterResults: React.FC<ChapterResultsProps> = ({ summary, onReview, onContinue, onResume }) => {
+export const ChapterResults: React.FC<ChapterResultsProps> = ({ summary, onReview, onContinue, onResume, learnerId = null,
+  initialExpandedLessonId = null, onExpandedLessonChange }) => {
   const [selected, setSelected] = useState<string[]>([]);
+  const [expandedLesson, setExpandedLesson] = useState<string | null>(initialExpandedLessonId);
+  const deferrals = useReviewDeferrals(`${learnerId ?? 'guest'}:chapter:${summary.chapterId}:${summary.lessons.map(lesson => lesson.contentVersion).join(',')}`);
   const chapter = phonicsCurriculum.find(chapter => chapter.id === summary.chapterId);
   const chapterLabel = chapter?.shortTitle ?? 'Chương đang học';
   const hasNextChapter = phonicsCurriculum.at(-1)?.id !== summary.chapterId;
   const items = summary.lessons.flatMap(lesson => lesson.items.map(item => ({ ...item, lessonId: lesson.lessonId })));
   const words = items.filter(item => item.step === 5);
   const exercises = items.filter(item => item.step === 3 || item.step === 4);
-  const suggestions = items.filter(item => !learningItemDone(item) || item.reviewRequested ||
-    ['not_matched', 'incorrect'].includes(item.latestValidResult?.outcome ?? '') || item.latestResult?.outcome === 'unclear');
-  const chosen = suggestions.filter(item => selected.includes(`${item.lessonId}/${item.itemId}`));
-  const onlyWords = suggestions.length > 0 && suggestions.every(item => item.step === 5);
-  const chosenUnit = onlyWords ? 'từ' : 'mục';
+  const suggestions = items.flatMap(item => { const reason = learningReviewReason(item); return reason ? [{ ...item, reason }] : []; });
+  const chosen = suggestions.filter(item => selected.includes(`${item.lessonId}/${item.itemId}`)
+    && !deferrals.isDeferred(`${item.lessonId}/${item.itemId}`, item.reason));
+  const deferredCount = suggestions.filter(item => deferrals.isDeferred(`${item.lessonId}/${item.itemId}`, item.reason)).length;
   const nextLesson = summary.lessons.find(lesson => !lesson.progress.isComplete);
   const nextItem = nextLesson?.items.find(item => !learningItemDone(item));
   const nextLessonNumber = nextLesson ? Number(nextLesson.lessonId.replace('bai-', '')) : null;
@@ -56,6 +50,8 @@ export const ChapterResults: React.FC<ChapterResultsProps> = ({ summary, onRevie
       title={summary.isComplete ? 'Bạn đã làm đủ các bài trong chương' : 'Tiếp tục từ chỗ bạn đã học'}
       description={summary.isComplete ? 'Bạn có thể chọn phần muốn ôn hoặc tiếp tục hành trình học.' : `Bạn đã làm đủ ${summary.completedLessonIds.length} bài; còn ${summary.lessons.length - summary.completedLessonIds.length} bài để tiếp tục.`}
       progress={{ value: summary.completedLessonIds.length, total: summary.lessons.length, label: 'bài đã làm đủ', ariaLabel: `Tiến độ ${chapterLabel.toLocaleLowerCase('vi')}` }} />
+
+    <LearningRoundFeedback round={summary.recentRound} items={items} />
 
     <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -82,34 +78,36 @@ export const ChapterResults: React.FC<ChapterResultsProps> = ({ summary, onRevie
     </Card>
 
     <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-strong leading-relaxed text-primary">Bước tiếp theo</p>
-          <h2 className="mt-2 text-xl font-strong leading-snug">{onlyWords ? 'Nghe và luyện lại một vài từ' : 'Chọn phần bạn muốn luyện tiếp'}</h2>
-          <p id="chapter-review-description" className="mt-2 max-w-prose text-sm leading-relaxed text-on-surface-variant">
-            {suggestions.length ? `Có ${suggestions.length} ${onlyWords ? 'từ' : 'mục'} để bạn xem lại; bạn có thể chọn hoặc bỏ chọn từng ô.` : 'Chưa có gợi ý ôn thêm; bạn có thể tiếp tục sang phần học tiếp theo.'}
-          </p>
-        </div>
-        <Button icon="volume_up" iconPosition="left" className="w-full sm:w-auto" disabled={!chosen.length}
+      <div>
+        <p className="text-sm font-strong leading-relaxed text-primary">Bước tiếp theo</p>
+        <h2 className="mt-2 text-xl font-strong leading-snug">Chọn bài để luyện tiếp</h2>
+        <p id="chapter-review-description" className="mt-2 text-sm leading-relaxed text-on-surface-variant">Mở một bài để chọn phần muốn ôn hoặc tiếp tục phần chưa học.</p>
+      </div>
+      <div aria-describedby="chapter-review-description" className="mt-4 border-t border-outline-variant">
+        {summary.lessons.map(lesson => <ChapterLessonReview key={lesson.lessonId} lesson={lesson}
+          sounds={chapter?.lessons.find(item => item.id === lesson.lessonId)?.sounds}
+          expanded={expandedLesson === lesson.lessonId} onToggle={() => {
+            const next = expandedLesson === lesson.lessonId ? null : lesson.lessonId;
+            setExpandedLesson(next); onExpandedLessonChange?.(next);
+          }}
+          items={suggestions.filter(item => item.lessonId === lesson.lessonId)} selected={selected} deferrals={deferrals} onResume={onResume}
+          onSelect={(key, checked) => setSelected(current => checked ? [...new Set([...current, key])] : current.filter(value => value !== key))} />)}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm leading-relaxed text-on-surface-variant">{chosen.length ? `Đã chọn ${chosen.length} phần` : 'Chưa chọn phần ôn'}</p>
+        <Button icon="replay" iconPosition="left" className="w-full sm:w-auto" disabled={!chosen.length}
           onClick={() => onReview(chosen.map(({ lessonId, itemId, step, target }) => ({ lessonId, itemId, step, target })))}>
-          Luyện {chosen.length} {chosenUnit} đã chọn
+          {chosen.length ? `Luyện ${chosen.length} phần đã chọn` : 'Chọn phần muốn ôn'}
         </Button>
       </div>
-      {suggestions.length > 0 && <div role="group" aria-label="Chọn phần muốn ôn" aria-describedby="chapter-review-description"
-        className="mt-5 grid max-h-[32rem] grid-cols-1 gap-3 overflow-y-auto overscroll-contain p-1 sm:grid-cols-2">
-        {suggestions.map(item => {
-          const key = `${item.lessonId}/${item.itemId}`;
-          return <LearningReviewChoice key={key} label={`Bài ${Number(item.lessonId.replace('bai-', ''))}, bước ${item.step}: ${item.target}`}
-            title={item.target} titleClassName={LESSON_FONT_CLASS} context={`Bài ${Number(item.lessonId.replace('bai-', ''))} · ${['', 'Âm và dấu', 'Nghe cách ghép', 'Ghép âm', 'Chọn đáp án', 'Đọc từ'][item.step]}`}
-            reason={reviewReason(item)} selected={selected.includes(key)}
-            onChange={checked => setSelected(current => checked ? [...current, key] : current.filter(value => value !== key))} />;
-        })}
-      </div>}
+      {deferredCount > 0 && <Button variant="ghost" size="sm" className="mt-2" onClick={deferrals.toggleDeferred}>
+        {deferrals.showDeferred ? 'Ẩn phần để sau' : `Hiện ${deferredCount} phần đã để sau`}
+      </Button>}
     </Card>
 
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
-        <h2 className="mb-5 text-xl font-strong leading-snug">Kết quả đã ghi nhận</h2>
+        <h2 className="mb-5 text-xl font-strong leading-snug">Kết quả tích lũy đến nay</h2>
         <LearningResultStats rows={[
           { label: 'Bài tập ghép âm, chọn đáp án đã làm', value: `${exercises.filter(learningItemDone).length} / ${exercises.length}` },
           { label: 'Từ có kết quả đối chiếu', value: `${words.filter(learningItemDone).length} / ${words.length}` },
