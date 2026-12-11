@@ -86,6 +86,7 @@ export const MinimalReadingView: React.FC = () => {
   const [tab, setTab] = useState<Tab>('Giao diện');
   const [viewSelection, setViewSelection] = useState<{ documentId: string; mode: ViewMode } | null>(null);
   const [navCollapsed, setNavCollapsed] = useState<boolean>(() => {
+    if (isOverlay()) return true;
     try {
       const saved = localStorage.getItem(NAV_STORAGE_KEY);
       if (saved !== null) return saved === '1';
@@ -94,6 +95,11 @@ export const MinimalReadingView: React.FC = () => {
     }
     return window.matchMedia('(max-width: 1023px)').matches;
   });
+  const [navWasNarrow, setNavWasNarrow] = useState(narrow);
+  if (navWasNarrow !== narrow) {
+    setNavWasNarrow(narrow);
+    if (narrow) setNavCollapsed(true);
+  }
 
   const theme = THEMES[s.theme];
   const stopPracticeAudio = useRef<(() => void) | null>(null);

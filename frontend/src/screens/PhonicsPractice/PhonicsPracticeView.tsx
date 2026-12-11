@@ -6,17 +6,15 @@ import {
   ElkoninExercise,
   type ElkoninExerciseHandle,
   GuidedBlendingGrid,
-  LessonStepper,
-  Step1SubNav,
 } from '../../components/phonics';
 import { AuthContext } from '../../context/auth-context';
 import { allPhonicsLessons, getPhonicsLessonById } from '../../data/lessons/allLessons';
 import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
 import { LessonUnavailableState } from './components/LessonUnavailableState';
 import { PhonicsFooterNav } from './components/PhonicsFooterNav';
-import { PhonicsHeader } from './components/PhonicsHeader';
+import { PhonicsLessonHeading } from './components/PhonicsLessonHeading';
+import { PhonicsResultsBreadcrumbs } from './components/PhonicsResultsBreadcrumbs';
 import { Step1MultisensorySection } from './components/Step1MultisensorySection';
-import { Step3HeaderBar } from './components/Step3HeaderBar';
 import { Step4QuizSection } from './components/Step4QuizSection';
 import { Step5WordReadingSection } from './components/Step5WordReadingSection';
 import { usePhonicsLessonState } from './usePhonicsLessonState';
@@ -27,6 +25,7 @@ import type { PhonicsToast } from './usePhonicsTelemetry';
 import { learningProgress } from '../../lib/learning-progress';
 import { PhonicsLessonResults } from './components/PhonicsLessonResults';
 import { usePhonicsChapterProgress } from './useChapterSummary';
+import { usePhonicsResume } from './usePhonicsResume';
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
@@ -55,7 +54,8 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
   const lessonData = activeLesson ?? allPhonicsLessons['bai-01'];
   const learning = usePhonicsLearningSession(user, lessonData, lessonAvailable);
   const location = useLocation();
-  const [resultsVisible, setResultsVisible] = useState<boolean | null>(() => new URLSearchParams(location.search).has('results') ? true : null);
+  const resumeItemId = new URLSearchParams(location.search).get('resume');
+  const [resultsVisible, setResultsVisible] = useState<boolean | null>(() => new URLSearchParams(location.search).has('results') ? true : resumeItemId ? false : null);
   const isCompletedScreen = resultsVisible ?? Boolean(learning.session?.finishedAt);
   const [progressRevision, setProgressRevision] = useState(0);
   const completedLessonIds = usePhonicsChapterProgress(user?.id ?? null, `${learning.session?.finishedAt ?? ''}:${progressRevision}`);
@@ -122,6 +122,7 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
     for (const id of completedLessonIds) void markCompleted(id).catch(() => {});
   }, [completedLessonIds, markCompleted]);
   const { wordCursor, wordResults, setWordCursor } = usePhonicsLearningTracking(learning, lesson, lessonData, isCompletedScreen);
+  usePhonicsResume(resumeItemId, learning, lesson, setWordCursor);
 
   const handleReplayStep3 = useCallback(
     (audio: string, text?: string, automatic = false) => {
@@ -203,8 +204,6 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
     );
   }
 
-  const lessonCode = String(lessonData.number).padStart(2, '0');
-
   return (
     <div className="min-h-screen xl:h-screen flex text-on-surface xl:overflow-hidden">
       {toast && <ToastNotice {...toast} onClose={() => setToast(null)} />}
@@ -219,15 +218,16 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
         phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
       />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full justify-between">
+      <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full ${isCompletedScreen ? '' : 'justify-between'}`}>
         {/* Nút thu gọn ở góc trên trái vùng nội dung (cách mép thanh bên 12px, lg 20px; cách trên 18px), như /reading và /vocabulary. */}
-        <div className="flex shrink-0">
+        <div className={`flex shrink-0 items-center gap-2 ${isCompletedScreen ? 'border-b border-outline-variant pb-3' : ''}`}>
           <SidebarTrigger
             ref={mobileMenuButtonRef}
             collapsed={sidebarCollapsed}
             onClick={handleToggleSidebar}
             className="-ml-1 mt-0.5 sm:-ml-3"
           />
+          {isCompletedScreen && <PhonicsResultsBreadcrumbs lessonId={activeLessonId} />}
         </div>
 
         {(learning.error || completionError) && (
@@ -236,42 +236,10 @@ const PhonicsLessonView: React.FC<{ lessonId: string }> = ({ lessonId }) => {
             <Button variant="secondary" size="sm" onClick={learning.retry}>Thử lưu lại</Button>
           </div>
         )}
-        <div className="w-full max-w-6xl mx-auto shrink-0">
-          <PhonicsHeader
-            title={`Bài ${lessonCode} – ${lessonData.title}`}
-            currentStep={lesson.currentStep}
-            totalSteps={STEP_TITLES.length}
-          />
+        {!isCompletedScreen && <PhonicsLessonHeading data={lessonData} lesson={lesson} stepTitles={STEP_TITLES}
+          onResults={() => { stop(); setResultsVisible(true); }} />}
 
-          <div className="my-2"><Button variant="ghost" size="sm" onClick={() => { stop(); setResultsVisible(true); }}>Kết quả chương</Button></div>
-          {!isCompletedScreen && <LessonStepper
-            currentStep={lesson.currentStep}
-            totalSteps={STEP_TITLES.length}
-            stepTitles={STEP_TITLES}
-            onStepClick={isCompletedScreen ? undefined : lesson.selectStep}
-          />}
-
-          {lesson.currentStep === 1 && !isCompletedScreen && (
-            <Step1SubNav
-              sounds={lessonData.step1.sounds}
-              activeIndex={lesson.step1Screen}
-              viewedTabs={lesson.viewedStep1Tabs}
-              lessonNumber={lessonData.number}
-              onSelectTab={lesson.selectStep1Tab}
-            />
-          )}
-
-          {lesson.currentStep === 3 && !isCompletedScreen && (
-            <Step3HeaderBar
-              items={lessonData.step3.items}
-              activeExercise={lesson.step3Exercise}
-              completedExercises={lesson.step3Completed}
-              onSelectExercise={lesson.selectStep3Exercise}
-            />
-          )}
-        </div>
-
-        {(lastNotification || lesson.step4Feedback) && (
+        {!isCompletedScreen && (lastNotification || lesson.step4Feedback) && (
           <div className="w-full max-w-6xl mx-auto my-1 flex justify-center shrink-0 animate-ui-enter">
             {lastNotification ? (
               <FeedbackBanner type="hint" message={lastNotification} />

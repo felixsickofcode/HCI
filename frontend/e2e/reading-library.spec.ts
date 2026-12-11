@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openFirst(page: Page) {
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Chọn bài ${lessons[0].title}`, exact: true }).click();
+  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}`, exact: true }).click();
   await expect(page).toHaveURL(/\/reading\/document$/);
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng' })).toBeVisible();
 }
@@ -43,9 +43,11 @@ test('library, source review, comprehension results, reload and replay', async (
   await expect.poll(async () => (await passageBlocks.last().locator('.reader-summary-sentence').allTextContents()).join('')).toBe(lessons[0].sentences.at(-1)!.text);
   await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
-  await expect(page.getByText(`${lessons[0].sentences.length} câu đã bỏ qua`, { exact: true })).toBeVisible();
-  await expect(page.getByText('Đã trả lời 1 / 2 câu hỏi.', { exact: true })).toBeVisible();
-  await expect(page.getByText('1 / 2 câu đúng ở lần gần nhất.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đọc thành tiếng', exact: true }).locator('..')
+    .getByText('Đã bỏ qua, chưa tính là luyện đủ').locator('xpath=following-sibling::dd[1]')).toHaveText(`${lessons[0].sentences.length} câu`);
+  const comprehension = page.getByRole('heading', { name: 'Đọc hiểu', exact: true }).locator('..');
+  await expect(comprehension).toContainText('1 / 2');
+  await expect(comprehension.getByText('Trả lời đúng ở lần gần nhất').locator('xpath=following-sibling::dd[1]')).toHaveText('1 câu');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
   await page.getByRole('button', { name: 'Luyện lại bài', exact: true }).click();
@@ -70,18 +72,18 @@ test('360px, all themes, reduced motion, keyboard and no horizontal clipping', a
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/reading');
-  await expect(page.getByRole('button', { name: `Chọn bài ${lessons[0].title}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` })).toBeVisible();
   for (const theme of ['white', 'cream', 'mint', 'blue', 'dark', 'navy']) {
     await page.evaluate(value => {
       document.documentElement.dataset.theme = value;
       document.documentElement.classList.toggle('dark', value === 'dark' || value === 'navy');
     }, theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const box = await page.getByRole('button', { name: `Chọn bài ${lessons[0].title}` }).boundingBox();
+    const box = await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   await page.screenshot({ path: testInfo.outputPath('reading-home-mobile-dark.png') });
-  await page.getByRole('button', { name: `Chọn bài ${lessons[0].title}` }).focus();
+  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).focus();
   await page.keyboard.press('Enter');
   const skip = page.getByRole('button', { name: 'Bỏ qua câu này', exact: true });
   await skip.focus(); await page.keyboard.press('Enter');
@@ -176,7 +178,7 @@ test('does not mount guest practice while authentication is still loading', asyn
     await route.fulfill({ json: { id: 7, email: 'reading@example.test', fullName: 'Người học thử', isActive: true } });
   });
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Chọn bài ${lessons[0].title}` }).click();
+  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).click();
   await expect(page.getByRole('heading', { name: lessons[0].title, exact: true })).toBeVisible();
   await expect(page.getByText('Đang xác định tài khoản để mở lượt luyện…')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng' })).toHaveCount(0);

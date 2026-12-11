@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, FeedbackBanner } from '../../../components/common';
+import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
+import { learningItemDone } from '../../../lib/learning-progress';
 import { getReadingLesson, locateReadingSentence, type ReadingLesson, type ReadingSentenceLocation } from '../../../lib/reading-lessons';
 import { useReadingLessonSession } from '../useReadingLessonSession';
 import { ReadingComprehension } from './ReadingComprehension';
@@ -62,7 +64,11 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
   };
 
   return <div className="my-10 border-t border-outline-variant pt-8 font-body text-on-surface">
-    <p className="mb-5 text-sm leading-relaxed text-on-surface-variant">Đọc thành tiếng → Câu hỏi → Kết quả bài đọc</p>
+    {!finished && (session?.reviewItemIds ? <div className="mb-6">
+      <LearningJourneyHero id="reading-review-title" eyebrow={lesson.title} title="Ôn phần đã chọn"
+        description={`Lượt này chỉ mở ${session.reviewItemIds.length} mục bạn đã chọn; kết thúc lượt sẽ trở lại kết quả toàn bài.`}
+        progress={{ value: items.filter(learningItemDone).length, total: session.reviewItemIds.length, label: 'mục đã làm đủ', ariaLabel: 'Tiến độ phần ôn đã chọn' }} />
+    </div> : <p className="mb-5 text-sm leading-relaxed text-on-surface-variant">Đọc thành tiếng → Câu hỏi → Kết quả bài đọc</p>)}
     {learning.error && <div role="alert" className="mb-5 space-y-3">
       <FeedbackBanner type="info" message={learning.error} />
       <Button variant="secondary" disabled={learning.busy} onClick={learning.retry}>{learning.ready ? 'Thử lưu lại' : 'Thử mở lại lượt luyện'}</Button>
@@ -80,6 +86,7 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
         : <p role="status">Đang tổng hợp kết quả bài đọc…</p>) : activePhase === 'speech' ? <SentenceReadingPractice key={session.sessionId}
       lesson={lesson} itemIds={session.reviewItemIds ?? undefined} sessionId={session.sessionId} items={items} authenticated={props.userId !== null} busy={learning.busy}
       initialItemId={session.currentItemId ?? undefined} onAction={learning.record} onRefresh={learning.refresh}
+      finalActionLabel={practiceQuestions.length ? 'Trả lời câu hỏi' : 'Xem kết quả bài đọc'}
       onComplete={async () => { if (!practiceQuestions.length) await learning.complete(); else { await learning.record(practiceQuestions[0].id, 'checkpoint'); setPhase('questions'); } }}
       onListen={(index) => {
         const location = locateReadingSentence(lesson, lesson.sentences[index].id);

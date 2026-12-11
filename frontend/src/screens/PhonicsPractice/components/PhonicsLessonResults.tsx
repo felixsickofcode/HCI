@@ -15,19 +15,25 @@ export const PhonicsLessonResults: React.FC<{
   const navigate = useNavigate();
   const index = phonicsCurriculum.findIndex(chapter => chapter.lessons.some(item => item.id === props.lessonId));
   const chapter = phonicsCurriculum[index] ?? phonicsCurriculum[0];
+  const returnToActivity = (target?: { step: number; itemId: string }) => {
+    const items = props.learning.session?.items ?? [];
+    if (target) {
+      props.learning.markInteracted();
+      props.lesson.restoreProgress({ currentStep: target.step, currentItemId: target.itemId, completed: false,
+        correctItemIds: items.filter(item => item.latestValidResult?.outcome === 'correct').map(item => item.itemId),
+        viewedItemIds: items.filter(item => item.status !== 'not_started').map(item => item.itemId) });
+      if (target.step === 5) props.onWordCursor(target.itemId);
+    }
+    props.onReturn();
+  };
   return <ChapterResultsPanel chapterId={chapter.id} user={props.user} onChanged={props.onChanged}
     onContinue={() => { const next = phonicsCurriculum[index + 1]?.lessons[0].id; navigate(next ? `/phonics/${next}` : '/achievement'); }}
+    onResume={target => {
+      if (target.lessonId === props.lessonId && props.learning.ready) returnToActivity(target);
+      else navigate(`/phonics/${target.lessonId}?resume=${encodeURIComponent(target.itemId)}`);
+    }}
     onClose={() => {
       if (props.learning.session?.status === 'completed') { void props.onRestart().then(ok => { if (ok) props.onReturn(); }); return; }
-      const items = props.learning.session?.items ?? [];
-      const missing = items.find(item => learningProgress([item]).remaining > 0);
-      if (missing) {
-        props.learning.markInteracted();
-        props.lesson.restoreProgress({ currentStep: missing.step, currentItemId: missing.itemId, completed: false,
-          correctItemIds: items.filter(item => item.latestValidResult?.outcome === 'correct').map(item => item.itemId),
-          viewedItemIds: items.filter(item => item.status !== 'not_started').map(item => item.itemId) });
-        if (missing.step === 5) props.onWordCursor(missing.itemId);
-      }
-      props.onReturn();
+      returnToActivity(props.learning.session?.items.find(item => learningProgress([item]).remaining > 0));
     }} />;
 };

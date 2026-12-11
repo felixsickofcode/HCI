@@ -11,6 +11,7 @@ import { useWordReadingPractice, wordReadingFeedback, type WordReadingPracticeOp
 export interface Step5WordReadingSectionProps extends Omit<WordReadingPracticeOptions, 'catalog' | 'beforeRecording'> {
   lessonId: string;
   catalog?: WordPracticeCatalog;
+  finalActionLabel?: string;
 }
 
 const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'> & { catalog: WordPracticeCatalog }> = (props) => {
@@ -111,7 +112,7 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="ghost" size="lg" disabled={advancing} onClick={() => { void practice.advance(true); }}>Bỏ qua từ này</Button>
         <Button type="button" variant="primary-solid" size="lg" icon={lastItem ? 'flag' : 'arrow_forward'} disabled={!hasResult || recordingBusy || processing || advancing} onClick={() => { void practice.advance(false); }}>
-          {advancing ? 'Đang lưu tiến độ…' : lastItem ? 'Xem kết quả' : 'Từ tiếp theo'}
+          {advancing ? 'Đang lưu tiến độ…' : lastItem ? props.finalActionLabel ?? 'Xem kết quả' : 'Từ tiếp theo'}
         </Button>
       </div>
     </section>

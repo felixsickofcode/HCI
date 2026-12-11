@@ -16,6 +16,7 @@ interface SentenceReadingPracticeProps {
   busy: boolean;
   initialItemId?: string;
   itemIds?: string[];
+  finalActionLabel?: string;
   onAction: (id: string, type: LearningActionType, payload?: Record<string, unknown>) => Promise<unknown>;
   onRefresh: () => Promise<unknown>;
   onComplete: () => void | Promise<void>;
@@ -86,7 +87,7 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
     <div className="flex flex-wrap justify-between gap-3">
       <Button type="button" variant="ghost" disabled={practice.advancing || props.busy} onClick={() => { stopSpeech(); void practice.advance(true); }}>Bỏ qua câu này</Button>
       <Button type="button" disabled={disabled || recordingBusy || !result?.outcome} onClick={() => { stopSpeech(); void practice.advance(false); }}>
-        {itemIndex === catalog.items.length - 1 ? 'Trả lời câu hỏi' : 'Câu tiếp theo'}
+        {itemIndex === catalog.items.length - 1 ? props.finalActionLabel ?? 'Trả lời câu hỏi' : 'Câu tiếp theo'}
       </Button>
     </div>
   </section>;

@@ -18,7 +18,7 @@ it('offers source and precise question review without making tool use a low abil
   fireEvent.click(screen.getByRole('button', { name: /Xem lại đoạn cho câu hỏi 1/ }));
   expect(source).toHaveBeenCalledWith('s1', 'q1');
   fireEvent.click(screen.getByRole('checkbox', { name: /Câu hỏi 1/ }));
-  fireEvent.click(screen.getByRole('button', { name: 'Ôn lại phần đã chọn' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Luyện 1 mục đã chọn' }));
   expect(review).toHaveBeenCalledWith(['q1']);
   fireEvent.click(screen.getByRole('button', { name: 'Xem nghĩa: mèo' }));
   expect(word).toHaveBeenCalledWith('mèo');

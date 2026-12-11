@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, FeedbackBanner } from '../../../components/common';
+import { Button, Card, FeedbackBanner } from '../../../components/common';
+import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { AudioButton, ElkoninExercise, type ElkoninExerciseHandle } from '../../../components/phonics';
 import { getPhonicsLessonById } from '../../../data/lessons/allLessons';
 import { usePhonicsAudio } from '../../../hooks/usePhonicsAudio';
@@ -12,7 +13,7 @@ import type { ReviewTarget } from './ChapterResults';
 import { LESSON_FONT_CLASS } from '../../../types/phonics';
 import { phonicsReviewAudio } from '../../../lib/phonics-review';
 
-const ReviewItem: React.FC<{ target: ReviewTarget; user: AuthUser | null; onNext: () => void }> = ({ target, user, onNext }) => {
+const ReviewItem: React.FC<{ target: ReviewTarget; user: AuthUser | null; onNext: () => void; nextLabel: string }> = ({ target, user, onNext, nextLabel }) => {
   const runId = encodeURIComponent(target.itemId);
   const data = getPhonicsLessonById(target.lessonId)!;
   const learning = usePhonicsLearningSession(user, data, true, { itemIds: [target.itemId], runId });
@@ -52,10 +53,10 @@ const ReviewItem: React.FC<{ target: ReviewTarget; user: AuthUser | null; onNext
   const sample = phonicsReviewAudio(data, target.itemId);
   return <div className="space-y-4">
     {learning.error && <div role="alert"><FeedbackBanner type="info" message={learning.error} /><Button variant="secondary" onClick={learning.retry}>Thử lưu lại</Button></div>}
-    {target.step <= 2 && <div className="space-y-4 rounded-card border border-outline-variant bg-surface-container-lowest p-6">
-      <p className={`text-5xl leading-relaxed ${LESSON_FONT_CLASS}`}>{sample.display}</p>
+    {target.step <= 2 && <Card hoverable={false} className="space-y-5 !shadow-none">
+      <p className={`break-words text-5xl leading-relaxed ${LESSON_FONT_CLASS}`}>{sample.display}</p>
       <AudioButton label="Nghe mẫu" isPlaying={audio.isPlaying} onClick={() => play(sample.text, false, sample.audio)} />
-    </div>}
+    </Card>}
     {target.step === 3 && blend && <>
       <ElkoninExercise ref={exercise} item={blend} exerciseIndex={0} onReplay={(_url, text, automatic) => play(text ?? blend.word, automatic)}
         onStateChange={state => setReady(state.isReady)} onSubmitAnswer={answer => { void learning.recordAction(target.itemId, 'answer_submitted', answer); }} />
@@ -63,11 +64,11 @@ const ReviewItem: React.FC<{ target: ReviewTarget; user: AuthUser | null; onNext
     </>}
     {target.step === 4 && choice && <Step4QuizSection items={[choice]} step4Item={0} step4Choice={saved?.latestResult?.answer?.choice ?? null} step4Dimmed={[]}
       isPlaying={audio.isPlaying} activeUrl={audio.activeUrl} onPlayAudio={() => play(choice.answer)} onChoose={value => { void learning.recordAction(target.itemId, 'answer_submitted', { choice: value }); }}
-      onAdvance={() => { void finish(); }} onRestart={() => {}} onGoHome={onNext} busy={busy} finalActionLabel="Mục ôn tiếp theo" />}
+      onAdvance={() => { void finish(); }} onRestart={() => {}} onGoHome={onNext} busy={busy} finalActionLabel={nextLabel} />}
     {target.step === 5 && learning.catalog && <Step5WordReadingSection lessonId={target.lessonId} sessionId={learning.sessionId} authenticated={Boolean(user)}
-      catalog={learning.catalog} onAction={learning.recordAction} onResult={learning.refresh} onComplete={finish} />}
+      catalog={learning.catalog} onAction={learning.recordAction} onResult={learning.refresh} onComplete={finish} finalActionLabel={nextLabel} />}
     {target.step < 5 && !(target.step === 4 && saved?.latestValidResult?.outcome === 'correct') && <div className="flex flex-wrap gap-3">
-      <Button disabled={busy || !saved || !learningProgress([saved]).isComplete} onClick={() => { void finish(); }}>Mục ôn tiếp theo</Button>
+      <Button disabled={busy || !saved || !learningProgress([saved]).isComplete} onClick={() => { void finish(); }}>{nextLabel}</Button>
       <Button variant="ghost" disabled={busy} onClick={onNext}>Bỏ qua mục ôn này</Button>
     </div>}
   </div>;
@@ -77,10 +78,16 @@ export const PhonicsSelectedReview: React.FC<{ items: ReviewTarget[]; user: Auth
   const [index, setIndex] = useState(0);
   const advanced = useRef(new Set<number>());
   const next = () => { if (advanced.current.has(index)) return; advanced.current.add(index); if (index < items.length - 1) setIndex(index + 1); else onDone(); };
-  return <section className="mx-auto w-full max-w-4xl space-y-4 py-5">
-    <h2 className="text-2xl font-strong">Ôn phần đã chọn</h2>
-    <p className="text-base leading-relaxed" role="status">Mục {index + 1} / {items.length}: {items[index].target}</p>
-    <ReviewItem key={`${index}:${items[index].lessonId}:${user?.id ?? 'guest'}`} target={items[index]} user={user} onNext={next} />
-    <Button variant="secondary" onClick={onDone}>Trở lại kết quả chương</Button>
+  return <section aria-labelledby="selected-review-title" className="mx-auto w-full max-w-5xl space-y-5 py-5 font-body text-on-surface">
+    <LearningJourneyHero id="selected-review-title" headingLevel="h1" eyebrow="Luyện theo lựa chọn" title="Ôn phần đã chọn"
+      description="Bạn có thể nghe mẫu, luyện lại hoặc bỏ qua khi chưa sẵn sàng."
+      progress={{ value: index + 1, total: items.length, label: 'vị trí trong lượt ôn', ariaLabel: 'Vị trí trong lượt ôn' }} />
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-base font-emphasis leading-relaxed" role="status">Mục {index + 1} / {items.length}: {items[index].target}</p>
+      <span className="rounded-full bg-surface-container-low px-3 py-1.5 text-sm leading-relaxed">Bài {Number(items[index].lessonId.replace('bai-', ''))}</span>
+    </div>
+    <ReviewItem key={`${index}:${items[index].lessonId}:${user?.id ?? 'guest'}`} target={items[index]} user={user} onNext={next}
+      nextLabel={index === items.length - 1 ? 'Xem kết quả chương' : 'Mục ôn tiếp theo'} />
+    <Button variant="ghost" icon="arrow_back" iconPosition="left" onClick={onDone}>Trở lại kết quả chương</Button>
   </section>;
 };

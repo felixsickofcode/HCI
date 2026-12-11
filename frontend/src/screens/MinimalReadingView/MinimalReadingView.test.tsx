@@ -32,10 +32,12 @@ function OpenInitialDocument() {
   return document ? <MinimalReadingView /> : null;
 }
 
-function renderReader(narrow = false) {
+function renderReader(narrow = false, viewport?: { narrow: boolean; listener?: () => void }) {
   vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
-    matches: narrow && query.includes('max-width'),
-    addEventListener: vi.fn(),
+    matches: (viewport?.narrow ?? narrow) && query.includes('max-width'),
+    addEventListener: vi.fn((_type: string, listener: () => void) => {
+      if (viewport && query === '(max-width: 767px)') viewport.listener = listener;
+    }),
     removeEventListener: vi.fn(),
   })));
   return render(
@@ -55,6 +57,18 @@ function renderReader(narrow = false) {
 }
 
 const dialogName = 'Đọc văn bản khác';
+
+it('collapses an expanded sidebar on a narrow viewport while keeping the manual toggle available', () => {
+  localStorage.setItem('reader-nav-collapsed', '0');
+  const viewport = { narrow: false, listener: undefined as (() => void) | undefined };
+  renderReader(false, viewport);
+  expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toBeInTheDocument();
+  act(() => { viewport.narrow = true; viewport.listener?.(); });
+  const trigger = screen.getByRole('button', { name: 'Mở rộng thanh bên' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(trigger);
+  expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toHaveAttribute('aria-expanded', 'true');
+});
 
 it('keeps word explanation open for a queued scroll event with no movement, and closes on a new scroll', async () => {
   const view = renderReader();

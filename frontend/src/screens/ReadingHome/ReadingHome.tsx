@@ -1,10 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Card, DropZoneInput, FeedbackBanner } from '../../components/common';
+import { Button, Card, DocumentFormats, DropZoneInput, FeedbackBanner } from '../../components/common';
 import { ReadingNav } from '../../components/layout/ReadingNav';
 import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { useAuth, useDocument } from '../../context';
 import { buildReadingLessonText, getReadingLessons, type ReadingLesson } from '../../lib/reading-lessons';
+import { ReadingLibraryHero } from './components/ReadingLibraryHero';
+import { ReadingLessonCard } from './components/ReadingLessonCard';
+
+const DESKTOP_SIDEBAR_QUERY = '(min-width: 1024px)';
+const isDesktopSidebar = () => typeof window.matchMedia !== 'function' || window.matchMedia(DESKTOP_SIDEBAR_QUERY).matches;
+function subscribeSidebar(listener: () => void) {
+  const query = window.matchMedia?.(DESKTOP_SIDEBAR_QUERY);
+  query?.addEventListener('change', listener);
+  return () => query?.removeEventListener('change', listener);
+}
 
 export const ReadingHome: React.FC = () => {
   const { user, logout } = useAuth();
@@ -16,6 +26,10 @@ export const ReadingHome: React.FC = () => {
       return saved === null ? window.matchMedia('(max-width: 1023px)').matches : saved === '1';
     } catch { return true; }
   });
+  const desktopSidebar = useSyncExternalStore(subscribeSidebar, isDesktopSidebar);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const sidebarTrigger = useRef<HTMLButtonElement>(null);
+  const wasMobileOpen = useRef(false);
   const [lessons, setLessons] = useState<ReadingLesson[]>([]);
   const [libraryError, setLibraryError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -35,11 +49,22 @@ export const ReadingHome: React.FC = () => {
     return () => controller.abort();
   }, [attempt]);
   useEffect(() => () => extraction.current?.abort(), []);
+  useEffect(() => {
+    if (mobileSidebarOpen) { wasMobileOpen.current = true; return; }
+    if (wasMobileOpen.current) {
+      wasMobileOpen.current = false;
+      sidebarTrigger.current?.focus({ preventScroll: true });
+    }
+  }, [mobileSidebarOpen]);
 
   const toggleSidebar = () => setCollapsed(value => {
     try { localStorage.setItem('reader-nav-collapsed', value ? '0' : '1'); } catch { /* use current state */ }
     return !value;
   });
+  const handleSidebarToggle = () => {
+    if (desktopSidebar) toggleSidebar();
+    else setMobileSidebarOpen(value => !value);
+  };
   function openLesson(lesson: ReadingLesson) {
     submitArticle(lesson.title, buildReadingLessonText(lesson), lesson.id);
     navigate('/reading/document');
@@ -64,37 +89,51 @@ export const ReadingHome: React.FC = () => {
   }
 
   return <div className="flex h-dvh overflow-hidden bg-background text-on-surface font-body">
-    <ReadingNav collapsed={collapsed} onToggleCollapsed={toggleSidebar} user={user} onLogout={logout} />
-    <main className="min-w-0 flex-1 overflow-y-auto">
-      <header className="flex min-h-[80px] items-center justify-between gap-4 px-4 sm:px-7">
-        <SidebarTrigger collapsed={collapsed} onClick={toggleSidebar} />
-        {document && <Link to="/reading/document" className="inline-flex min-h-[44px] items-center rounded-full px-4 text-primary underline underline-offset-4">Đọc tiếp</Link>}
+    <ReadingNav collapsed={collapsed} onToggleCollapsed={handleSidebarToggle} user={user} onLogout={logout}
+      responsiveDrawer mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
+    <main className="min-w-0 flex-1 overflow-y-auto" inert={!desktopSidebar && mobileSidebarOpen}>
+      <header className="flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-outline-variant px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2">
+          <SidebarTrigger ref={sidebarTrigger} collapsed={desktopSidebar ? collapsed : !mobileSidebarOpen} onClick={handleSidebarToggle} className="-ml-2" />
+          <nav aria-label="Vị trí trang" className="min-w-0 text-sm leading-relaxed text-on-surface-variant">
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <li>Hỗ trợ đọc</li>
+              <li aria-current="page" className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>Bài đọc có sẵn
+              </li>
+            </ol>
+          </nav>
+        </div>
+        {document && <Link to="/reading/document" className="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm font-emphasis text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          Đọc tiếp<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+        </Link>}
       </header>
-      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-4 sm:px-8">
-        <h1 className="font-headline text-4xl font-bold tracking-display">Hỗ trợ đọc</h1>
-        <p className="mt-4 max-w-prose text-base leading-relaxed text-on-surface-variant">Chọn bài có sẵn hoặc dùng văn bản của bạn.</p>
-        <section aria-labelledby="reading-library-heading" className="mt-10">
-          <h2 id="reading-library-heading" className="text-2xl font-strong">Bài đọc có sẵn</h2>
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+        <ReadingLibraryHero />
+        <section aria-labelledby="reading-library-heading">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="reading-library-heading" className="text-2xl font-strong leading-snug">Bài đọc có sẵn</h2>
+            {!loading && !libraryError && <span className="rounded-full bg-surface-container-low px-3 py-1.5 text-sm leading-relaxed text-on-surface-variant">{lessons.length} bài đọc</span>}
+          </div>
           {loading && <p role="status" className="mt-5 text-base text-on-surface-variant">Đang tải bài đọc…</p>}
-          {libraryError && <div className="mt-5 space-y-3">
+          {libraryError && <div role="alert" className="mt-5 space-y-3">
             <FeedbackBanner type="info" message={libraryError} />
             <Button variant="secondary" onClick={() => { setLibraryError(''); setLoading(true); setAttempt(value => value + 1); }}>Tải lại bài đọc</Button>
           </div>}
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            {lessons.map(lesson => <Card key={lesson.id} className="flex min-w-0 flex-col !p-5 motion-reduce:transition-none">
-              <span className="material-symbols-outlined mb-4 flex h-14 w-14 items-center justify-center rounded-card bg-primary-fixed text-[30px] text-primary" aria-hidden="true">{lesson.icon}</span>
-              <h3 className="text-xl font-strong leading-snug">{lesson.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{lesson.sentences.length} câu · {lesson.questions.length} câu hỏi</p>
-              <Button variant="secondary" className="mt-5 w-full" aria-label={`Chọn bài ${lesson.title}`} onClick={() => openLesson(lesson)}>Chọn bài</Button>
-            </Card>)}
+          {!loading && !libraryError && lessons.length === 0 && <p role="status" className="mt-5 max-w-prose text-base leading-relaxed text-on-surface-variant">Chưa có bài đọc có sẵn; bạn có thể dùng văn bản của mình bên dưới.</p>}
+          <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            {lessons.map((lesson, index) => <ReadingLessonCard key={lesson.id} lesson={lesson} featured={index === 0} onOpen={openLesson} />)}
           </div>
         </section>
-        <section aria-labelledby="own-text-heading" className="mt-12">
-          <h2 id="own-text-heading" className="mb-5 text-2xl font-strong">Văn bản của bạn</h2>
-          <DropZoneInput value={text} onChange={event => { setText(event.target.value); setInputError(null); }} onSubmit={openText}
-            onFileSelect={file => void openFile(file)} onCancel={() => extraction.current?.abort()}
-            isLoading={fileName !== null} fileName={fileName} error={inputError} uploadText="Tải tệp lên" />
-          <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">Word · PDF · Ảnh · Văn bản dán</p>
+        <section aria-labelledby="own-text-heading">
+          <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+            <h2 id="own-text-heading" className="text-2xl font-strong leading-snug">Văn bản của bạn</h2>
+            <p className="mt-2 max-w-prose text-base leading-relaxed text-on-surface-variant">Dán văn bản hoặc tải tài liệu để đọc.</p>
+            <DropZoneInput className="mt-4 !max-w-none" value={text} onChange={event => { setText(event.target.value); setInputError(null); }} onSubmit={openText}
+              onFileSelect={file => void openFile(file)} onCancel={() => extraction.current?.abort()}
+              isLoading={fileName !== null} fileName={fileName} error={inputError} uploadText="Tải tệp lên" />
+            <DocumentFormats className="mx-auto" />
+          </Card>
         </section>
       </div>
     </main>
