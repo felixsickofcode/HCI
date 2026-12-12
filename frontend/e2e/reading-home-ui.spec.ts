@@ -42,7 +42,7 @@ test('library uses the approved card layout, actual content and separate illustr
   await expect(page).toHaveURL(/\/reading\/document$/);
   await expect(page.getByRole('heading', { level: 1, name: lessons[1].title, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng', exact: true })).toBeVisible();
-  const backToLibrary = page.getByRole('link', { name: 'Bài đọc có sẵn', exact: true });
+  const backToLibrary = page.getByRole('link', { name: 'Bài đọc mẫu', exact: true });
   await expect(backToLibrary).toHaveAttribute('href', '/reading');
   await expect(backToLibrary).toHaveCSS('text-decoration-line', 'none');
   await page.locator('main > header').screenshot({ path: info.outputPath('reader-back-action.png'), animations: 'disabled' });

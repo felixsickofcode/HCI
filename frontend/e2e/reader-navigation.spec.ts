@@ -149,7 +149,7 @@ test('reading, vocabulary and phonics sidebars link between pages without showin
   await nav.getByRole('link', { name: 'Học đa giác quan', exact: true }).click();
   await shortcuts.getByRole('link', { name: 'Hỗ trợ đọc', exact: true }).click();
   await expect(page).toHaveURL(/\/reading$/);
-  await expect(page.getByRole('heading', { name: 'Bài đọc có sẵn' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bài đọc mẫu' })).toBeVisible();
   await page.getByRole('link', { name: 'Đọc tiếp', exact: true }).click();
   await expect(page.getByLabel('Nội dung tài liệu', { exact: true })).toContainText('Buổi sáng em đọc sách ở nhà.');
 });

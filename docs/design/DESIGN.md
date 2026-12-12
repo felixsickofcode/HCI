@@ -247,6 +247,7 @@ Không dùng `rounded-2xl`, `rounded-3xl`, `rounded-[2rem]`. Không trộn nút 
 | `MOTION.ease` | `power2.out` (CSS tương đương `cubic-bezier(0.5, 1, 0.89, 1)`) |
 | `MOTION.start` | `top 85%` (mép trên khối chạm 85% chiều cao màn hình) |
 | `MOTION.themeReveal` | 0.6s |
+| `MOTION.pageEnter` | 0.2s |
 | `--motion-duration` / `--motion-ease` | 150ms / `ease-out` (về 0ms khi giảm chuyển động) |
 | `--motion-press-scale` | 0.98 (về 1 khi giảm chuyển động) |
 | Hover nền và màu | `transition-colors` 150ms |
@@ -257,6 +258,7 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 
 | Ở đâu | Khi nào | Người dùng thấy gì | Thời lượng |
 | :--- | :--- | :--- | :--- |
+| Chuyển trang | Đường dẫn thay đổi | Trang mới hiện dần cả khối, không trượt; không chạy lại khi nhập liệu hay đổi query. Tắt khi giảm chuyển động | 200ms |
 | Đổi theme | Bấm một màu | Theme mới lan ra bằng hình tròn từ chỗ bấm (bấm bằng bàn phím thì lan từ giữa nút), trang cũ tối dần (độ sáng 1 → 0.86) cho mép hình tròn rõ. Dùng View Transitions API; trình duyệt chưa hỗ trợ thì đổi ngay | 0.6s |
 | Ô chọn màu (ThemeDock) | Rê chuột / Tab tới | Riêng ô đó to lên 1.25 lần và nhích lên 6px; tên màu hiện phía trên | 150ms |
 | Nút | Nhấn | Thu nhỏ 0.98 | 150ms |

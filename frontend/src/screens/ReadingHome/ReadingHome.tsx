@@ -113,7 +113,7 @@ export const ReadingHome: React.FC = () => {
         <ReadingLibraryHero />
         <section aria-labelledby="reading-library-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="reading-library-heading" className="text-2xl font-strong leading-snug">Bài đọc có sẵn</h2>
+            <h2 id="reading-library-heading" className="text-2xl font-strong leading-snug">Bài đọc mẫu</h2>
             {!loading && !libraryError && <span className="rounded-full bg-surface-container-low px-3 py-1.5 text-sm leading-relaxed text-on-surface-variant">{lessons.length} bài đọc</span>}
           </div>
           {loading && <p role="status" className="mt-5 text-base text-on-surface-variant">Đang tải bài đọc…</p>}
@@ -121,7 +121,7 @@ export const ReadingHome: React.FC = () => {
             <FeedbackBanner type="info" message={libraryError} />
             <Button variant="secondary" onClick={() => { setLibraryError(''); setLoading(true); setAttempt(value => value + 1); }}>Tải lại bài đọc</Button>
           </div>}
-          {!loading && !libraryError && lessons.length === 0 && <p role="status" className="mt-5 max-w-prose text-base leading-relaxed text-on-surface-variant">Chưa có bài đọc có sẵn; bạn có thể dùng văn bản của mình bên dưới.</p>}
+          {!loading && !libraryError && lessons.length === 0 && <p role="status" className="mt-5 max-w-prose text-base leading-relaxed text-on-surface-variant">Chưa có bài đọc mẫu; bạn có thể dùng văn bản của mình bên dưới.</p>}
           <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             {lessons.map((lesson, index) => <ReadingLessonCard key={lesson.id} lesson={lesson} featured={index === 0} onOpen={openLesson} />)}
           </div>

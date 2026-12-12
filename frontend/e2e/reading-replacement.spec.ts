@@ -27,7 +27,7 @@ test('library replacement preserves the old document until confirmation and supp
   await expect(page.getByRole('heading', { level: 1, name: lessons[0].title, exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Mở văn bản mới?' })).toHaveCount(0);
   const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
-  await page.getByRole('link', { name: 'Bài đọc có sẵn', exact: true }).click();
+  await page.getByRole('link', { name: 'Bài đọc mẫu', exact: true }).click();
   const open = page.getByRole('button', { name: `Mở bài: ${lessons[1].title}` });
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Mở văn bản mới?' });

@@ -20,7 +20,7 @@ async function openFirst(page: Page) {
 test('library, source review, comprehension results, reload and replay', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/reading');
-  await expect(page.getByRole('heading', { name: 'Bài đọc có sẵn' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bài đọc mẫu' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('reading-home-desktop.png') });
   await openFirst(page);
   const passageBlocks = page.getByLabel('Nội dung tài liệu', { exact: true }).locator('.reading-body [data-block-type="paragraph"]');
@@ -63,7 +63,7 @@ test('own text opens the existing reader, and support navigation returns to the 
   await expect(page.getByLabel('Nội dung tài liệu', { exact: true })).toContainText('Đây là văn bản riêng của tôi.');
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng' })).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Hỗ trợ đọc', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Bài đọc có sẵn' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bài đọc mẫu' })).toBeVisible();
   await page.getByRole('link', { name: 'Đọc tiếp', exact: true }).click();
   await expect(page.getByLabel('Nội dung tài liệu', { exact: true })).toContainText('Đây là văn bản riêng của tôi.');
 });
@@ -163,8 +163,8 @@ test('records synthetic audio through the existing speech flow and closes microp
   await page.getByRole('button', { name: 'Câu tiếp theo', exact: true }).click();
   await page.getByRole('button', { name: 'Bấm để đọc', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Dừng thu', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Bài đọc có sẵn', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Bài đọc có sẵn' })).toBeVisible();
+  await page.getByRole('link', { name: 'Bài đọc mẫu', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bài đọc mẫu' })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __readingStreams: MediaStream[] }).__readingStreams.every(stream => stream.getTracks().every(track => track.readyState === 'ended')))).toBe(true);
   expect(uploads()).toBe(1);
 });
