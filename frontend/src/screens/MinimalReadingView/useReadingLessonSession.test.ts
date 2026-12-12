@@ -71,7 +71,8 @@ it('keeps guest first/latest results, skipped microphone, and completion across 
   const item = first.result.current.session!.items.find(item => item.itemId === 'question:1')!;
   expect(item.firstResult?.outcome).toBe('incorrect');
   expect(item.latestResult?.outcome).toBe('correct');
-  expect(item.reviewRequested).toBe(true);
+  expect(item.reviewRequested).toBe(false);
+  expect(item.firstValidResult?.outcome).toBe('incorrect');
   expect(first.result.current.session?.status).toBe('in_progress');
   expect(first.result.current.session?.finishedAt).not.toBeNull();
   first.unmount();

@@ -51,6 +51,8 @@ class LearningItemRead(CamelModel):
     last_error: dict[str, Any] | None
     updated_at: datetime
     review_updated_at: datetime | None = None
+    first_valid_result: dict[str, Any] | None = None
+    previous_round_result: dict[str, Any] | None = None
 
 
 class LearningProgress(CamelModel):
@@ -66,6 +68,8 @@ class LearningSupport(CamelModel):
     passage_listen_count: int = 0
     source_review_count: int = 0
     explain_count: int = 0
+    source_reviews: list[dict[str, Any]] = Field(default_factory=list)
+    review_feedback: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class LearningSessionRead(CamelModel):
@@ -91,6 +95,7 @@ class LearningLessonSummary(CamelModel):
     items: list[LearningItemRead]
     progress: LearningProgress
     support: LearningSupport = Field(default_factory=LearningSupport)
+    recent_round: LearningSessionRead | None = None
 
 
 class LearningChapterRead(CamelModel):
@@ -98,3 +103,4 @@ class LearningChapterRead(CamelModel):
     is_complete: bool
     completed_lesson_ids: list[str]
     lessons: list[LearningLessonSummary]
+    recent_round: LearningSessionRead | None = None

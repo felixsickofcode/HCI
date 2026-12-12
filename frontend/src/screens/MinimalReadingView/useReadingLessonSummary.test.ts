@@ -22,6 +22,28 @@ it('keeps the original reading and tool evidence after a scoped guest review', a
   const question = hook.result.current.value!.items.find(item => item.itemId === 'q1')!;
   expect(question.firstResult?.outcome).toBe('incorrect');
   expect(question.latestValidResult?.outcome).toBe('correct');
+  expect(question.previousRoundResult?.outcome).toBe('incorrect');
+  expect(hook.result.current.value!.recentRound?.sessionId).toBe(review.sessionId);
   expect(question.attemptCount).toBe(2);
   expect(hook.result.current.value!.support?.words[0].word).toBe('mèo');
+});
+
+it('removes a legacy source-created flag while retaining a recorded learner choice', async () => {
+  sessionStorage.clear();
+  const lesson: ReadingLesson = { id: 'reading:legacy', title: 'Mèo', description: '', icon: 'pets', contentVersion: 'v1',
+    sentences: [{ id: 's1', text: 'Lan có mèo.' }], questions: [{ id: 'q1', prompt: 'Ai có mèo?', options: ['Lan', 'Nam'], answer: 'Lan', sourceSentenceId: 's1' }] };
+  const session = newSession(lesson, ['q1']);
+  const correct = { outcome: 'correct' as const, actionId: 'one', recordedAt: '2026-12-12T00:00:01Z' };
+  session.finishedAt = '2026-12-12T00:00:03Z';
+  session.items[0] = { ...session.items[0], firstResult: correct, latestResult: correct, latestValidResult: correct,
+    reviewRequested: true, reviewUpdatedAt: '2026-12-12T00:00:02Z' };
+  session.support!.sourceReviews = [{ itemId: 'q1', recordedAt: '2026-12-12T00:00:02Z' }];
+  const first = renderHook(() => useReadingLessonSummary(lesson, session, null));
+  await waitFor(() => expect(first.result.current.value).not.toBeNull());
+  expect(first.result.current.value!.items.find(item => item.itemId === 'q1')!.reviewRequested).toBe(false);
+  first.unmount();
+  session.support!.reviewChoices = [{ itemId: 'q1', requested: true, recordedAt: '2026-12-12T00:00:02Z' }];
+  const second = renderHook(() => useReadingLessonSummary(lesson, session, null));
+  await waitFor(() => expect(second.result.current.value).not.toBeNull());
+  expect(second.result.current.value!.items.find(item => item.itemId === 'q1')!.reviewRequested).toBe(true);
 });

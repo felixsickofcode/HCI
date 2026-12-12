@@ -38,6 +38,13 @@ def merge_items(definitions: list[dict[str, Any]], sessions: list[Any]) -> list[
             records = [deepcopy(getattr(item, field)) for item in candidates if getattr(item, field)]
             records.sort(key=lambda value: value.get("recordedAt", ""))
             setattr(result, field, (records[0] if field == "first_result" else records[-1]) if records else None)
+        first_valid = [item.first_valid_result for item in candidates if item.first_valid_result]
+        result.first_valid_result = min(first_valid, key=lambda record: record["recordedAt"]) if first_valid else None
+        previous_rounds = sorted([item.latest_valid_result for item in candidates if item.latest_valid_result],
+                                 key=lambda record: record["recordedAt"])
+        result.previous_round_result = deepcopy(previous_rounds[-2]) if len(previous_rounds) > 1 else None
+        errors = [item.last_error for item in candidates if item.last_error]
+        result.last_error = deepcopy(max(errors, key=lambda error: error["recordedAt"])) if errors else None
         meaningful = [item for item in candidates if item.review_requested or item.skip_count or item.listen_count
                       or item.latest_result or item.status != "not_started"]
         latest = max(meaningful or candidates, key=lambda item: item.updated_at)

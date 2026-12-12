@@ -4,6 +4,7 @@ import { getChapterLearningSummary, type LearningChapterSummary, type LearningIt
 import { getWordPracticeCatalog } from '../../lib/word-reading';
 import { learningProgress, mergeLearningItems } from '../../lib/learning-progress';
 import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
+import { recentLearningRound } from '../../lib/learning-review';
 
 export async function loadChapterSummary(chapterId: string, userId: number | null): Promise<LearningChapterSummary> {
       if (userId !== null) return getChapterLearningSummary(chapterId);
@@ -30,23 +31,26 @@ export async function loadChapterSummary(chapterId: string, userId: number | nul
         const rounds = [...sessions.values()].filter(session => session.lessonId === catalog.lessonId && session.contentVersion === catalog.contentVersion)
           .sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
         const items = mergeLearningItems(definitions, rounds.map(round => round.items));
-        return { lessonId: catalog.lessonId, contentVersion: catalog.contentVersion, items, progress: learningProgress(items) };
+        return { lessonId: catalog.lessonId, contentVersion: catalog.contentVersion, items, progress: learningProgress(items),
+          recentRound: recentLearningRound(rounds) };
       });
       const completedLessonIds = lessons.filter(lesson => lesson.progress.isComplete).map(lesson => lesson.lessonId);
-      return { chapterId, isComplete: completedLessonIds.length === lessons.length, completedLessonIds, lessons };
+      return { chapterId, isComplete: completedLessonIds.length === lessons.length, completedLessonIds, lessons,
+        recentRound: recentLearningRound(lessons.flatMap(lesson => lesson.recentRound ? [lesson.recentRound] : [])) };
     }
 
 export function useChapterSummary(chapterId: string, userId: number | null, refresh: number) {
-  const [summary, setSummary] = useState<LearningChapterSummary | null>(null);
+  const [value, setValue] = useState<{ chapterId: string; userId: number | null; summary: LearningChapterSummary } | null>(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    void loadChapterSummary(chapterId, userId).then(value => { if (!cancelled) { setSummary(value); setError(''); } }).catch(() => {
+    void loadChapterSummary(chapterId, userId).then(summary => { if (!cancelled) { setValue({ chapterId, userId, summary }); setError(''); } }).catch(() => {
       if (!cancelled) setError('Chưa tải được kết quả chương. Bạn hãy kiểm tra kết nối rồi thử lại.');
     });
     return () => { cancelled = true; };
   }, [chapterId, userId, refresh, retry]);
+  const summary = value?.chapterId === chapterId && value.userId === userId ? value.summary : null;
   return { summary, error, retry: () => setRetry(value => value + 1) };
 }
 

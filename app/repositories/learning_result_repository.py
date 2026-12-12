@@ -48,6 +48,11 @@ class LearningResultRepository:
             LearningItemAction.action_type.in_(["word_explained", "word_selected", "passage_listened", "source_reviewed", "review_requested"]),
         ).order_by(LearningItemAction.sequence)))
 
+    def list_actions(self, session_id: str) -> list[LearningItemAction]:
+        return list(self.db.scalars(select(LearningItemAction).where(
+            LearningItemAction.session_id == session_id,
+        ).order_by(LearningItemAction.sequence)))
+
     def get_item(self, session_id: str, item_id: str) -> LearningItemResult | None:
         return self.db.scalar(select(LearningItemResult).where(
             LearningItemResult.session_id == session_id, LearningItemResult.item_id == item_id,

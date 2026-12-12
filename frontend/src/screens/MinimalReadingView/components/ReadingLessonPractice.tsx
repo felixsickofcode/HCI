@@ -76,13 +76,14 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
     {!learning.ready && !learning.error && <p role="status" className="text-base text-on-surface-variant">Đang chuẩn bị lượt luyện…</p>}
     {learning.ready && session && (finished ? (summary.error ? <div role="alert" className="space-y-3"><FeedbackBanner type="info" message={summary.error} /><Button onClick={summary.retry}>Tải lại kết quả bài đọc</Button></div>
       : summary.value ? <ReadingLessonResults key={session.sessionId} lesson={lesson} items={summary.value.items} support={summary.value.support}
+        round={session} learnerId={props.userId}
         busy={learning.busy} onReview={restart} onRestart={() => restart()} onWord={props.onWord}
         onSource={(id, questionId) => {
           source(id);
           const target = items.find(item => item.itemId === (questionId ?? id))?.itemId ?? items[0]?.itemId;
           if (target) void learning.record(target, 'source_reviewed', { sourceItemId: questionId ?? id }).catch(() => {});
         }}
-        onFeedback={helpful => { if (items[0]) void learning.record(items[0].itemId, 'review_feedback', { helpful }).catch(() => {}); }} />
+        onFeedback={async helpful => { if (items[0]) await learning.record(items[0].itemId, 'review_feedback', { helpful }); }} />
         : <p role="status">Đang tổng hợp kết quả bài đọc…</p>) : activePhase === 'speech' ? <SentenceReadingPractice key={session.sessionId}
       lesson={lesson} itemIds={session.reviewItemIds ?? undefined} sessionId={session.sessionId} items={items} authenticated={props.userId !== null} busy={learning.busy}
       initialItemId={session.currentItemId ?? undefined} onAction={learning.record} onRefresh={learning.refresh}

@@ -110,7 +110,7 @@ for (const chapter of curriculum) {
 const output = JSON.stringify(catalog, null, 2) + '\n';
 const destination = path.join(root, 'app/data/phonics_word_practice.json');
 if (process.argv.includes('--check')) {
-  if (!fs.existsSync(destination) || fs.readFileSync(destination, 'utf8') !== output) {
+  if (!fs.existsSync(destination) || fs.readFileSync(destination, 'utf8').replace(/\r\n/g, '\n') !== output) {
     throw new Error('Backend phonics catalog is stale. Run node scripts/export_phonics_catalog.cjs');
   }
   console.log(`Catalog is current (${Object.keys(catalog).length} lessons).`);

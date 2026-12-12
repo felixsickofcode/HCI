@@ -22,7 +22,7 @@ async function mockCatalogs(page: Page) {
   });
 }
 
-async function seedJourney(page: Page, complete = false) {
+async function seedJourney(page: Page, complete = false, reviewQuizzes = false) {
   const stored = ['bai-01', 'bai-02', 'bai-03', 'bai-04'].map((lessonId, lessonIndex) => {
     const catalog = practiceCatalog(lessonId);
     const now = '2026-12-11T00:00:00.000Z';
@@ -35,6 +35,9 @@ async function seedJourney(page: Page, complete = false) {
           firstResult: result, latestResult: result, latestValidResult: result, lastError: null, updatedAt: now };
       });
     const words = items.filter(item => item.step === 5);
+    if (reviewQuizzes && lessonIndex === 0) for (const quiz of items.filter(item => item.step === 4).slice(0, 2)) {
+      quiz.firstResult = quiz.latestResult = quiz.latestValidResult = { outcome: 'incorrect', actionId: `${lessonId}-${quiz.itemId}`, recordedAt: now };
+    }
     if (lessonIndex === 0) for (const word of words.slice(0, 2)) {
       word.firstResult = word.latestResult = word.latestValidResult = { outcome: 'not_matched', actionId: `${lessonId}-${word.itemId}`, recordedAt: now };
     }
@@ -90,12 +93,18 @@ test('journey uses actual lesson evidence and keeps the selected word states dis
   await page.setViewportSize({ width: 1440, height: 1200 });
   await page.goto('/phonics/bai-03?results=chapter-1');
   await expect(page.getByRole('progressbar', { name: 'Tiến độ chương 1' })).toHaveAttribute('aria-valuenow', '2');
-  await expect(page.getByRole('checkbox')).toHaveCount(4);
-  await expect(page.getByText('Máy chưa nghe rõ · Có thể thu lại hoặc bỏ qua')).toBeVisible();
-  await expect(page.getByText('Đã bỏ qua · Chưa tính là làm đủ')).toBeVisible();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(2);
   await page.getByRole('checkbox').nth(0).check();
   await page.getByRole('checkbox').nth(1).check();
-  await expect(page.getByRole('button', { name: 'Luyện 2 từ đã chọn' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Phần luyện Bài 3', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText('Máy chưa nghe rõ · Có thể thu lại hoặc để sau')).toBeVisible();
+  await page.getByRole('button', { name: 'Phần luyện Bài 4', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Phần luyện Bài 4', exact: true }).getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Luyện 2 phần đã chọn' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Phần luyện Bài 4', exact: true }).click();
   await page.screenshot({ path: info.outputPath('journey-results-desktop.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 720, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -109,7 +118,7 @@ test('journey uses actual lesson evidence and keeps the selected word states dis
   }
   expect(new Set(colors).size).toBe(6);
   await page.screenshot({ path: info.outputPath('journey-results-mobile-dark.png'), fullPage: true, animations: 'disabled' });
-  await page.getByRole('button', { name: 'Luyện 2 từ đã chọn' }).click();
+  await page.getByRole('button', { name: 'Luyện 2 phần đã chọn' }).click();
   await expect(page.getByRole('heading', { name: 'Ôn phần đã chọn' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('journey-review-mobile-dark.png'), fullPage: true, animations: 'disabled' });
@@ -143,19 +152,26 @@ test('enough evidence unlocks the next chapter without requiring every recogniti
 test('jumping and skipping cannot finish a chapter, selected review opens the exact quiz', async ({ page }, info) => {
   await mockCatalogs(page);
   await page.goto('/phonics/bai-01');
+  const quiz = catalogs['bai-01'].step4.items[0];
+  const wrong = quiz.options.find((option: string) => option !== quiz.answer);
+  await page.getByRole('button', { name: /Tự đọc/ }).click();
+  await page.getByRole('button', { name: new RegExp(`^Lựa chọn [0-9]+: ${wrong}$`) }).click();
   await page.getByRole('button', { name: /Luyện đọc từ/ }).click();
   for (let index = 0; index < catalogs['bai-01'].step5.items.length; index++) await page.getByRole('button', { name: 'Bỏ qua từ này' }).click();
   await expect(page.getByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học' })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Tiến độ chương 1' })).toHaveAttribute('aria-valuenow', '0');
   await expect(page.getByRole('button', { name: 'Sang chương tiếp theo' })).toHaveCount(0);
   await expect(page.getByRole('treeitem', { name: /Bài 1:.*đã học xong/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true }).click();
   await page.getByRole('checkbox', { name: /Bài 1, bước 4: cá/ }).check();
-  await page.getByRole('button', { name: 'Luyện 1 mục đã chọn' }).click();
+  await page.getByRole('button', { name: 'Luyện 1 phần đã chọn' }).click();
   await expect(page.getByText('Mục 1 / 1: cá', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Đọc tiếng và chọn cách viết đúng' })).toBeVisible();
   await page.getByRole('button', { name: /^Lựa chọn \d: cá$/ }).click();
   await page.getByRole('button', { name: 'Xem kết quả chương', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('checkbox', { name: /Bài 1, bước 4: cá/ })).toHaveCount(0);
   await expect(page.getByText('Bài tập ghép âm, chọn đáp án đã làm').locator('xpath=following-sibling::dd[1]')).toHaveText('1 / 32');
   await page.screenshot({ path: info.outputPath('chapter-results-desktop.png'), fullPage: true });
   await page.reload();
@@ -164,34 +180,40 @@ test('jumping and skipping cannot finish a chapter, selected review opens the ex
 
 test('chapter results fit 360px, dark themes and keyboard selection', async ({ page }, info) => {
   await mockCatalogs(page);
+  await seedJourney(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/phonics/bai-01?results=chapter-1');
   await expect(page.getByRole('heading', { name: 'Tiếp tục từ chỗ bạn đã học' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Luyện 0 mục đã chọn' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Chọn phần muốn ôn' })).toBeDisabled();
   for (const theme of ['white', 'cream', 'mint', 'blue', 'dark', 'navy']) {
     await page.evaluate(value => { document.documentElement.dataset.theme = value; document.documentElement.classList.toggle('dark', value === 'dark' || value === 'navy'); }, theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+  const opener = page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true });
+  await opener.focus(); await page.keyboard.press('Enter');
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
   const checkbox = page.getByRole('checkbox').first();
   await checkbox.focus(); await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
-  await expect(page.getByRole('button', { name: 'Luyện 1 mục đã chọn' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Luyện 1 phần đã chọn' })).toBeEnabled();
   await page.keyboard.press('Space');
   await expect(checkbox).not.toBeChecked();
-  await expect(page.getByRole('button', { name: 'Luyện 0 mục đã chọn' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Chọn phần muốn ôn' })).toBeDisabled();
   await page.screenshot({ path: info.outputPath('chapter-results-mobile-dark.png'), fullPage: true });
 });
 
 test('double advancing a selected quiz cannot skip the next review item', async ({ page }) => {
   await mockCatalogs(page);
+  await seedJourney(page, true, true);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/phonics/bai-01?results=chapter-1');
+  await page.getByRole('button', { name: 'Phần luyện Bài 1', exact: true }).click();
   const quizzes = catalogs['bai-01'].step4.items.slice(0, 2);
   for (const quiz of quizzes) await page.getByRole('checkbox', { name: new RegExp(`Bài 1, bước 4: ${quiz.answer}`) }).check();
-  await page.getByRole('button', { name: 'Luyện 2 mục đã chọn' }).click();
+  await page.getByRole('button', { name: 'Luyện 2 phần đã chọn' }).click();
   await page.getByRole('button', { name: new RegExp(`^Lựa chọn [0-9]+: ${quizzes[0].answer}$`) }).click();
   await page.getByRole('button', { name: 'Mục ôn tiếp theo', exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
   await expect(page.getByText(`Mục 2 / 2: ${quizzes[1].answer}`, { exact: true })).toBeVisible();
@@ -204,9 +226,14 @@ test('reading review retries only the selected question and merges back after re
   await page.goto('/reading');
   await page.getByRole('button', { name: `Đọc bài này: ${readings[0].title}`, exact: true }).click();
   for (let index = 0; index < readings[0].sentences.length; index++) await page.getByRole('button', { name: 'Bỏ qua câu này', exact: true }).click();
-  for (let index = 0; index < readings[0].questions.length; index++) await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
+  await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
+  const wrong = readings[0].questions[1].options.find((option: string) => option !== readings[0].questions[1].answer);
+  await page.getByRole('button', { name: wrong, exact: true }).click();
+  await page.getByRole('button', { name: 'Kiểm tra đáp án', exact: true }).click();
+  await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Câu hỏi 2', exact: true }).check();
+  const questionChoice = page.getByRole('checkbox', { name: 'Câu hỏi 2', exact: true });
+  await questionChoice.focus(); await page.keyboard.press('Space');
   await page.getByRole('button', { name: 'Luyện 1 mục đã chọn' }).click();
   await expect(page.getByText(readings[0].questions[1].prompt, { exact: true })).toBeVisible();
   await expect(page.getByText('Câu hỏi 1 / 1', { exact: true })).toBeVisible();
@@ -217,6 +244,8 @@ test('reading review retries only the selected question and merges back after re
   await page.getByRole('button', { name: 'Xem kết quả bài đọc', exact: true }).click();
   const comprehension = page.getByRole('heading', { name: 'Đọc hiểu', exact: true }).locator('..');
   await expect(comprehension).toContainText('1 / 2');
+  await expect(page.getByRole('checkbox', { name: 'Câu hỏi 2', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Bạn đã xem lại đoạn nguồn rồi trả lời đúng 1 câu hỏi.')).toBeVisible();
   await page.reload();
   await expect(comprehension).toContainText('1 / 2');
   await expect(page.getByRole('heading', { name: 'Đọc thành tiếng', exact: true }).locator('..')
@@ -231,13 +260,10 @@ test('reading review retries only the selected question and merges back after re
   }
   await page.getByRole('heading', { name: 'Kết quả bài đọc' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('reading-results-mobile-dark.png'), fullPage: true, animations: 'disabled' });
-  const sentence = page.getByRole('checkbox', { name: 'Câu đọc 2', exact: true });
-  await sentence.focus(); await page.keyboard.press('Space');
-  await page.getByRole('button', { name: 'Luyện 1 mục đã chọn' }).click();
+  await page.getByRole('button', { name: 'Tiếp tục phần còn lại', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ôn phần đã chọn' })).toBeVisible();
-  await expect(page.getByText(readings[0].sentences[1].text, { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Xem kết quả bài đọc', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Bỏ qua câu này', exact: true }).click();
+  for (let index = 0; index < readings[0].sentences.length; index++) await page.getByRole('button', { name: 'Bỏ qua câu này', exact: true }).click();
+  await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả bài đọc' })).toBeVisible();
   await expect(comprehension).toContainText('1 / 2');
 });

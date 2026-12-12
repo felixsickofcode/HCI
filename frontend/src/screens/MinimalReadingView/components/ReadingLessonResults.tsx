@@ -1,24 +1,35 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '../../../components/common';
 import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { LearningResultStats } from '../../../components/learning/LearningResultStats';
 import { LearningReviewChoice } from '../../../components/learning/LearningReviewChoice';
+import { LearningRoundFeedback } from '../../../components/learning/LearningRoundFeedback';
 import { learningItemDone, learningProgress } from '../../../lib/learning-progress';
-import type { LearningItemResult, LearningSupport } from '../../../lib/learning-results';
+import type { LearningItemResult, LearningSession, LearningSupport } from '../../../lib/learning-results';
 import type { ReadingLesson } from '../../../lib/reading-lessons';
+import { learningReviewReason } from '../../../lib/learning-review';
+import { useReviewDeferrals } from '../../../hooks/useReviewDeferrals';
 
 export const ReadingLessonResults: React.FC<{
   lesson: ReadingLesson; items: LearningItemResult[]; support?: LearningSupport; busy: boolean;
+  round?: LearningSession | null; learnerId?: number | null;
   onSource: (id: string, questionId?: string) => void; onReview: (ids: string[]) => void;
-  onWord: (word: string) => void; onRestart: () => void; onFeedback: (helpful: boolean) => void;
-}> = ({ lesson, items, support, busy, onSource, onReview, onWord, onRestart, onFeedback }) => {
+  onWord: (word: string) => void; onRestart: () => void; onFeedback: (helpful: boolean) => void | Promise<unknown>;
+}> = ({ lesson, items, support, busy, round, learnerId = null, onSource, onReview, onWord, onRestart, onFeedback }) => {
   const [selected, setSelected] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<boolean | null>(null);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [feedbackError, setFeedbackError] = useState('');
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const deferrals = useReviewDeferrals(`${learnerId ?? 'guest'}:reading:${lesson.id}:${lesson.contentVersion}`);
   const sentences = items.filter(item => item.kind === 'sentence_reading');
   const questions = items.filter(item => item.kind === 'reading_question');
-  const suggested = items.filter(item => !learningItemDone(item) || item.reviewRequested || ['incorrect', 'not_matched'].includes(item.latestValidResult?.outcome ?? '') || item.latestResult?.outcome === 'unclear');
-  const chosen = suggested.filter(item => selected.includes(item.itemId));
+  const suggested = items.flatMap(item => { const reason = learningReviewReason(item); return reason ? [{ ...item, reason }] : []; });
+  const deferred = suggested.filter(item => deferrals.isDeferred(item.itemId, item.reason));
+  const visible = deferrals.showDeferred ? suggested : suggested.filter(item => !deferrals.isDeferred(item.itemId, item.reason));
+  const chosen = suggested.filter(item => selected.includes(item.itemId) && !deferrals.isDeferred(item.itemId, item.reason));
+  const missing = items.filter(item => !learningItemDone(item));
   const complete = learningProgress(items).isComplete;
   const words = support?.words.filter(word => word.selected || word.explainCount > 0) ?? [];
 
@@ -29,6 +40,13 @@ export const ReadingLessonResults: React.FC<{
       <p className="mt-2 text-sm leading-relaxed">Đọc · Hiểu · Ôn lại</p>
     </LearningJourneyHero>
 
+    <LearningRoundFeedback round={round} items={items} headingLevel="h3" />
+    {missing.length > 0 && <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-base leading-relaxed text-on-surface-variant">Còn {missing.length} phần để bạn tiếp tục luyện.</p>
+      <Button disabled={busy} onClick={() => onReview(missing.map(item => item.itemId))}>Tiếp tục phần còn lại</Button>
+    </div>}
+    <p className="text-sm leading-relaxed text-on-surface-variant">Kết quả dưới đây được tổng hợp qua các lượt luyện của bài.</p>
+
     <div className="grid gap-4 sm:grid-cols-2">
       <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
         <h3 className="flex items-center gap-2 text-xl font-strong leading-snug">
@@ -37,7 +55,7 @@ export const ReadingLessonResults: React.FC<{
         <p className="mt-4 text-3xl font-strong leading-tight tabular-nums">{sentences.filter(learningItemDone).length} / {lesson.sentences.length}</p>
         <p className="mb-5 mt-2 text-sm leading-relaxed text-on-surface-variant">câu có kết quả đối chiếu</p>
         <LearningResultStats rows={[
-          { label: 'Nội dung nhận dạng khớp', value: `${sentences.filter(item => item.latestValidResult?.outcome === 'matched').length} câu` },
+          { label: 'Nội dung nhận dạng khớp', value: `${sentences.filter(item => item.latestValidResult?.outcome === 'matched' && item.latestResult?.outcome !== 'unclear').length} câu` },
           { label: 'Chưa khớp với câu mẫu', value: `${sentences.filter(item => item.latestValidResult?.outcome === 'not_matched' && item.latestResult?.outcome !== 'unclear').length} câu` },
           { label: 'Máy chưa nghe rõ', value: `${sentences.filter(item => item.latestResult?.outcome === 'unclear').length} câu` },
           { label: 'Đã bỏ qua, chưa tính là luyện đủ', value: `${sentences.filter(item => !learningItemDone(item) && item.status === 'skipped').length} câu` },
@@ -62,7 +80,7 @@ export const ReadingLessonResults: React.FC<{
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-strong leading-relaxed text-primary">Bước tiếp theo</p>
-          <h3 className="mt-2 text-xl font-strong leading-snug">Phần bạn có thể xem lại</h3>
+          <h3 ref={reviewHeading} tabIndex={-1} className="mt-2 text-xl font-strong leading-snug">Phần bạn có thể xem lại</h3>
           <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">Chọn câu đọc hoặc câu hỏi bạn muốn luyện tiếp.</p>
         </div>
         <Button disabled={!chosen.length || busy} icon="replay" iconPosition="left" className="w-full sm:w-auto" onClick={() => onReview(chosen.map(item => item.itemId))}>
@@ -70,25 +88,30 @@ export const ReadingLessonResults: React.FC<{
         </Button>
       </div>
       <div role="group" aria-label="Chọn phần muốn ôn trong bài đọc" className="mt-5 grid gap-3 sm:grid-cols-2">
-        {suggested.map(item => {
+        {visible.map(item => {
           const question = lesson.questions.find(question => question.id === item.itemId);
           const sentence = lesson.sentences.find(sentence => sentence.id === item.itemId);
           const index = question ? lesson.questions.indexOf(question) + 1 : lesson.sentences.findIndex(sentence => sentence.id === item.itemId) + 1;
           const label = `${question ? 'Câu hỏi' : 'Câu đọc'} ${index}`;
-          const reason = item.latestResult?.outcome === 'unclear' ? 'Máy chưa nghe rõ · Có thể thu lại hoặc bỏ qua'
-            : !learningItemDone(item) ? (item.status === 'skipped' ? 'Đã bỏ qua · Chưa tính là luyện đủ' : 'Chưa làm · Bạn có thể luyện tiếp')
-              : item.latestValidResult?.outcome === 'incorrect' ? 'Chưa đúng · Xem lại câu trong bài'
-                : item.latestValidResult?.outcome === 'not_matched' ? 'Chưa khớp · Nghe mẫu rồi đọc lại' : 'Bạn đã chọn ôn lại mục này';
+          const isDeferred = deferrals.isDeferred(item.itemId, item.reason);
           return <LearningReviewChoice key={item.itemId} label={label} context={label} title={question?.prompt ?? sentence?.text ?? item.target}
-            reason={reason} selected={selected.includes(item.itemId)} disabled={busy} titleClassName="!text-base"
-            onChange={checked => setSelected(current => checked ? [...current, item.itemId] : current.filter(id => id !== item.itemId))}>
+            reason={isDeferred ? `Đã để sau · ${item.reason.text}` : item.reason.text} selected={selected.includes(item.itemId)} disabled={busy} titleClassName="!text-base"
+            onChange={checked => { if (checked) deferrals.restore(item.itemId); setSelected(current => checked ? [...new Set([...current, item.itemId])] : current.filter(id => id !== item.itemId)); }}>
             <Button variant="ghost" size="sm" icon="manage_search" iconPosition="left" disabled={busy}
               onClick={() => onSource(question?.sourceSentenceId ?? item.itemId, question?.id)}>
               {question ? `Xem lại đoạn cho câu hỏi ${index}` : `Xem lại câu ${index}`}
             </Button>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => {
+              if (isDeferred) deferrals.restore(item.itemId);
+              else { setSelected(current => current.filter(id => id !== item.itemId)); deferrals.defer(item.itemId, item.reason); }
+              reviewHeading.current?.focus();
+            }}>{isDeferred ? 'Đưa lại vào phần ôn' : 'Để sau'}</Button>
           </LearningReviewChoice>;
         })}
       </div>
+      {deferred.length > 0 && <Button variant="ghost" size="sm" className="mt-3" onClick={deferrals.toggleDeferred}>
+        {deferrals.showDeferred ? 'Ẩn phần để sau' : `Hiện ${deferred.length} phần đã để sau`}
+      </Button>}
     </Card>}
 
     <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
@@ -108,7 +131,13 @@ export const ReadingLessonResults: React.FC<{
     </div>
     <div className="space-y-3 border-t border-outline-variant pt-5">
       <p className="text-base leading-relaxed">Gợi ý có giúp bạn luyện tiếp không?</p>
-      <div className="flex flex-wrap gap-3">{[true, false].map(value => <Button key={String(value)} variant="ghost" disabled={busy || feedback !== null} aria-pressed={feedback === value} onClick={() => { onFeedback(value); setFeedback(value); }}>{value ? 'Có ích' : 'Chưa giúp nhiều'}</Button>)}</div>
+      <div className="flex flex-wrap gap-3">{[true, false].map(value => <Button key={String(value)} variant="ghost" disabled={busy || feedbackSaving || feedback !== null} aria-pressed={feedback === value} onClick={async () => {
+        setFeedbackSaving(true); setFeedbackError('');
+        try { await onFeedback(value); setFeedback(value); }
+        catch { setFeedbackError('Chưa lưu được góp ý. Bạn có thể thử lại.'); }
+        finally { setFeedbackSaving(false); }
+      }}>{value ? 'Có ích' : 'Chưa giúp nhiều'}</Button>)}</div>
+      {feedbackError && <p role="alert" className="text-sm leading-relaxed text-error">{feedbackError}</p>}
       {feedback !== null && <p role="status" className="text-sm leading-relaxed text-on-surface-variant">Cảm ơn bạn đã góp ý.</p>}
     </div>
   </section>;

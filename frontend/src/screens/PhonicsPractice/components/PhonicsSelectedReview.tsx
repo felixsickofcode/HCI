@@ -31,7 +31,6 @@ const ReviewItem: React.FC<{ target: ReviewTarget; user: AuthUser | null; onNext
   useEffect(() => {
     if (learning.ready && !marked.current) {
       marked.current = true;
-      void learning.recordAction(target.itemId, 'review_requested');
       if (target.step === 1) void learning.recordAction(target.itemId, 'viewed');
     }
   }, [learning, target.itemId, target.step]);
