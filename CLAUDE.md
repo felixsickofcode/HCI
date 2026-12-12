@@ -17,6 +17,24 @@ Cả nhóm 4 người, mỗi người một AI (Claude Code, Antigravity…), c�
 
 Việc giao diện trong frontend thì đọc cả `docs/design/DESIGN.md` và `docs/frontend.md`.
 
+## Code đặt ở đâu
+
+Frontend (`frontend/src/`), chi tiết ở `docs/frontend.md` mục 2:
+- `screens/<Ten>/`: một màn hình một thư mục. Component, hook chỉ màn đó dùng thì để trong `screens/<Ten>/components/` hoặc cạnh file màn hình.
+- `components/common/`: UI dùng chung, không biết nghiệp vụ. `components/layout/`: khung trang, điều hướng. `components/<miền>/` (`reading/`, `phonics/`, `vocabulary/`, `settings/`…): component nghiệp vụ dùng ở nhiều màn.
+- `hooks/`: hook dùng ở nhiều màn. `context/`: Provider dùng chung.
+- `lib/`: logic thuần và hàm gọi API, không JSX. `types/`: kiểu dùng chung.
+- `data/`: nội dung thật (bài học, phonics). `mocks/`: dữ liệu mẫu chỉ cho story và test, cấm dùng trong code chạy thật.
+
+Backend (`app/`), chi tiết ở `docs/backend.md` mục 1. Mỗi yêu cầu đi qua 4 lớp, mỗi lớp một việc:
+- `api/v1/endpoints/`: nhận yêu cầu, trả phản hồi, không chứa luật. Đăng ký router ở `api/v1/router.py`, lắp ráp phụ thuộc ở `api/deps.py`.
+- `schemas/`: khuôn dữ liệu vào/ra (Pydantic).
+- `services/`: luật nghiệp vụ, ném lỗi từ `core/exceptions.py`.
+- `repositories/`: đọc/ghi database, không chứa luật. Service không cần database thì bỏ lớp này.
+- `models/`: bảng SQLAlchemy; đổi bảng thì thêm migration ở `alembic/versions/`.
+- `core/`: config `.env`, bảo mật. `db/`: Base, session. `data/`: file JSON nội dung tĩnh.
+- Test backend ở `tests/test_<tính_năng>.py`. Test frontend đặt cạnh file được test (`*.test.ts(x)`).
+
 ## Lệnh
 
 Frontend, chạy trong `frontend/`:
