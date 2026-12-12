@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { LearningAction, LearningItemResult, LearningSession } from '../src/lib/learning-results';
 import type { WordReadingOutcome } from '../src/types/word-reading';
+import { installSyntheticMicrophone } from './helpers/synthetic-audio';
 
 // The browser records actual synthetic audio. Only network services are replaced;
 // no microphone permission, real learner audio, Groq calls, or database writes.
@@ -27,29 +28,10 @@ function makeItem(id: string, target: string): LearningItemResult {
 }
 
 async function setupMicrophoneBrowser(page: Page) {
+  await page.addInitScript(installSyntheticMicrophone);
   await page.addInitScript(() => {
     localStorage.setItem('token', 'e2e-word-reading-token');
     localStorage.setItem('display-settings', JSON.stringify({ theme: 'cream', reduceMotion: true }));
-    const audioContexts: AudioContext[] = [];
-    const streams: MediaStream[] = [];
-    Object.defineProperty(window, '__wordTestStreams', { value: streams });
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-      configurable: true,
-      value: async () => {
-        const context = new AudioContext();
-        const source = context.createOscillator();
-        const gain = context.createGain();
-        const destination = context.createMediaStreamDestination();
-        source.frequency.value = 440;
-        gain.gain.value = 0.05;
-        source.connect(gain).connect(destination);
-        source.start();
-        await context.resume();
-        audioContexts.push(context);
-        streams.push(destination.stream);
-        return destination.stream;
-      },
-    });
   });
   const uploads: RecordedUpload[] = [];
   const session: LearningSession = {
@@ -118,14 +100,20 @@ async function recordCurrentWord(page: Page, uploads: RecordedUpload[]) {
   await page.getByRole('button', { name: /^(Bắt đầu thu|Thu lại)$/ }).click();
   await expect(page.getByText('Micro đang thu. Bạn đọc từ này nhé.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nghe mẫu' })).toBeDisabled();
-  // Allow the actual encoder to collect audio frames before stopping.
-  await page.waitForTimeout(350);
+  // Wait for enough actual samples, even when Windows schedules timers slowly.
+  const initialFrames = await page.evaluate(() => (window as unknown as { __wordTestFrames: number[] }).__wordTestFrames.at(-1)!);
+  await expect.poll(async () => page.evaluate(initial =>
+    (window as unknown as { __wordTestFrames: number[] }).__wordTestFrames.at(-1)! - initial, initialFrames)).toBeGreaterThanOrEqual(60);
   await page.getByRole('button', { name: 'Dừng thu', exact: true }).click();
   await expect(page.getByText('Đang nhận dạng bản thu…')).toBeVisible();
   await expect.poll(() => uploads.length).toBe(previous + 1);
   const upload = uploads[previous];
   expect(upload.audio.length).toBeGreaterThan(100);
-  expect(upload.audio.subarray(0, 4)).toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  expect(upload.audio.subarray(0, 4).toString()).toBe('RIFF');
+  expect(upload.audio.subarray(8, 12).toString()).toBe('WAVE');
+  expect(upload.audio.readUInt16LE(22)).toBe(1);
+  expect(upload.audio.readUInt32LE(24)).toBe(16000);
+  expect(upload.audio.readUInt16LE(34)).toBe(16);
   expect(await page.evaluate(() => (window as unknown as { __wordTestStreams: MediaStream[] }).__wordTestStreams.every(stream => stream.getTracks().every(track => track.readyState === 'ended')))).toBe(true);
   return upload;
 }
@@ -145,7 +133,7 @@ test('records real browser audio, retries one upload idempotently, and restores 
   expect(retry.audio).toEqual(first.audio);
   await backend.reply(retry, 'matched', words[0].word);
   await expect(page.getByText('Khớp với từ cần đọc.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: /Tự đọc/ }).click();
+  await page.getByRole('button', { name: /Nghe và chọn từ/ }).click();
   await page.getByRole('button', { name: '5 Luyện đọc từ', exact: true }).click();
   await expect(page.getByText('Khớp với từ cần đọc.', { exact: false })).toBeVisible();
   await page.reload();
@@ -161,4 +149,28 @@ test('records real browser audio, retries one upload idempotently, and restores 
   await backend.reply(unclearClip, 'unclear', '');
   await expect(page.getByText('Máy chưa nghe rõ lần này.', { exact: false })).toBeVisible();
   await page.screenshot({ path: 'test-results/phonics-microphone-unclear.png', fullPage: true });
+});
+
+test('rejects a silent recording locally without submitting or grading it', async ({ page }) => {
+  const backend = await setupMicrophoneBrowser(page);
+  await page.goto('/phonics/bai-01');
+  await expect(page.getByRole('heading', { name: 'Luyện đọc từ', exact: true })).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { __wordTestAmplitude: number }).__wordTestAmplitude = 0; });
+  await page.getByRole('button', { name: 'Bắt đầu thu', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Đang chuẩn bị micro. Bạn chờ một chút nhé.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hủy thu', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Nghe mẫu' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Dừng thu', exact: true })).toBeVisible();
+  const initialFrames = await page.evaluate(() => (window as unknown as { __wordTestFrames: number[] }).__wordTestFrames.at(-1)!);
+  await expect.poll(async () => page.evaluate(initial =>
+    (window as unknown as { __wordTestFrames: number[] }).__wordTestFrames.at(-1)! - initial, initialFrames)).toBeGreaterThanOrEqual(60);
+  await page.getByRole('button', { name: 'Dừng thu', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Âm thu quá nhỏ hoặc chưa nghe rõ');
+  expect(backend.uploads).toHaveLength(0);
+  await expect(page.getByRole('button', { name: 'Thu lại', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Gửi lại bản thu', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Từ tiếp theo', exact: true })).toBeDisabled();
+  await expect(page.getByText('Chưa khớp với từ cần đọc.', { exact: false })).toHaveCount(0);
 });

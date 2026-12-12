@@ -12,7 +12,7 @@ const DEFAULT_TITLES = [
   'Học đa giác quan',
   'Xem & nghe ghép',
   'Nghe & tự ghép',
-  'Tự đọc',
+  'Nghe và chọn từ',
 ];
 
 export const LessonStepper: React.FC<LessonStepperProps> = ({

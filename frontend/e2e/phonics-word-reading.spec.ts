@@ -28,7 +28,7 @@ test('keeps the word cursor when switching steps and restores it after reload', 
   await page.getByRole('button', { name: 'Bỏ qua từ này' }).click();
   await page.getByRole('button', { name: 'Bỏ qua từ này' }).click();
   await expect(page.getByText('Từ 3 / 5', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Tự đọc/ }).click();
+  await page.getByRole('button', { name: /Nghe và chọn từ/ }).click();
   await expect(page.getByRole('heading', { name: 'Đọc tiếng và chọn cách viết đúng' })).toBeVisible();
   await page.getByRole('button', { name: '5 Luyện đọc từ', exact: true }).click();
   await expect(page.getByText('Từ 3 / 5', { exact: true })).toBeVisible();

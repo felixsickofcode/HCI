@@ -19,6 +19,7 @@ from app.core.exceptions import (
     SpeechUnsupportedAudioError,
 )
 from app.services.groq_asr_provider import AsrSegment, AsrTranscript, GroqAsrProvider
+from app.services.azure_pronunciation_provider import PronunciationAssessment, PronunciationWord
 from app.services.word_reading_service import (
     CATALOG_PATH,
     MAX_AUDIO_BYTES,
@@ -220,3 +221,98 @@ def test_checked_in_catalog_matches_canonical_frontend_and_reviewed_selections()
     result = subprocess.run(["node", "scripts/export_phonics_catalog.cjs", "--check"], cwd=root,
                             capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def pronunciation(**changes):
+    values = dict(text="cá", confidence=0.95, accuracy_score=90.0, duration=0.8,
+                  words=(PronunciationWord("cá", 90.0, "None"),))
+    values.update(changes)
+    return PronunciationAssessment(**values)
+
+
+class FakePronunciationProvider:
+    provider = "azure"
+    model = "pronunciation-assessment-vi-VN"
+
+    def __init__(self, result=None, error=None):
+        self.result = result or pronunciation()
+        self.error = error
+        self.calls = []
+
+    async def assess(self, audio, content_type, reference):
+        self.calls.append((audio, content_type, reference))
+        if self.error:
+            raise self.error
+        return self.result
+
+
+@pytest.mark.parametrize("changes,expected", [
+    ({}, "matched"),
+    ({"text": "CÁ."}, "matched"),
+    ({"text": unicodedata.normalize("NFD", "cá")}, "matched"),
+    ({"text": "ca"}, "not_matched"),
+    ({"text": "cà"}, "not_matched"),
+    ({"text": "con cá"}, "not_matched"),
+    ({"text": "cá cá"}, "not_matched"),
+    ({"accuracy_score": 60}, "not_matched"),
+    ({"words": (PronunciationWord("cá", 60, "None"),)}, "not_matched"),
+    ({"words": (PronunciationWord("cà", 90, "None"),)}, "not_matched"),
+    ({"words": (PronunciationWord("cá", 90, "Mispronunciation"),)}, "not_matched"),
+    ({"words": (PronunciationWord("cá", 0, "Omission"),)}, "not_matched"),
+    ({"text": ""}, "unclear"),
+    ({"words": ()}, "unclear"),
+    ({"confidence": 0.2}, "unclear"),
+    ({"confidence": None}, "unclear"),
+    ({"accuracy_score": None}, "unclear"),
+    ({"words": (PronunciationWord("cá", None, "None"),)}, "unclear"),
+    ({"words": (PronunciationWord("cá", 90, None),)}, "unclear"),
+    ({"words": (PronunciationWord("cá", 90, "UnknownError"),)}, "unclear"),
+])
+def test_pronunciation_needs_tone_correct_text_and_supported_assessment_metadata(changes, expected):
+    from app.services.word_reading_service import compare_pronunciation
+
+    assert compare_pronunciation("cá", pronunciation(**changes), minimum_accuracy=70) == expected
+
+
+def test_azure_receives_the_target_from_session_snapshot_instead_of_client_data():
+    asr = FakeProvider()
+    assessment = FakePronunciationProvider()
+    snapshot = get_lesson_catalog("bai-01")
+    snapshot["step5"]["items"][1]["word"] = "cà"
+    result = recognize(WordReadingService(asr, pronunciation_provider=assessment), catalog=snapshot)
+    assert result.provider == "azure"
+    assert result.model == "pronunciation-assessment-vi-VN"
+    assert result.outcome == "not_matched"
+    assert assessment.calls == [(WEBM, "audio/webm", "cà")]
+    assert asr.calls == []
+
+
+def test_sentence_reading_keeps_independent_asr_even_when_word_assessment_is_enabled():
+    asr = FakeProvider(result=transcript("Lan có cá."))
+    assessment = FakePronunciationProvider(error=AssertionError("must not assess a sentence"))
+    snapshot = {"kind": "reading", "lessonId": "reading-demo",
+                "sentences": [{"id": "sentence:1", "text": "Lan có cá."}]}
+    result = recognize(WordReadingService(asr, pronunciation_provider=assessment),
+                       lesson_id="reading-demo", item_id="sentence:1", catalog=snapshot)
+    assert result.outcome == "matched"
+    assert result.provider == "groq"
+    assert len(asr.calls) == 1
+    assert assessment.calls == []
+
+
+def test_azure_failure_does_not_silently_fall_back_to_whisper():
+    asr = FakeProvider()
+    assessment = FakePronunciationProvider(error=SpeechUnavailableError())
+    with pytest.raises(SpeechUnavailableError):
+        recognize(WordReadingService(asr, pronunciation_provider=assessment))
+    assert asr.calls == []
+
+
+def test_assessment_uses_existing_quota_and_configured_accuracy_threshold():
+    assessment = FakePronunciationProvider(result=pronunciation(accuracy_score=75))
+    service = WordReadingService(FakeProvider(), pronunciation_provider=assessment,
+                                 pronunciation_min_accuracy=80, hourly_limit=1)
+    assert recognize(service).outcome == "not_matched"
+    with pytest.raises(SpeechRateLimitError):
+        recognize(service)
+    assert len(assessment.calls) == 1

@@ -27,7 +27,7 @@ const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 /**
- * Bước 4 (Tự đọc): nghe tiếng và chọn 1 trong 3 cách viết, hoặc màn hoàn thành bài học.
+ * Bước 4 (Nghe và chọn từ): nghe tiếng và chọn 1 trong 3 cách viết, hoặc màn hoàn thành bài học.
  */
 export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   items,

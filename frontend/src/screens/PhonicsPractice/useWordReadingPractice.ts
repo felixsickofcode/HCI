@@ -21,6 +21,7 @@ export interface WordReadingPracticeOptions {
   initialItemId?: string;
   initialResults?: Record<string, WordReadingInitialResult>;
   beforeRecording?: () => void;
+  prepareRecording?: boolean;
   checkSpeech?: typeof checkWordReading;
 }
 
@@ -49,6 +50,7 @@ export function useWordReadingPractice({
   initialItemId,
   initialResults = {},
   beforeRecording,
+  prepareRecording = false,
   checkSpeech = checkWordReading,
 }: WordReadingPracticeOptions) {
   const [itemIndex, setItemIndex] = useState(() => Math.max(0, catalog.items.findIndex((item) => item.id === initialItemId)));
@@ -123,7 +125,7 @@ export function useWordReadingPractice({
     void submit(input);
   }, [authenticated, catalog.lessonId, item, sessionId, submit]);
 
-  const recording = useWordRecording({ onRecorded: handleRecorded });
+  const recording = useWordRecording({ onRecorded: handleRecorded, prepareForWord: prepareRecording });
   const cancelRecording = recording.cancel;
 
   const start = useCallback(async () => {

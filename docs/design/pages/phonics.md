@@ -65,7 +65,7 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 | 1 | **Học đa giác quan** | Xem chữ được viết từng nét, nghe âm, viết theo bằng tay và đọc to | `Step1SubNav`: các âm của bài + mục thanh điệu, đánh dấu ô đã xem. Mỗi âm chia 2 cột ≥ 1280px: trái 2/3 là **StrokeGuide**, phải 1/3 là hướng dẫn giác quan và kiểu chữ mẫu. Mục cuối là **ToneCardsDisplay** |
 | 2 | **Xem và nghe cách ghép** | Bấm một ví dụ để nghe ghép phụ âm + vần + dấu thành tiếng | **GuidedBlendingGrid**: lưới ví dụ, phần đang đọc được tô theo từng pha ghép |
 | 3 | **Nghe và tự ghép** | Nghe âm mẫu rồi bấm hoặc kéo thẻ âm vào ô, chọn/bỏ dấu, bấm **Kiểm tra** | Hàng số bài tập (1–4, bài đã đúng hiện ✓). **ElkoninExercise**: ô Phụ âm + (ô Dấu trên ô Nguyên âm) → ô Kết quả; bên dưới là thẻ âm 80–100px và thẻ dấu 64–72px. Dòng phản hồi có chỗ giữ sẵn (`min-h-[52px]`) để không đẩy thẻ |
-| 4 | **Tự đọc** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn; tên UI giữ như hiện tại | "Câu x / 4", **Nghe lại**, 3 thẻ đáp án và phím 1/2/3. Đúng thì hiện **Câu tiếp theo**; câu cuối là **Sang bước 5** |
+| 4 | **Nghe và chọn từ** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn | "Câu x / 4", **Nghe lại**, 3 thẻ đáp án và phím 1/2/3. Đúng thì hiện **Câu tiếp theo**; câu cuối là **Sang bước 5** |
 | 5 | **Luyện đọc từ** | Đọc một từ, thu bằng micro, xem transcript và phản hồi; có thể nghe mẫu, nghe bản thu, thu lại hoặc bỏ qua | `Step5WordReadingSection`: mỗi màn một từ Lexend lớn, "Từ x / n", **Nghe mẫu**, **Bắt đầu thu** / **Dừng thu**, trình phát bản thu, vùng phản hồi và nút chuyển từ. Micro cần đăng nhập và lượt học sẵn sàng |
 | — | **Hoàn thành** | Xem lời xác nhận và nội dung đã học, chọn học lại hoặc sang bài khác | Dùng lại màn hoàn thành cũ sau bước 5: **Học lại**, **Bài tiếp theo** khi có, **Luyện tập tự do**, **Về trang chủ**. Kết thúc lượt mở kết quả/tiến độ chương và chọn đúng mục ôn; xem mục Phần 3 bên dưới |
 
@@ -77,8 +77,9 @@ Quy tắc chung của các bước:
 ### Bước 5: micro và phản hồi
 
 - Micro chỉ mở khi bấm **Bắt đầu thu**, tự dừng sau tối đa 15 giây. Rời bước, đổi bài hoặc hủy thì dừng track và thu hồi URL bản thu trên máy.
+- Khi luyện từng từ, micro có 700 ms chuẩn bị trước khi ghi; hiện hướng dẫn chờ và nút **Hủy thu**. Chỉ đọc khi hiện **Micro đang thu**, chờ một nhịp rồi dừng. Trước khi gửi Whisper, app kiểm tra bản quá ngắn, im lặng/quá nhỏ hoặc vỡ âm, cắt khoảng lặng dư và chỉnh âm lượng. Bản chưa đạt yêu cầu được nghe lại/thu lại, không gửi lên API và không ghi thành kết quả đọc sai. Các ngưỡng là điều kiện đầu vào đơn giản cho bản demo; chi tiết ở [word-reading.md](../../modules/word-reading.md).
 - **Nghe mẫu** và bản thu không phát cùng lúc với thu âm; lúc đang thu/nhận dạng thì khóa nghe mẫu. Khách vẫn nghe mẫu và bỏ qua được.
-- Phản hồi dùng **Khớp với từ cần đọc** (`correct`), **Chưa khớp với từ cần đọc** (`tryAgain`) hoặc **Máy chưa nghe rõ lần này** (`info`); hiện "Máy nghe được: …" khi có transcript. Đây là đối chiếu chữ nhận dạng, chưa có điểm phát âm tự động.
+- Phản hồi dùng **Khớp với từ cần đọc** (`correct`), **Chưa khớp với từ cần đọc** (`tryAgain`) hoặc **Máy chưa nghe rõ lần này** (`info`); hiện "Máy nghe được: …" khi có transcript. Mặc định đối chiếu chữ Groq; có thể bật thử Azure đánh giá theo từ mẫu mà vẫn giữ bài đọc một từ và các phản hồi này. Không hiện điểm %; ngưỡng thử nghiệm chưa được hiệu chỉnh bằng giọng thật. Cấu hình ở [word-reading.md](../../modules/word-reading.md).
 - Lỗi micro, tệp hoặc dịch vụ hiện riêng với kết quả đọc. Lỗi mạng/dịch vụ tạm thời cho **Gửi lại bản thu** với cùng mã lượt thu; lỗi tệp yêu cầu thu lại. Người học luôn có thể **Bỏ qua từ này**; kết quả nhận dạng đến muộn không ghi đè lựa chọn bỏ qua.
 - Có một kết quả nhận dạng bất kỳ thì có thể sang từ tiếp theo; từ cuối hiện **Xem kết quả**. Hoàn thành hoạt động không có nghĩa mọi từ đều đọc khớp.
 

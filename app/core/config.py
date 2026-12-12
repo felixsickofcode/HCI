@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -31,6 +33,12 @@ class Settings(BaseSettings):
     GROQ_ASR_MODEL: str = "whisper-large-v3"
     GROQ_ASR_TIMEOUT_SECONDS: float = Field(30.0, gt=0)
     ASR_HOURLY_LIMIT: int = Field(120, ge=1)
+    WORD_READING_PROVIDER: Literal["groq", "azure"] = "groq"
+    AZURE_SPEECH_KEY: str | None = None
+    AZURE_SPEECH_REGION: str | None = None
+    AZURE_SPEECH_ENDPOINT: str | None = None
+    AZURE_SPEECH_TIMEOUT_SECONDS: float = Field(30.0, gt=0)
+    AZURE_PRONUNCIATION_MIN_ACCURACY: float = Field(70.0, gt=0, le=100)
 
     STITCH_API_KEY: str | None = None
 

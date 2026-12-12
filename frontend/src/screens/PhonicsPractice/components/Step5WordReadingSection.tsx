@@ -8,7 +8,7 @@ import { LESSON_FONT_CLASS } from '../../../types/phonics';
 import type { WordPracticeCatalog } from '../../../types/word-reading';
 import { useWordReadingPractice, wordReadingFeedback, type WordReadingPracticeOptions } from '../useWordReadingPractice';
 
-export interface Step5WordReadingSectionProps extends Omit<WordReadingPracticeOptions, 'catalog' | 'beforeRecording'> {
+export interface Step5WordReadingSectionProps extends Omit<WordReadingPracticeOptions, 'catalog' | 'beforeRecording' | 'prepareRecording'> {
   lessonId: string;
   catalog?: WordPracticeCatalog;
   finalActionLabel?: string;
@@ -22,9 +22,9 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
     audioElementRef.current?.pause();
     clearNotification();
   }, [clearNotification, stop]);
-  const practice = useWordReadingPractice({ ...props, beforeRecording });
+  const practice = useWordReadingPractice({ ...props, beforeRecording, prepareRecording: true });
   const { item, itemIndex, result, recording, processing, advancing, error } = practice;
-  const recordingBusy = recording.status === 'recording' || recording.status === 'requesting';
+  const recordingBusy = ['recording', 'requesting', 'preparing'].includes(recording.status);
   const canRecord = props.authenticated && Boolean(props.sessionId);
   const hasResult = Boolean(result?.outcome);
   const lastItem = itemIndex === props.catalog.items.length - 1;
@@ -48,7 +48,7 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
         <h2 id="word-reading-title" className="text-2xl font-label font-strong text-on-surface">Luyện đọc từ</h2>
         <p className="text-sm font-label text-on-surface-variant" aria-live="polite">Từ {itemIndex + 1} / {props.catalog.items.length}</p>
       </div>
-      <p className="text-base font-label text-on-surface-variant leading-relaxed mb-4">Bạn đọc to từ này. Bạn có thể nghe mẫu trước khi thu.</p>
+      <p className="max-w-prose text-base font-label text-on-surface-variant leading-relaxed mb-4">Bạn đọc rõ một từ ở nơi yên tĩnh. Chờ một nhịp rồi bấm Dừng thu.</p>
       <Card hoverable={false} className="text-center motion-reduce:transition-none">
         <p className={`min-h-[120px] flex items-center justify-center break-words text-6xl sm:text-7xl font-bold leading-relaxed text-on-surface ${LESSON_FONT_CLASS}`} aria-label={`Từ cần đọc: ${item.word}`}>
           {item.word}
@@ -56,6 +56,8 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
         <div className="min-h-[52px] flex items-center justify-center mt-4" role="status" aria-live="polite">
           {recording.status === 'requesting' ? (
             <p className="text-base text-on-surface-variant font-label leading-relaxed">Bạn hãy cho phép trình duyệt dùng micro.</p>
+          ) : recording.status === 'preparing' ? (
+            <p className="text-base text-on-surface-variant font-label leading-relaxed">Đang chuẩn bị micro. Bạn chờ một chút nhé.</p>
           ) : recording.status === 'recording' ? (
             <p className="inline-flex items-center gap-2 text-base text-primary font-label font-strong leading-relaxed">
               <span className="material-symbols-outlined text-[24px]" aria-hidden="true">mic</span>
@@ -71,7 +73,7 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
           <AudioButton label="Nghe mẫu" variant="secondary" size="lg" disabled={recordingBusy || processing || advancing} isPlaying={isPlaying && activeUrl === item.word} onClick={playSample} />
           {recording.status === 'recording' ? (
             <Button type="button" variant="primary-solid" size="lg" icon="stop" iconPosition="left" onClick={recording.stop}>Dừng thu</Button>
-          ) : recording.status === 'requesting' ? (
+          ) : recording.status === 'requesting' || recording.status === 'preparing' ? (
             <Button type="button" variant="secondary" size="lg" onClick={recording.cancel}>Hủy thu</Button>
           ) : (
             <Button type="button" variant={hasResult ? 'secondary' : 'primary-solid'} size="lg" icon="mic" iconPosition="left" disabled={!canRecord || processing || advancing} onClick={() => { void practice.start(); }}>
