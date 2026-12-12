@@ -16,7 +16,7 @@ export function useOpenArticle() {
     setError('');
     try {
       const detail = await loadArticle(article.id);
-      submitArticle(detail.title, detail.body);
+      submitArticle(detail.title, detail.body, detail.id);
       navigate('/reading');
     } catch (cause) {
       setError(

@@ -69,20 +69,20 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
       await page.keyboard.press('Tab');
       await expect(panel.getByRole('button', { name: 'Đóng bảng' })).toBeFocused();
     }
-    await panel.getByRole('button', { name: 'Xanh đêm', exact: true }).click();
+    await panel.getByRole('button', { name: 'Đen', exact: true }).click();
     await panel.getByRole('button', { name: /OpenDyslexic/ }).click();
     await setSlider(panel.getByRole('slider', { name: 'Cỡ chữ', exact: true }), 24);
     await setSlider(panel.getByRole('slider', { name: 'Giãn dòng', exact: true }), 2.3);
     await setSlider(panel.getByRole('slider', { name: 'Giãn chữ', exact: true }), 0.08);
     await setSlider(panel.getByRole('slider', { name: 'Giãn khoảng cách từ', exact: true }), 0.2);
     await setSlider(panel.getByRole('slider', { name: 'Độ rộng trang', exact: true }), 560);
-    await expect(panel).toHaveCSS('background-color', 'rgb(26, 39, 66)');
+    await expect(panel).toHaveCSS('background-color', 'rgb(17, 18, 19)');
     await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(64);
     await page.screenshot({ path: testInfo.outputPath('vocabulary-appearance.png') });
     await page.keyboard.press('Escape');
     await expect(panel).not.toBeVisible();
     await expect(appearanceTrigger).toBeFocused();
-    await expect(page.locator('.reader-shell')).toHaveCSS('background-color', 'rgb(18, 29, 51)');
+    await expect(page.locator('.reader-shell')).toHaveCSS('background-color', 'rgb(8, 9, 10)');
     const word = page.getByRole('heading', { name: 'sinh học', exact: true });
     await expect(word).toHaveCSS('font-family', /OpenDyslexic/);
     await expect(word).toHaveCSS('font-size', '27.6px');
@@ -93,17 +93,17 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     await expect(meaning).toHaveCSS('word-spacing', '4.8px');
     await expect(main.locator('blockquote').first()).toHaveCSS('font-size', '24px');
     await expect(page.getByText('Mẹo nhớ riêng', { exact: true })).toHaveCSS('font-family', /OpenDyslexic/);
-    await expect.poll(() => main.locator(':scope > div').evaluate(el => getComputedStyle(el).maxWidth)).toBe('560px');
+    await expect.poll(() => main.locator(':scope > div').filter({ has: word }).evaluate(el => getComputedStyle(el).maxWidth)).toBe('560px');
     expect(await main.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await main.locator('.vocabulary-word-body').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
     const wasCollapsed = await nav.getAttribute('data-collapsed') === 'true';
-    const toggle = nav.getByRole('button', { name: wasCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên' });
+    const toggle = page.getByRole('button', { name: wasCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên' });
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(nav).toHaveAttribute('data-collapsed', String(!wasCollapsed));
     await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(wasCollapsed ? 288 : 64);
-    await expect(nav.getByRole('link', { name: 'LexiEase — Trang chủ', exact: true })).toBeVisible();
-    await nav.getByRole('button', { name: wasCollapsed ? 'Thu gọn thanh bên' : 'Mở rộng thanh bên' }).press('Enter');
+    await expect(nav.getByRole('link', { name: /LexiEase/ })).toBeVisible();
+    await page.getByRole('button', { name: wasCollapsed ? 'Thu gọn thanh bên' : 'Mở rộng thanh bên' }).press('Enter');
     await expect(nav).toHaveAttribute('data-collapsed', String(wasCollapsed));
     await expect.poll(() => nav.evaluate(el => el.getBoundingClientRect().width)).toBe(wasCollapsed ? 64 : 288);
     await expect(page.getByText('Mẹo nhớ riêng', { exact: true })).toBeVisible();
@@ -111,9 +111,9 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     await page.screenshot({ path: testInfo.outputPath('vocabulary.png') });
 
     // Settings survive navigation back to the reader and a full refresh.
-    await nav.getByRole('link', { name: 'LexiEase — Trang chủ', exact: true }).click();
+    await nav.getByRole('link', { name: /LexiEase/ }).click();
     await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill('Đây là đoạn văn để kiểm tra giao diện được giữ lại.');
-    await page.getByRole('button', { name: /Đọc ngay/ }).click();
+    await page.getByRole('button', { name: 'Đọc ngay', exact: true }).and(page.getByTitle('Đọc ngay')).click();
     await expect(page.getByLabel('Nội dung tài liệu', { exact: true }).locator('p').filter({ hasText: 'Đây là đoạn văn' })).toHaveCSS('font-family', /OpenDyslexic/);
     await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Từ khó', exact: true }).click();
     await page.reload();

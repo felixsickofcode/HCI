@@ -11,6 +11,8 @@ from app.core.exceptions import (
 )
 from app.schemas.llm_assist import Explanation
 from app.schemas.summary import SegmentIn, SummaryItem
+from app.schemas.reading_questions import GeneratedQuestions, ReadingQuestionsRequest
+from app.services.reading_questions_prompt import READING_QUESTIONS_PROMPT
 
 
 class GroqProvider:
@@ -20,6 +22,43 @@ class GroqProvider:
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+
+    def reading_questions(self, request: ReadingQuestionsRequest) -> dict:
+        if not self.api_key:
+            raise AssistUnavailableError('Dịch vụ tạo câu hỏi chưa được cấu hình')
+        payload = {
+            'model': self.model,
+            'messages': [
+                {'role': 'system', 'content': READING_QUESTIONS_PROMPT},
+                {'role': 'user', 'content': json.dumps({
+                    **request.model_dump(by_alias=True, exclude={'reading_completed', 'consent'}),
+                    'requestedCount': len(request.slots),
+                    'outputSchema': GeneratedQuestions.model_json_schema(by_alias=True),
+                }, ensure_ascii=False)},
+            ],
+            'response_format': {'type': 'json_object'},
+            'reasoning_effort': 'low', 'include_reasoning': False,
+            'max_completion_tokens': min(12000, 1500 + 1000 * len(request.slots)), 'stream': False,
+        }
+        try:
+            response = httpx.post(self.URL, headers={'Authorization': f'Bearer {self.api_key}'},
+                                  json=payload, timeout=self.timeout)
+            if response.status_code == 429:
+                raise AssistRateLimitError('Dịch vụ AI đang giới hạn lượt gọi. Hãy thử lại sau')
+            if response.status_code in (401, 403) or response.status_code >= 500:
+                raise AssistUnavailableError('Dịch vụ tạo câu hỏi tạm thời không khả dụng')
+            if response.status_code >= 400:
+                raise AssistProviderError('Dịch vụ tạo câu hỏi từ chối yêu cầu')
+            raw = json.loads(response.json()['choices'][0]['message']['content'])
+            if not isinstance(raw, dict) or not isinstance(raw.get('questions'), list):
+                raise AssistProviderError('Dịch vụ tạo câu hỏi trả định dạng không hợp lệ')
+            return raw
+        except httpx.TimeoutException as exc:
+            raise AssistTimeoutError('Tạo câu hỏi quá lâu. Hãy thử lại') from exc
+        except httpx.RequestError as exc:
+            raise AssistUnavailableError('Không thể kết nối dịch vụ tạo câu hỏi') from exc
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            raise AssistProviderError('Dịch vụ tạo câu hỏi trả kết quả không hợp lệ') from exc
 
     def explain(self, term: str, context: str) -> Explanation:
         if not self.api_key:

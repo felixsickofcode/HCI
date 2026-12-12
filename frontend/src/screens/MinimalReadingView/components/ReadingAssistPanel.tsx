@@ -12,7 +12,8 @@ interface AssistSwitchProps {
   children?: React.ReactNode;
 }
 
-function AssistSwitch({ icon, label, help, checked, onFlip, theme, children }: AssistSwitchProps) {
+// Công tắc của tab Hỗ trợ đọc; EyeTrackingPanel dùng lại để đồng bộ kiểu hiển thị.
+export function AssistSwitch({ icon, label, help, checked, onFlip, theme, children }: AssistSwitchProps) {
   return (
     <div className="border-b pb-3" style={{ borderColor: theme.hair }}>
       <button

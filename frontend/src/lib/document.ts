@@ -54,6 +54,8 @@ export interface ReadingDocument {
   source: DocumentSource;
   /** Nhãn hiển thị thay cho nhãn mặc định của `source` (ví dụ bài đọc mở từ thư viện). */
   sourceLabel?: string;
+  /** Mã bài đọc mẫu; ngân hàng câu hỏi ôn gắn theo mã này và phiên bản nội dung. */
+  articleId?: string;
   fileName?: string;
   originalFile?: File;
   pageCount?: number | null;
@@ -234,7 +236,11 @@ export function buildPastedDocument(raw: string): ReadingDocument {
   };
 }
 
-export function buildArticleDocument(title: string, raw: string): ReadingDocument {
+export function buildArticleDocument(
+  title: string,
+  raw: string,
+  articleId?: string,
+): ReadingDocument {
   const sourceText = normalizePastedText(raw);
   const blocks = parseTextBlocks(sourceText);
   return {
@@ -244,6 +250,7 @@ export function buildArticleDocument(title: string, raw: string): ReadingDocumen
     // Giữ `paste` để `sourceKind` của sổ từ vẫn hợp lệ; nhãn hiển thị do `sourceLabel` quyết định.
     source: 'paste',
     sourceLabel: 'Bài đọc',
+    ...(articleId ? { articleId } : {}),
     ocrUsed: false,
     blocks,
     warnings: [],
