@@ -1,4 +1,5 @@
 import React from 'react';
+import { PhonicsVoicePicker } from './PhonicsVoicePicker';
 
 export interface PhonicsHeaderProps {
   title: string;
@@ -20,8 +21,11 @@ export const PhonicsHeader: React.FC<PhonicsHeaderProps> = ({
         {title}
       </h1>
     </div>
-    <span className="text-sm font-label text-on-surface-variant font-emphasis">
-      Tiến độ: {currentStep}/{totalSteps} bước
-    </span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <PhonicsVoicePicker />
+      <span className="text-sm font-label text-on-surface-variant font-emphasis">
+        Tiến độ: {currentStep}/{totalSteps} bước
+      </span>
+    </div>
   </header>
 );

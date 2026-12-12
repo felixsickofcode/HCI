@@ -17,6 +17,26 @@ Cả nhóm 4 người, mỗi người một AI (Claude Code, Antigravity…), c�
 
 Việc giao diện trong frontend thì đọc cả `docs/design/DESIGN.md` và `docs/frontend.md`.
 
+## Code đặt ở đâu
+
+Chi tiết và đặt tên file: `docs/frontend.md` mục 2–3, `docs/backend.md` mục 1, 5.
+
+Frontend (`frontend/src/`):
+- `screens/<Ten>/<Ten>.tsx`: một màn hình một thư mục. Component, hook chỉ màn đó dùng đặt cạnh nó (`screens/<Ten>/components/`, `screens/<Ten>/useX.ts`); màn thứ hai cần thì chuyển lên `components/` hoặc `hooks/`.
+- `components/common/`: UI dùng chung, không biết nghiệp vụ. `components/layout/`: khung trang, điều hướng. `components/<miền>/`: component theo nghiệp vụ (`phonics/`, `reading/`, `vocabulary/`).
+- `hooks/`: hook dùng ở nhiều màn.
+- `lib/`: logic thuần và gọi API, không JSX.
+- `data/`: nội dung thật (bài học, glyph). `mocks/`: dữ liệu mẫu chỉ cho story và test, không import trong code chạy thật.
+- Test, story đặt cạnh file được test (`X.test.tsx`, `X.stories.tsx`); e2e trong `frontend/e2e/`.
+
+Backend (`app/`), mỗi yêu cầu đi theo thứ tự:
+- `api/v1/endpoints/<ten>.py`: nhận yêu cầu, trả phản hồi, không chứa luật.
+- `schemas/<ten>.py`: khuôn dữ liệu vào/ra, kế thừa `CamelModel`.
+- `services/<ten>_service.py`: luật nghiệp vụ, ném lỗi từ `core/exceptions.py`.
+- `repositories/<ten>_repository.py`: chỉ đọc/ghi database. Service không cần database thì bỏ lớp này.
+- `models/<ten>.py`: bảng SQLAlchemy, nhớ import vào `models/__init__.py`.
+- Test: `tests/test_<ten>.py` ở gốc repo.
+
 ## Lệnh
 
 Frontend, chạy trong `frontend/`:

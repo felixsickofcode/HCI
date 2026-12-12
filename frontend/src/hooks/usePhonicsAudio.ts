@@ -3,6 +3,7 @@ import { ApiError, tokenStore } from '../lib/api';
 import { getAppVolume } from '../lib/audio-volume';
 import { getSpeechVoices, pickPreferredVoice } from '../lib/speech';
 import { DEFAULT_SERVER_VOICE, fetchSpeech } from '../lib/tts';
+import { resolvePhonicsAudioUrl } from '../lib/phonics-voice';
 
 let globalAudio: HTMLAudioElement | null = null;
 let activeTtsAbort: AbortController | null = null;
@@ -37,7 +38,11 @@ export function preloadPhonicsSpeech(texts: string[], rate = 0): void {
   if (!tokenStore.get() || Date.now() < ttsBackoffUntil) return;
   const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean))).slice(0, 1);
   for (const text of unique) {
-    void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(applyTtsBackoff);
+    // Chữ đã có MP3 tạo sẵn thì không gọi máy chủ, đỡ tốn lượt TTS.
+    void resolvePhonicsAudioUrl(text).then((prebuilt) => {
+      if (prebuilt) return;
+      void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(applyTtsBackoff);
+    });
   }
 }
 
@@ -137,27 +142,39 @@ export const usePhonicsAudio = () => {
       if ((!url || url.endsWith('/assets/audio/silence.wav')) && text) {
         const activeKey = text;
         const ttsText = toClearVietnameseTts(text);
-        if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
-          const controller = new AbortController();
-          activeTtsAbort = controller;
-          setActiveUrl(activeKey);
-          setIsPlaying(true);
-          void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
-            .then((speech) => {
-              if (controller.signal.aborted) return;
-              activeTtsAbort = null;
-              playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
-            })
-            .catch((err: unknown) => {
-              applyTtsBackoff(err);
-              if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
-              activeTtsAbort = null;
-              speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
-            });
-          return;
-        }
+        const controller = new AbortController();
+        activeTtsAbort = controller;
+        setActiveUrl(activeKey);
+        setIsPlaying(true);
 
-        speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+        // Ưu tiên MP3 tạo sẵn theo giọng người dùng chọn; chưa có thì mới tổng hợp lúc chạy.
+        void resolvePhonicsAudioUrl(ttsText).then((prebuilt) => {
+          if (controller.signal.aborted) return;
+          if (prebuilt) {
+            activeTtsAbort = null;
+            playUrlWithAudioElement(prebuilt, activeKey, slow ? 0.72 : 1, true, onEnded);
+            return;
+          }
+
+          if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
+            void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
+              .then((speech) => {
+                if (controller.signal.aborted) return;
+                activeTtsAbort = null;
+                playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
+              })
+              .catch((err: unknown) => {
+                applyTtsBackoff(err);
+                if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
+                activeTtsAbort = null;
+                speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+              });
+            return;
+          }
+
+          activeTtsAbort = null;
+          speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+        });
         return;
       }
 
