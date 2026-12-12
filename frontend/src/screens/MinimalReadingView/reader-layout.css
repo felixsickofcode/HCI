@@ -121,6 +121,15 @@
   border-radius: 0.18rem;
 }
 
+/* Câu căn cứ của lượt ôn: tô khi người học bấm "Xem câu nguồn". */
+.reader-review-sentence {
+  background-color: rgb(var(--c-tertiary-fixed));
+  color: rgb(var(--c-on-tertiary-fixed));
+  border-bottom: 2px solid rgb(var(--c-tertiary));
+  padding-block: 0.08em;
+  border-radius: 0.18rem;
+}
+
 .reader-summary-block {
   border-left: 3.5px solid rgb(var(--c-primary));
   padding-left: 0.85rem;

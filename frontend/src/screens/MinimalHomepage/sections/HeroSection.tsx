@@ -6,7 +6,6 @@ import { useDocument } from '../../../context';
 import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
 import { validatePastedText } from '../../../lib/document';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
-import { sampleTexts } from '../../../mocks';
 
 export const HeroSection: React.FC = () => {
   const navigate = useNavigate();
@@ -56,7 +55,7 @@ export const HeroSection: React.FC = () => {
 
   // Khi tải trang (chạy một lần, mỗi chuyển động ≤ 0.7s):
   // 1. hai dòng tiêu đề hiện lần lượt (cả dòng, không tách chữ);
-  // 2. mô tả, ô nhập, chip mẫu, hàng định dạng hiện dần.
+  // 2. mô tả, ô nhập và hàng định dạng hiện dần.
   const sectionRef = useReveal<HTMLElement>((root) => {
     const tl = gsap.timeline({
       defaults: { ease: MOTION.ease, clearProps: CLEAR },
@@ -114,39 +113,6 @@ export const HeroSection: React.FC = () => {
             error={error}
             fileName={fileName}
           />
-        </div>
-
-        {/* Văn bản mẫu: bấm là điền sẵn vào ô nhập để đọc thử (kiểu ToggleGroup của shadcn) */}
-        <div
-          data-reveal
-          role="group"
-          aria-label="Thử với văn bản mẫu"
-          className="flex flex-wrap items-center justify-center gap-2"
-        >
-          <span className="mr-1 text-sm font-label text-on-surface-variant">Thử với</span>
-          {sampleTexts.map((sample) => {
-            const active = inputValue === sample.text;
-            return (
-              <button
-                key={sample.id}
-                type="button"
-                aria-pressed={active}
-                disabled={isLoading}
-                onClick={() => {
-                  setInputValue(sample.text);
-                  setError(null);
-                }}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-label font-emphasis transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                  active ? 'bg-on-surface text-surface' : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  {sample.icon}
-                </span>
-                {sample.label}
-              </button>
-            );
-          })}
         </div>
 
         {/* Định dạng hỗ trợ + bảo mật: icon kèm nhãn ngắn thay cho câu dài */}

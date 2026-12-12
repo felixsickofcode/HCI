@@ -51,8 +51,12 @@ export interface ReaderSpeech {
   clearBoundary: () => void;
   cycleRate: () => void;
   changeVoice: (voiceURI: string) => void;
-  readSelection: () => void;
-  readSegment: (segment: ReadingSegment) => void;
+  /** Đọc lại vùng chọn vừa bấm trong popover giải nghĩa. */
+  readSelection: () => boolean;
+  /** Đọc một đoạn theo object hoặc theo mã (hỗ trợ khi người học đánh dấu Khó đọc). */
+  readSegment: (segmentOrId: ReadingSegment | string) => boolean;
+  /** Đọc nội dung lượt ôn (câu hỏi và các lựa chọn) theo yêu cầu. */
+  readReviewText: (parts: Array<{ id: string; text: string }>) => boolean;
   readSummary: () => void;
   readSummaryItem: (itemId: string) => void;
 }
@@ -133,14 +137,14 @@ export function useReaderSpeech({
   };
 
   const readSelection = () => {
-    if (!wordSelection || !isSpeechSupported()) return;
+    if (!wordSelection || !speechRef.current || !isSpeechSupported()) return false;
     const block = blocks.find((item) => item.id === wordSelection.segmentId);
-    if (!block || block.text.slice(wordSelection.start, wordSelection.end) !== wordSelection.selectedText) return;
+    if (!block || block.text.slice(wordSelection.start, wordSelection.end) !== wordSelection.selectedText) return false;
     setError('');
     setReadingMode('excerpt');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
-    speechRef.current?.speak({
+    speechRef.current.speak({
       segments: [{
         id: block.id, text: wordSelection.selectedText, sourceOffset: wordSelection.start,
         kind: block.type === 'quote' ? 'quote' : 'paragraph',
@@ -148,6 +152,7 @@ export function useReaderSpeech({
       rate, voice: selectedVoice,
     });
     onSelectionSpoken();
+    return true;
   };
 
   const readSummary = () => {
@@ -182,13 +187,31 @@ export function useReaderSpeech({
     speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
   };
 
-  const readSegment = (segment: ReadingSegment) => {
-    if (!segment.text.trim() || !isSpeechSupported()) return;
+  const readSegment = (segmentOrId: ReadingSegment | string) => {
+    const segment = typeof segmentOrId === 'string'
+      ? docSegments.find((item) => item.id === segmentOrId)
+      : segmentOrId;
+    if (!segment || !segment.text.trim() || !isSpeechSupported()) return false;
     setError('');
     setReadingMode('excerpt');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
     speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
+    return true;
+  };
+
+  const readReviewText = (parts: Array<{ id: string; text: string }>) => {
+    if (!parts.length || !isSpeechSupported()) return false;
+    setError('');
+    setReadingMode('excerpt');
+    setActiveBoundary(null);
+    setCurrentSegmentIndex(0);
+    speechRef.current?.speak({
+      segments: parts.map((part) => ({ id: part.id, text: part.text, kind: 'paragraph' as const })),
+      rate,
+      voice: selectedVoice,
+    });
+    return true;
   };
 
   const cycleRate = () => {
@@ -233,6 +256,7 @@ export function useReaderSpeech({
     changeVoice,
     readSelection,
     readSegment,
+    readReviewText,
     readSummary,
     readSummaryItem,
   };

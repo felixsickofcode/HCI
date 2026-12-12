@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     display_settings,
     feedback,
     llm_assist,
+    reading_events,
     summary,
     text_extraction,
     tts,
@@ -25,6 +26,7 @@ api_router.include_router(text_extraction.router)
 api_router.include_router(vocabulary.router)
 api_router.include_router(summary.router)
 api_router.include_router(llm_assist.router)
+api_router.include_router(reading_events.router)
 api_router.include_router(achievements.router)
 api_router.include_router(tts.router)
 api_router.include_router(learning_results.router)

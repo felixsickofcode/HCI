@@ -26,7 +26,7 @@ Mỗi bài mẫu có một tiêu đề, bảy câu trong ba đoạn theo mạch 
 | Khung | `.reader-shell`, cao bằng màn hình, không cuộn trang ngoài; nội dung cuộn trong vùng đọc |
 | Thanh điều hướng trái (`ReadingNav`, `src/components/layout/ReadingNav.tsx`) | Dùng chung cho `/reading`, `/vocabulary`, `/phonics`. 288px khi mở, 64px khi thu gọn; trạng thái lưu ở `reader-nav-collapsed` nên chuyển trang giữ nguyên độ rộng (chưa lưu thì màn < 1024px mặc định thu gọn). Nền `surface-container-low`, viền phải `on-surface` 8%. Trên cùng: logo `primary` 36px + chữ "LexiEase" 24px/700 (`tracking-display`), dòng 36px (bằng logo), không có dòng tên mục; logo luôn là link về trang chủ (đầu trang đọc không còn nút "Trang chủ" riêng). Khi thu gọn, chữ "LexiEase" mờ hẳn (0.2s) để không lộ mép chữ ở rail 64px. **Thu gọn/mở rộng** theo kiểu sidebar của shadcn: nút `SidebarTrigger` (icon `left_panel_close` / `left_panel_open`, 44px) đặt ở góc trên trái vùng nội dung của mỗi trang, ngoài thanh bên, cùng một chỗ ở cả 3 trang (cách mép thanh bên 12px, từ 1024px là 20px; cách trên 18px); dải mép phải thanh bên (rê chuột hiện vạch `outline`, bấm để đổi); phím Ctrl+B / ⌘B. 3 mục: cao 48px, `rounded-card`, chữ 15px/500 `on-surface-variant`; mục đang mở nền `surface-container-high`, chữ `on-surface` (không đổi độ đậm). Cuối: tài khoản (avatar 40px, tên 14px/500, "Học viên" `on-surface-variant`) hoặc Đăng nhập (`primary`), Cài đặt mở từ mục "Cài đặt" trong menu tài khoản; khách (chưa có menu tài khoản) có nút bánh răng 44px cạnh Đăng nhập, bị che khi thu gọn. Danh mục bài học chỉ hiện ở `/phonics` (xem [phonics.md](phonics.md)) |
 | Vùng đọc | Giữa vùng nội dung, độ rộng khung theo cài đặt 560–960px; tự co theo chỗ trống khi mở sidebar hoặc dùng màn nhỏ |
-| Thanh công cụ phải (`ToolRail`) | 76px, 3 nút 52px: **Giao diện** · **Hỗ trợ đọc** · **Tóm tắt**. Nút đang mở nền `activeBg`, chữ `accent` |
+| Thanh công cụ phải (`ToolRail`) | 76px, 4 nút 52px: **Giao diện** · **Hỗ trợ đọc** · **Tóm tắt** · **Câu hỏi**. Nút đang mở nền `activeBg`, chữ `accent` |
 | Bảng công cụ (`ReadingPanel`) | Mở bên phải, nền `panelBg`, viền trái `border`; theme tối thêm `var(--shadow-float)` |
 | Thanh tiến độ (`ReadingProgressBar`) | Dải 3px trên cùng: rãnh `surface-container-highest`, phần đã đọc `primary` |
 | Thanh phát âm (`AudioPlayerCapsule`) | Nổi phía dưới vùng đọc, viên thuốc, `var(--shadow-float)` |
@@ -58,9 +58,13 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 | **Đọc to** | Thanh phát âm: phát/dừng, chọn giọng, tốc độ. Giọng, tốc độ và âm lượng là cài đặt chung (Cài đặt → Âm thanh, lưu theo tài khoản), đổi ở đây cũng lưu luôn. Từ đang đọc được highlight. Lỗi giọng đọc hiện bằng chữ trên nền `error-container` |
 | **Giải nghĩa từ** (`WordExplanationPopover`) | Bôi chọn từ thì hiện popup: nền `panelBg`, bo `rounded-card`, `var(--shadow-float)`, rộng tối đa 390px, phần nghĩa 17px, dòng 1.65. Nút Nghe / Đánh dấu / Giải nghĩa ở trên, nút Lưu vào Từ khó ở dưới |
 | **Tóm tắt** (`SummaryPanel`, `SummaryReadingSection`) | Mỗi ý là một thẻ `rounded-card`, nghe riêng được; thẻ đang đọc có `var(--shadow-hover)`; nút đánh dấu đang bật nền `accent`, chữ `accentFg` |
+| **Câu hỏi** (`ReadingReviewPanel`) | Chỉ mời sau khi bấm **Tôi đã đọc xong**. Hỏi **Bạn có muốn trả lời câu hỏi về bài đọc không?**, có **Có, trả lời câu hỏi** và **Để sau**. Đồng ý mới gọi AI; mục tiêu 10 câu, ưu tiên đánh dấu/tra từ hiện có rồi bổ sung từ đoạn khác. Bộ thiếu báo X/10 và chờ chọn Trả lời X câu hoặc Thử bổ sung. Xem nguồn giữ tiến độ, màn nhỏ có **Trở lại câu hỏi** |
 | **Mục lục** (`TableOfContents`) | Nút full-width dưới dòng thông tin tài liệu, danh sách đề mục/đoạn |
 
 ## 5. Hình khối và tương tác
+
+- Popup tra từ giữ **Đánh dấu** và **Lưu vào Từ khó**. Không có nút Đánh dấu để ôn riêng, không thêm ô ghi chú theo đoạn. Đánh dấu văn bản hiện có là tín hiệu ưu tiên câu hỏi; bỏ đánh dấu chỉ ảnh hưởng bộ được tạo tiếp theo.
+- Nút **Tôi đã đọc xong** ở cuối bài và trong mục Câu hỏi. Cuộn hết/TTS đọc hết không tự xác nhận. **Để sau** đóng bảng và không tự mời lại khi cuộn; có thể mở mục Câu hỏi sau đó. Có thể hủy lúc đang sinh và tiếp tục đọc.
 
 - Bo góc theo bậc chung: nút icon và mục danh sách `rounded-control` / `rounded-full`, thẻ và popup `rounded-card`, khối lớn `rounded-panel`. Không dùng `rounded-lg/xl/2xl`.
 - Hover: `hoverBg` (`--state-hover`), theme sáng là nền `surface-container`, theme tối là trắng 8%.
