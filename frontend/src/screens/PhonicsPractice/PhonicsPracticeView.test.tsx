@@ -129,7 +129,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getAllByText('Học đa giác quan').length).toBeGreaterThan(0);
     expect(screen.getByText('Xem và nghe cách ghép')).toBeInTheDocument();
     expect(screen.getByText('Nghe và tự ghép')).toBeInTheDocument();
-    expect(screen.getByText('Tự đọc')).toBeInTheDocument();
+    expect(screen.getByText('Nghe và chọn từ')).toBeInTheDocument();
   });
 
   it('shows the coming-soon state for an unknown lesson', () => {

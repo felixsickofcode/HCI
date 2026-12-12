@@ -20,6 +20,7 @@ from app.core.exceptions import (
     SpeechUnsupportedAudioError,
 )
 from app.schemas.word_reading import LearningCatalogItem, SpeechOutcome, WordPracticeRead
+from app.services.azure_pronunciation_provider import PronunciationAssessment
 from app.services.groq_asr_provider import AsrTranscript
 
 
@@ -68,11 +69,39 @@ def compare_transcript(expected: str, transcript: AsrTranscript) -> SpeechOutcom
     return "matched" if actual == normalize_spoken_word(expected) else "not_matched"
 
 
+def compare_pronunciation(
+    expected: str, assessment: PronunciationAssessment, *, minimum_accuracy: float = 70,
+) -> SpeechOutcome:
+    actual = normalize_spoken_word(assessment.text)
+    # Trial gates only: these are not calibrated Vietnamese pronunciation grades.
+    if (not actual or not assessment.words or assessment.confidence is None
+            or assessment.confidence < 0.5 or assessment.accuracy_score is None):
+        return "unclear"
+    supported_errors = {"None", "Mispronunciation", "Omission", "Insertion"}
+    if any(word.accuracy_score is None or word.error_type not in supported_errors for word in assessment.words):
+        return "unclear"
+    target = normalize_spoken_word(expected)
+    spoken_words = " ".join(normalize_spoken_word(word.word) for word in assessment.words)
+    if actual != target or spoken_words != target:
+        return "not_matched"
+    if (assessment.accuracy_score < minimum_accuracy
+            or any(word.error_type != "None" or word.accuracy_score < minimum_accuracy for word in assessment.words)):
+        return "not_matched"
+    return "matched"
+
+
 class AsrProvider(Protocol):
     provider: str
     model: str
 
     async def transcribe(self, audio: bytes, content_type: str, filename: str) -> AsrTranscript: ...
+
+
+class PronunciationProvider(Protocol):
+    provider: str
+    model: str
+
+    async def assess(self, audio: bytes, content_type: str, reference: str) -> PronunciationAssessment: ...
 
 
 @dataclass(frozen=True)
@@ -84,8 +113,13 @@ class SpeechRecognitionResult:
 
 
 class WordReadingService:
-    def __init__(self, provider: AsrProvider, *, hourly_limit: int = 120):
+    def __init__(
+        self, provider: AsrProvider, *, hourly_limit: int = 120,
+        pronunciation_provider: PronunciationProvider | None = None, pronunciation_min_accuracy: float = 70,
+    ):
         self.provider = provider
+        self.pronunciation_provider = pronunciation_provider
+        self.pronunciation_min_accuracy = pronunciation_min_accuracy
         self.hourly_limit = hourly_limit
         self._requests: dict[int, deque[float]] = {}
         self._quota_lock = Lock()
@@ -176,11 +210,22 @@ class WordReadingService:
         expected = self.target_word(lesson_id, item_id, catalog)
         mime, safe_filename = self.validate_audio(audio, content_type)
         self._consume_quota(user_id)
+        is_sentence = catalog is not None and catalog.get("kind") == "reading"
+        if self.pronunciation_provider is not None and not is_sentence:
+            assessment = await self.pronunciation_provider.assess(audio, mime, expected)
+            if assessment.duration is not None and assessment.duration > MAX_AUDIO_SECONDS:
+                raise SpeechInputError("Hãy ghi âm một từ trong tối đa 15 giây.")
+            return SpeechRecognitionResult(
+                transcript=assessment.text,
+                outcome=compare_pronunciation(expected, assessment, minimum_accuracy=self.pronunciation_min_accuracy),
+                provider=self.pronunciation_provider.provider,
+                model=self.pronunciation_provider.model,
+            )
         result = await self.provider.transcribe(audio, mime, safe_filename)
         if result.duration is not None and result.duration > MAX_AUDIO_SECONDS:
             raise SpeechInputError("Hãy ghi âm một từ trong tối đa 15 giây.")
         compare = compare_transcript
-        if catalog and catalog.get("kind") == "reading":
+        if is_sentence:
             from app.services.reading_lesson_service import compare_sentence
 
             compare = compare_sentence

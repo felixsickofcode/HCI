@@ -154,7 +154,7 @@ test('jumping and skipping cannot finish a chapter, selected review opens the ex
   await page.goto('/phonics/bai-01');
   const quiz = catalogs['bai-01'].step4.items[0];
   const wrong = quiz.options.find((option: string) => option !== quiz.answer);
-  await page.getByRole('button', { name: /Tự đọc/ }).click();
+  await page.getByRole('button', { name: /Nghe và chọn từ/ }).click();
   await page.getByRole('button', { name: new RegExp(`^Lựa chọn [0-9]+: ${wrong}$`) }).click();
   await page.getByRole('button', { name: /Luyện đọc từ/ }).click();
   for (let index = 0; index < catalogs['bai-01'].step5.items.length; index++) await page.getByRole('button', { name: 'Bỏ qua từ này' }).click();

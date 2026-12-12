@@ -69,6 +69,47 @@ describe('useWordRecording', () => {
     expect(result.current.audioUrl).toBeNull();
   });
 
+  it('prepares the word microphone before recording and requests speech-oriented capture', async () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useWordRecording({ prepareForWord: true }));
+    await act(async () => { await result.current.start(); });
+    expect(result.current.status).toBe('preparing');
+    expect(MockMediaRecorder.instances[0].state).toBe('inactive');
+    expect(media.getUserMedia).toHaveBeenCalledWith({ audio: {
+      channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+    } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(result.current.status).toBe('recording');
+    expect(MockMediaRecorder.instances[0].state).toBe('recording');
+  });
+
+  it('cancels microphone preparation without a delayed recording or upload', async () => {
+    vi.useFakeTimers();
+    const onRecorded = vi.fn();
+    const { result } = renderHook(() => useWordRecording({ prepareForWord: true, onRecorded }));
+    await act(async () => { await result.current.start(); });
+    expect(result.current.status).toBe('preparing');
+    act(() => result.current.cancel());
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(result.current.status).toBe('idle');
+    expect(media.trackStop).toHaveBeenCalled();
+    expect(MockMediaRecorder.instances[0].state).toBe('inactive');
+    expect(onRecorded).not.toHaveBeenCalled();
+  });
+
+  it('releases a preparing microphone when the component unmounts', async () => {
+    vi.useFakeTimers();
+    const onRecorded = vi.fn();
+    const { result, unmount } = renderHook(() => useWordRecording({ prepareForWord: true, onRecorded }));
+    await act(async () => { await result.current.start(); });
+    expect(result.current.status).toBe('preparing');
+    unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(media.trackStop).toHaveBeenCalled();
+    expect(MockMediaRecorder.instances[0].state).toBe('inactive');
+    expect(onRecorded).not.toHaveBeenCalled();
+  });
+
   it('cancels pending permission if the page becomes hidden', async () => {
     const permission = deferred<MediaStream>();
     media.getUserMedia.mockReturnValue(permission.promise);

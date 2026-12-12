@@ -266,7 +266,7 @@ Một **trang bài học cho Bài 01 – Âm và chữ (a, c, o, ô)** theo đú
 Bố cục giống hệt nhau ở mọi màn, chỉ đổi nội dung:
 - **Không có navbar.** Sidebar trái theo các màn Stitch đã tải, thu gọn được.
 - **Tiêu đề bài:** "Bài 01 – Âm và chữ" và dòng chữ tĩnh "Khoảng 40 phút".
-- **Thanh tiến trình 4 bước:** "Học đa giác quan", "Xem và nghe cách ghép", "Nghe và tự ghép", "Tự đọc"; hiển thị "Bước x / 4", các bước trước có dấu tích. Cùng vị trí và cùng kiểu ở mọi màn.
+- **Thanh tiến trình 4 bước:** "Học đa giác quan", "Xem và nghe cách ghép", "Nghe và tự ghép", "Nghe và chọn từ"; hiển thị "Bước x / 4", các bước trước có dấu tích. Cùng vị trí và cùng kiểu ở mọi màn.
 - **Thanh nav con** ngay dưới thanh 4 bước, cùng vị trí ở mọi màn:
   - Bước 1: 5 tab "a", "c", "o", "ô", "Dấu thanh", chuyển qua lại tự do; tab đã xem có dấu tích.
   - Bước 2: không có.

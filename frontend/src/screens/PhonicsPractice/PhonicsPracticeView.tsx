@@ -33,7 +33,7 @@ const STEP_TITLES = [
   'Học đa giác quan',
   'Xem và nghe cách ghép',
   'Nghe và tự ghép',
-  'Tự đọc',
+  'Nghe và chọn từ',
   'Luyện đọc từ',
 ];
 

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type WordRecordingStatus = 'idle' | 'requesting' | 'recording' | 'recorded' | 'error';
+export type WordRecordingStatus = 'idle' | 'requesting' | 'preparing' | 'recording' | 'recorded' | 'error';
 export const WORD_RECORDING_LIMIT_MS = 15_000;
 
 interface RecordingOptions {
   onRecorded?: (audio: Blob) => void;
+  prepareForWord?: boolean;
 }
 
 function microphoneMessage(error: unknown): string {
@@ -27,7 +28,7 @@ function preferredRecordingType(): string | undefined {
     .find((type) => MediaRecorder.isTypeSupported(type));
 }
 
-export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
+export function useWordRecording({ onRecorded, prepareForWord = false }: RecordingOptions = {}) {
   const [status, setStatus] = useState<WordRecordingStatus>('idle');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
   const streamRef = useRef<MediaStream | null>(null);
   const urlRef = useRef<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const preparationRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generationRef = useRef(0);
   const permissionPendingRef = useRef(false);
   const onRecordedRef = useRef(onRecorded);
@@ -46,16 +48,18 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
     streamRef.current = null;
   }, []);
 
-  const clearLimit = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
+    if (preparationRef.current !== null) clearTimeout(preparationRef.current);
     timeoutRef.current = null;
+    preparationRef.current = null;
   }, []);
 
   // Invalidate callbacks before stopping: a cancelled clip must never be submitted.
   const disposeRecording = useCallback(() => {
     generationRef.current += 1;
     permissionPendingRef.current = false;
-    clearLimit();
+    clearTimers();
     const recorder = recorderRef.current;
     recorderRef.current = null;
     if (recorder) {
@@ -67,7 +71,7 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
       }
     }
     stopTracks();
-  }, [clearLimit, stopTracks]);
+  }, [clearTimers, stopTracks]);
 
   const clearAudio = useCallback(() => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
@@ -83,13 +87,17 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
   }, [clearAudio, disposeRecording]);
 
   const stop = useCallback(() => {
-    clearLimit();
+    if (preparationRef.current !== null) {
+      cancel();
+      return;
+    }
+    clearTimers();
     const recorder = recorderRef.current;
     if (recorder?.state === 'recording') {
       try { recorder.stop(); } catch { setError('Chưa dừng được bản thu. Bạn hãy thử thu lại.'); setStatus('error'); }
     }
     stopTracks();
-  }, [clearLimit, stopTracks]);
+  }, [cancel, clearTimers, stopTracks]);
 
   const start = useCallback(async () => {
     disposeRecording();
@@ -110,7 +118,9 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
     permissionPendingRef.current = true;
     setStatus('requesting');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: prepareForWord ? {
+        channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+      } : true });
       if (generation !== generationRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
@@ -132,7 +142,7 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
       };
       recorder.onstop = () => {
         if (generation !== generationRef.current) return;
-        clearLimit();
+        clearTimers();
         stopTracks();
         recorderRef.current = null;
         const audio = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || 'audio/webm' });
@@ -147,18 +157,34 @@ export function useWordRecording({ onRecorded }: RecordingOptions = {}) {
         setStatus('recorded');
         onRecordedRef.current?.(audio);
       };
-      recorder.start();
-      setStatus('recording');
-      timeoutRef.current = setTimeout(() => {
-        if (generation === generationRef.current) stop();
-      }, WORD_RECORDING_LIMIT_MS);
+      const beginRecording = () => {
+        if (generation !== generationRef.current) return;
+        preparationRef.current = null;
+        try {
+          recorder.start();
+          setStatus('recording');
+          timeoutRef.current = setTimeout(() => {
+            if (generation === generationRef.current) stop();
+          }, WORD_RECORDING_LIMIT_MS);
+        } catch (recordingError) {
+          disposeRecording();
+          setError(microphoneMessage(recordingError));
+          setStatus('error');
+        }
+      };
+      if (prepareForWord) {
+        setStatus('preparing');
+        preparationRef.current = setTimeout(beginRecording, 700);
+      } else {
+        beginRecording();
+      }
     } catch (recordingError) {
       if (generation !== generationRef.current) return;
       disposeRecording();
       setError(microphoneMessage(recordingError));
       setStatus('error');
     }
-  }, [clearAudio, clearLimit, disposeRecording, stop, stopTracks]);
+  }, [clearAudio, clearTimers, disposeRecording, prepareForWord, stop, stopTracks]);
 
   useEffect(() => {
     const handleVisibility = () => {

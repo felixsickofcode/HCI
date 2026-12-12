@@ -27,6 +27,7 @@ from app.services.tts_service import EdgeTtsProvider, TtsService
 from app.repositories.learning_result_repository import LearningResultRepository
 from app.services.learning_result_service import LearningResultService
 from app.services.groq_asr_provider import GroqAsrProvider
+from app.services.azure_pronunciation_provider import AzurePronunciationProvider
 from app.services.word_reading_service import WordReadingService
 
 DbSession = Annotated[Session, Depends(get_db)]
@@ -192,6 +193,11 @@ LearningResultServiceDep = Annotated[LearningResultService, Depends(get_learning
 _word_reading_service = WordReadingService(
     GroqAsrProvider(settings.GROQ_API_KEY, timeout=settings.GROQ_ASR_TIMEOUT_SECONDS, model=settings.GROQ_ASR_MODEL),
     hourly_limit=settings.ASR_HOURLY_LIMIT,
+    pronunciation_provider=AzurePronunciationProvider(
+        settings.AZURE_SPEECH_KEY, settings.AZURE_SPEECH_REGION,
+        endpoint=settings.AZURE_SPEECH_ENDPOINT, timeout=settings.AZURE_SPEECH_TIMEOUT_SECONDS,
+    ) if settings.WORD_READING_PROVIDER == "azure" else None,
+    pronunciation_min_accuracy=settings.AZURE_PRONUNCIATION_MIN_ACCURACY,
 )
 
 
