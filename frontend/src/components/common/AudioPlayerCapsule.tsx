@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { BoundaryReliability, SpeechStatus } from '../../lib/speech';
+import { GlideSelect } from './GlideSelect';
 
 export interface AudioPlayerCapsuleProps {
   status: SpeechStatus;
@@ -65,6 +66,16 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
   const speechActive = isSpeaking || isPaused;
   const fill = status === 'ended' ? 1 : progress ?? 0;
   const rightLabel = speechActive ? progressLabel : totalLabel;
+  const voiceOptions = useMemo(
+    () =>
+      voices.map((voice) => ({
+        value: voice.voiceURI,
+        label: voice.lang.toLowerCase().startsWith('vi')
+          ? `${voice.name} (${voice.lang})`
+          : voice.name,
+      })),
+    [voices],
+  );
 
   return (
     <div className={`flex flex-col items-center gap-1.5 select-none font-label ${className}`}>
@@ -110,40 +121,19 @@ export const AudioPlayerCapsule: React.FC<AudioPlayerCapsuleProps> = ({
         <label htmlFor="speech-voice" className="sr-only">
           Giọng đọc
         </label>
-        <select
+        <GlideSelect
           id="speech-voice"
           value={selectedVoiceURI}
-          onChange={(event) => onVoiceChange(event.target.value)}
+          options={voiceOptions}
+          onChange={onVoiceChange}
+          ariaLabel="Giọng đọc"
+          placeholder={voicesLoading ? 'Đang tải giọng đọc...' : 'Không có giọng đọc'}
           disabled={disabledControls || voices.length === 0}
+          placement="top"
+          size="compact"
           title="Chọn giọng đọc (đổi tốc độ hoặc giọng sẽ đọc lại từ vị trí hiện tại)"
-          className="min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-sm font-emphasis transition-colors sm:max-w-[168px] disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: 'rgb(var(--c-surface-container-low))',
-            border: '1px solid rgb(var(--c-outline-variant))',
-            color: 'rgb(var(--c-on-surface))',
-          }}
-        >
-          {voices.length === 0 ? (
-            <option value="">
-              {voicesLoading ? 'Đang tải giọng đọc...' : 'Không có giọng đọc'}
-            </option>
-          ) : (
-            voices.map((voice) => (
-              <option
-                key={voice.voiceURI}
-                value={voice.voiceURI}
-                style={{
-                  backgroundColor: 'rgb(var(--c-surface-container-lowest))',
-                  color: 'rgb(var(--c-on-surface))',
-                }}
-              >
-                {voice.lang.toLowerCase().startsWith('vi')
-                  ? `${voice.name} (${voice.lang})`
-                  : voice.name}
-              </option>
-            ))
-          )}
-        </select>
+          className="min-w-0 flex-1 sm:max-w-[168px]"
+        />
 
         <div
           className="hidden h-[3px] min-w-[60px] flex-1 rounded-full sm:block"

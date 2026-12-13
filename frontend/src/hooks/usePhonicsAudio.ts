@@ -4,6 +4,11 @@ import { getAppVolume } from '../lib/audio-volume';
 import { getSpeechVoices, pickPreferredVoice } from '../lib/speech';
 import { DEFAULT_SERVER_VOICE, fetchSpeech } from '../lib/tts';
 import { resolvePhonicsAudioUrl } from '../lib/phonics-voice';
+import {
+  getPhonicsSpeed,
+  PHONICS_SPEED_CHANGE_EVENT,
+  toAudioPlaybackRate,
+} from '../lib/phonics-speed';
 
 let globalAudio: HTMLAudioElement | null = null;
 let activeTtsAbort: AbortController | null = null;
@@ -73,8 +78,18 @@ export const usePhonicsAudio = () => {
       }
 
       globalAudio.src = audioSrc;
+      // Đặt cả defaultPlaybackRate lẫn playbackRate (và gắn lại sau khi load) vì trình duyệt
+      // đặt lại playbackRate về defaultPlaybackRate khi đổi src mới.
+      globalAudio.defaultPlaybackRate = playbackRate;
       globalAudio.playbackRate = playbackRate;
       globalAudio.volume = getAppVolume();
+
+      const applyPlaybackRate = () => {
+        if (globalAudio) {
+          globalAudio.defaultPlaybackRate = playbackRate;
+          globalAudio.playbackRate = playbackRate;
+        }
+      };
 
       const handleEnded = () => {
         setIsPlaying(false);
@@ -94,12 +109,13 @@ export const usePhonicsAudio = () => {
         currentCallbackRef.current = undefined;
       };
 
+      globalAudio.onloadedmetadata = applyPlaybackRate;
       globalAudio.onended = handleEnded;
       globalAudio.onerror = handleError;
 
       const playPromise = globalAudio.play();
       if (playPromise !== undefined) {
-        playPromise.catch(handleError);
+        playPromise.then(applyPlaybackRate).catch(handleError);
       }
     },
     []
@@ -114,7 +130,7 @@ export const usePhonicsAudio = () => {
     setIsPlaying(true);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'vi-VN';
-    utterance.rate = slow ? 0.72 : 0.95;
+    utterance.rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
     utterance.volume = getAppVolume();
     const preferred = pickPreferredVoice(getSpeechVoices());
     if (preferred && preferred.lang.toLowerCase().startsWith('vi')) {
@@ -152,7 +168,7 @@ export const usePhonicsAudio = () => {
           if (controller.signal.aborted) return;
           if (prebuilt) {
             activeTtsAbort = null;
-            playUrlWithAudioElement(prebuilt, activeKey, slow ? 0.72 : 1, true, onEnded);
+            playUrlWithAudioElement(prebuilt, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded);
             return;
           }
 
@@ -161,7 +177,7 @@ export const usePhonicsAudio = () => {
               .then((speech) => {
                 if (controller.signal.aborted) return;
                 activeTtsAbort = null;
-                playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
+                playUrlWithAudioElement(speech.url, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded);
               })
               .catch((err: unknown) => {
                 applyTtsBackoff(err);
@@ -183,7 +199,13 @@ export const usePhonicsAudio = () => {
         return;
       }
 
-      playUrlWithAudioElement(url, url, slow ? 0.75 : 1, url.endsWith('/assets/audio/silence.wav'), onEnded);
+      playUrlWithAudioElement(
+        url,
+        url,
+        toAudioPlaybackRate(getPhonicsSpeed(), slow),
+        url.endsWith('/assets/audio/silence.wav'),
+        onEnded
+      );
     },
     [playUrlWithAudioElement, speakWithBrowserVietnamese]
   );
@@ -195,7 +217,16 @@ export const usePhonicsAudio = () => {
   }, []);
 
   useEffect(() => {
+    const onSpeedChange = () => {
+      if (globalAudio && !globalAudio.paused) {
+        const nextRate = toAudioPlaybackRate(getPhonicsSpeed());
+        globalAudio.defaultPlaybackRate = nextRate;
+        globalAudio.playbackRate = nextRate;
+      }
+    };
+    window.addEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
     return () => {
+      window.removeEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
       currentCallbackRef.current = undefined;
     };
   }, []);

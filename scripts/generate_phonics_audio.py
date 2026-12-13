@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import asyncio
 import unicodedata
@@ -59,6 +60,20 @@ def text_hash(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
+def blending_phrases() -> list[str]:
+    """Câu đánh vần mục 2 ("cờ, a, ca."), lấy từ dữ liệu bài học TypeScript qua Node."""
+    helper = ROOT / "scripts" / "export_phonics_phrases.cjs"
+    try:
+        result = subprocess.run(
+            ["node", str(helper)], cwd=ROOT, capture_output=True, check=True, timeout=60
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"Cảnh báo: không lấy được câu đánh vần mục 2 ({exc}). Cần cài Node.", file=sys.stderr)
+        return []
+    lines = result.stdout.decode("utf-8").splitlines()
+    return [normalize(line) for line in lines if line.strip()]
+
+
 def collect_texts() -> list[str]:
     texts: set[str] = set()
     for path in SOURCES:
@@ -69,6 +84,7 @@ def collect_texts() -> list[str]:
             value = normalize(match.group(2))
             if value and not value.startswith("/"):
                 texts.add(value)
+    texts.update(blending_phrases())
     if EXTRA_FILE.is_file():
         for line in EXTRA_FILE.read_text(encoding="utf-8").splitlines():
             value = normalize(line)
@@ -77,15 +93,62 @@ def collect_texts() -> list[str]:
     return sorted(texts)
 
 
-async def synthesize(voice: str, text: str, path: Path) -> None:
+# Edge hay ngắt kết nối (close code 1006) khi gọi dồn dập: nghỉ giữa các lượt,
+# thử lại với thời gian chờ tăng dần.
+DELAY_BETWEEN = 1.5
+RETRY_WAITS = (5, 15, 30, 60, 120)
+LONG_PAUSE_AFTER_FAILS = 5
+LONG_PAUSE = 180
+
+
+def _variants(text: str) -> list[str]:
+    # Một số tiếng đứng riêng ("rồ", "uếch") bị dịch vụ từ chối; thêm dấu câu thường qua được
+    # mà cách đọc không đổi.
+    return [text, f"{text}.", f"{text}!"]
+
+
+async def _replace_with_retry(src: Path, dst: Path) -> None:
+    # WinError 32: antivirus hoặc Explorer đang giữ file vừa ghi; đợi rồi thử lại.
+    for attempt in range(10):
+        try:
+            src.replace(dst)
+            return
+        except PermissionError:
+            await asyncio.sleep(0.5 * (attempt + 1))
+    src.replace(dst)
+
+
+async def synthesize_once(voice: str, text: str, path: Path) -> None:
     import edge_tts
 
-    tmp = path.with_suffix(".part")
-    await edge_tts.Communicate(text, EDGE_VOICE_IDS[voice]).save(str(tmp))
-    if not tmp.is_file() or tmp.stat().st_size < 500:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError("audio rỗng")
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.part")
+    try:
+        await edge_tts.Communicate(text, EDGE_VOICE_IDS[voice]).save(str(tmp))
+        if not tmp.is_file() or tmp.stat().st_size < 500:
+            raise RuntimeError("audio rỗng")
+        await _replace_with_retry(tmp, path)
+    finally:
+        try:
+            tmp.unlink(missing_ok=True)
+        except PermissionError:
+            pass
+
+
+async def synthesize(voice: str, text: str, path: Path) -> None:
+    variants = _variants(text)
+    last_error: Exception | None = None
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            await synthesize_once(voice, variants[min(attempt, len(variants) - 1)], path)
+            return
+        except Exception as exc:
+            last_error = exc
+            if attempt < len(RETRY_WAITS):
+                wait = RETRY_WAITS[attempt]
+                print(f"  lỗi '{text}', thử lại sau {wait}s ({type(exc).__name__})", file=sys.stderr)
+                await asyncio.sleep(wait)
+    assert last_error is not None
+    raise last_error
 
 
 async def generate(voices: list[str], texts: list[str]) -> int:
@@ -95,14 +158,22 @@ async def generate(voices: list[str], texts: list[str]) -> int:
         folder.mkdir(parents=True, exist_ok=True)
         todo = [t for t in texts if not (folder / f"{text_hash(t)}.mp3").is_file()]
         print(f"[{voice}] còn {len(todo)} file")
+        fails_in_row = 0
         for index, text in enumerate(todo, 1):
             try:
                 await synthesize(voice, text, folder / f"{text_hash(text)}.mp3")
                 made += 1
-            except Exception as exc:  # mạng chập chờn: bỏ qua, lần chạy sau tạo tiếp
+                fails_in_row = 0
+            except Exception as exc:  # hết lượt thử: bỏ qua, lần chạy sau tạo tiếp
+                fails_in_row += 1
                 print(f"  bỏ qua '{text}': {exc}", file=sys.stderr)
+                if fails_in_row >= LONG_PAUSE_AFTER_FAILS:
+                    print(f"  lỗi liên tục, nghỉ {LONG_PAUSE}s cho dịch vụ hết chặn", file=sys.stderr)
+                    await asyncio.sleep(LONG_PAUSE)
+                    fails_in_row = 0
             if index % 25 == 0:
                 print(f"  {index}/{len(todo)}")
+            await asyncio.sleep(DELAY_BETWEEN)
     return made
 
 

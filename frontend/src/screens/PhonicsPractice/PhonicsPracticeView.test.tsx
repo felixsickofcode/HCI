@@ -91,18 +91,24 @@ describe('PhonicsPracticeView', () => {
     }
 
     expect(screen.getByText('Bài tập thực hành:', { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Bài tập trước' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Quay lại' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Bài tập tiếp theo' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Nghe lại âm thanh mẫu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Nghe lại/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ô ghép âm 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ô ghép âm 2' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chip c' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Chip a' })).toBeInTheDocument();
+    expect(screen.queryByText('phụ âm')).not.toBeInTheDocument();
+    expect(screen.queryByText('nguyên âm')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ô phụ âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ô nguyên âm' }));
-    fireEvent.click(screen.getByRole('button', { name: 'huyền' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
+    fireEvent.drop(screen.getByRole('button', { name: /Ô ghép âm 2/ }), {
+      dataTransfer: { getData: (type: string) => (type === 'application/tone' ? 'huyền' : '') },
+    });
 
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeEnabled();
   });
@@ -115,11 +121,12 @@ describe('PhonicsPracticeView', () => {
     }
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Nghe' })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: /^Nghe cách ghép / })).toHaveLength(4);
     expect(screen.getByLabelText('ca')).toBeInTheDocument();
     expect(screen.getByLabelText('co')).toBeInTheDocument();
     expect(screen.getByLabelText('cô')).toBeInTheDocument();
     expect(screen.getByLabelText('cà')).toBeInTheDocument();
+    expect(screen.queryByText('c - a - ca')).not.toBeInTheDocument();
   });
 
   it('renders the Bai 01 four-step shell', () => {
@@ -147,20 +154,77 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByRole('tab', { name: /Âm uây/i })).toBeInTheDocument();
   });
 
-  it('offers the three stroke fonts directly without speed, width, or color controls', () => {
+  it('renders the centered StrokeGuide animation without the right-side font picker panel', () => {
     renderPhonics();
 
-    expect(screen.getByText('Kiểu hiển thị chữ mẫu')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Lexend' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: 'Không chân' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Đều nét' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Hoạt hình hướng dẫn vẽ nét chữ a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Phát lại' })).toBeInTheDocument();
+    expect(screen.queryByText('Kiểu hiển thị chữ mẫu')).not.toBeInTheDocument();
     expect(screen.queryByText('Tuỳ chỉnh nét')).not.toBeInTheDocument();
-    expect(screen.queryByText('Tốc độ vẽ mẫu')).not.toBeInTheDocument();
-    expect(screen.queryByText('Độ dày nét bút')).not.toBeInTheDocument();
-    expect(screen.queryByText('Gia tốc')).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Không chân' }));
-    expect(screen.getByRole('radio', { name: 'Không chân' })).toHaveAttribute('aria-checked', 'true');
+  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect voice controls', () => {
+    localStorage.removeItem('display-settings');
+    localStorage.removeItem('lexiease:phonics:speed');
+    renderPhonics();
+
+    const trigger = screen.getAllByRole('button', { name: 'Tuỳ chỉnh giao diện và âm thanh' })[0];
+    fireEvent.click(trigger);
+
+    expect(screen.getByRole('heading', { name: 'Tuỳ chỉnh' })).toBeInTheDocument();
+    const speedSlider = screen.getByRole('slider', { name: 'Tốc độ viết và đọc' });
+    expect(speedSlider).toHaveValue('1');
+    fireEvent.change(speedSlider, { target: { value: '0.7' } });
+    expect(speedSlider).toHaveValue('0.7');
+    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.7);
+
+    // Chuyển tab âm trong Bước 1 vẫn giữ nguyên tốc độ đã chọn
+    fireEvent.click(screen.getByRole('tab', { name: /Âm c/i }));
+    expect(screen.getByRole('slider', { name: 'Tốc độ viết và đọc' })).toHaveValue('0.7');
+
+    // Âm lượng đồng bộ với cài đặt chung
+    const volumeSlider = screen.getByRole('slider', { name: 'Âm lượng' });
+    fireEvent.change(volumeSlider, { target: { value: '60' } });
+    expect(volumeSlider).toHaveValue('60');
+
+    // Chọn giọng bằng GlideSelect
+    const voiceCombo = screen.getByRole('combobox', { name: 'Giọng đọc' });
+    fireEvent.click(voiceCombo);
+    fireEvent.click(screen.getByRole('option', { name: 'Giọng nam' }));
+    expect(voiceCombo).toHaveTextContent('Giọng nam');
+  });
+
+  it('handles ArrowRight, ArrowLeft, and Step 3 Enter shortcuts immediately across step switches', () => {
+    renderPhonics();
+
+    // Bước 1: mũi tên phải tiến sang âm tiếp theo, mũi tên trái lùi lại ngay khi vừa vào trang
+    expect(screen.getByRole('tab', { name: /Âm a/i })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /Âm c/i })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: /Âm a/i })).toHaveAttribute('aria-selected', 'true');
+
+    // Chuyển từ Bước 2 sang Bước 1 bằng nút stepper rồi bấm mũi tên phải ngay không cần click nền
+    const step2Button = screen.getByRole('button', { name: /Xem và nghe cách ghép/ });
+    fireEvent.click(step2Button);
+    const step1Button = screen.getByRole('button', { name: /Học đa giác quan/ });
+    step1Button.focus();
+    fireEvent.click(step1Button);
+    fireEvent.keyDown(step1Button, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /Âm c/i })).toHaveAttribute('aria-selected', 'true');
+
+    // Bước 3: gắn 1 âm đã cho phép Kiểm tra; ghép đúng rồi nhấn Enter vẫn giữ nút Kiểm tra hoạt động
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và tự ghép/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 4' }));
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 1' }));
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeEnabled();
+    expect(screen.getAllByText('Đúng rồi!').length).toBeGreaterThan(0);
   });
 
   it('renders Step 1 sub-navigation with 5 tabs and switches to ToneCardsDisplay', () => {
@@ -176,8 +240,8 @@ describe('PhonicsPracticeView', () => {
     // Chuyển sang tab Dấu thanh
     fireEvent.click(screen.getByRole('tab', { name: /Dấu thanh/i }));
 
-    // Kiểm tra 4 thẻ thanh điệu theo spec
-    expect(screen.getByText('Làm quen 4 dấu thanh tiếng Việt')).toBeInTheDocument();
+    // Kiểm tra các thẻ thanh điệu
+    expect(screen.getByText('Làm quen 5 dấu thanh')).toBeInTheDocument();
     expect(screen.getByText('huyền')).toBeInTheDocument();
     expect(screen.getByText('sắc')).toBeInTheDocument();
     expect(screen.getByText('hỏi')).toBeInTheDocument();
@@ -188,35 +252,53 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('cọ')).toBeInTheDocument();
   });
 
-  it('allows toggling off a selected tone in Step 3 and completes Step 4 quiz', () => {
+  it('supports drag-and-drop tones (including dấu nặng) in Step 3 and completes Step 4 quiz', () => {
     renderPhonics();
 
     for (let tab = 0; tab < 6; tab += 1) {
-      fireEvent.click(screen.getByRole('button', { name: /Tiếp tục|Bài tập tiếp theo/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     }
 
-    // Chọn rồi bấm lại để bỏ dấu thanh ở Bước 3
+    // Dấu thanh dùng kéo thả, bấm trực tiếp không tự áp dụng
     const huyenBtn = screen.getByRole('button', { name: 'huyền' });
     fireEvent.click(huyenBtn);
-    expect(huyenBtn).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(huyenBtn);
     expect(huyenBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Kéo thả dấu huyền vào ô vuông 2, rồi bấm ô để bỏ
+    fireEvent.drop(screen.getByRole('button', { name: 'Ô ghép âm 2' }), {
+      dataTransfer: { getData: (type: string) => (type === 'application/tone' ? 'huyền' : '') },
+    });
+    expect(huyenBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2: dấu huyền, bấm để bỏ' }));
+    expect(huyenBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Kéo thả dấu nặng vào ô vuông 2, rồi bấm ô để bỏ
+    const nangBtn = screen.getByRole('button', { name: 'nặng' });
+    fireEvent.drop(screen.getByRole('button', { name: 'Ô ghép âm 2' }), {
+      dataTransfer: { getData: (type: string) => (type === 'application/tone' ? 'nặng' : '') },
+    });
+    expect(nangBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2: dấu nặng, bấm để bỏ' }));
+    expect(nangBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Chuyển sang bài tập 4 ("ca", không dấu) và hoàn thành để sang Bước 4
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập 4' }));
     fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ô phụ âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ô nguyên âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sang bước 4' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Bước 4: chọn sai hiện "Đã thử", chọn đúng hiện "Đúng rồi" và nút "Câu tiếp theo"
+    // Bước 4: có thanh chọn 4 câu, không còn pill "Câu 1 / 4"; chọn sai hiện "Đã thử", chọn đúng hiện "Đúng rồi" và chỉ có 1 nút "Tiếp tục"
+    expect(screen.getByRole('button', { name: 'Câu 1, đang chọn' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Câu 4' })).toBeInTheDocument();
+    expect(screen.queryByText('Câu 1 / 4')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 1: cà' }));
     expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, đã thử' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 2: cá' }));
     expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đúng rồi' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Câu tiếp theo' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Tiếp tục' })).toHaveLength(1);
   });
 
   it('renders the shared ReadingNav with the lesson tree and supports search and collapse', () => {

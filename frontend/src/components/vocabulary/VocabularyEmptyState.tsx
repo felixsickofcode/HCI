@@ -1,156 +1,37 @@
 import { Link } from 'react-router-dom';
-import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
 
 export interface VocabularyEmptyStateProps {
   hasActiveDocument: boolean;
-  theme?: ThemePalette;
 }
 
-const STEPS = [
-  {
-    num: '01',
-    title: 'Bôi chọn từ khó',
-    desc: 'Chọn từ hoặc cụm từ ngay khi đang đọc',
-  },
-  {
-    num: '02',
-    title: 'Giải nghĩa & Lưu',
-    desc: 'Nhận nghĩa dễ hiểu và lưu kèm câu gặp từ',
-  },
-  {
-    num: '03',
-    title: 'Nghe & Ghi chú',
-    desc: 'Nghe phát âm và thêm mẹo nhớ riêng',
-  },
-] as const;
-
-export function VocabularyEmptyState({
-  hasActiveDocument,
-  theme = DEFAULT_VOCABULARY_THEME,
-}: VocabularyEmptyStateProps) {
+export const VocabularyEmptyState: React.FC<VocabularyEmptyStateProps> = ({ hasActiveDocument }) => {
   return (
     <section
-      aria-label="Hướng dẫn lưu từ khó đầu tiên"
-      className="mt-7 rounded-panel p-6 sm:p-10"
-      style={{
-        backgroundColor: theme.panelBg,
-        border: `1px solid ${theme.border}`,
-        boxShadow: 'var(--shadow-hover)',
-      }}
+      aria-label="Danh sách từ khó trống"
+      className="mx-auto mt-10 max-w-xl rounded-panel border border-outline-variant bg-surface-container-lowest p-8 text-center sm:p-10"
     >
-      <div className="mx-auto max-w-xl text-center">
-        <div
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.accentSoft, color: theme.activeFg }}
-          aria-hidden="true"
-        >
-          <span className="material-symbols-outlined text-[28px]">bookmark_added</span>
-        </div>
-
-        <h2 className="mt-5 text-2xl sm:text-[28px] font-strong leading-snug" style={{ color: theme.fg }}>
-          Bắt đầu từ một từ{' '}
-          <em className="italic font-normal" style={{ color: theme.activeFg }}>
-            bạn muốn nhớ
-          </em>
-        </h2>
-
-        <p className="mt-2.5 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
-          Khi gặp từ khó lúc đọc, hãy bôi chọn để xem giải nghĩa theo ngữ cảnh và lưu về đây.
-        </p>
-
-        <Link
-          to={hasActiveDocument ? '/reading/document' : '/'}
-          className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 font-label text-sm font-strong shadow-card-subtle transition-transform active:scale-[0.98]"
-          style={{
-            background: theme.isDark
-              ? theme.accent
-              : theme.accent,
-            color: theme.accentFg,
-          }}
-        >
-          <span>{hasActiveDocument ? 'Quay lại bài đang đọc' : 'Bắt đầu đọc tài liệu'}</span>
-        </Link>
-      </div>
-
-      {/* 3 bước dẫn hướng trực quan */}
-      <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        {STEPS.map((step) => (
-          <div
-            key={step.num}
-            className="rounded-card p-4"
-            style={{ backgroundColor: theme.surfaceBg }}
-          >
-            <span
-              className="block font-label text-base font-bold"
-              style={{ color: theme.activeFg }}
-            >
-              {step.num}
-            </span>
-            <h3 className="mt-1.5 text-sm font-strong" style={{ color: theme.fg }}>
-              {step.title}
-            </h3>
-            <p className="mt-1 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
-              {step.desc}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Thẻ mẫu xem trước (không phụ thuộc tên tài liệu nguồn) */}
       <div
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-card bg-surface-container-low text-primary"
         aria-hidden="true"
-        className="mt-6 rounded-card p-4 sm:p-5 select-none"
-        style={{
-          backgroundColor: theme.bg,
-          border: `1px dashed ${theme.borderStrong}`,
-        }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className="rounded-full px-2.5 py-0.5 font-label text-sm font-bold uppercase tracking-wider"
-            style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
-          >
-            Ví dụ thẻ từ đã lưu
-          </span>
-          <span className="font-label text-sm" style={{ color: theme.secondaryText }}>
-            Lưu hôm nay
-          </span>
-        </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="vocabulary-reading-text font-strong" style={{ color: theme.activeFg }}>
-            phát quang sinh học
-          </span>
-          <span
-            className="rounded-full px-2.5 py-0.5 font-label text-sm font-emphasis"
-            style={{ backgroundColor: theme.surfaceBg, color: theme.secondaryText }}
-          >
-            Thuật ngữ
-          </span>
-          <span
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.accentSoft, color: theme.activeFg }}
-          >
-            <span className="material-symbols-outlined text-sm">volume_up</span>
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm leading-relaxed" style={{ color: theme.fg }}>
-          Nhiều loài sinh vật biển sâu có khả năng{' '}
-          <span
-            className="rounded px-1 py-0.5 font-strong"
-            style={{ backgroundColor: theme.highlightBg, color: theme.highlightFg }}
-          >
-            phát quang sinh học
-          </span>{' '}
-          để giao tiếp.
-        </p>
-
-        <p className="mt-1 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
-          Khả năng sinh vật tự phát sáng nhờ phản ứng hóa học trong cơ thể.
-        </p>
+        <span className="material-symbols-outlined text-[24px]">bookmark_border</span>
       </div>
+
+      <h2 className="mt-4 font-headline text-2xl font-strong leading-snug text-on-surface">
+        Chưa có từ khó nào
+      </h2>
+
+      <p className="mx-auto mt-2 max-w-prose text-base leading-relaxed text-on-surface-variant">
+        Bôi chọn từ khi đang đọc để tra nghĩa và thêm vào đây.
+      </p>
+
+      <Link
+        to={hasActiveDocument ? '/reading/document' : '/'}
+        className="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-primary bg-primary px-6 py-2.5 font-label text-sm font-emphasis text-on-primary shadow-card-subtle transition-colors hover:border-primary-container hover:bg-primary-container active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span>{hasActiveDocument ? 'Quay lại bài đang đọc' : 'Mở văn bản'}</span>
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </Link>
     </section>
   );
-}
+};

@@ -77,7 +77,7 @@ it('shows the sentence of the selected occurrence, even after an emoji', () => {
 
 it('renders clean empty state without filter clutter when no words are saved', async () => {
   renderShelf();
-  expect(await screen.findByRole('heading', { name: /Bắt đầu từ một từ/i })).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: /Chưa có từ khó nào/i })).toBeTruthy();
   expect(screen.queryByRole('searchbox')).toBeNull();
   expect(screen.queryByText('Quản lý danh sách')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();

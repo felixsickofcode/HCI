@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Button } from '../common';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, GlideSelect } from '../common';
 import { DEFAULTS, useDisplaySettings } from '../../context/DisplaySettingsProvider';
 import {
   getSpeechVoices, hasVietnameseVoice, isSpeechSupported, pickPreferredVoice, SPEECH_SPEEDS, SpeechController,
@@ -40,6 +40,19 @@ export const SoundTab: React.FC = () => {
   const percent = Math.round(volume * 100);
   const savedVoice = voices.find((voice) => voice.voiceURI === voiceUri);
   const activeVoice = savedVoice ?? pickPreferredVoice(voices);
+  const voiceOptions = useMemo(
+    () => [
+      {
+        value: '',
+        label: `Tự chọn${activeVoice && !savedVoice ? ` (${activeVoice.name})` : ''}`,
+      },
+      ...voices.map((voice) => ({
+        value: voice.voiceURI,
+        label: `${voice.name} · ${voice.lang}`,
+      })),
+    ],
+    [activeVoice, savedVoice, voices],
+  );
 
   const preview = () => {
     const controller = controllerRef.current;
@@ -100,19 +113,14 @@ export const SoundTab: React.FC = () => {
           }
           htmlFor="settings-voice"
         >
-          <select
+          <GlideSelect
             id="settings-voice"
             value={savedVoice ? voiceUri : ''}
-            onChange={(event) => update({ speech: { voiceUri: event.target.value } })}
-            className="min-h-[44px] w-full max-w-xs rounded-control border border-outline-variant bg-surface-container-lowest px-3 font-label text-base text-on-surface transition-colors hover:border-outline sm:w-72"
-          >
-            <option value="">Tự chọn{activeVoice && !savedVoice ? ` (${activeVoice.name})` : ''}</option>
-            {voices.map((voice) => (
-              <option key={voice.voiceURI} value={voice.voiceURI}>
-                {voice.name} · {voice.lang}
-              </option>
-            ))}
-          </select>
+            options={voiceOptions}
+            ariaLabel="Giọng đọc"
+            onChange={(nextVoiceUri) => update({ speech: { voiceUri: nextVoiceUri } })}
+            className="w-full max-w-xs sm:w-72"
+          />
         </SettingsRow>
 
         <SettingsRow label="Tốc độ" description="Có thể đổi nhanh bằng nút tốc độ trên thanh phát âm.">

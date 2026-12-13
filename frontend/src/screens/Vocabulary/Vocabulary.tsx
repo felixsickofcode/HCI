@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../components/common';
 import { ReadingNav } from '../MinimalReadingView/components/ReadingNav';
 import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { buildReaderShellVars } from '../MinimalReadingView/reader-theme';
@@ -160,51 +161,44 @@ export function Vocabulary() {
           className="min-w-0 flex-1 overflow-y-auto"
           style={readingStyle}
         >
-          {/* Nút thu gọn thanh bên ở góc trên trái, cùng vị trí với trang đọc. */}
-          <div className="flex px-3 pt-[18px] lg:px-5">
-            <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} />
+          {/* Nút thu gọn thanh bên cố định ở góc trên trái, ngang hàng logo LexiEase. */}
+          <div className="pointer-events-none sticky top-0 z-10 flex h-[72px] items-center px-3 lg:px-5">
+            <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="pointer-events-auto" />
           </div>
-          <div className="mx-auto px-4 pb-16 pt-2 sm:px-8 sm:pt-4" style={{ maxWidth: columnChToPx(settings.columnWidth) }}>
+          <div className="mx-auto px-4 pb-16 pt-0 sm:px-8 sm:pt-2" style={{ maxWidth: columnChToPx(settings.columnWidth) }}>
             {narrow && (
               <div className="mb-4 flex justify-end">
-                <button
+                <Button
                   ref={mobileTriggerRef}
                   type="button"
+                  variant="secondary"
+                  size="sm"
+                  icon="palette"
+                  iconPosition="left"
                   aria-label="Giao diện"
                   aria-controls="vocabulary-display-settings"
                   aria-expanded={appearanceOpen}
                   onClick={toggleAppearance}
-                  className="reader-surface-btn inline-flex min-h-11 items-center gap-2 rounded-card px-3 font-label text-sm"
                 >
-                  <span className="material-symbols-outlined" aria-hidden="true">palette</span>
                   Giao diện
-                </button>
+                </Button>
               </div>
             )}
-            {/* Editorial Header chuẩn DESIGN.md */}
             <VocabularyHeader
               total={page?.libraryTotal ?? 0}
-              user={user}
-              ready={ready}
               hasActiveDocument={Boolean(currentDoc)}
-              theme={theme}
             />
 
             {/* Thanh hoàn tác xóa từ gần nhất (hiển thị kể cả khi vừa xóa từ cuối cùng) */}
             {page?.lastRemoved && (
-              <div
-                className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card px-4 py-3 font-label text-sm"
-                style={{
-                  backgroundColor: theme.panelBg,
-                  border: `1px solid ${theme.border}`,
-                }}
-              >
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card border border-outline-variant bg-surface-container-lowest px-4 py-3 font-label text-sm text-on-surface">
                 <span role="status">Đã xóa “{page.lastRemoved.term}”.</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   disabled={busy}
-                  className="font-strong underline underline-offset-4 disabled:opacity-50"
-                  style={{ color: theme.activeFg }}
+                  className="text-primary"
                   onClick={async () => {
                     const word = page.lastRemoved!;
                     const result = await library.restore(word.id);
@@ -214,35 +208,34 @@ export function Vocabulary() {
                   }}
                 >
                   Hoàn tác
-                </button>
+                </Button>
               </div>
             )}
 
             {notice?.scope === scope && (
-              <p role={notice.kind === 'error' ? 'alert' : 'status'} className="mt-4 font-label text-sm font-emphasis" style={{ color: notice.kind === 'error' ? theme.errorFg : theme.activeFg }}>
+              <p
+                role={notice.kind === 'error' ? 'alert' : 'status'}
+                className={`mt-4 font-label text-sm font-emphasis ${notice.kind === 'error' ? 'text-error' : 'text-primary'}`}
+              >
                 {notice.text}
               </p>
             )}
 
             {dateError && (
-              <p role="alert" className="mt-5 font-label text-sm font-emphasis" style={{ color: theme.errorFg }}>
+              <p role="alert" className="mt-5 font-label text-sm font-emphasis text-error">
                 {dateError}
               </p>
             )}
 
             {error && (
-              <div
-                role="alert"
-                className="mt-5 rounded-card p-4 text-sm"
-                style={{ backgroundColor: theme.errorBg, color: theme.errorFg }}
-              >
+              <div role="alert" className="mt-5 rounded-card bg-error-container p-4 text-sm text-on-error-container">
                 <p>{error}</p>
                 <div className="mt-2 flex gap-4 font-label font-strong">
-                  <button type="button" onClick={library.refresh} className="underline">
+                  <button type="button" onClick={library.refresh} className="min-h-[44px] underline underline-offset-4">
                     Thử lại
                   </button>
                   {signedIn && (
-                    <Link to="/login" state={{ from: '/vocabulary' }} className="underline">
+                    <Link to="/login" state={{ from: '/vocabulary' }} className="inline-flex min-h-[44px] items-center underline underline-offset-4">
                       Đăng nhập lại
                     </Link>
                   )}
@@ -251,14 +244,14 @@ export function Vocabulary() {
             )}
 
             {!dateError && loading && (
-              <p role="status" className="py-14 text-center font-label text-sm" style={{ color: theme.secondaryText }}>
+              <p role="status" className="py-14 text-center font-label text-sm text-on-surface-variant">
                 Đang tải danh sách từ khó…
               </p>
             )}
 
-            {/* Trạng thái rỗng hoàn toàn: ẩn thanh lọc & xóa toàn bộ, hiện thẻ dẫn hướng trực quan */}
+            {/* Trạng thái rỗng hoàn toàn: ẩn thanh lọc & xóa toàn bộ */}
             {!dateError && !loading && page && isCompletelyEmpty && (
-              <VocabularyEmptyState hasActiveDocument={Boolean(currentDoc)} theme={theme} />
+              <VocabularyEmptyState hasActiveDocument={Boolean(currentDoc)} />
             )}
 
             {/* Trạng thái đã có từ: hiện thanh lọc/sắp xếp + danh sách thẻ từ */}
@@ -267,7 +260,6 @@ export function Vocabulary() {
                 <VocabularyFilterBar
                   counts={results.counts}
                   filters={filters}
-                  theme={theme}
                   onFiltersChange={updateFilters}
                   onResetFilters={resetFilters}
                 />
@@ -300,7 +292,6 @@ export function Vocabulary() {
                   pageIndex={results.pageIndex}
                   totalPages={results.totalPages}
                   busy={busy}
-                  theme={theme}
                   onPageChange={setPageIndex}
                 />
               </>
@@ -308,27 +299,28 @@ export function Vocabulary() {
 
             {/* Quản lý xóa toàn bộ: chỉ hiện khi có dữ liệu (hoặc lỗi kệ khách bị hỏng cần dọn) */}
             {canClear && (!isCompletelyEmpty || library.corruptShelf) && (
-              <details
-                className="mt-8 pt-4 font-label text-sm"
-                style={{ borderTop: `1px solid ${theme.border}`, color: theme.secondaryText }}
-              >
-                <summary className="cursor-pointer select-none font-strong">
+              <details className="mt-10 border-t border-outline-variant pt-4 font-label text-sm text-on-surface-variant">
+                <summary className="inline-flex min-h-[44px] cursor-pointer select-none items-center font-emphasis hover:text-on-surface">
                   Quản lý danh sách
                 </summary>
-                <p className="mt-2.5 leading-relaxed">
-                  Bạn có thể hoàn tác lần xóa 1 từ gần nhất hoặc dọn sạch toàn bộ danh sách Từ khó.
-                </p>
-                <button
-                  type="button"
-                  disabled={!ready || busy || !canClear}
-                  onClick={() => {
-                    library.refresh();
-                    setConfirmation({ scope, total: page?.libraryTotal });
-                  }}
-                  className="mt-2 rounded-control px-2.5 py-1.5 font-strong text-error transition-colors hover:bg-error/10 disabled:opacity-40"
-                >
-                  Xóa toàn bộ từ khó
-                </button>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <p className="leading-relaxed">
+                    Dọn sạch toàn bộ danh sách từ khó hiện có.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={!ready || busy || !canClear}
+                    onClick={() => {
+                      library.refresh();
+                      setConfirmation({ scope, total: page?.libraryTotal });
+                    }}
+                    className="border-error/40 text-error hover:bg-error-container hover:text-on-error-container"
+                  >
+                    Xóa toàn bộ từ khó
+                  </Button>
+                </div>
               </details>
             )}
 
@@ -338,7 +330,6 @@ export function Vocabulary() {
                 signedIn={signedIn}
                 busy={Boolean(busy)}
                 error={error}
-                theme={theme}
                 onClose={() => setConfirmation(undefined)}
                 onDelete={async () => {
                   const result = await library.remove(undefined, confirmation.total);
@@ -361,7 +352,7 @@ export function Vocabulary() {
       </div>
 
       {modal && (
-        <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/30" onClick={closeAppearance} />
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-on-surface/40 dark:bg-background/80" onClick={closeAppearance} />
       )}
       <ReadingPanel
         id="vocabulary-display-settings"
@@ -373,10 +364,11 @@ export function Vocabulary() {
         closeRef={closeRef}
         appearance
         footer={(
-          <button
+          <Button
             type="button"
-            className="min-h-11 w-full rounded-card font-label text-sm"
-            style={{ color: theme.secondaryText }}
+            variant="ghost"
+            size="sm"
+            className="w-full"
             onClick={() => {
               update({
                 fontFamily: DEFAULTS.fontFamily,
@@ -390,7 +382,7 @@ export function Vocabulary() {
             }}
           >
             Đặt lại mặc định
-          </button>
+          </Button>
         )}
       >
         <AppearancePanel

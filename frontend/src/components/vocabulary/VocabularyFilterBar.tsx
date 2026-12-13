@@ -1,247 +1,169 @@
 import { useState } from 'react';
-import type { ThemePalette } from '../../context/DisplaySettingsProvider';
+import { Button, Input, Select } from '../common';
 import { WORD_TYPES } from '../../lib/vocabulary-constants';
-import type { VocabularySortMode, VocabularyStatusFilter, VocabularySummaryCounts, WordType, VocabularyViewFilters } from '../../types/vocabulary';
-import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
+import type {
+  VocabularySortMode,
+  VocabularyStatusFilter,
+  VocabularySummaryCounts,
+  WordType,
+  VocabularyViewFilters,
+} from '../../types/vocabulary';
 
 export interface VocabularyFilterBarProps {
   counts: VocabularySummaryCounts;
   filters: VocabularyViewFilters;
-  theme?: ThemePalette;
   onFiltersChange: (patch: Partial<VocabularyViewFilters>) => void;
   onResetFilters: () => void;
 }
 
 const SORT_OPTIONS: { value: VocabularySortMode; label: string }[] = [
-  { value: 'review-first', label: 'Sắp xếp: Cần ôn trước' },
-  { value: 'newest', label: 'Sắp xếp: Mới lưu gần đây' },
-  { value: 'oldest', label: 'Sắp xếp: Lưu lâu nhất' },
-  { value: 'alphabetical', label: 'Sắp xếp: Bảng chữ cái (A → Y)' },
+  { value: 'review-first', label: 'Cần ôn trước' },
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'oldest', label: 'Cũ nhất' },
+  { value: 'alphabetical', label: 'A → Y' },
 ];
 
-export function VocabularyFilterBar({
+const FOCUS_RING =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+export const VocabularyFilterBar: React.FC<VocabularyFilterBarProps> = ({
   counts,
   filters,
-  theme = DEFAULT_VOCABULARY_THEME,
   onFiltersChange,
   onResetFilters,
-}: VocabularyFilterBarProps) {
+}) => {
   const { search, status: statusFilter, sort: sortMode, wordType: wordTypeFilter, from: fromDate, to: toDate } = filters;
   const [dateOpen, setDateOpen] = useState(false);
   const showDateRow = dateOpen || Boolean(fromDate || toDate);
+  const hasDateFilter = Boolean(fromDate || toDate);
   const hasActiveFilter = Boolean(
-    search.trim() || statusFilter !== 'all' || wordTypeFilter !== 'all' || fromDate || toDate,
+    search.trim() || statusFilter !== 'all' || wordTypeFilter !== 'all' || hasDateFilter,
   );
 
-  const pills: {
-    key: VocabularyStatusFilter;
-    label: string;
-    count: number;
-    dotColor?: string;
-    icon?: string;
-    iconColor?: string;
-  }[] = [
+  const pills: { key: VocabularyStatusFilter; label: string; count: number; icon?: string }[] = [
     { key: 'all', label: 'Tất cả', count: counts.all },
-    { key: 'pinned', label: 'Đã ghim', count: counts.pinned, icon: 'star', iconColor: 'rgb(var(--c-tertiary))' },
-    { key: 'new', label: 'Mới lưu', count: counts.new, dotColor: 'rgb(var(--c-tertiary))' },
-    { key: 'practicing', label: 'Đang ôn', count: counts.practicing, dotColor: theme.accent },
-    { key: 'mastered', label: 'Đã nhớ', count: counts.mastered, icon: 'check', iconColor: 'rgb(var(--c-success))' },
+    { key: 'pinned', label: 'Đã ghim', count: counts.pinned, icon: 'star' },
+    { key: 'new', label: 'Mới lưu', count: counts.new },
+    { key: 'practicing', label: 'Đang ôn', count: counts.practicing },
+    { key: 'mastered', label: 'Đã nhớ', count: counts.mastered },
   ];
 
   return (
     <section aria-label="Tìm, lọc và sắp xếp từ khó" className="mt-6 space-y-3 font-label">
-      {/* Hàng 1: Pills trạng thái nhớ & Dropdown Sắp xếp */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo trạng thái nhớ">
-          {pills.map((pill) => {
-            const active = statusFilter === pill.key;
-            return (
-              <button
-                key={pill.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onFiltersChange({ status: pill.key })}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-strong transition-colors"
-                style={
-                  active
-                    ? {
-                        backgroundColor: theme.accent,
-                        color: theme.accentFg,
-                        border: `1px solid ${theme.accent}`,
-                      }
-                    : {
-                        backgroundColor: theme.panelBg,
-                        color: theme.fg,
-                        border: `1px solid ${theme.border}`,
-                      }
-                }
-              >
-                {pill.icon && (
-                  <span
-                    className="material-symbols-outlined text-sm"
-                    style={{
-                      color: active ? theme.accentFg : pill.iconColor,
-                      fontVariationSettings: pill.icon === 'star' ? "'FILL' 1" : undefined,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {pill.icon}
-                  </span>
-                )}
-                {pill.dotColor && (
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: active ? theme.accentFg : pill.dotColor }}
-                  />
-                )}
-                <span>{pill.label} ({pill.count})</span>
-              </button>
-            );
-          })}
+      {/* Hàng 1: Tìm kiếm + Loại từ + Sắp xếp + Lọc ngày */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="min-w-[220px] flex-1">
+          <Input
+            type="search"
+            icon="search"
+            aria-label="Tìm từ/cụm từ"
+            value={search}
+            maxLength={120}
+            onChange={(event) => onFiltersChange({ search: event.target.value })}
+            placeholder="Tìm từ, nghĩa hoặc ghi chú…"
+          />
         </div>
 
-        <label className="inline-flex items-center">
-          <span className="sr-only">Chế độ sắp xếp</span>
-          <select
-            aria-label="Chế độ sắp xếp"
-            value={sortMode}
-            onChange={(event) => onFiltersChange({ sort: event.target.value as VocabularySortMode })}
-            className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: theme.panelBg,
-              border: `1px solid ${theme.border}`,
-              color: theme.fg,
-            }}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          aria-label="Lọc theo loại từ"
+          value={wordTypeFilter}
+          onChange={(event) => onFiltersChange({ wordType: event.target.value as 'all' | WordType })}
+          className="!w-auto py-2 text-sm font-emphasis"
+        >
+          <option value="all">Tất cả loại từ</option>
+          {WORD_TYPES.map((wt) => (
+            <option key={wt} value={wt}>
+              {wt}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          aria-label="Chế độ sắp xếp"
+          value={sortMode}
+          onChange={(event) => onFiltersChange({ sort: event.target.value as VocabularySortMode })}
+          className="!w-auto py-2 text-sm font-emphasis"
+        >
+          {SORT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Select>
+
+        <Button
+          type="button"
+          variant={hasDateFilter ? 'primary-solid' : 'secondary'}
+          size="sm"
+          icon="calendar_today"
+          iconPosition="left"
+          aria-expanded={showDateRow}
+          onClick={() => setDateOpen((open) => !open)}
+        >
+          Lọc ngày
+        </Button>
+
+        {hasActiveFilter && (
+          <Button type="button" variant="ghost" size="sm" onClick={onResetFilters}>
+            Bỏ lọc
+          </Button>
+        )}
       </div>
 
-      {/* Hàng 2: Thanh tìm kiếm + Loại từ + Lọc ngày + Bỏ lọc */}
-      <div
-        className="rounded-card p-3 sm:p-3.5"
-        style={{
-          backgroundColor: theme.panelBg,
-          border: `1px solid ${theme.border}`,
-          boxShadow: 'var(--shadow-hover)',
-        }}
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="relative min-w-[220px] flex-1">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px]"
-              style={{ color: theme.secondaryText }}
-            >
-              search
-            </span>
-            <span className="sr-only">Tìm từ, nghĩa, câu ngữ cảnh hoặc ghi chú</span>
+      {/* Hàng lọc ngày (chỉ mở khi cần) */}
+      {showDateRow && (
+        <div className="grid grid-cols-1 gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3.5 sm:grid-cols-2">
+          <label className="block text-sm font-emphasis text-on-surface-variant">
+            Từ ngày
             <input
-              type="search"
-              aria-label="Tìm từ/cụm từ"
-              value={search}
-              maxLength={120}
-              onChange={(event) => onFiltersChange({ search: event.target.value })}
-              placeholder="Tìm từ, nghĩa, câu ngữ cảnh hoặc ghi chú..."
-              className="w-full rounded-card py-2.5 pl-10 pr-3.5 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: theme.surfaceBg,
-                border: `1px solid ${theme.border}`,
-                color: theme.fg,
-              }}
+              type="date"
+              value={fromDate}
+              onChange={(event) => onFiltersChange({ from: event.target.value })}
+              className={`mt-1.5 block min-h-[44px] w-full rounded-control border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface ${FOCUS_RING}`}
             />
           </label>
-
-          <label className="inline-flex items-center">
-            <span className="sr-only">Lọc theo loại từ</span>
-            <select
-              aria-label="Lọc theo loại từ"
-              value={wordTypeFilter}
-              onChange={(event) => onFiltersChange({ wordType: event.target.value as 'all' | WordType })}
-              className="cursor-pointer rounded-card px-3.5 py-2.5 text-sm font-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: theme.surfaceBg,
-                border: `1px solid ${theme.border}`,
-                color: theme.fg,
-              }}
-            >
-              <option value="all">Loại từ: Tất cả</option>
-              {WORD_TYPES.map((wt) => (
-                <option key={wt} value={wt}>
-                  Loại từ: {wt}
-                </option>
-              ))}
-            </select>
+          <label className="block text-sm font-emphasis text-on-surface-variant">
+            Đến ngày
+            <input
+              type="date"
+              value={toDate}
+              onChange={(event) => onFiltersChange({ to: event.target.value })}
+              className={`mt-1.5 block min-h-[44px] w-full rounded-control border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface ${FOCUS_RING}`}
+            />
           </label>
-
-          <button
-            type="button"
-            aria-expanded={showDateRow}
-            onClick={() => setDateOpen((open) => !open)}
-            className="inline-flex items-center gap-1.5 rounded-card px-3.5 py-2.5 text-sm font-strong transition-colors"
-            style={{
-              backgroundColor: fromDate || toDate ? theme.accentSoft : theme.surfaceBg,
-              border: `1px solid ${fromDate || toDate ? theme.accent : theme.border}`,
-              color: fromDate || toDate ? theme.activeFg : theme.fg,
-            }}
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">calendar_today</span>
-            <span>Lọc ngày</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!hasActiveFilter}
-            onClick={onResetFilters}
-            className="px-2 py-1.5 text-sm font-strong underline underline-offset-4 transition-opacity disabled:opacity-40"
-            style={{ color: theme.activeFg }}
-          >
-            Bỏ lọc
-          </button>
         </div>
+      )}
 
-        {showDateRow && (
-          <div
-            className="mt-3 grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2"
-            style={{ borderTop: `1px solid ${theme.border}` }}
-          >
-            <label className="block text-sm font-emphasis" style={{ color: theme.secondaryText }}>
-              Lưu từ ngày
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(event) => onFiltersChange({ from: event.target.value })}
-                className="mt-1.5 block w-full rounded-card px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  backgroundColor: theme.surfaceBg,
-                  border: `1px solid ${theme.border}`,
-                  color: theme.fg,
-                }}
-              />
-            </label>
-            <label className="block text-sm font-emphasis" style={{ color: theme.secondaryText }}>
-              Đến hết ngày
-              <input
-                type="date"
-                value={toDate}
-                onChange={(event) => onFiltersChange({ to: event.target.value })}
-                className="mt-1.5 block w-full rounded-card px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  backgroundColor: theme.surfaceBg,
-                  border: `1px solid ${theme.border}`,
-                  color: theme.fg,
-                }}
-              />
-            </label>
-          </div>
-        )}
+      {/* Hàng 2: Lọc trạng thái ôn tập */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo trạng thái nhớ">
+        {pills.map((pill) => {
+          const active = statusFilter === pill.key;
+          return (
+            <button
+              key={pill.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onFiltersChange({ status: pill.key })}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-emphasis transition-colors ${FOCUS_RING} ${
+                active
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
+              }`}
+            >
+              {pill.icon && (
+                <span
+                  className="material-symbols-outlined text-[16px]"
+                  style={pill.icon === 'star' ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  aria-hidden="true"
+                >
+                  {pill.icon}
+                </span>
+              )}
+              <span>{pill.label} ({pill.count})</span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
-}
+};

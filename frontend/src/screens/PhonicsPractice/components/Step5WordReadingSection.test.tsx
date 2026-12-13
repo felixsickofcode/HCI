@@ -31,7 +31,7 @@ describe('Step5WordReadingSection', () => {
     render(<MemoryRouter><Step5WordReadingSection lessonId="bai-01" sessionId={null} authenticated={false} catalog={catalog} onAction={onAction} onComplete={onComplete} /></MemoryRouter>);
     expect(screen.getByRole('button', { name: 'Bắt đầu thu' })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login');
-    fireEvent.click(screen.getByRole('button', { name: 'Nghe mẫu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe lại' }));
     expect(sampleAudio.playAudio).toHaveBeenCalledWith('', { text: 'cà' });
     await waitFor(() => expect(onAction).toHaveBeenCalledWith('s5-ca', 'listened'));
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua từ này' }));
@@ -51,11 +51,11 @@ describe('Step5WordReadingSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu thu' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Dừng thu' })).toBeInTheDocument());
     expect(screen.getByText('Micro đang thu. Bạn đọc từ này nhé.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nghe mẫu' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Nghe lại' })).toBeDisabled();
     act(() => MockMediaRecorder.instances[0].emitData());
     fireEvent.click(screen.getByRole('button', { name: 'Dừng thu' }));
     await waitFor(() => expect(screen.getByText(message, { exact: false })).toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Từ tiếp theo' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled();
     expect(sampleAudio.playAudio).not.toHaveBeenCalled();
     expect(media.trackStop).toHaveBeenCalled();
   });
@@ -69,7 +69,7 @@ describe('Step5WordReadingSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dừng thu' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('giới hạn lượt dùng');
     expect(screen.getByRole('button', { name: 'Gửi lại bản thu' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Từ tiếp theo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeDisabled();
     expect(screen.queryByText('Chưa khớp với từ cần đọc.', { exact: false })).not.toBeInTheDocument();
   });
 });

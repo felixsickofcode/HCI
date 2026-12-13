@@ -22,5 +22,8 @@ export const PhonicsLessonHeading: React.FC<PhonicsLessonHeadingProps> = ({ data
       viewedTabs={lesson.viewedStep1Tabs} lessonNumber={data.number} onSelectTab={lesson.selectStep1Tab} />}
     {lesson.currentStep === 3 && <Step3HeaderBar items={data.step3.items} activeExercise={lesson.step3Exercise}
       completedExercises={lesson.step3Completed} onSelectExercise={lesson.selectStep3Exercise} />}
+    {lesson.currentStep === 4 && <Step3HeaderBar items={data.step4.items} activeExercise={lesson.step4Item}
+      completedExercises={lesson.step4Completed} onSelectExercise={lesson.selectStep4Item}
+      label="Câu hỏi:" itemLabel="Câu" />}
   </div>
 );

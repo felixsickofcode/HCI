@@ -20,6 +20,9 @@ export interface Step4QuizSectionProps {
   onNextLesson?: () => void;
   onFreePractice?: () => void;
   finalActionLabel?: string;
+  hideAdvanceButton?: boolean;
+  hideProgressPill?: boolean;
+  replayShortcut?: string;
   busy?: boolean;
 }
 
@@ -45,6 +48,9 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   onNextLesson,
   onFreePractice,
   finalActionLabel = 'Kết thúc bài',
+  hideAdvanceButton = false,
+  hideProgressPill = false,
+  replayShortcut,
   busy = false,
 }) => {
   if (step4Item >= items.length) {
@@ -90,17 +96,20 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   const isCorrect = step4Choice === item.answer;
 
   return (
-    <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade">
-      <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
-        Câu {step4Item + 1} / {items.length}
-      </p>
-      <h2 className="mt-3 text-2xl font-label font-strong text-on-surface text-center leading-snug">
+    <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade select-none">
+      {!hideProgressPill && (
+        <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
+          Câu {step4Item + 1} / {items.length}
+        </p>
+      )}
+      <h2 className={`${hideProgressPill ? '' : 'mt-3 '}text-2xl font-label font-strong text-on-surface text-center leading-snug`}>
         Đọc tiếng và chọn cách viết đúng
       </h2>
       <AudioButton
         label="Nghe lại"
-        variant="secondary"
+        variant="primary"
         size="lg"
+        shortcut={replayShortcut}
         isPlaying={isPlaying && (activeUrl === item.answer || activeUrl === item.audio)}
         onClick={() => onPlayAudio(item.audio)}
         className="mt-3"
@@ -160,16 +169,18 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
       </div>
 
       {isCorrect ? (
-        <Button
-          variant="primary-solid"
-          size="lg"
-          icon={step4Item < items.length - 1 ? 'arrow_forward' : 'flag'}
-          onClick={onAdvance}
-          disabled={busy}
-          className="mt-5"
-        >
-          {step4Item < items.length - 1 ? 'Câu tiếp theo' : finalActionLabel}
-        </Button>
+        !hideAdvanceButton && (
+          <Button
+            variant="primary-solid"
+            size="lg"
+            icon={step4Item < items.length - 1 ? 'arrow_forward' : 'flag'}
+            onClick={onAdvance}
+            disabled={busy}
+            className="mt-5"
+          >
+            {step4Item < items.length - 1 ? 'Tiếp tục' : finalActionLabel}
+          </Button>
+        )
       ) : (
         <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 font-label text-sm text-on-surface-variant">
           Bấm phím
