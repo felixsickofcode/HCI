@@ -12,76 +12,71 @@ export interface PhonicsFooterNavProps {
   onNext: () => void;
 }
 
+const KBD_SECONDARY =
+  '-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-surface-container-high dark:bg-white/[0.10] px-1.5 font-label text-sm font-emphasis leading-none text-on-surface-variant';
+
+const KBD_PRIMARY =
+  '-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-primary-container px-1.5 font-label text-sm font-emphasis leading-none text-on-primary';
+
 /**
- * Thanh điều hướng dưới cùng cho các bước luyện âm.
+ * Thanh điều hướng dưới cùng cho các bước luyện âm (tham khảo hiển thị phím tắt kbd-01).
  */
 export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   currentStep,
-  step3Exercise,
-  step3Total = 4,
   step3Ready,
-  step3Correct = false,
   onBack,
   onCheckStep3,
   onNext,
 }) => {
-  const backLabel = currentStep === 3 ? 'Bài tập trước' : 'Quay lại';
-  const nextLabel = currentStep === 3
-    ? (step3Exercise >= step3Total - 1 ? 'Sang bước 4' : 'Bài tập tiếp theo')
-    : 'Tiếp tục';
+  const backLabel = 'Quay lại';
+  const nextLabel = 'Tiếp tục';
 
   return (
     <nav
       className="w-full max-w-6xl mx-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none"
       aria-label="Điều hướng bài học"
     >
-      <Button
-        variant="secondary"
-        size="lg"
-        icon="arrow_back"
-        iconPosition="left"
+      <button
+        type="button"
         aria-label={backLabel}
+        title="Quay lại (phím mũi tên trái)"
         onClick={onBack}
-        className="border border-outline"
+        className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-surface-container-low px-7 py-3 font-label text-base font-strong text-on-surface shadow-card-subtle transition-all select-none hover:bg-surface-container hover:shadow-card-hover dark:hover:bg-white/[0.08] active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        {backLabel}
-      </Button>
+        <span>{backLabel}</span>
+        <kbd className={KBD_SECONDARY} aria-hidden="true">
+          ←
+        </kbd>
+      </button>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {currentStep === 1 && (
-          <p className="hidden sm:flex items-center gap-1.5 font-label text-sm text-on-surface-variant">
-            Phím tắt:
-            <kbd
-              className="inline-flex items-center justify-center rounded-control border border-outline bg-surface-container-lowest px-2 py-0.5 text-on-surface"
-              aria-label="Enter"
-            >
-              <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-                keyboard_return
-              </span>
-            </kbd>
-            để qua âm kế tiếp
-          </p>
-        )}
         {currentStep === 3 && (
           <Button
             variant="primary-solid"
             size="lg"
-            icon="spellcheck"
-            iconPosition="left"
             aria-label="Kiểm tra"
+            title="Kiểm tra (phím Enter)"
             onClick={onCheckStep3}
-            disabled={!step3Ready || step3Correct}
+            disabled={!step3Ready}
+            className="shadow-card-subtle hover:shadow-card-hover"
           >
-            Kiểm tra
+            <span>Kiểm tra</span>
+            <kbd className={step3Ready ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
+              ↵
+            </kbd>
           </Button>
         )}
         <Button
           variant="primary-solid"
           size="lg"
-          icon="arrow_forward"
           aria-label={nextLabel}
+          title="Tiếp tục (phím mũi tên phải)"
           onClick={onNext}
+          className="shadow-card-subtle hover:shadow-card-hover"
         >
-          {nextLabel}
+          <span>{nextLabel}</span>
+          <kbd className={KBD_PRIMARY} aria-hidden="true">
+            →
+          </kbd>
         </Button>
       </div>
     </nav>

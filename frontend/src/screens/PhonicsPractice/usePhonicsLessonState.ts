@@ -46,6 +46,7 @@ export function usePhonicsLessonState({
   const [step4Item, setStep4Item] = useState(0);
   const [step4Choice, setStep4Choice] = useState<string | null>(null);
   const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
+  const [step4Completed, setStep4Completed] = useState<number[]>([]);
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
   const [step5Completed, setStep5Completed] = useState(false);
 
@@ -103,9 +104,19 @@ export function usePhonicsLessonState({
       setStep3Correct(false);
       return;
     }
+    if (currentStep === 4 && step4Item > 0) {
+      stop();
+      const prevIndex = step4Item - 1;
+      const prevItem = lessonData.step4.items[prevIndex];
+      setStep4Item(prevIndex);
+      setStep4Choice(prevItem && step4Completed.includes(prevIndex) ? prevItem.answer : null);
+      setStep4Dimmed([]);
+      setStep4Feedback(null);
+      return;
+    }
     stop();
     setCurrentStep((value) => value - 1);
-  }, [currentStep, onNavigate, step1Screen, step3Exercise, stop]);
+  }, [currentStep, lessonData.step4.items, onNavigate, step1Screen, step3Exercise, step4Completed, step4Item, stop]);
 
   const advanceStep4 = useCallback(() => {
     onNavigate?.();
@@ -165,19 +176,6 @@ export function usePhonicsLessonState({
     stop,
   ]);
 
-  // Phím tắt Enter để qua âm kế tiếp khi ở Bước 1.
-  useEffect(() => {
-    if (currentStep !== 1) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter') return;
-      const target = event.target as HTMLElement | null;
-      if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.closest('button')) return;
-      goNext();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentStep, goNext]);
-
   const runBlendingExample = useCallback(
     (exampleIndex: number) => {
       clearTimeouts();
@@ -232,6 +230,19 @@ export function usePhonicsLessonState({
     [onNavigate, stop],
   );
 
+  const selectStep4Item = useCallback(
+    (index: number) => {
+      onNavigate?.();
+      const item = lessonData.step4.items[index];
+      setStep4Item(index);
+      setStep4Choice(item && step4Completed.includes(index) ? item.answer : null);
+      setStep4Dimmed([]);
+      setStep4Feedback(null);
+      stop();
+    },
+    [lessonData.step4.items, onNavigate, step4Completed, stop],
+  );
+
   const chooseStep4 = useCallback(
     (option: string) => {
       const item = lessonData.step4.items[step4Item];
@@ -239,6 +250,7 @@ export function usePhonicsLessonState({
       onLearningAction?.(`step4:${item.answer}`, 'answer_submitted', { choice: option });
       if (option === item.answer) {
         setStep4Choice(option);
+        setStep4Completed((current) => (current.includes(step4Item) ? current : [...current, step4Item]));
         setStep4Feedback({ type: 'correct', message: 'Đúng rồi!' });
         onToast({
           kind: 'success',
@@ -292,6 +304,7 @@ export function usePhonicsLessonState({
     setStep4Item(0);
     setStep4Choice(null);
     setStep4Dimmed([]);
+    setStep4Completed([]);
     setStep4Feedback(null);
     setStep5Completed(false);
   }, [clearTimeouts, resetTelemetry, stop]);
@@ -326,7 +339,10 @@ export function usePhonicsLessonState({
     step4Item,
     step4Choice,
     step4Dimmed,
+    step4Completed,
     step4Feedback,
+    clearStep4Feedback: useCallback(() => setStep4Feedback(null), []),
+    selectStep4Item,
     chooseStep4,
     advanceStep4,
     goBack,
@@ -357,6 +373,9 @@ export function usePhonicsLessonState({
       ));
       const blendIndex = lessonData.step3.items.findIndex((item) => `step3:${item.word}` === progress.currentItemId);
       if (blendIndex >= 0) setStep3Exercise(blendIndex);
+      setStep4Completed(lessonData.step4.items.flatMap((item, index) =>
+        progress.correctItemIds.includes(`step4:${item.answer}`) ? [index] : [],
+      ));
       const quizIndex = lessonData.step4.items.findIndex((item) => `step4:${item.answer}` === progress.currentItemId);
       if (quizIndex >= 0) {
         setStep4Item(quizIndex);

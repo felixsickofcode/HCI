@@ -70,7 +70,7 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
           )}
         </div>
         <div className="flex flex-wrap justify-center gap-3 mt-4">
-          <AudioButton label="Nghe mẫu" variant="secondary" size="lg" disabled={recordingBusy || processing || advancing} isPlaying={isPlaying && activeUrl === item.word} onClick={playSample} />
+          <AudioButton label="Nghe lại" variant="secondary" size="lg" disabled={recordingBusy || processing || advancing} isPlaying={isPlaying && activeUrl === item.word} onClick={playSample} />
           {recording.status === 'recording' ? (
             <Button type="button" variant="primary-solid" size="lg" icon="stop" iconPosition="left" onClick={recording.stop}>Dừng thu</Button>
           ) : recording.status === 'requesting' || recording.status === 'preparing' ? (
@@ -101,7 +101,7 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
       {result?.outcome && (
         <div className="mt-4">
           {result.transcript && <p className="mb-3 text-base text-on-surface font-label leading-relaxed">Máy nghe được: <span className={LESSON_FONT_CLASS}>{result.transcript}</span></p>}
-          <FeedbackBanner type={result.outcome === 'matched' ? 'correct' : result.outcome === 'unclear' ? 'info' : 'tryAgain'} message={wordReadingFeedback({ outcome: result.outcome })} className="w-full" />
+          <FeedbackBanner type={result.outcome === 'matched' ? 'correct' : result.outcome === 'unclear' ? 'info' : 'tryAgain'} message={wordReadingFeedback({ outcome: result.outcome })} autoDismissMs={0} className="w-full" />
         </div>
       )}
       {(error || recording.error) && (
@@ -110,11 +110,11 @@ const WordReadingContent: React.FC<Omit<Step5WordReadingSectionProps, 'catalog'>
           {practice.canRetryRecognition && <Button type="button" variant="secondary" size="lg" className="mt-3" disabled={processing || advancing} onClick={practice.retryRecognition}>Gửi lại bản thu</Button>}
         </div>
       )}
-      {lastNotification && <FeedbackBanner type="hint" message={lastNotification} className="w-full mt-4" />}
+      {lastNotification && <FeedbackBanner type="hint" message={lastNotification} onDismiss={clearNotification} className="w-full mt-4" />}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="ghost" size="lg" disabled={advancing} onClick={() => { void practice.advance(true); }}>Bỏ qua từ này</Button>
         <Button type="button" variant="primary-solid" size="lg" icon={lastItem ? 'flag' : 'arrow_forward'} disabled={!hasResult || recordingBusy || processing || advancing} onClick={() => { void practice.advance(false); }}>
-          {advancing ? 'Đang lưu tiến độ…' : lastItem ? props.finalActionLabel ?? 'Xem kết quả' : 'Từ tiếp theo'}
+          {advancing ? 'Đang lưu tiến độ…' : lastItem ? props.finalActionLabel ?? 'Xem kết quả' : 'Tiếp tục'}
         </Button>
       </div>
     </section>

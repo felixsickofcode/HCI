@@ -1,5 +1,4 @@
 import React from 'react';
-import { AudioButton } from './AudioButton';
 import { LESSON_FONT_CLASS, SOUND_COLORS } from '../../types/phonics';
 
 interface BlendingExample {
@@ -48,6 +47,10 @@ function ResultText({ result, consonantLen }: { result: string; consonantLen: nu
   );
 }
 
+/**
+ * Lưới thẻ phát âm ở Bước 2 (Xem và nghe cách ghép), đồng bộ thiết kế với thẻ dấu thanh ở Bước 1.
+ * Bấm vào cả thẻ để nghe ghép âm.
+ */
 export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
   examples,
   activeExample,
@@ -56,7 +59,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
   onPlayExample,
 }) => {
   return (
-    <div className="h-full min-h-0 flex flex-col items-center justify-center animate-ui-fade">
+    <div className="h-full min-h-0 flex flex-col items-center justify-center animate-ui-fade select-none">
       <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mb-4 font-label text-sm font-emphasis text-on-surface-variant" aria-label="Chú giải màu">
         <li className="inline-flex items-center gap-2">
           <span className="w-3 h-3 rounded-full" style={{ backgroundColor: SOUND_COLORS.consonant.text }} aria-hidden="true" />
@@ -72,17 +75,23 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
         </li>
       </ul>
 
-      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-5xl">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-5xl items-stretch">
         {examples.map((example, index) => {
           const isActive = activeExample === index;
+          const isCardPlaying = Boolean(activeUrl) && isActive;
           return (
-            <article
+            <button
               key={`${example.result}-${index}`}
-              className={`min-h-[210px] sm:min-h-[260px] lg:min-h-[300px] rounded-card border bg-surface-container-lowest px-4 py-4 sm:py-5 sm:px-5 flex flex-col items-center justify-between gap-3 transition-ui ${
-                isActive ? 'border-primary ring-2 ring-primary' : 'border-outline-variant'
+              type="button"
+              onClick={() => onPlayExample(index)}
+              aria-label={`Nghe cách ghép ${example.result}`}
+              className={`min-h-[240px] sm:min-h-[280px] lg:min-h-[300px] rounded-card border-2 p-4 sm:p-5 flex flex-col items-center justify-between gap-3 text-center cursor-pointer transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                isActive
+                  ? 'border-primary bg-primary-fixed'
+                  : 'border-outline-variant bg-surface-container-lowest hover:border-primary hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover'
               }`}
             >
-              <div className={`min-h-10 flex items-center justify-center text-2xl font-strong ${LESSON_FONT_CLASS}`}>
+              <div className={`w-full py-2 px-3 rounded-card bg-surface-container-low min-h-12 flex items-center justify-center text-2xl font-strong ${LESSON_FONT_CLASS}`}>
                 {example.parts ? (
                   <>
                     <span style={consonantStyle}>{example.parts[0]}</span>
@@ -98,7 +107,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
                 )}
               </div>
 
-              <div className="min-h-[112px] flex items-center justify-center">
+              <div className="min-h-[104px] flex items-center justify-center">
                 {/* key theo pha: chữ đổi giữa "âm" và "tiếng" bằng fade, không nhảy giật. */}
                 {isActive && activePhase === 1 && example.parts ? (
                   <span key="part" className={`text-6xl font-bold leading-none animate-ui-fade ${LESSON_FONT_CLASS}`} style={vowelStyle}>
@@ -111,20 +120,17 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
                 )}
               </div>
 
-              <p className="font-label text-base text-on-surface-variant text-center leading-snug">
-                {example.parts
-                  ? `${example.parts[0]} - ${example.parts[1]} - ${example.result}`
-                  : `${example.base} + ${example.tone} = ${example.result}`}
-              </p>
-
-              <AudioButton
-                label="Nghe"
-                size="md"
-                variant="subtle"
-                isPlaying={Boolean(activeUrl) && isActive}
-                onClick={() => onPlayExample(index)}
-              />
-            </article>
+              <div className="flex items-center gap-2 font-label text-base font-strong text-primary">
+                <span
+                  className="material-symbols-outlined text-[24px]"
+                  style={isCardPlaying ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  aria-hidden="true"
+                >
+                  {isCardPlaying ? 'graphic_eq' : 'volume_up'}
+                </span>
+                <span>{isCardPlaying ? 'Đang phát...' : 'Nghe âm'}</span>
+              </div>
+            </button>
           );
         })}
       </div>
