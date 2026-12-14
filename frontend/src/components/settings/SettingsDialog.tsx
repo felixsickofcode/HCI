@@ -12,7 +12,7 @@ const TABS: { key: SettingsTab; label: string; icon: string }[] = [
   { key: 'account', label: 'Tài khoản', icon: 'person' },
   { key: 'appearance', label: 'Giao diện', icon: 'palette' },
   { key: 'sound', label: 'Âm thanh', icon: 'volume_up' },
-  { key: 'achievements', label: 'Thành tựu', icon: 'workspace_premium' },
+  { key: 'achievements', label: 'Thống kê', icon: 'bar_chart' },
 ];
 
 export interface SettingsDialogProps {
