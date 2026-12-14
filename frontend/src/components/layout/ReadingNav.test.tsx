@@ -74,6 +74,7 @@ describe('ReadingNav', () => {
     fireEvent.click(accountButton);
 
     const menu = screen.getByRole('menu', { name: 'Tài khoản' });
+    expect(within(menu).queryByText('an@example.com')).not.toBeInTheDocument();
     expect(within(menu).getByText('Mầm non đọc chữ')).toBeInTheDocument();
     expect(within(menu).getByText('Cấp 3')).toBeInTheDocument();
     expect(within(menu).getByText('75 XP')).toBeInTheDocument();

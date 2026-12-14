@@ -70,6 +70,7 @@ describe('Header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mở thực đơn tài khoản' }));
 
     expect(await screen.findByText('Mầm non đọc chữ')).toBeInTheDocument();
+    expect(screen.queryByText('an@example.com')).not.toBeInTheDocument();
     expect(screen.getByText('Cấp 3')).toBeInTheDocument();
     expect(screen.getByText('75 XP')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Cài đặt/ })).toBeInTheDocument();

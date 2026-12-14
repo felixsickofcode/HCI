@@ -206,16 +206,16 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-[min(18.5rem,calc(100vw-1.5rem))] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float">
-                  <AccountMenuHeader user={user} progress={accountProgress} loading={accountProgressLoading} />
-                  <div className="mt-2 flex flex-col gap-0.5">
+                <div className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-3 shadow-ui-float">
+                  <AccountMenuHeader user={user} progress={accountProgress} loading={accountProgressLoading} expanded />
+                  <div className="mt-3 flex flex-col gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         setSettingsOpen(true);
                       }}
-                      className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-card-subtle" aria-hidden="true">
                         <span className="material-symbols-outlined text-[18px]">settings</span>
@@ -225,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                     <Link
                       to="/achievement"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-primary shadow-card-subtle" aria-hidden="true">
                         <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
@@ -233,11 +233,11 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                       Thành tựu học tập
                       <span className="material-symbols-outlined ml-auto text-[18px] text-outline" aria-hidden="true">arrow_forward</span>
                     </Link>
-                    <div className="my-1.5 h-px bg-outline-variant" />
+                    <div className="my-2 h-px bg-outline-variant" />
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 text-sm font-emphasis text-error transition-colors hover:bg-error-container/50"
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-error transition-colors hover:bg-error-container/50"
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-error shadow-card-subtle" aria-hidden="true">
                         <span className="material-symbols-outlined text-[18px]">logout</span>
