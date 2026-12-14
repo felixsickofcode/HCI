@@ -39,21 +39,6 @@ export async function loadChapterSummary(chapterId: string, userId: number | nul
         recentRound: recentLearningRound(lessons.flatMap(lesson => lesson.recentRound ? [lesson.recentRound] : [])) };
     }
 
-export function useChapterSummary(chapterId: string, userId: number | null, refresh: number) {
-  const [value, setValue] = useState<{ chapterId: string; userId: number | null; summary: LearningChapterSummary } | null>(null);
-  const [error, setError] = useState('');
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    void loadChapterSummary(chapterId, userId).then(summary => { if (!cancelled) { setValue({ chapterId, userId, summary }); setError(''); } }).catch(() => {
-      if (!cancelled) setError('Chưa tải được kết quả chương. Bạn hãy kiểm tra kết nối rồi thử lại.');
-    });
-    return () => { cancelled = true; };
-  }, [chapterId, userId, refresh, retry]);
-  const summary = value?.chapterId === chapterId && value.userId === userId ? value.summary : null;
-  return { summary, error, retry: () => setRetry(value => value + 1) };
-}
-
 /** Completion checkmarks reflect evidence for every chapter, independently of XP. */
 export function usePhonicsChapterProgress(userId: number | null, revision: string) {
   const [value, setValue] = useState<{ userId: number | null; ids: string[] } | null>(null);

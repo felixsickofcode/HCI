@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
 import { ReadingNav, SidebarTrigger } from '../../components/layout';
@@ -14,8 +14,8 @@ import { usePhonicsAudio } from '../../hooks/usePhonicsAudio';
 import { LessonUnavailableState } from './components/LessonUnavailableState';
 import { PhonicsFooterNav } from './components/PhonicsFooterNav';
 import { PhonicsLessonHeading } from './components/PhonicsLessonHeading';
-import { PhonicsResultsBreadcrumbs } from './components/PhonicsResultsBreadcrumbs';
-import { PhonicsSettingsSidebar } from './components/PhonicsSettingsSidebar';
+import type { GlyphFontStyle } from '../../data/phonics/glyphData';
+import { PhonicsSettingsSidebar, type StrokeFontOptionValue } from './components/PhonicsSettingsSidebar';
 import { Step1MultisensorySection } from './components/Step1MultisensorySection';
 import { Step4QuizSection } from './components/Step4QuizSection';
 import { Step5WordReadingSection } from './components/Step5WordReadingSection';
@@ -24,13 +24,16 @@ import { usePhonicsLearningSession } from './usePhonicsLearningSession';
 import { usePhonicsLearningTracking, useReturnFocus, usePhonicsSpeechPreload } from './usePhonicsLearningTracking';
 import { usePhonicsProgress } from './usePhonicsProgress';
 import type { PhonicsToast } from './usePhonicsTelemetry';
-import { learningProgress } from '../../lib/learning-progress';
+import { learningItemDone, learningProgress } from '../../lib/learning-progress';
 import { toStrokeGuideSpeed } from '../../lib/phonics-speed';
-import { PhonicsLessonResults } from './components/PhonicsLessonResults';
+import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
+import { PhonicsLessonComplete } from './components/PhonicsLessonComplete';
 import { usePhonicsChapterProgress } from './useChapterSummary';
 import { usePhonicsResume } from './usePhonicsResume';
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
+const STROKE_FONT_STORAGE_KEY = 'lexiease:phonics:stroke-font-style';
+const DEFAULT_STROKE_FONT_STYLE: StrokeFontOptionValue = 'script';
 
 const STEP_TITLES = [
   'Học đa giác quan',
@@ -40,17 +43,45 @@ const STEP_TITLES = [
   'Luyện đọc từ',
 ];
 
+const LESSON_ORDER = phonicsCurriculum.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id));
+
 export const PhonicsPracticeView: React.FC = () => {
   const { lessonId } = useParams<{ lessonId?: string }>();
   const auth = React.useContext(AuthContext);
   const location = useLocation();
   const [settingsPanelOpen, setSettingsPanelOpen] = useState(false);
+  const [strokeFontStyle, setStrokeFontStyle] = useState<StrokeFontOptionValue>(() => {
+    try {
+      const saved = localStorage.getItem(STROKE_FONT_STORAGE_KEY);
+      if (saved === 'script' || saved === 'sans' || saved === 'mono') return saved;
+    } catch {
+      // Bỏ qua khi không truy cập được localStorage.
+    }
+    return DEFAULT_STROKE_FONT_STYLE;
+  });
+
+  const handleChangeStrokeFontStyle = useCallback((nextStyle: GlyphFontStyle) => {
+    const normalized: StrokeFontOptionValue =
+      nextStyle === 'sans' || nextStyle === 'arial'
+        ? 'sans'
+        : nextStyle === 'mono' || nextStyle === 'verdana'
+          ? 'mono'
+          : 'script';
+    setStrokeFontStyle(normalized);
+    try {
+      localStorage.setItem(STROKE_FONT_STORAGE_KEY, normalized);
+    } catch {
+      // Bỏ qua khi không truy cập được localStorage.
+    }
+  }, []);
 
   return (
     <PhonicsLessonView
       key={`${lessonId ?? 'bai-01'}:${auth?.user?.id ?? 'guest'}:${location.search}`}
       lessonId={lessonId ?? 'bai-01'}
       settingsPanelOpen={settingsPanelOpen}
+      strokeFontStyle={strokeFontStyle}
+      onChangeStrokeFontStyle={handleChangeStrokeFontStyle}
       onToggleSettings={() => setSettingsPanelOpen((prev) => !prev)}
       onCloseSettings={() => setSettingsPanelOpen(false)}
     />
@@ -60,6 +91,8 @@ export const PhonicsPracticeView: React.FC = () => {
 interface PhonicsLessonViewProps {
   lessonId: string;
   settingsPanelOpen: boolean;
+  strokeFontStyle: StrokeFontOptionValue;
+  onChangeStrokeFontStyle: (style: GlyphFontStyle) => void;
   onToggleSettings: () => void;
   onCloseSettings: () => void;
 }
@@ -67,6 +100,8 @@ interface PhonicsLessonViewProps {
 const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   lessonId,
   settingsPanelOpen,
+  strokeFontStyle,
+  onChangeStrokeFontStyle,
   onToggleSettings,
   onCloseSettings,
 }) => {
@@ -82,10 +117,21 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const learning = usePhonicsLearningSession(user, lessonData, lessonAvailable);
   const location = useLocation();
   const resumeItemId = new URLSearchParams(location.search).get('resume');
-  const [resultsVisible, setResultsVisible] = useState<boolean | null>(() => new URLSearchParams(location.search).has('results') ? true : resumeItemId ? false : null);
+  const [resultsVisible, setResultsVisible] = useState<boolean | null>(() => resumeItemId ? false : null);
   const isCompletedScreen = resultsVisible ?? Boolean(learning.session?.finishedAt);
-  const [progressRevision, setProgressRevision] = useState(0);
-  const completedLessonIds = usePhonicsChapterProgress(user?.id ?? null, `${learning.session?.finishedAt ?? ''}:${progressRevision}`);
+  const completedLessonIds = usePhonicsChapterProgress(user?.id ?? null, learning.session?.finishedAt ?? '');
+  const sessionItems = learning.session?.items;
+  // ✓ của bước đi từ dưới lên: bước chỉ xong khi mọi mục của bước đó trong lượt học đã xong.
+  const completedSteps = useMemo(
+    () => STEP_TITLES.map((_, index) => index + 1).filter((step) => {
+      const items = sessionItems?.filter((item) => item.step === step) ?? [];
+      return items.length > 0 && items.every(learningItemDone);
+    }),
+    [sessionItems],
+  );
+  const lessonComplete = completedLessonIds.includes(activeLessonId)
+    || (sessionItems ? learningProgress(sessionItems).isComplete : false);
+  const nextLessonId = LESSON_ORDER[LESSON_ORDER.indexOf(activeLessonId) + 1] ?? null;
   const [completionError, setCompletionError] = useState<string | null>(null);
   const onLearningAction = learning.recordAction;
 
@@ -131,9 +177,15 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
   const play = useCallback(
-    (url: string, slow = false, onEnded?: () => void, text?: string) => {
+    (
+      url: string,
+      slow = false,
+      onEnded?: () => void,
+      text?: string,
+      onProgress?: (currentTime: number, duration: number) => void,
+    ) => {
       clearNotification();
-      playAudio(url, { slow, text, onEnded });
+      playAudio(url, { slow, text, onEnded, onProgress });
     },
     [clearNotification, playAudio],
   );
@@ -289,11 +341,13 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   };
 
   const handleRestart = async () => {
+    setResultsVisible(true);
     try {
       await learning.restart();
       setWordCursor('');
       setCompletionError(null);
       lesson.resetLesson();
+      setResultsVisible(false);
       return true;
     } catch (cause) {
       setCompletionError(cause instanceof Error ? cause.message : 'Chưa lưu được kết quả. Hãy thử lại.');
@@ -352,12 +406,12 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
         responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson, showingResults: isCompletedScreen }}
+        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
       />
 
       <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-0 pb-4 flex flex-col gap-1 xl:h-full ${isCompletedScreen ? '' : 'justify-between'}`}>
         {/* Nút thu gọn cố định ở góc trên trái, ngang hàng với logo LexiEase của thanh bên (h-72px). */}
-        <div className={`sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between gap-2 bg-background/95 backdrop-blur-sm ${isCompletedScreen ? 'border-b border-outline-variant' : ''}`}>
+        <div className="sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between gap-2 bg-background/95 backdrop-blur-sm">
           <div className="flex min-w-0 items-center gap-2">
             <SidebarTrigger
               ref={mobileMenuButtonRef}
@@ -365,7 +419,6 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
               onClick={handleToggleSidebar}
               className="-ml-1 sm:-ml-3"
             />
-            {isCompletedScreen && <PhonicsResultsBreadcrumbs lessonId={activeLessonId} />}
           </div>
           {!isCompletedScreen && activeBanner && (
             <div className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 max-w-[min(32rem,calc(100%-6rem))]">
@@ -398,16 +451,17 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
           </div>
         )}
         {!isCompletedScreen && <PhonicsLessonHeading data={lessonData} lesson={lesson} stepTitles={STEP_TITLES}
-          onResults={() => { stop(); setResultsVisible(true); }} />}
+          completedSteps={completedSteps} />}
 
-        <section className="w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 xl:overflow-y-auto">
-          {lesson.currentStep === 1 && !isCompletedScreen && (
+        <section className="relative w-full max-w-6xl mx-auto flex-1 min-h-0 my-1 flex flex-col xl:overflow-y-auto">
+          <div className="flex-1 min-h-0">
+            {lesson.currentStep === 1 && !isCompletedScreen && (
             <Step1MultisensorySection
               sounds={lessonData.step1.sounds}
               tones={lessonData.step1.tones}
               step1Screen={lesson.step1Screen}
-              strokeFontStyle={lesson.strokeFontStyle}
-              onChangeFontStyle={lesson.setStrokeFontStyle}
+              strokeFontStyle={strokeFontStyle}
+              onChangeFontStyle={onChangeStrokeFontStyle}
               writingSpeed={toStrokeGuideSpeed(phonicsSpeed)}
               compactRightSpace={settingsPanelOpen}
               isPlaying={isPlaying}
@@ -511,28 +565,37 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
               initialResults={wordResults}
             />
           )}
-          {isCompletedScreen && <PhonicsLessonResults lessonId={activeLessonId} user={user} learning={learning} lesson={lesson}
-            onChanged={() => setProgressRevision(value => value + 1)} onReturn={() => setResultsVisible(false)}
-            onRestart={handleRestart} onWordCursor={setWordCursor} />}
+          {isCompletedScreen && (
+            <PhonicsLessonComplete
+              lessonNumber={lessonData.number}
+              complete={lessonComplete}
+              hasNextLesson={nextLessonId !== null}
+              onNext={() => navigate(nextLessonId ? `/phonics/${nextLessonId}` : '/achievement')}
+              onRestart={() => { void handleRestart(); }}
+            />
+          )}
+          </div>
 
+          {!isCompletedScreen && lesson.currentStep < 5 && (
+            <PhonicsFooterNav
+              currentStep={lesson.currentStep}
+              step3Exercise={lesson.step3Exercise}
+              step3Total={lessonData.step3.items.length}
+              step3Ready={lesson.step3Ready}
+              step3Correct={lesson.step3Correct}
+              overlay={lesson.currentStep === 1 && lesson.step1Screen < lessonData.step1.sounds.length}
+              onBack={lesson.goBack}
+              onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
+              onNext={lesson.goNext}
+            />
+          )}
         </section>
-
-        {!isCompletedScreen && lesson.currentStep < 5 && (
-          <PhonicsFooterNav
-            currentStep={lesson.currentStep}
-            step3Exercise={lesson.step3Exercise}
-            step3Total={lessonData.step3.items.length}
-            step3Ready={lesson.step3Ready}
-            step3Correct={lesson.step3Correct}
-            onBack={lesson.goBack}
-            onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
-            onNext={lesson.goNext}
-          />
-        )}
       </main>
 
       <PhonicsSettingsSidebar
         open={settingsPanelOpen}
+        strokeFontStyle={strokeFontStyle}
+        onChangeStrokeFontStyle={onChangeStrokeFontStyle}
         onToggle={onToggleSettings}
         onClose={onCloseSettings}
       />

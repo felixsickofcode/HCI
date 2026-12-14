@@ -50,7 +50,7 @@ export const ReadingLessonResults: React.FC<{
     <p className="text-sm leading-relaxed text-on-surface-variant">Kết quả dưới đây được tổng hợp qua các lượt luyện của bài.</p>
 
     <div className="grid gap-4 sm:grid-cols-2">
-      <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+      <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
         <h3 className="flex items-center gap-2 text-xl font-strong leading-snug">
           <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">mic</span>Đọc thành tiếng
         </h3>
@@ -63,7 +63,7 @@ export const ReadingLessonResults: React.FC<{
           { label: 'Đã bỏ qua, chưa tính là luyện đủ', value: `${sentences.filter(item => !learningItemDone(item) && item.status === 'skipped').length} câu` },
         ]} />
       </Card>
-      <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+      <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
         <h3 className="flex items-center gap-2 text-xl font-strong leading-snug">
           <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">forum</span>Đọc hiểu
         </h3>
@@ -78,7 +78,7 @@ export const ReadingLessonResults: React.FC<{
       </Card>
     </div>
 
-    {suggested.length > 0 && <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+    {suggested.length > 0 && <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-strong leading-relaxed text-primary">Bước tiếp theo</p>
@@ -116,7 +116,7 @@ export const ReadingLessonResults: React.FC<{
       </Button>}
     </Card>}
 
-    <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+    <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
       <h3 className="text-xl font-strong leading-snug">Từ và công cụ bạn đã dùng</h3>
       {words.length > 0 && <>
         <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">Các từ bạn đã tra hoặc đang đánh dấu.</p>

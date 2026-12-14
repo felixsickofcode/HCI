@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Input, Select } from '../common';
+import { Button, GlideSelect, Input, type GlideSelectOption } from '../common';
 import { WORD_TYPES } from '../../lib/vocabulary-constants';
 import type {
   VocabularySortMode,
@@ -16,7 +16,12 @@ export interface VocabularyFilterBarProps {
   onResetFilters: () => void;
 }
 
-const SORT_OPTIONS: { value: VocabularySortMode; label: string }[] = [
+const WORD_TYPE_OPTIONS: GlideSelectOption[] = [
+  { value: 'all', label: 'Tất cả loại từ' },
+  ...WORD_TYPES.map((wt) => ({ value: wt, label: wt })),
+];
+
+const SORT_OPTIONS: GlideSelectOption[] = [
   { value: 'review-first', label: 'Cần ôn trước' },
   { value: 'newest', label: 'Mới nhất' },
   { value: 'oldest', label: 'Cũ nhất' },
@@ -54,6 +59,7 @@ export const VocabularyFilterBar: React.FC<VocabularyFilterBarProps> = ({
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="min-w-[220px] flex-1">
           <Input
+            variant="filled"
             type="search"
             icon="search"
             aria-label="Tìm từ/cụm từ"
@@ -64,32 +70,23 @@ export const VocabularyFilterBar: React.FC<VocabularyFilterBarProps> = ({
           />
         </div>
 
-        <Select
-          aria-label="Lọc theo loại từ"
+        <GlideSelect
+          ariaLabel="Lọc theo loại từ"
           value={wordTypeFilter}
-          onChange={(event) => onFiltersChange({ wordType: event.target.value as 'all' | WordType })}
-          className="!w-auto py-2 text-sm font-emphasis"
-        >
-          <option value="all">Tất cả loại từ</option>
-          {WORD_TYPES.map((wt) => (
-            <option key={wt} value={wt}>
-              {wt}
-            </option>
-          ))}
-        </Select>
+          options={WORD_TYPE_OPTIONS}
+          placement="bottom"
+          className="w-44"
+          onChange={(next) => onFiltersChange({ wordType: next as 'all' | WordType })}
+        />
 
-        <Select
-          aria-label="Chế độ sắp xếp"
+        <GlideSelect
+          ariaLabel="Chế độ sắp xếp"
           value={sortMode}
-          onChange={(event) => onFiltersChange({ sort: event.target.value as VocabularySortMode })}
-          className="!w-auto py-2 text-sm font-emphasis"
-        >
-          {SORT_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </Select>
+          options={SORT_OPTIONS}
+          placement="bottom"
+          className="w-44"
+          onChange={(next) => onFiltersChange({ sort: next as VocabularySortMode })}
+        />
 
         <Button
           type="button"
@@ -144,10 +141,10 @@ export const VocabularyFilterBar: React.FC<VocabularyFilterBarProps> = ({
               type="button"
               aria-pressed={active}
               onClick={() => onFiltersChange({ status: pill.key })}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-emphasis transition-colors ${FOCUS_RING} ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-emphasis transition-colors active:scale-press motion-reduce:transition-none ${FOCUS_RING} ${
                 active
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
+                  ? 'bg-on-surface text-surface'
+                  : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
               }`}
             >
               {pill.icon && (

@@ -2,19 +2,26 @@ import React from 'react';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
+  variant?: 'default' | 'subtle';
   hoverable?: boolean;
 }
 
 export const Card: React.FC<CardProps> = ({
   children,
-  hoverable = true,
+  variant = 'default',
+  hoverable = false,
   className = '',
   ...props
 }) => {
+  const variantClass =
+    variant === 'subtle'
+      ? 'bg-surface-container-lowest rounded-card p-4 shadow-soft'
+      : 'bg-surface-container-lowest rounded-card p-7 sm:p-8 shadow-ui-float';
+
   return (
     <div
-      className={`bg-surface-container-lowest rounded-card border border-outline-variant p-7 sm:p-8 shadow-card-subtle transition-all duration-300 ${
-        hoverable ? 'hover:shadow-card-hover hover:border-outline/30' : ''
+      className={`${variantClass} transition-shadow duration-200 motion-reduce:transition-none ${
+        hoverable ? 'hover:shadow-lift' : ''
       } ${className}`}
       {...props}
     >
@@ -50,7 +57,7 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({
 }) => {
   return (
     <article
-      className={`group bg-surface-container-lowest rounded-card border border-outline-variant overflow-hidden shadow-card-subtle hover:shadow-card-hover hover:border-outline/30 transition-all duration-300 flex flex-col ${className}`}
+      className={`group bg-surface-container-lowest rounded-card overflow-hidden shadow-ui-float hover:shadow-lift transition-shadow duration-200 motion-reduce:transition-none flex flex-col ${className}`}
     >
       <div className="relative h-56 overflow-hidden">
         {imageSrc ? (
@@ -132,7 +139,7 @@ export const PillarCard: React.FC<PillarCardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-surface-container-lowest rounded-card border border-outline-variant p-8 sm:p-10 shadow-card-subtle hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between ${className}`}
+      className={`bg-surface-container-lowest rounded-card p-8 sm:p-10 shadow-ui-float hover:shadow-lift transition-shadow duration-200 motion-reduce:transition-none flex flex-col justify-between ${className}`}
     >
       <div>
         <div className="w-12 h-12 rounded-control border border-outline-variant bg-surface-container-low flex items-center justify-center mb-6">

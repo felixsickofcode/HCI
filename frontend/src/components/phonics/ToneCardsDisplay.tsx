@@ -28,9 +28,9 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
     : 'grid-cols-2 lg:grid-cols-4';
 
   return (
-    <div className={`w-full flex flex-col justify-center gap-5 py-2 select-none ${className}`}>
+    <div className={`w-full flex flex-col justify-center gap-5 px-4 sm:px-6 py-4 select-none ${className}`}>
       <h2 className="text-2xl font-label font-strong text-on-surface leading-snug text-center">
-        Làm quen 5 dấu thanh
+        Làm quen {tones.length} dấu thanh
       </h2>
 
       <div className={`grid ${gridColsClass} gap-3 sm:gap-4 w-full items-stretch`}>
@@ -44,10 +44,10 @@ export const ToneCardsDisplay: React.FC<ToneCardsDisplayProps> = ({
               type="button"
               onClick={() => onPlayTone(tone.audio, spokenText)}
               aria-label={`Nghe dấu thanh ${tone.name}, từ ví dụ ${tone.example}`}
-              className={`min-h-[240px] sm:min-h-[270px] rounded-card border-2 p-3.5 sm:p-4 flex flex-col items-center justify-between gap-3 text-center cursor-pointer transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`min-h-[240px] sm:min-h-[270px] rounded-card p-3.5 sm:p-4 flex flex-col items-center justify-between gap-3 text-center cursor-pointer shadow-ui-float transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isCurrentPlaying
-                  ? 'border-primary bg-primary-fixed'
-                  : 'border-outline-variant bg-surface-container-lowest hover:border-primary hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover'
+                  ? 'bg-primary-fixed ring-2 ring-primary'
+                  : 'bg-surface-container-lowest hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
               }`}
             >
               {/* Ký hiệu dấu thanh */}

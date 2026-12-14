@@ -56,7 +56,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   if (step4Item >= items.length) {
     return (
       <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade">
-        <div className="w-full max-w-xl rounded-panel bg-surface-container-lowest p-6 sm:p-8 border border-outline-variant animate-ui-enter">
+        <div className="w-full max-w-xl rounded-panel bg-surface-container-lowest p-6 sm:p-8 shadow-ui-float animate-ui-enter">
           <span
             className="w-14 h-14 rounded-card bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center"
             aria-hidden="true"
@@ -129,12 +129,12 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
               }}
               disabled={isCorrect || busy}
               aria-label={`Lựa chọn ${index + 1}: ${option}${isAnswerShown ? ', đúng rồi' : ''}${isTried ? ', đã thử' : ''}`}
-              className={`relative min-h-[120px] sm:min-h-[170px] rounded-panel border-2 flex flex-col items-center justify-center gap-2 pt-9 pb-3 px-3 transition-ui enabled:active:scale-press ${FOCUS_RING} ${
+              className={`relative min-h-[120px] sm:min-h-[170px] rounded-panel flex flex-col items-center justify-center gap-2 pt-9 pb-3 px-3 transition-ui enabled:active:scale-press ${FOCUS_RING} ${
                 isAnswerShown
-                  ? 'border-primary bg-primary-fixed'
+                  ? 'bg-primary-fixed ring-2 ring-primary shadow-ui-float'
                   : isTried
-                  ? 'border-dashed border-outline bg-surface-container'
-                  : 'border-outline-variant bg-surface-container-lowest enabled:hover:border-primary enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] enabled:hover:shadow-ui-hover'
+                  ? 'border-2 border-dashed border-outline bg-surface-container'
+                  : 'bg-surface-container-lowest shadow-ui-float enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08]'
               }`}
             >
               <span

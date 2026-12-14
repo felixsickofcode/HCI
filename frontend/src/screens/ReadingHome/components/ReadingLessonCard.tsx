@@ -15,7 +15,7 @@ export const ReadingLessonCard: React.FC<ReadingLessonCardProps> = ({ lesson, pr
   const coverClass = 'h-[120px] w-24 shrink-0 rounded-control object-cover object-center';
 
   return <Card role="article" aria-labelledby={titleId} hoverable={false}
-    className="flex min-w-0 flex-col gap-4 !p-4 !shadow-none motion-reduce:transition-none sm:!p-5">
+    className="flex min-w-0 flex-col gap-4 !p-4 motion-reduce:transition-none sm:!p-5">
     <div className="flex min-w-0 items-start gap-3">
       {image && image !== failedImage ? <img src={image} alt="" width={480} height={600}
         loading={priority ? 'eager' : 'lazy'} decoding="async" className={coverClass} onError={() => setFailedImage(image)} />

@@ -18,6 +18,7 @@ export const stopAllPhonicsAudio = () => {
   activeTtsAbort?.abort();
   activeTtsAbort = null;
   if (globalAudio) {
+    globalAudio.ontimeupdate = null;
     globalAudio.pause();
     globalAudio.currentTime = 0;
   }
@@ -55,6 +56,7 @@ export interface PlayAudioOptions {
   slow?: boolean;
   text?: string;
   onEnded?: () => void;
+  onProgress?: (currentTime: number, duration: number) => void;
 }
 
 export const usePhonicsAudio = () => {
@@ -62,16 +64,25 @@ export const usePhonicsAudio = () => {
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
   const [lastNotification, setLastNotification] = useState<string | null>(null);
   const currentCallbackRef = useRef<(() => void) | undefined>(undefined);
+  const currentProgressRef = useRef<((currentTime: number, duration: number) => void) | undefined>(undefined);
 
   const clearNotification = useCallback(() => {
     setLastNotification(null);
   }, []);
 
   const playUrlWithAudioElement = useCallback(
-    (audioSrc: string, activeKey: string, playbackRate: number, suppressMissingNotice: boolean, onEnded?: () => void) => {
+    (
+      audioSrc: string,
+      activeKey: string,
+      playbackRate: number,
+      suppressMissingNotice: boolean,
+      onEnded?: () => void,
+      onProgress?: (currentTime: number, duration: number) => void,
+    ) => {
       setActiveUrl(activeKey);
       setIsPlaying(true);
       currentCallbackRef.current = onEnded;
+      currentProgressRef.current = onProgress;
 
       if (!globalAudio) {
         globalAudio = new Audio();
@@ -91,9 +102,16 @@ export const usePhonicsAudio = () => {
         }
       };
 
+      const handleTimeUpdate = () => {
+        if (globalAudio && Number.isFinite(globalAudio.duration) && globalAudio.duration > 0) {
+          currentProgressRef.current?.(globalAudio.currentTime, globalAudio.duration);
+        }
+      };
+
       const handleEnded = () => {
         setIsPlaying(false);
         setActiveUrl(null);
+        currentProgressRef.current = undefined;
         currentCallbackRef.current?.();
         currentCallbackRef.current = undefined;
       };
@@ -105,11 +123,13 @@ export const usePhonicsAudio = () => {
         }
         setIsPlaying(false);
         setActiveUrl(null);
+        currentProgressRef.current = undefined;
         currentCallbackRef.current?.();
         currentCallbackRef.current = undefined;
       };
 
       globalAudio.onloadedmetadata = applyPlaybackRate;
+      globalAudio.ontimeupdate = handleTimeUpdate;
       globalAudio.onended = handleEnded;
       globalAudio.onerror = handleError;
 
@@ -151,7 +171,7 @@ export const usePhonicsAudio = () => {
 
   const playAudio = useCallback(
     (url: string, options: PlayAudioOptions = {}) => {
-      const { slow = false, text, onEnded } = options;
+      const { slow = false, text, onEnded, onProgress } = options;
 
       stopAllPhonicsAudio();
 
@@ -168,7 +188,7 @@ export const usePhonicsAudio = () => {
           if (controller.signal.aborted) return;
           if (prebuilt) {
             activeTtsAbort = null;
-            playUrlWithAudioElement(prebuilt, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded);
+            playUrlWithAudioElement(prebuilt, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded, onProgress);
             return;
           }
 
@@ -177,7 +197,7 @@ export const usePhonicsAudio = () => {
               .then((speech) => {
                 if (controller.signal.aborted) return;
                 activeTtsAbort = null;
-                playUrlWithAudioElement(speech.url, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded);
+                playUrlWithAudioElement(speech.url, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded, onProgress);
               })
               .catch((err: unknown) => {
                 applyTtsBackoff(err);
@@ -204,7 +224,8 @@ export const usePhonicsAudio = () => {
         url,
         toAudioPlaybackRate(getPhonicsSpeed(), slow),
         url.endsWith('/assets/audio/silence.wav'),
-        onEnded
+        onEnded,
+        onProgress
       );
     },
     [playUrlWithAudioElement, speakWithBrowserVietnamese]
@@ -212,6 +233,7 @@ export const usePhonicsAudio = () => {
 
   const stop = useCallback(() => {
     stopAllPhonicsAudio();
+    currentProgressRef.current = undefined;
     setIsPlaying(false);
     setActiveUrl(null);
   }, []);
@@ -228,6 +250,7 @@ export const usePhonicsAudio = () => {
     return () => {
       window.removeEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
       currentCallbackRef.current = undefined;
+      currentProgressRef.current = undefined;
     };
   }, []);
 

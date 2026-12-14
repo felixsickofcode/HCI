@@ -18,7 +18,7 @@
 **Nguyên tắc:**
 1. **Đọc trước, đẹp sau.** Chữ đọc ≥ 16px, tương phản ≥ 4.5:1, không in nghiêng để nhấn, không giãn chữ âm cho đoạn văn.
 2. **Người dùng chọn nền.** 6 theme; theme của cả trang web đi theo màu nền trang đọc.
-3. **Viền trước, bóng sau.** Phân lớp bằng viền 1px; bóng chỉ để làm nổi vật thể cần chú ý.
+3. **Phân lớp rõ ràng, không lạm dụng viền.** Khung trang (Header, Footer, Sidebar, ô nhập) dùng viền mảnh 1px; **Thẻ (`Card`) và thông báo nổi** không viền, dùng bóng nhẹ `shadow-ui-float` (theme tối kèm viền sáng mảnh `--shadow-ring`); **Nút và Chip** phẳng theo Notion (theme tối kèm viền mảnh Linear cho nút phụ).
 4. **Ít chữ, nhiều icon có nhãn.** Không câu quảng cáo, không chữ trang trí.
 5. **Chuyển động ngắn, chạy một lần, tắt được.**
 
@@ -187,7 +187,10 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 
 ## 5. Elevation & Depth
 
-**Viền 1px `outline-variant` là cách phân lớp chính.** Bóng dùng khi cần nổi lên: popup, toast, thẻ khi rê chuột, trang đọc mini.
+**Phân lớp theo vai trò:**
+- **Khung cố định & ô nhập** (Header, Footer, Sidebar, Input, Dialog, divider): dùng viền 1px `outline-variant`.
+- **Thẻ (`Card`), thẻ học tập, popup, toast, `FeedbackBanner`, menu `GlideSelect`**: không viền ở theme sáng, dùng bóng `shadow-ui-float` / `shadow-soft` (ở 2 theme tối tự có viền sáng mảnh `--shadow-ring`).
+- **Nút (`Button`) và `Choice / Chip`**: phẳng, không bóng (ở 2 theme tối, nút `secondary` và `icon` có viền mảnh `white/10%` kiểu Linear).
 
 **Bóng đi theo theme** (biến trong `theme.css`, mọi token bóng đều dùng):
 
@@ -199,11 +202,11 @@ Bóng trong `style` dùng biến chung: `var(--shadow-hover)`, `var(--shadow-flo
 
 | Token | Thành phần (độ đậm ở theme sáng) | Dùng cho |
 | :--- | :--- | :--- |
-| `shadow-card-subtle` | `0 1px 2px` 4% | Thẻ tĩnh, ô nhập tài liệu |
-| `shadow-card-hover` | `0 1px 2px` 5% + `0 6px 16px -6px` 10% | Thẻ khi rê chuột |
-| `shadow-soft` | 4 lớp kiểu Notion, lớp ngoài `0 4px 18px` 8% | Cửa sổ nhẹ trong thẻ |
+| `shadow-card-subtle` | `0 1px 2px` 4% | Ô nhập tài liệu (`DropZoneInput`), khối tĩnh cần tách nhẹ |
+| `shadow-card-hover` | `0 1px 2px` 5% + `0 6px 16px -6px` 10% | Thẻ khi rê chuột (khi bật `hoverable`) |
+| `shadow-soft` | 4 lớp kiểu Notion, lớp ngoài `0 4px 18px` 8% | `Card variant="subtle"` (thẻ hướng dẫn nhẹ ở `StrokeGuide`), cửa sổ nhẹ trong thẻ |
 | `shadow-lift` | viền 1px 4% + `0 2px 4px` 6% + `0 12px 32px -8px` 18% | Trang đọc mini (vật thể cần nổi rõ) |
-| `shadow-ui-float` | viền 1px 6% + `0 4px 8px` 5% + `0 12px 28px` 10% | Thẻ mini trang đọc khi rê chuột, toast, menu, popup |
+| `shadow-ui-float` | viền 1px 6% + `0 4px 8px` 5% + `0 12px 28px` 10% | `Card` mặc định, thẻ học tập `/phonics`, `FeedbackBanner`, thẻ mini trang đọc khi rê chuột, toast, menu (`GlideSelect`), popup |
 | `shadow-ui-hover` | `0 1px 2px` 6% + `0 2px 6px` 6% | Phản hồi rê chuột nhỏ |
 | `shadow-drop-zone`, `shadow-editorial`, `shadow-manuscript` | bóng mềm dài | Giữ cho các trang cũ |
 | `shadow-ambient-header` / `-footer` | đường 1px | Không còn dùng (header và footer dùng viền) |
@@ -297,16 +300,23 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 
 ### 9.1 Dùng chung (`src/components/common/`)
 
-**Button**
-- Mọi variant bo tròn, cao tối thiểu 44px (`lg`: 48px). Cỡ chữ: `sm` 14px, `md`/`lg` 16px.
-- `primary` / `primary-solid`: nền `primary` phẳng, viền cùng màu; hover `primary-container`; nhấn thu 0.98.
-- `secondary`: nền `surface-container-lowest`, viền `outline-variant`, chữ `on-surface`; hover nền `surface-container-low` (tối: trắng 8%).
-- `ghost`: không nền; hover như `secondary`.
-- `icon`: tròn 44px, viền mảnh; hover chuyển sang nền `primary`.
-- `danger`: nền `error`, chữ `on-error`; chỉ cho hành động không hoàn tác được (Xoá tài khoản), luôn sau một bước xác nhận.
+**Button** (theo phong cách nút phẳng của Notion)
+- Mọi variant bo tròn (`rounded-full`), cao tối thiểu 44px (`lg`: 48px). Cỡ chữ: `sm` 14px, `md`/`lg` 16px.
+- `primary` (và alias `primary-solid`): nền `primary` phẳng, chữ `on-primary`, không viền, không bóng; hover `primary-container`; nhấn thu 0.98.
+- `secondary`: **4 theme sáng** theo Notion (nền `surface-container`, không viền, không bóng, hover `surface-container-high`); **2 theme tối** theo Linear (nền `surface-container-high`, viền sáng mảnh `1px white/10%`, hover nền `white/12%` + viền `white/16%`); chữ `on-surface`, nhấn thu 0.98.
+- `ghost`: không nền, không viền, không bóng; hover nền `surface-container-low` (tối: `white/8%`).
+- `icon`: tròn 44px, viền mảnh (`outline-variant`, tối: `white/10%`); hover chuyển sang nền `primary`.
+- `danger`: nền `error`, chữ `on-error`, không viền, không bóng; chỉ cho hành động không hoàn tác được (Xoá tài khoản), luôn sau một bước xác nhận.
 - Disabled: nền `surface-container`, chữ `on-surface-variant`, không viền, `cursor-not-allowed`. Focus: viền `primary` 2px, cách 2px.
+- Phím tắt `<kbd>` trong nút: bo `rounded-control`, không viền, 2 màu theo loại nút (`primary`: nền `primary-container` chữ `on-primary`; `secondary`: nền `surface-container-highest` chữ `on-surface-variant`).
+- **3 nhóm nút đặc thù bố cục (không gộp vào `Button.tsx`)**:
+  - `Choice / Chip`: nút chọn một trong nhóm theo chuẩn Trang chủ (`ReadingPreviewSection`), bo `rounded-full`, cao tối thiểu `44px`, **không viền, không bóng**; nghỉ: nền `surface-container-low`, chữ `on-surface`, hover `surface-container` (tối: `white/8%`); đang chọn (`aria-pressed="true"` / `aria-selected="true"` / `aria-current="step"`): nền `on-surface`, chữ `surface`. Dùng cho chọn phông chữ, tốc độ đọc (`SoundTab`), lọc độ khó (`ReadingLibraryFilters`), lọc từ vựng (`VocabularyFilterBar`), lọc huy hiệu (`Achievement`), loại góp ý và đánh giá (`Feedback`), chọn âm/dấu thanh Bước 1 (`Step1SubNav`) và chọn bài tập/câu 1–4 Bước 3–4 (`Step3HeaderBar`).
+  - `Tool`: nút công cụ vuông bo `rounded-card` (12px), cao 44–52px (`ToolRail`).
+  - `Nav / Tab`: nút điều hướng / bước (`Header`, `ReadingNav`, `LessonStepper`, tab `SettingsDialog`), dùng đúng ngữ nghĩa WAI-ARIA (`role="tab"`, `aria-current`).
 
-**Input:** cao 44px, `rounded-control`, nền `surface-container-lowest`, viền `outline-variant`; hover viền đậm hơn; focus viền `primary` + vòng `ring-primary/20`. Chữ 16px. Kiểu `variant="filled"` (ô tìm kiếm trong thanh bên): nền `surface-container`, không viền, focus nền sáng lên + vòng `primary/50`.
+**GlideSelect** (`src/components/common/GlideSelect.tsx`, cảm hứng từ React Bits *Glide Select*): dropdown chọn dùng chung (giọng đọc ở `/phonics`, `SoundTab`, `AudioPlayerCapsule`; kiểu nét vẽ ở `PhonicsSettingsSidebar`; lọc chủ đề ở `ReadingLibraryFilters`; lọc loại từ và sắp xếp ở `VocabularyFilterBar`; phần liên quan ở `Feedback`). Nút mở bo `rounded-control`, nền `surface-container` (tối: `white/6%`), không viền, hover/mở lên `surface-container-high` (tối: `white/12%`), nhấn thu `scale-[0.97]`, mũi tên xoay `200ms` theo hướng mở; menu nổi `rounded-card`, `shadow-ui-float`, bung `180ms` / thu `120ms` (`cubic-bezier(0.23, 1, 0.32, 1)`), dải highlight trượt mượt `220ms` (`surface-container-high` / tối `white/12%`), hỗ trợ giữ chuột kéo chọn (pointer scrubbing), đổi nhãn blur-in `160ms` (tắt chuyển động khi giảm chuyển động) và điều hướng bàn phím WAI-ARIA (`combobox`/`listbox`/`option`).
+
+**Input / FormControl (`Input`, `Textarea`, `Select`):** cao tối thiểu 44px, `rounded-control`, nền `surface-container-lowest`, viền `outline-variant`; focus viền `primary` + vòng `ring-primary/20`. Chữ 16px. Riêng **mọi ô tìm kiếm (`Input variant="filled"`)** trong app (`/phonics`, `/reading`, `/vocabulary`, sidebar): một màu nền cố định `surface-container` (tối: `white/6%`), không viền, không đổi màu khi hover hay focus.
 
 **Dialog** (hộp thoại): portal ra `<body>`, nền mờ (`on-surface` 40%, tối: `background` 80%), khung `surface-container-lowest`, `rounded-panel`, viền `outline-variant`, `shadow-ui-float`; dưới 640px chiếm toàn màn hình. Có tiêu đề (`aria-labelledby`), nút ✕ 44px góc phải. Đóng bằng Esc, bấm nền, ✕; giữ Tab bên trong; trả focus về nút đã mở (`returnFocusRef`). Hiện dần 150ms, tắt khi giảm chuyển động.
 
@@ -324,20 +334,30 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 
 **ClickSpark:** chuyển từ React Bits *Click Spark*, viết lại cho Tailwind 3. Vẽ 8 tia ngắn trên canvas quanh chỗ bấm, 0.4s; màu `primary` của theme lúc bấm; tắt khi giảm chuyển động. Đang gắn vào nút gửi của DropZoneInput.
 
-**ThemeDock** (ô chọn màu nền, lấy cảm hứng từ React Bits *Dock*), dùng chung cho trang chủ, trang đọc, Từ khó:
+**ThemeDock** (ô chọn màu nền, lấy cảm hứng từ React Bits *Dock*), dùng chung cho trang chủ, trang đọc, `/phonics`, Từ khó, Cài đặt:
 - 6 mẫu màu tròn 32px trong vùng bấm 44px, cách nhau 8px, không khay bọc, không viền, chỉ một bóng nhẹ phía dưới. Màu mẫu lấy từ `THEMES[key].swatch`.
 - Rê chuột hoặc Tab tới thì **riêng ô đó** to 1.25 lần và nhích lên 6px; tên màu hiện phía trên (nền `inverse-surface`).
 - Chấm nhỏ `on-surface` dưới ô đang dùng. Mỗi ô có `aria-label`, `aria-pressed`. Chọn là đổi theme cả trang (hình tròn lan ra).
 
 **AudioPlayerCapsule** (thanh phát âm): màu lấy từ token (nền `surface-container-lowest`, viền `outline-variant`, nút `primary`, lỗi `error-container`, cảnh báo `tertiary-fixed`), bóng `var(--shadow-float)`.
 
-**Card / ReadingCard / PillarCard:** nền `surface-container-lowest`, `rounded-card`, viền mảnh, `shadow-card-subtle`; hover thêm bóng và viền đậm. Nút mũi tên 44px.
+**Card / ReadingCard / PillarCard** (theo phong cách thẻ mini trang đọc khi đang nổi):
+- **Mặc định (`variant="default"`, `Card`, `ReadingCard`, `PillarCard`)**: nền `surface-container-lowest`, **không viền**, bo `rounded-card` (12px; khối lớn dùng `rounded-panel` 16px), **luôn có bóng nổi `shadow-ui-float`** (ở 2 theme tối tự có viền sáng mảnh `--shadow-ring`). Dùng cho thẻ nội dung, Bước 5 luyện đọc từ, Kết quả chương, thẻ bài đọc, form.
+- **Nổi nhẹ (`variant="subtle"`)**: nền `surface-container-lowest` (hoặc `primary-fixed` cho thẻ nhắc ngắn), **không viền**, bo `rounded-card`, luôn có bóng nhẹ `shadow-soft`. Dùng cho thẻ hướng dẫn/chú thích nhỏ (4 thẻ giác quan và nhãn *"Hãy thực hiện đồng thời"* ở `StrokeGuide`).
+- **Thẻ tương tác / học tập (thẻ bấm hoặc kéo thả trên `/phonics`)**:
+  - Nghỉ: nền `surface-container-lowest`, **không viền**, bóng nổi `shadow-ui-float`, bo `rounded-card` (thẻ đáp án lớn dùng `rounded-panel`).
+  - Hover: nền `surface-container-low` (tối: `dark:hover:bg-white/[0.08]`), nhấn thu `scale-press` (`0.98`).
+  - Đang chọn / đúng: nền `primary-fixed`, vòng nhấn `ring-2 ring-primary` (thẻ kéo thả đang chọn dùng `ring-4 ring-primary`).
+  - Đã thử (chưa đúng): nền `surface-container`, viền nét đứt `border-2 border-dashed border-outline`, không bóng.
+  - Ô chờ thả trống (Bước 3): nền `surface-container-low`, viền `border-2 border-outline-variant`; khi đã đặt âm/dấu chuyển sang nền `surface-container-lowest`, bóng `shadow-ui-float`, vòng `ring-2 ring-primary`.
 
-**FeedbackBanner:** `rounded-card`, viền 1px theo loại: `correct` xanh lá (`success`), `tryAgain` vàng ấm (`tertiary-fixed`), `info` xám, `hint` nền `primary-fixed` nhạt. Nút hành động bo tròn, viền mảnh.
+**FeedbackBanner:** `rounded-card`, **không viền**, bóng nổi `shadow-ui-float`, nền theo loại: `correct` xanh lá (`success-container`), `tryAgain` vàng ấm (`tertiary-fixed`), `info` xám (`surface-container`), `hint` xanh nhạt (`primary-fixed`). Tự ẩn sau `3.5s` khi không có nút hành động. Nút hành động bo tròn, viền mảnh.
 
 **ToastNotice:** `rounded-card`, viền mảnh, `shadow-ui-float`, dải màu trái 4px, icon trong ô `rounded-control`, tự đóng sau 4.3s, `aria-live="polite"`.
 
-**TagMarker / CategoryBadge:** viên thuốc nền trắng, viền mảnh (dùng ở trang Thư viện).
+**TagMarker / CategoryBadge / HighlightMark** (`Badge.tsx`): `TagMarker` và `CategoryBadge` dạng viên thuốc nền `surface-container-lowest`, viền mảnh (nhãn chủ đề/phân loại); `HighlightMark` tô nền `tertiary-fixed/40` bo `rounded-sm`.
+
+**DocumentFormats** (`DocumentFormats.tsx`): dải icon + nhãn ngắn các định dạng hỗ trợ (`Word · PDF · Ảnh · Văn bản dán | Không lưu tệp`), dùng chung dưới `DropZoneInput` ở Trang chủ, `/reading`, và hộp thoại mở tài liệu mới.
 
 ### 9.2 Bố cục (`src/components/layout/`)
 
@@ -378,7 +398,7 @@ Kiểu Slider của shadcn, dựng trên `<input type="range">` gốc để gi�
 | Chữ đọc ≥ 16px, chữ nhỏ nhất 14px, tương phản ≥ 4.5:1 | `text-xs`, chữ < 14px, chữ mảnh 300, chữ bị làm mờ bằng opacity |
 | `tracking-display` chỉ cho tiêu đề ≥ 24px | Giãn chữ âm cho đoạn văn; in nghiêng, căn đều hai bên |
 | Vùng bấm ≥ 44px, focus luôn thấy được | Nút icon không có `aria-label` |
-| Viền 1px để phân lớp; bóng cho vật thể cần nổi | Viền dày, viền quanh mọi thứ, bóng đậm ở theme sáng |
+| Phân lớp đúng vai trò: khung/input dùng viền 1px, Card dùng bóng `shadow-ui-float`, Button/Chip phẳng | Viền dày, viền quanh mọi thứ, trộn viền + bóng bừa bãi, bóng đậm ở theme sáng |
 | Mọi nút bo tròn | Trộn nút bo tròn với nút bo vuông |
 | Hiệu ứng < 0.8s, chạy một lần, dùng `motion-core.ts` / `motion.ts`, tắt khi giảm chuyển động | Chữ chạy, xáo, mờ, nhấp nháy; nền chuyển động liên tục sau chữ (Aurora, Silk, Threads, Dot Grid); Lenis; tạo hệ thống chuyển động riêng |
 | Ô nhập và khung có kích thước cố định, cuộn bên trong | Ô tự nở ra làm xô lệch bố cục |

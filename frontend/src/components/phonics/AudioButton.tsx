@@ -43,8 +43,8 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
       disabled={disabled}
       aria-pressed={isPlaying}
       aria-label={`${isPlaying ? 'Đang phát: ' : ''}${label}`}
-      variant={variant === 'primary' ? 'primary-solid' : 'secondary'}
-      className={`${sizeStyles[size]} shadow-card-subtle hover:shadow-card-hover ${isPlaying ? playingStyles[variant] : ''} ${className}`}
+      variant={variant === 'primary' ? 'primary' : 'secondary'}
+      className={`${sizeStyles[size]} ${isPlaying ? playingStyles[variant] : ''} ${className}`}
     >
       <span
         className="material-symbols-outlined text-[24px]"

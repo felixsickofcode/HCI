@@ -33,6 +33,8 @@ export interface GlideSelectProps {
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
+const GLIDE_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
 const GlideSelectVisual: React.FC<{ option: GlideSelectOption; compact?: boolean; trigger?: boolean }> = ({ option, compact, trigger }) => {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   if (!option.image && !option.icon) return null;
@@ -71,16 +73,23 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const snapHighlightRef = useRef(true);
+  const scrubbingRef = useRef(false);
+  const scrubStartYRef = useRef(0);
+  const scrubMovedRef = useRef(false);
 
   const [open, setOpen] = useState(false);
+  const [instantClose, setInstantClose] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [menuGeometry, setMenuGeometry] = useState<{ side: 'bottom' | 'top'; maxHeight: number }>({ side: 'bottom', maxHeight: 256 });
-  const [highlightStyle, setHighlightStyle] = useState<{ top: number; height: number; visible: boolean }>({
+  const [highlightStyle, setHighlightStyle] = useState<{ top: number; height: number; visible: boolean; snap: boolean }>({
     top: 0,
     height: 0,
     visible: false,
+    snap: true,
   });
 
   const selectedIndex = options.findIndex((option) => option.value === value);
@@ -88,8 +97,9 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
   const displayLabel = selectedOption?.label ?? placeholder;
   const hasSelectedDetails = Boolean(selectedOption?.image || selectedOption?.icon || selectedOption?.meta);
   const isDisabled = disabled || options.length === 0;
+  const popOutDuration = Math.round((popDuration * 2) / 3);
 
-  const measureHighlight = useCallback((index: number) => {
+  const measureHighlight = useCallback((index: number, snap = false) => {
     const el = optionRefs.current[index];
     if (!el) {
       setHighlightStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
@@ -99,13 +109,16 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
       top: el.offsetTop,
       height: el.offsetHeight,
       visible: true,
+      snap,
     });
   }, []);
 
   useLayoutEffect(() => {
     if (!open) return;
     const targetIdx = activeIndex >= 0 ? activeIndex : selectedIndex >= 0 ? selectedIndex : 0;
-    measureHighlight(targetIdx);
+    const snap = snapHighlightRef.current;
+    snapHighlightRef.current = false;
+    measureHighlight(targetIdx, snap);
   }, [open, activeIndex, selectedIndex, options.length, measureHighlight]);
 
   useLayoutEffect(() => {
@@ -134,12 +147,14 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
     if (!open) return;
     const handlePointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
+        setInstantClose(false);
         setOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        setInstantClose(true);
         setOpen(false);
         triggerRef.current?.focus();
       }
@@ -155,16 +170,46 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
   const openMenu = () => {
     if (isDisabled) return;
     const initial = selectedIndex >= 0 ? selectedIndex : 0;
+    snapHighlightRef.current = true;
+    setInstantClose(false);
     setActiveIndex(initial);
     setOpen(true);
   };
 
-  const selectAt = (index: number) => {
+  const triggerLabelSwap = () => {
+    const el = labelRef.current;
+    if (!el || typeof el.animate !== 'function') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [
+        { opacity: 0.55, filter: 'blur(2px)' },
+        { opacity: 1, filter: 'blur(0px)' },
+      ],
+      { duration: 160, easing: 'ease' },
+    );
+  };
+
+  const selectAt = (index: number, viaKey = false) => {
     const chosen = options[index];
     if (!chosen) return;
+    const changed = chosen.value !== value;
     onChange(chosen.value);
+    if (changed && !viaKey) {
+      triggerLabelSwap();
+    }
+    setInstantClose(true);
     setOpen(false);
     triggerRef.current?.focus();
+  };
+
+  const findOptionIndexAtY = (clientY: number): number => {
+    for (let i = 0; i < options.length; i += 1) {
+      const el = optionRefs.current[i];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY >= rect.top && clientY <= rect.bottom) return i;
+    }
+    return -1;
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -202,8 +247,9 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       const idx = activeIndex >= 0 ? activeIndex : selectedIndex >= 0 ? selectedIndex : 0;
-      selectAt(idx);
+      selectAt(idx, true);
     } else if (event.key === 'Tab') {
+      setInstantClose(true);
       setOpen(false);
     }
   };
@@ -212,8 +258,8 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
   const resolvedPlacement = placement === 'auto' ? menuGeometry.side : placement;
   const menuPositionClass =
     resolvedPlacement === 'top'
-      ? 'bottom-full mb-2 origin-bottom-left'
-      : 'top-full mt-2 origin-top-left';
+      ? 'bottom-full mb-1.5 origin-bottom-left'
+      : 'top-full mt-1.5 origin-top-left';
 
   return (
     <div
@@ -234,61 +280,113 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
         aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined}
         disabled={isDisabled}
         title={title ?? displayLabel}
-        onClick={() => (open ? setOpen(false) : openMenu())}
-        className={`flex w-full items-center justify-between gap-2 rounded-control border border-outline-variant text-left font-label text-on-surface transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING} ${
+        onClick={() => {
+          if (open) {
+            setInstantClose(false);
+            setOpen(false);
+          } else {
+            openMenu();
+          }
+        }}
+        style={{
+          transitionTimingFunction: GLIDE_EASE,
+        }}
+        className={`flex w-full items-center justify-between gap-2 rounded-control bg-surface-container hover:bg-surface-container-high aria-expanded:bg-surface-container-high dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:aria-expanded:bg-white/[0.12] text-left font-label text-on-surface transition-[background-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING} ${
           isCompact
-            ? 'min-h-[36px] bg-surface-container-low hover:bg-surface-container dark:hover:bg-white/[0.08] px-2.5 py-1.5 text-sm font-emphasis'
-            : 'min-h-[44px] bg-surface-container-lowest hover:bg-surface-container-low dark:hover:bg-white/[0.08] px-3.5 py-2.5 text-base'
-        } ${open ? 'border-primary ring-2 ring-primary/20' : ''}`}
+            ? 'min-h-[36px] px-2.5 py-1.5 text-sm font-emphasis'
+            : 'min-h-[44px] px-3.5 py-2.5 text-base'
+        }`}
       >
         <span className={`flex min-w-0 items-center ${hasSelectedDetails ? 'gap-[12px]' : 'gap-3'}`}>
           {selectedOption && <GlideSelectVisual option={selectedOption} compact={isCompact} trigger />}
-          <span className="min-w-0">
+          <span ref={labelRef} className="min-w-0">
             <span className={`block ${hasSelectedDetails ? 'break-words font-emphasis' : 'truncate'}`}>{displayLabel}</span>
             {selectedOption?.meta && <span className="mt-0.5 block text-sm font-normal leading-relaxed text-on-surface-variant">{selectedOption.meta}</span>}
           </span>
         </span>
         <span
           aria-hidden="true"
-          className={`material-symbols-outlined shrink-0 text-on-surface-variant transition-transform duration-200 motion-reduce:transition-none ${
+          style={{ transitionTimingFunction: GLIDE_EASE }}
+          className={`material-symbols-outlined shrink-0 text-outline transition-transform duration-200 motion-reduce:transition-none ${
             isCompact ? 'text-[18px]' : 'text-[20px]'
-          } ${open ? 'rotate-180 text-primary' : ''}`}
+          } ${open === (resolvedPlacement === 'top') ? 'rotate-180' : 'rotate-0'}`}
         >
           expand_more
         </span>
       </button>
       {hasSelectedDetails && <span id={`${triggerId}-current`} className="sr-only">{displayLabel}{selectedOption?.meta ? `, ${selectedOption.meta}` : ''}</span>}
 
-      {/* Menu bung từ góc (popDuration) kèm dải nền trượt mượt (glideDuration) */}
+      {/* Menu bung từ góc (popDuration) kèm dải nền trượt mượt (glideDuration) theo React Bits Glide Select */}
       <div
         id={listboxId}
         role="listbox"
         aria-label={ariaLabel}
         aria-hidden={!open}
-        style={{ transitionDuration: `${popDuration}ms` }}
-        className={`absolute left-0 z-[70] min-w-full w-max max-w-[min(320px,86vw)] rounded-card border border-outline-variant bg-surface-container-lowest p-1.5 shadow-ui-float transition-[transform,opacity] ease-out motion-reduce:transition-none ${menuPositionClass} ${
+        style={{
+          transitionDuration: open ? `${popDuration}ms` : instantClose ? '0ms' : `${popOutDuration}ms`,
+          transitionTimingFunction: GLIDE_EASE,
+        }}
+        className={`absolute left-0 z-[70] min-w-full w-max max-w-[min(320px,86vw)] rounded-card border border-outline-variant bg-surface-container-lowest p-1 shadow-ui-float transition-[transform,opacity] motion-reduce:transition-none ${menuPositionClass} ${
           open
             ? 'pointer-events-auto scale-100 opacity-100'
             : 'pointer-events-none scale-95 opacity-0'
         }`}
         onMouseLeave={() => {
-          if (!rememberPosition) {
+          if (!scrubbingRef.current && !rememberPosition) {
             setHighlightStyle((prev) => ({ ...prev, visible: false }));
           }
         }}
       >
-        <div ref={listRef} style={placement === 'auto' ? { maxHeight: menuGeometry.maxHeight } : undefined}
-          className="relative max-h-64 overflow-y-auto overscroll-contain">
-          {/* Dải highlight trượt giữa các dòng theo quy định hover của DESIGN.md */}
+        <div
+          ref={listRef}
+          style={placement === 'auto' ? { maxHeight: menuGeometry.maxHeight } : undefined}
+          className="relative grid gap-px max-h-64 overflow-y-auto overscroll-contain"
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            scrubbingRef.current = true;
+            scrubStartYRef.current = event.clientY;
+            scrubMovedRef.current = false;
+          }}
+          onPointerMove={(event) => {
+            if (!scrubbingRef.current) return;
+            if (Math.abs(event.clientY - scrubStartYRef.current) > 4) {
+              scrubMovedRef.current = true;
+            }
+            if (!scrubMovedRef.current) return;
+            const idx = findOptionIndexAtY(event.clientY);
+            if (idx >= 0 && idx !== activeIndex) {
+              setActiveIndex(idx);
+              measureHighlight(idx, false);
+            }
+          }}
+          onPointerUp={(event) => {
+            if (!scrubbingRef.current) return;
+            const didScrub = scrubMovedRef.current;
+            scrubbingRef.current = false;
+            scrubMovedRef.current = false;
+            if (!didScrub) return;
+            const idx = findOptionIndexAtY(event.clientY);
+            if (idx >= 0) {
+              selectAt(idx, false);
+            }
+          }}
+          onPointerCancel={() => {
+            scrubbingRef.current = false;
+            scrubMovedRef.current = false;
+          }}
+        >
+          {/* Dải highlight trượt mượt giữa các dòng (cubic-bezier 0.23, 1, 0.32, 1) */}
           <div
             aria-hidden="true"
             style={{
               transform: `translateY(${highlightStyle.top}px)`,
               height: `${highlightStyle.height}px`,
               opacity: highlightStyle.visible ? 1 : 0,
-              transitionDuration: `${glideDuration}ms`,
+              transitionProperty: 'transform, height, opacity',
+              transitionDuration: highlightStyle.snap ? '0ms, 0ms, 150ms' : `${glideDuration}ms, ${glideDuration}ms, 150ms`,
+              transitionTimingFunction: `${GLIDE_EASE}, ${GLIDE_EASE}, ease`,
             }}
-            className="pointer-events-none absolute inset-x-0 top-0 rounded-control bg-surface-container-low dark:bg-white/[0.08] transition-[transform,height,opacity] ease-out motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-x-0 top-0 rounded-control bg-surface-container-high dark:bg-white/[0.12] motion-reduce:transition-none"
           />
 
           {options.map((option, index) => {
@@ -313,12 +411,16 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
                 tabIndex={-1}
                 onMouseEnter={() => {
                   setActiveIndex(index);
-                  measureHighlight(index);
+                  measureHighlight(index, false);
                 }}
-                onClick={() => selectAt(index)}
-                className={`relative z-10 flex w-full min-h-[44px] items-center justify-between rounded-control text-left font-label text-sm leading-snug transition-colors ${hasDetails ? 'flex-wrap gap-[12px] px-[12px] py-[8px]' : 'gap-3 px-3 py-2'} ${
+                onClick={(event) => {
+                  if (open) {
+                    selectAt(index, event.detail === 0);
+                  }
+                }}
+                className={`relative z-10 flex w-full min-h-[44px] items-center justify-between rounded-control text-left font-label text-sm leading-snug transition-colors duration-150 ${hasDetails ? 'flex-wrap gap-[12px] px-[12px] py-[8px]' : 'gap-3 px-3 py-2'} ${
                   isSelected
-                    ? `${hasDetails ? 'bg-primary-fixed' : ''} font-strong text-on-surface`
+                    ? `${hasDetails ? 'bg-primary-fixed' : highlightStyle.visible ? '' : 'bg-surface-container-low dark:bg-white/[0.06]'} font-strong text-on-surface`
                     : isHighlighted
                     ? 'font-normal text-on-surface'
                     : 'font-normal text-on-surface-variant hover:text-on-surface'

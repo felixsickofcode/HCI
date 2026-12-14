@@ -58,7 +58,7 @@ function EvidenceList({
       {question.evidence.map((item) => (
         <div
           key={`${item.segmentId}-${item.quote.slice(0, 24)}`}
-          className="rounded-card border border-outline-variant bg-surface-container-lowest p-3"
+          className="rounded-card bg-surface-container-lowest p-3 shadow-ui-float"
         >
           <p className="m-0 font-body text-sm leading-relaxed text-on-surface">
             “{item.quote}”
@@ -177,7 +177,7 @@ export const ReadingReviewPanel: React.FC<ReadingReviewPanelProps> = ({
   if (!record) {
     return (
       <div className="space-y-4">
-        <div className="rounded-card border border-outline-variant bg-surface-container-lowest p-4">
+        <div className="rounded-card bg-surface-container-lowest p-4 shadow-ui-float">
           <p className="m-0 font-body text-sm leading-relaxed text-on-surface">
             Bộ gồm {bank?.questions.length ?? 0} câu hỏi. Sau mỗi câu, bạn có thể
             xem lại câu nguồn trong bài.
@@ -217,7 +217,7 @@ export const ReadingReviewPanel: React.FC<ReadingReviewPanelProps> = ({
                   return (
                     <div
                       key={item.questionId}
-                      className="rounded-card border border-outline-variant bg-surface-container-lowest p-3"
+                      className="rounded-card bg-surface-container-lowest p-3 shadow-ui-float"
                     >
                       <p className="m-0 font-body text-sm leading-relaxed text-on-surface">
                         {segmentNumber !== null ? `Đoạn ${segmentNumber}: ` : ''}
@@ -249,7 +249,7 @@ export const ReadingReviewPanel: React.FC<ReadingReviewPanelProps> = ({
                 {summary.hardToReadSegments.map((item) => (
                   <div
                     key={item.segmentId}
-                    className="flex flex-wrap items-center gap-2 rounded-card border border-outline-variant bg-surface-container-lowest p-3"
+                    className="flex flex-wrap items-center gap-2 rounded-card bg-surface-container-lowest p-3 shadow-ui-float"
                   >
                     <p className="m-0 font-body text-sm leading-relaxed text-on-surface">
                       Đoạn {segmentNumberOf(item.segmentId) ?? ''} được đánh dấu khó đọc. Gợi ý:

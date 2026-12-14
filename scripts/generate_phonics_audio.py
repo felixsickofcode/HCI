@@ -202,10 +202,26 @@ def write_manifest(texts: list[str]) -> None:
     )
 
 
+def prune_unused(voices: list[str], texts: list[str]) -> int:
+    keep = {f"{text_hash(t)}.mp3" for t in texts}
+    removed = 0
+    for voice in voices:
+        folder = OUT_DIR / voice
+        if not folder.is_dir():
+            continue
+        for mp3 in folder.glob("*.mp3"):
+            if mp3.name not in keep:
+                mp3.unlink()
+                removed += 1
+    print(f"Đã xoá {removed} file mp3 cũ.")
+    return removed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--voices", nargs="+", default=DEFAULT_VOICES, choices=list(VOICES))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--prune", action="store_true")
     args = parser.parse_args()
 
     texts = collect_texts()
@@ -225,6 +241,8 @@ def main() -> int:
     except KeyboardInterrupt:
         print("Đã dừng, chạy lại để tạo tiếp.", file=sys.stderr)
     finally:
+        if args.prune:
+            prune_unused(args.voices, texts)
         write_manifest(texts)
         print(f"Đã tạo {made} file. Manifest: {OUT_DIR / 'manifest.json'}")
     return 0

@@ -164,7 +164,7 @@ const BLUEPRINTS: LessonBlueprint[] = [
     blending: [
       { parts: ['b', 'i'], result: 'bi' },
       { parts: ['g', 'a'], result: 'ga' },
-      { parts: ['h', 'ồ'], result: 'hồ' },
+      { parts: ['h', 'ô'], result: 'hồ' },
       { parts: ['b', 'ia'], result: 'bia' },
     ],
     elkonin: [
@@ -276,9 +276,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'sọ' },
     ],
     blending: [
-      { parts: ['ph', 'ở'], result: 'phở' },
+      { parts: ['ph', 'ơ'], result: 'phở' },
       { parts: ['qu', 'a'], result: 'qua' },
-      { parts: ['r', 'ổ'], result: 'rổ' },
+      { parts: ['r', 'ô'], result: 'rổ' },
       { parts: ['x', 'e'], result: 'xe' },
     ],
     elkonin: [
@@ -392,7 +392,7 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['c', 'am'], result: 'cam' },
-      { parts: ['đ', 'ạp'], result: 'đạp' },
+      { parts: ['đ', 'ap'], result: 'đạp' },
       { parts: ['t', 'ăm'], result: 'tăm' },
       { parts: ['m', 'âm'], result: 'mâm' },
     ],
@@ -433,7 +433,7 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { parts: ['t', 'em'], result: 'tem' },
       { parts: ['đ', 'êm'], result: 'đêm' },
       { parts: ['ch', 'im'], result: 'chim' },
-      { parts: ['b', 'ếp'], result: 'bếp' },
+      { parts: ['b', 'êp'], result: 'bếp' },
     ],
     elkonin: [
       { word: 'tem', consonant: 't', vowel: 'em', tone: null, chips: ['t', 'em', 'ep', 'êm'] },
@@ -471,9 +471,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['t', 'iêm'], result: 'tiêm' },
-      { parts: ['th', 'iếp'], result: 'thiếp' },
+      { parts: ['th', 'iêp'], result: 'thiếp' },
       { parts: ['ch', 'ôm'], result: 'chôm' },
-      { parts: ['h', 'ộp'], result: 'hộp' },
+      { parts: ['h', 'ôp'], result: 'hộp' },
     ],
     elkonin: [
       { word: 'tiêm', consonant: 't', vowel: 'iêm', tone: null, chips: ['t', 'iêm', 'iêp', 'om'] },
@@ -511,9 +511,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['c', 'ơm'], result: 'cơm' },
-      { parts: ['ch', 'ùm'], result: 'chùm' },
-      { parts: ['nh', 'uộm'], result: 'nhuộm' },
-      { parts: ['b', 'ướm'], result: 'bướm' },
+      { parts: ['ch', 'um'], result: 'chùm' },
+      { parts: ['nh', 'uôm'], result: 'nhuộm' },
+      { parts: ['b', 'ươm'], result: 'bướm' },
     ],
     elkonin: [
       { word: 'cơm', consonant: 'c', vowel: 'ơm', tone: null, chips: ['c', 'ơm', 'ơp', 'um'] },
@@ -549,8 +549,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'mặt' },
     ],
     blending: [
-      { parts: ['b', 'àn'], result: 'bàn' },
-      { parts: ['h', 'át'], result: 'hát' },
+      { parts: ['b', 'an'], result: 'bàn' },
+      { parts: ['h', 'at'], result: 'hát' },
       { parts: ['kh', 'ăn'], result: 'khăn' },
       { parts: ['ch', 'ân'], result: 'chân' },
     ],
@@ -589,9 +589,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['s', 'en'], result: 'sen' },
-      { parts: ['n', 'ến'], result: 'nến' },
-      { parts: ['ch', 'ín'], result: 'chín' },
-      { parts: ['v', 'ịt'], result: 'vịt' },
+      { parts: ['n', 'ên'], result: 'nến' },
+      { parts: ['ch', 'in'], result: 'chín' },
+      { parts: ['v', 'it'], result: 'vịt' },
     ],
     elkonin: [
       { word: 'đèn', consonant: 'đ', vowel: 'en', tone: 'huyền', chips: ['đ', 'en', 'et', 'ên'] },
@@ -629,10 +629,10 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'một' },
     ],
     blending: [
-      { parts: ['b', 'iển'], result: 'biển' },
-      { parts: ['v', 'iết'], result: 'viết' },
+      { parts: ['b', 'iên'], result: 'biển' },
+      { parts: ['v', 'iêt'], result: 'viết' },
       { parts: ['c', 'on'], result: 'con' },
-      { parts: ['b', 'ốn'], result: 'bốn' },
+      { parts: ['b', 'ôn'], result: 'bốn' },
     ],
     elkonin: [
       { word: 'tiền', consonant: 't', vowel: 'iên', tone: 'huyền', chips: ['t', 'iên', 'iêt', 'ôn'] },
@@ -672,9 +672,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['s', 'ơn'], result: 'sơn' },
-      { parts: ['b', 'út'], result: 'bút' },
-      { parts: ['ch', 'uột'], result: 'chuột' },
-      { parts: ['v', 'ườn'], result: 'vườn' },
+      { parts: ['b', 'ut'], result: 'bút' },
+      { parts: ['ch', 'uôt'], result: 'chuột' },
+      { parts: ['v', 'ươn'], result: 'vườn' },
     ],
     elkonin: [
       { word: 'lớn', consonant: 'l', vowel: 'ơn', tone: 'sắc', chips: ['l', 'ơn', 'ơt', 'un'] },
@@ -710,8 +710,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'bậc' },
     ],
     blending: [
-      { parts: ['b', 'ảng'], result: 'bảng' },
-      { parts: ['b', 'ác'], result: 'bác' },
+      { parts: ['b', 'ang'], result: 'bảng' },
+      { parts: ['b', 'ac'], result: 'bác' },
       { parts: ['tr', 'ăng'], result: 'trăng' },
       { parts: ['v', 'âng'], result: 'vâng' },
     ],
@@ -752,9 +752,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'tiệc' },
     ],
     blending: [
-      { parts: ['x', 'ẻng'], result: 'xẻng' },
-      { parts: ['t', 'iếng'], result: 'tiếng' },
-      { parts: ['s', 'óc'], result: 'sóc' },
+      { parts: ['x', 'eng'], result: 'xẻng' },
+      { parts: ['t', 'iêng'], result: 'tiếng' },
+      { parts: ['s', 'oc'], result: 'sóc' },
       { parts: ['b', 'ông'], result: 'bông' },
     ],
     elkonin: [
@@ -794,9 +794,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['ch', 'ung'], result: 'chung' },
-      { parts: ['r', 'ừng'], result: 'rừng' },
+      { parts: ['r', 'ưng'], result: 'rừng' },
       { parts: ['ch', 'uông'], result: 'chuông' },
-      { parts: ['tr', 'ường'], result: 'trường' },
+      { parts: ['tr', 'ương'], result: 'trường' },
     ],
     elkonin: [
       { word: 'cúc', consonant: 'c', vowel: 'uc', tone: 'sắc', chips: ['c', 'uc', 'ung', 'ưc'] },
@@ -833,9 +833,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['x', 'anh'], result: 'xanh' },
-      { parts: ['s', 'ách'], result: 'sách' },
+      { parts: ['s', 'ach'], result: 'sách' },
       { parts: ['k', 'ênh'], result: 'kênh' },
-      { parts: ['b', 'ình'], result: 'bình' },
+      { parts: ['b', 'inh'], result: 'bình' },
     ],
     elkonin: [
       { word: 'cành', consonant: 'c', vowel: 'anh', tone: 'huyền', chips: ['c', 'anh', 'ach', 'inh'] },
@@ -874,7 +874,7 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { parts: ['m', 'ai'], result: 'mai' },
       { parts: ['t', 'ay'], result: 'tay' },
       { parts: ['c', 'ôi'], result: 'côi' },
-      { parts: ['tr', 'ời'], result: 'trời' },
+      { parts: ['tr', 'ơi'], result: 'trời' },
     ],
     elkonin: [
       { word: 'hái', consonant: 'h', vowel: 'ai', tone: 'sắc', chips: ['h', 'ai', 'ay', 'oi'] },
@@ -913,9 +913,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['v', 'ui'], result: 'vui' },
-      { parts: ['ch', 'uối'], result: 'chuối' },
+      { parts: ['ch', 'uôi'], result: 'chuối' },
       { parts: ['s', 'ao'], result: 'sao' },
-      { parts: ['c', 'ầu'], result: 'cầu' },
+      { parts: ['c', 'âu'], result: 'cầu' },
     ],
     elkonin: [
       { word: 'túi', consonant: 't', vowel: 'ui', tone: 'sắc', chips: ['t', 'ui', 'ưi', 'uôi'] },
@@ -952,8 +952,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['k', 'êu'], result: 'kêu' },
-      { parts: ['d', 'ịu'], result: 'dịu' },
-      { parts: ['d', 'iều'], result: 'diều' },
+      { parts: ['d', 'iu'], result: 'dịu' },
+      { parts: ['d', 'iêu'], result: 'diều' },
       { parts: ['h', 'ươu'], result: 'hươu' },
     ],
     elkonin: [
@@ -991,8 +991,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['h', 'oa'], result: 'hoa' },
-      { parts: ['x', 'òe'], result: 'xòe' },
-      { parts: ['h', 'uệ'], result: 'huệ' },
+      { parts: ['x', 'oe'], result: 'xòe' },
+      { parts: ['h', 'uê'], result: 'huệ' },
       { parts: ['kh', 'uya'], result: 'khuya' },
     ],
     elkonin: [
@@ -1031,8 +1031,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'luật' },
     ],
     blending: [
-      { parts: ['t', 'oán'], result: 'toán' },
-      { parts: ['h', 'oạt'], result: 'hoạt' },
+      { parts: ['t', 'oan'], result: 'toán' },
+      { parts: ['h', 'oat'], result: 'hoạt' },
       { parts: ['x', 'oăn'], result: 'xoăn' },
       { parts: ['x', 'uân'], result: 'xuân' },
     ],
@@ -1072,10 +1072,10 @@ const BLUEPRINTS: LessonBlueprint[] = [
       { name: 'nặng', example: 'suỵt' },
     ],
     blending: [
-      { parts: ['nh', 'oẻn'], result: 'nhoẻn' },
-      { parts: ['th', 'uyền'], result: 'thuyền' },
-      { parts: ['t', 'uyết'], result: 'tuyết' },
-      { parts: ['kh', 'oác'], result: 'khoác' },
+      { parts: ['nh', 'oen'], result: 'nhoẻn' },
+      { parts: ['th', 'uyên'], result: 'thuyền' },
+      { parts: ['t', 'uyêt'], result: 'tuyết' },
+      { parts: ['kh', 'oac'], result: 'khoác' },
     ],
     elkonin: [
       { word: 'hoen', consonant: 'h', vowel: 'oen', tone: null, chips: ['h', 'oen', 'oet', 'uyn'] },
@@ -1114,9 +1114,9 @@ const BLUEPRINTS: LessonBlueprint[] = [
     ],
     blending: [
       { parts: ['d', 'oanh'], result: 'doanh' },
-      { parts: ['kh', 'uếch'], result: 'khuếch' },
+      { parts: ['kh', 'uêch'], result: 'khuếch' },
       { parts: ['ph', 'uynh'], result: 'phuynh' },
-      { parts: ['h', 'uỵch'], result: 'huỵch' },
+      { parts: ['h', 'uych'], result: 'huỵch' },
     ],
     elkonin: [
       { word: 'hoặc', consonant: 'h', vowel: 'oăc', tone: 'nặng', chips: ['h', 'oăc', 'oăng', 'oach'] },
@@ -1151,8 +1151,8 @@ const BLUEPRINTS: LessonBlueprint[] = [
     blending: [
       { parts: ['kh', 'oai'], result: 'khoai' },
       { parts: ['x', 'oay'], result: 'xoay' },
-      { parts: ['kh', 'uấy'], result: 'khuấy' },
-      { parts: ['ng', 'oại'], result: 'ngoại' },
+      { parts: ['kh', 'uây'], result: 'khuấy' },
+      { parts: ['ng', 'oai'], result: 'ngoại' },
     ],
     elkonin: [
       { word: 'khoai', consonant: 'kh', vowel: 'oai', tone: null, chips: ['kh', 'oai', 'oay', 'uây'] },

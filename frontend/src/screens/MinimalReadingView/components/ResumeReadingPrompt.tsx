@@ -30,7 +30,7 @@ export const ResumeReadingPrompt: React.FC<ResumeReadingPromptProps> = ({ segmen
     <section
       data-resume-prompt
       aria-label="Tiếp tục đọc"
-      className="absolute right-4 top-4 z-40 w-[min(21rem,calc(100%-2rem))] overflow-hidden rounded-panel border border-outline-variant bg-surface-container-lowest p-4 shadow-ui-float"
+      className="absolute right-4 top-4 z-40 w-[min(21rem,calc(100%-2rem))] overflow-hidden rounded-panel bg-surface-container-lowest p-4 shadow-ui-float"
     >
       <div className="flex items-center gap-2.5">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-fixed text-on-primary-fixed" aria-hidden="true">
