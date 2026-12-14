@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, Card } from '../../../components/common';
 import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { LearningResultStats } from '../../../components/learning/LearningResultStats';
@@ -10,6 +10,7 @@ import type { LearningItemResult, LearningSession, LearningSupport } from '../..
 import type { ReadingLesson } from '../../../lib/reading-lessons';
 import { learningReviewReason } from '../../../lib/learning-review';
 import { useReviewDeferrals } from '../../../hooks/useReviewDeferrals';
+import { readingLibraryHref } from '../../../lib/reading-library';
 
 export const ReadingLessonResults: React.FC<{
   lesson: ReadingLesson; items: LearningItemResult[]; support?: LearningSupport; busy: boolean;
@@ -17,6 +18,7 @@ export const ReadingLessonResults: React.FC<{
   onSource: (id: string, questionId?: string) => void; onReview: (ids: string[]) => void;
   onWord: (word: string) => void; onRestart: () => void; onFeedback: (helpful: boolean) => void | Promise<unknown>;
 }> = ({ lesson, items, support, busy, round, learnerId = null, onSource, onReview, onWord, onRestart, onFeedback }) => {
+  const { search } = useLocation();
   const [selected, setSelected] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -125,7 +127,7 @@ export const ReadingLessonResults: React.FC<{
 
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="secondary" icon="replay" iconPosition="left" disabled={busy} onClick={onRestart}>Luyện lại bài</Button>
-      <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 px-2 text-base text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <Link to={readingLibraryHref(search)} className="inline-flex min-h-[44px] items-center gap-2 px-2 text-base text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         Chọn bài khác<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
       </Link>
     </div>

@@ -62,7 +62,7 @@ def post(client, data, audio=WEBM):
 
 def test_public_readings_and_cached_sentence_attempt():
     client, data, provider, results = setup()
-    assert len(client.get("/api/v1/reading-lessons").json()["items"]) == 3
+    assert len(client.get("/api/v1/reading-lessons").json()["items"]) == 8
     first = post(client, data)
     assert first.status_code == 200, first.text
     assert first.json()["outcome"] == "matched"

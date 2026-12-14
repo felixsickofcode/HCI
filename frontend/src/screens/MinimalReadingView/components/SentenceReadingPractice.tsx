@@ -7,6 +7,19 @@ import type { WordReadingInitialResult } from '../../../types/word-reading';
 import { useWordReadingPractice } from '../../PhonicsPractice/useWordReadingPractice';
 import { SPEECH_START_EVENT } from '../../../lib/speech';
 import { FONT_STACKS, useDisplaySettings } from '../../../context/DisplaySettingsProvider';
+import { compareSentenceWords, type SentenceComparisonPart, type SentenceDifference } from '../../../lib/sentence-comparison';
+
+function differenceLabel(difference: SentenceDifference): string {
+  if (difference.kind === 'changed') return `Cần đọc “${difference.expected}”, máy nghe “${difference.heard}”.`;
+  if (difference.kind === 'missing') return `Chưa nghe thấy từ “${difference.expected}”.`;
+  return `Máy nghe thêm từ “${difference.heard}”.`;
+}
+
+const ComparedSentenceText: React.FC<{ parts: SentenceComparisonPart[] }> = ({ parts }) => <>
+  {parts.map((part, index) => part.difference
+    ? <mark key={index} aria-label={differenceLabel(part.difference)} className="box-decoration-clone rounded-sm bg-reading-mismatch px-0.5 text-on-reading-mismatch">{part.text}</mark>
+    : <React.Fragment key={index}>{part.text}</React.Fragment>)}
+</>;
 
 interface SentenceReadingPracticeProps {
   lesson: ReadingLesson;
@@ -41,6 +54,11 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
     onResult: async () => { await props.onRefresh(); },
     onCursorChange: async id => { await recordAction(id, 'checkpoint'); }, beforeRecording, checkSpeech: checkReadingSentence });
   const { recording, item, itemIndex, result } = practice;
+  const comparison = useMemo(() => {
+    const transcript = result?.transcript;
+    if (result?.outcome !== 'not_matched' || !transcript || !/[\p{L}\p{N}]/u.test(transcript)) return null;
+    return compareSentenceWords(item.word, transcript);
+  }, [item.word, result?.outcome, result?.transcript]);
   const cancel = recording.cancel;
   const registerStop = props.registerStop;
   useEffect(() => {
@@ -62,7 +80,10 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
     </div>
     <p className="text-base leading-relaxed text-on-surface-variant">Bạn đọc từng câu. Mỗi lần thu tối đa 15 giây.</p>
     <Card hoverable={false} className="!p-5 sm:!p-6 motion-reduce:transition-none">
-      <p className="font-emphasis text-on-surface" style={{ fontFamily: FONT_STACKS[settings.fontFamily], fontSize: settings.fontSize, lineHeight: settings.lineHeight }}>{item.word}</p>
+      <p className="mb-2 text-sm text-on-surface-variant">Câu mẫu</p>
+      <p aria-label="Câu mẫu" className="break-words font-emphasis text-on-surface" style={{ fontFamily: FONT_STACKS[settings.fontFamily], fontSize: settings.fontSize, lineHeight: settings.lineHeight }}>
+        {comparison ? <ComparedSentenceText parts={comparison.expected} /> : item.word}
+      </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button type="button" variant="secondary" icon="volume_up" iconPosition="left" disabled={disabled || recordingBusy}
           onClick={() => { audioRef.current?.pause(); void practice.recordListen(); props.onListen(props.lesson.sentences.findIndex(sentence => sentence.id === item.id), item.word); }}>Nghe mẫu</Button>
@@ -75,8 +96,11 @@ export const SentenceReadingPractice: React.FC<SentenceReadingPracticeProps> = p
       </p>
       {recording.audioUrl && !recordingBusy && <audio ref={audioRef} controls src={recording.audioUrl} aria-label="Nghe lại bản thu của bạn" onPlay={props.stopSpeech} className="mt-3 min-h-[44px] w-full" />}
       {result?.outcome && <div className="mt-5 space-y-3">
-        {result.transcript && <p className="break-words text-base leading-relaxed">Máy nghe được: {result.transcript}</p>}
-        <FeedbackBanner type={result.outcome === 'matched' ? 'correct' : result.outcome === 'unclear' ? 'info' : 'tryAgain'} message={feedback} />
+        <div role="status" aria-live="polite" aria-atomic="true" className="space-y-3">
+          {result.transcript && <p className="break-words text-base leading-relaxed">Máy nghe được: {comparison ? <ComparedSentenceText parts={comparison.heard} /> : result.transcript}</p>}
+          {comparison && comparison.differences.length > 0 && <p className="text-base leading-relaxed text-on-surface-variant">Phần tô hồng là chỗ máy nghe khác câu mẫu.</p>}
+        </div>
+        <FeedbackBanner type={result.outcome === 'matched' ? 'correct' : result.outcome === 'unclear' ? 'info' : 'tryAgain'} message={feedback} autoDismissMs={0} />
       </div>}
       {(practice.error || recording.error) && <div className="mt-4" role="alert">
         <p className="text-base leading-relaxed text-error">{(practice.error || recording.error)?.replaceAll('từ này', 'câu này')}</p>

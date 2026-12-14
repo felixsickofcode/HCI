@@ -31,7 +31,7 @@ Thiết kế cũ trên Google Stitch (chỉ để tham khảo lịch sử): [HCI
 ### 2.1 Cách hoạt động
 
 - Có **6 theme**, trùng 6 màu nền của trang đọc: **Trắng** (mặc định), **Kem ấm**, **Bạc hà**, **Xanh êm** (sáng) và **Tối**, **Đen** (tối). Khóa kỹ thuật: `white`, `cream`, `mint`, `blue`, `dark`, `navy`. Đen giữ khóa `navy`; cài đặt phông cũ `atkinson` chuyển sang `inter`.
-- Token màu trong `tailwind.config.js` có dạng `rgb(var(--c-<tên>) / <alpha-value>)`, nên dùng được `/opacity` (ví dụ `bg-primary/20`). Giá trị nằm trong `src/theme.css`, mỗi theme đủ 58 token, sinh bằng script.
+- Token màu trong `tailwind.config.js` có dạng `rgb(var(--c-<tên>) / <alpha-value>)`, nên dùng được `/opacity` (ví dụ `bg-primary/20`). Giá trị của các token nằm trong `src/theme.css`, sinh bằng script cho đủ 6 theme.
 - Màu sinh bằng script `frontend/scripts/theme/gen_theme.py` (dữ liệu Kem ấm ở `cream.json` cạnh script). Không sửa tay `theme.css`.
 - Theme gắn bằng `data-theme` trên `<html>`. Theme tối thêm lớp `dark` và `color-scheme: dark`. Khối `:root` (Trắng) phải đứng **đầu** `theme.css`, vì `:root` và `[data-theme]` cùng độ ưu tiên, khối viết sau sẽ thắng.
 - Chỉ có **một nguồn** là `settings.theme` của cài đặt đọc (`DisplaySettingsProvider`): đổi ở mini trang đọc, trang đọc hay trang Từ khó đều đổi cả web, lưu localStorage và đồng bộ tài khoản. `index.html` gắn theme đã lưu trước khi React chạy để không nháy màu. Backend chấp nhận cả 6 khóa, mặc định `white`.
@@ -88,6 +88,8 @@ Tên cũ vẫn dùng được và trỏ về cùng giá trị: `paper-cream`, `p
 | `secondary` | Trắng `#5E5E5E`, Kem `#6B5E4E`, Bạc hà `#53605A`, Xanh êm `#525E6A` | Tối `#B5B3AA`, Đen `#8A8F98` | Icon phụ |
 
 Câu trả lời sai trong bài luyện dùng tông vàng ấm (`tertiary-fixed`), không dùng đỏ.
+
+Riêng đối chiếu từng từ trong luyện đọc câu dùng nền hồng `reading-mismatch` / chữ `on-reading-mismatch`: theme sáng `#FADCEB` / `#632442`, theme tối `#532D46` / `#FFE1F0`. Chỗ chưa khớp có chú thích chung và nhãn trợ năng mô tả đọc khác, chưa nghe thấy hoặc đọc thêm; không chỉ dựa vào màu và không tô lỗi khi nhận dạng chưa rõ.
 
 ### 2.5 Tương phản (WCAG)
 

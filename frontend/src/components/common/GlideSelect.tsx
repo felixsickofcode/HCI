@@ -3,6 +3,10 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 export interface GlideSelectOption {
   value: string;
   label: string;
+  icon?: string;
+  image?: string;
+  description?: string;
+  meta?: string;
 }
 
 export interface GlideSelectProps {
@@ -13,8 +17,8 @@ export interface GlideSelectProps {
   ariaLabel: string;
   placeholder?: string;
   disabled?: boolean;
-  /** Hướng mở menu (mặc định mở xuống; dùng 'top' cho thanh nổi ở đáy màn hình). */
-  placement?: 'bottom' | 'top';
+  /** 'auto' chọn hướng và chiều cao menu theo chỗ trống trong màn hình. */
+  placement?: 'bottom' | 'top' | 'auto';
   size?: 'default' | 'compact';
   title?: string;
   className?: string;
@@ -28,6 +32,18 @@ export interface GlideSelectProps {
 
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+const GlideSelectVisual: React.FC<{ option: GlideSelectOption; compact?: boolean; trigger?: boolean }> = ({ option, compact, trigger }) => {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  if (!option.image && !option.icon) return null;
+  const dimensions = compact ? 'h-6 w-6' : trigger ? 'h-[40px] w-[32px]' : 'h-[50px] w-[40px]';
+  return <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-primary-fixed text-primary ${dimensions}`}>
+    {option.image && failedImage !== option.image
+      ? <img src={option.image} alt="" width={40} height={50} decoding="async" loading={trigger ? 'eager' : 'lazy'}
+          className="h-full w-full object-cover" onError={() => setFailedImage(option.image!)} />
+      : <span className={`material-symbols-outlined ${compact ? 'text-[18px]' : 'text-[22px]'}`}>{option.icon || 'image'}</span>}
+  </span>;
+};
 
 /**
  * Ô chọn thả xuống theo micro-interaction Glide Select (React Bits):
@@ -60,6 +76,7 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
 
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [menuGeometry, setMenuGeometry] = useState<{ side: 'bottom' | 'top'; maxHeight: number }>({ side: 'bottom', maxHeight: 256 });
   const [highlightStyle, setHighlightStyle] = useState<{ top: number; height: number; visible: boolean }>({
     top: 0,
     height: 0,
@@ -69,6 +86,7 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
   const selectedIndex = options.findIndex((option) => option.value === value);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
   const displayLabel = selectedOption?.label ?? placeholder;
+  const hasSelectedDetails = Boolean(selectedOption?.image || selectedOption?.icon || selectedOption?.meta);
   const isDisabled = disabled || options.length === 0;
 
   const measureHighlight = useCallback((index: number) => {
@@ -89,6 +107,27 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
     const targetIdx = activeIndex >= 0 ? activeIndex : selectedIndex >= 0 ? selectedIndex : 0;
     measureHighlight(targetIdx);
   }, [open, activeIndex, selectedIndex, options.length, measureHighlight]);
+
+  useLayoutEffect(() => {
+    if (!open || placement !== 'auto') return;
+    const measureMenu = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const above = Math.max(0, rect.top - 16);
+      const below = Math.max(0, window.innerHeight - rect.bottom - 16);
+      const desired = Math.min(480, listRef.current?.scrollHeight || 256);
+      const side = below >= desired || below >= above ? 'bottom' : 'top';
+      const maxHeight = Math.max(44, Math.min(480, (side === 'bottom' ? below : above) - 12));
+      setMenuGeometry(previous => previous.side === side && previous.maxHeight === maxHeight ? previous : { side, maxHeight });
+    };
+    measureMenu();
+    window.addEventListener('resize', measureMenu);
+    window.addEventListener('scroll', measureMenu, true);
+    return () => {
+      window.removeEventListener('resize', measureMenu);
+      window.removeEventListener('scroll', measureMenu, true);
+    };
+  }, [open, placement, options.length]);
 
   // Đóng khi bấm ra ngoài hoặc nhấn Esc.
   useEffect(() => {
@@ -155,9 +194,11 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
     } else if (event.key === 'Home') {
       event.preventDefault();
       setActiveIndex(0);
+      optionRefs.current[0]?.scrollIntoView?.({ block: 'nearest' });
     } else if (event.key === 'End') {
       event.preventDefault();
       setActiveIndex(options.length - 1);
+      optionRefs.current[options.length - 1]?.scrollIntoView?.({ block: 'nearest' });
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       const idx = activeIndex >= 0 ? activeIndex : selectedIndex >= 0 ? selectedIndex : 0;
@@ -168,8 +209,9 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
   };
 
   const isCompact = size === 'compact';
+  const resolvedPlacement = placement === 'auto' ? menuGeometry.side : placement;
   const menuPositionClass =
-    placement === 'top'
+    resolvedPlacement === 'top'
       ? 'bottom-full mb-2 origin-bottom-left'
       : 'top-full mt-2 origin-top-left';
 
@@ -185,6 +227,7 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
         type="button"
         role="combobox"
         aria-label={ariaLabel}
+        aria-describedby={hasSelectedDetails ? `${triggerId}-current` : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
@@ -198,7 +241,13 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
             : 'min-h-[44px] bg-surface-container-lowest hover:bg-surface-container-low dark:hover:bg-white/[0.08] px-3.5 py-2.5 text-base'
         } ${open ? 'border-primary ring-2 ring-primary/20' : ''}`}
       >
-        <span className="min-w-0 truncate">{displayLabel}</span>
+        <span className={`flex min-w-0 items-center ${hasSelectedDetails ? 'gap-[12px]' : 'gap-3'}`}>
+          {selectedOption && <GlideSelectVisual option={selectedOption} compact={isCompact} trigger />}
+          <span className="min-w-0">
+            <span className={`block ${hasSelectedDetails ? 'break-words font-emphasis' : 'truncate'}`}>{displayLabel}</span>
+            {selectedOption?.meta && <span className="mt-0.5 block text-sm font-normal leading-relaxed text-on-surface-variant">{selectedOption.meta}</span>}
+          </span>
+        </span>
         <span
           aria-hidden="true"
           className={`material-symbols-outlined shrink-0 text-on-surface-variant transition-transform duration-200 motion-reduce:transition-none ${
@@ -208,6 +257,7 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
           expand_more
         </span>
       </button>
+      {hasSelectedDetails && <span id={`${triggerId}-current`} className="sr-only">{displayLabel}{selectedOption?.meta ? `, ${selectedOption.meta}` : ''}</span>}
 
       {/* Menu bung từ góc (popDuration) kèm dải nền trượt mượt (glideDuration) */}
       <div
@@ -227,7 +277,8 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
           }
         }}
       >
-        <div ref={listRef} className="relative max-h-64 overflow-y-auto">
+        <div ref={listRef} style={placement === 'auto' ? { maxHeight: menuGeometry.maxHeight } : undefined}
+          className="relative max-h-64 overflow-y-auto overscroll-contain">
           {/* Dải highlight trượt giữa các dòng theo quy định hover của DESIGN.md */}
           <div
             aria-hidden="true"
@@ -243,6 +294,7 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
           {options.map((option, index) => {
             const isSelected = option.value === value;
             const isHighlighted = activeIndex === index;
+            const hasDetails = Boolean(option.image || option.icon || option.description || option.meta);
             return (
               <button
                 key={option.value || `__empty_${index}`}
@@ -252,6 +304,11 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
                 }}
                 type="button"
                 role="option"
+                aria-label={option.label}
+                aria-describedby={[
+                  option.description ? `${listboxId}-description-${index}` : '',
+                  option.meta ? `${listboxId}-meta-${index}` : '',
+                ].filter(Boolean).join(' ') || undefined}
                 aria-selected={isSelected}
                 tabIndex={-1}
                 onMouseEnter={() => {
@@ -259,23 +316,33 @@ export const GlideSelect: React.FC<GlideSelectProps> = ({
                   measureHighlight(index);
                 }}
                 onClick={() => selectAt(index)}
-                className={`relative z-10 flex w-full min-h-[44px] items-center justify-between gap-3 rounded-control px-3 py-2 text-left font-label text-sm leading-snug transition-colors ${
+                className={`relative z-10 flex w-full min-h-[44px] items-center justify-between rounded-control text-left font-label text-sm leading-snug transition-colors ${hasDetails ? 'flex-wrap gap-[12px] px-[12px] py-[8px]' : 'gap-3 px-3 py-2'} ${
                   isSelected
-                    ? 'font-strong text-on-surface'
+                    ? `${hasDetails ? 'bg-primary-fixed' : ''} font-strong text-on-surface`
                     : isHighlighted
                     ? 'font-normal text-on-surface'
                     : 'font-normal text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                <span className="min-w-0 truncate">{option.label}</span>
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined shrink-0 text-[18px] text-primary"
-                  >
-                    check
+                <span className={`flex min-w-0 items-center ${hasDetails ? 'basis-[min(12em,100%)] grow gap-[12px]' : 'gap-3'}`}>
+                  <GlideSelectVisual option={option} compact={isCompact} />
+                  <span className="min-w-0">
+                    <span className={`block ${hasDetails ? 'break-words text-base font-emphasis' : 'truncate'}`}>{option.label}</span>
+                    {option.description && <span id={`${listboxId}-description-${index}`}
+                      className="mt-0.5 block break-words text-sm font-normal leading-relaxed text-on-surface-variant">{option.description}</span>}
                   </span>
-                )}
+                </span>
+                <span className={`flex shrink-0 items-center ${hasDetails ? 'ml-auto gap-[8px]' : 'gap-2'}`}>
+                  {option.meta && <span id={`${listboxId}-meta-${index}`} className="whitespace-nowrap text-sm font-normal tabular-nums text-on-surface-variant">{option.meta}</span>}
+                  {(isSelected || option.meta) && (
+                    <span
+                      aria-hidden="true"
+                      className={`material-symbols-outlined shrink-0 text-[18px] text-primary ${option.meta ? 'inline-flex h-[20px] w-[20px] items-center justify-center' : ''}`}
+                    >
+                      {isSelected ? 'check' : ''}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

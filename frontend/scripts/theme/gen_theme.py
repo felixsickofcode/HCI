@@ -1,4 +1,4 @@
-"""Sinh frontend/src/theme.css: 58 token màu cho 6 theme (Trắng, Kem ấm, Bạc hà, Xanh êm, Tối, Đen).
+"""Sinh frontend/src/theme.css: các token màu cho 6 theme (Trắng, Kem ấm, Bạc hà, Xanh êm, Tối, Đen).
 
 Cách dùng (chạy ở bất kỳ đâu):  python frontend/scripts/theme/gen_theme.py
 - Sửa màu nền/chữ/viền của một theme: sửa bảng THEMES bên dưới (Kem ấm nằm trong cream.json).
@@ -64,6 +64,11 @@ def accent(name, t):
     return t
 
 def block(sel, t, dark):
+    # Từ chưa khớp trong bài đọc dùng hồng dịu, có cặp chữ/nền riêng cho theme tối.
+    t = {**t, **{k: hx(v) for k, v in (
+        {'reading-mismatch': '#532D46', 'on-reading-mismatch': '#FFE1F0'} if dark else
+        {'reading-mismatch': '#FADCEB', 'on-reading-mismatch': '#632442'}
+    ).items()}}
     lines = [f'{sel} {{', f'  color-scheme: {"dark" if dark else "light"};']
     # Bóng theo theme: sáng = xám nhạt; tối = đen đậm gấp ~4 lần + viền sáng 1px (kiểu Linear) để thẻ tách khỏi nền.
     if dark:

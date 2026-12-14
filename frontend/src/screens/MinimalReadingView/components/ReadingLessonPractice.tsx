@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, FeedbackBanner } from '../../../components/common';
 import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { learningItemDone } from '../../../lib/learning-progress';
@@ -10,6 +10,7 @@ import { SentenceReadingPractice } from './SentenceReadingPractice';
 import { ReadingLessonResults } from './ReadingLessonResults';
 import { useReadingLessonSummary } from '../useReadingLessonSummary';
 import { READING_ACTIVITY_EVENT, type ReadingActivity } from '../../../lib/reading-activity';
+import { readingLibraryHref } from '../../../lib/reading-library';
 
 interface ReadingLessonPracticeProps {
   lessonId: string;
@@ -102,6 +103,7 @@ const LessonContent: React.FC<ReadingLessonPracticeProps & { lesson: ReadingLess
 };
 
 export const ReadingLessonPractice: React.FC<ReadingLessonPracticeProps> = props => {
+  const { search } = useLocation();
   const [lesson, setLesson] = useState<ReadingLesson | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -120,7 +122,7 @@ export const ReadingLessonPractice: React.FC<ReadingLessonPracticeProps> = props
   const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
   if (normalize(props.documentText) !== normalize(lesson.sentences.map(item => item.text).join(' '))) {
     return <div className="my-8 space-y-3"><FeedbackBanner type="info" message="Nội dung bài đã cập nhật. Bạn hãy chọn lại bài để luyện với câu hỏi phù hợp." />
-      <Link to="/reading" className="inline-flex min-h-[44px] items-center text-primary underline">Chọn lại bài</Link></div>;
+      <Link to={readingLibraryHref(search)} className="inline-flex min-h-[44px] items-center text-primary underline">Chọn lại bài</Link></div>;
   }
   return <LessonContent key={`${props.userId ?? 'guest'}:${lesson.id}`} {...props} lesson={lesson} />;
 };
