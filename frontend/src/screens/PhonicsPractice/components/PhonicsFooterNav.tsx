@@ -7,6 +7,8 @@ export interface PhonicsFooterNavProps {
   step3Total?: number;
   step3Ready: boolean;
   step3Correct?: boolean;
+  step3Answered?: boolean;
+  step4Answered?: boolean;
   onBack: () => void;
   onCheckStep3: () => void;
   onNext: () => void;
@@ -21,6 +23,8 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   step3Total = 4,
   step3Ready,
   step3Correct = false,
+  step3Answered = false,
+  step4Answered = false,
   onBack,
   onCheckStep3,
   onNext,
@@ -29,6 +33,7 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   const nextLabel = currentStep === 3
     ? (step3Exercise >= step3Total - 1 ? 'Sang bước 4' : 'Bài tập tiếp theo')
     : 'Tiếp tục';
+  const nextDisabled = currentStep === 4 && !step4Answered;
 
   return (
     <nav
@@ -69,7 +74,7 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
             iconPosition="left"
             aria-label="Kiểm tra"
             onClick={onCheckStep3}
-            disabled={!step3Ready || step3Correct}
+            disabled={!step3Ready || step3Answered || step3Correct}
           >
             Kiểm tra
           </Button>
@@ -80,6 +85,7 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
           icon="arrow_forward"
           aria-label={nextLabel}
           onClick={onNext}
+          disabled={nextDisabled}
         >
           {nextLabel}
         </Button>

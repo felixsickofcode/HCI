@@ -10,6 +10,8 @@ export interface ReadingNavPhonicsProps {
   activeLessonId?: string;
   /** Bài đã hoàn thành, hiện dấu ✓ (usePhonicsProgress). */
   completedLessonIds?: string[];
+  /** Số sao 1–3 đã đạt theo từng bài. */
+  lessonStars?: Record<string, 1 | 2 | 3>;
   onSelectLesson?: (id: string) => void;
 }
 
@@ -261,6 +263,7 @@ export function ReadingNav({
               <PhonicsLessonTree
                 activeLessonId={phonics?.activeLessonId}
                 completedLessonIds={phonics?.completedLessonIds}
+                lessonStars={phonics?.lessonStars}
                 onSelectLesson={phonics?.onSelectLesson}
               />
             </div>

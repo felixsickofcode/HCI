@@ -10,8 +10,20 @@ import {
   Step1SubNav,
 } from '../../components/phonics';
 import { AuthContext } from '../../context/auth-context';
+import { useDisplaySettings } from '../../context/DisplaySettingsProvider';
 import { allPhonicsLessons, getPhonicsLessonById } from '../../data/lessons/allLessons';
+import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
+import {
+  getChapterIndexByLessonId,
+  getWorldByChapterId,
+  isChapterCompleted,
+  isLastLessonOfChapter,
+  type PhonicsWorld,
+} from '../../data/lessons/phonicsWorlds';
 import { preloadPhonicsSpeech, usePhonicsAudio } from '../../hooks/usePhonicsAudio';
+import { motionAllowed } from '../../lib/motion-core';
+import { ChapterTransitionModal } from './components/ChapterTransitionModal';
+import { LessonCompleteModal } from './components/LessonCompleteModal';
 import { LessonUnavailableState } from './components/LessonUnavailableState';
 import { PhonicsFooterNav } from './components/PhonicsFooterNav';
 import { PhonicsHeader } from './components/PhonicsHeader';
@@ -46,17 +58,28 @@ const STEP_TITLES = [
   'Tự đọc',
 ];
 
+interface ChapterTransitionState {
+  fromWorld: PhonicsWorld;
+  toWorld: PhonicsWorld;
+  fromChapterShort: string;
+  toChapterShort: string;
+  targetLessonId: string;
+}
+
 export const PhonicsPracticeView: React.FC = () => {
   const navigate = useNavigate();
   const { lessonId } = useParams<{ lessonId?: string }>();
   const auth = React.useContext(AuthContext);
   const user = auth?.user ?? null;
+  const { settings } = useDisplaySettings();
   const activeLessonId = lessonId || 'bai-01';
   const activeLesson = getPhonicsLessonById(activeLessonId);
   const lessonAvailable = Boolean(activeLesson);
   const lessonData = activeLesson ?? allPhonicsLessons['bai-01'];
 
   const [toast, setToast] = useState<PhonicsToast | null>(null);
+  const [completionModalOpen, setCompletionModalOpen] = useState(false);
+  const [chapterTransition, setChapterTransition] = useState<ChapterTransitionState | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(() => {
     try {
       const saved = localStorage.getItem(NAV_STORAGE_KEY);
@@ -109,7 +132,7 @@ export const PhonicsPracticeView: React.FC = () => {
     onToast: setToast,
   });
 
-  const { completedLessonIds, markCompleted } = usePhonicsProgress(user);
+  const { completedLessonIds, lessonStars, markCompleted } = usePhonicsProgress(user);
 
   const handleReplayStep3 = useCallback(
     (audio: string, text?: string) => play(audio, false, undefined, text),
@@ -137,12 +160,6 @@ export const PhonicsPracticeView: React.FC = () => {
     };
   }, [activeLessonId, lesson.currentStep, lesson.step3Exercise, lesson.step4Item]);
 
-  // Câu cuối của bước 4 xong thì đánh dấu bài đã hoàn thành (dấu ✓ trong danh mục).
-  const handleAdvanceStep4 = () => {
-    if (lesson.step4Item >= lessonData.step4.items.length - 1) markCompleted(activeLessonId);
-    lesson.advanceStep4();
-  };
-
   useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
 
   // Như SidebarTrigger của shadcn: màn ≥ 1024px thì thu gọn/mở rộng, màn nhỏ hơn thì mở ngăn kéo.
@@ -153,11 +170,16 @@ export const PhonicsPracticeView: React.FC = () => {
   };
   const sidebarCollapsed = isDesktop() ? navCollapsed : !mobileSidebarOpen;
 
-  const handleSelectLesson = (id: string) => {
-    lesson.resetLesson();
-    setMobileSidebarOpen(false);
-    navigate(`/phonics/${id}`);
-  };
+  const handleSelectLesson = useCallback(
+    (id: string) => {
+      setCompletionModalOpen(false);
+      setChapterTransition(null);
+      lesson.resetLesson();
+      setMobileSidebarOpen(false);
+      navigate(`/phonics/${id}`);
+    },
+    [lesson, navigate],
+  );
 
   if (!lessonAvailable) {
     return (
@@ -171,12 +193,12 @@ export const PhonicsPracticeView: React.FC = () => {
           responsiveDrawer
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
-          phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
+          phonics={{ activeLessonId, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
         />
         <LessonUnavailableState
           mobileMenuButtonRef={mobileMenuButtonRef}
           sidebarCollapsed={sidebarCollapsed}
-            onToggleSidebar={handleToggleSidebar}
+          onToggleSidebar={handleToggleSidebar}
           onOpenBai01={() => navigate('/phonics/bai-01')}
         />
       </div>
@@ -185,8 +207,60 @@ export const PhonicsPracticeView: React.FC = () => {
 
   const lessonIds = Object.keys(allPhonicsLessons);
   const nextLessonId = lessonIds[lessonIds.indexOf(activeLessonId) + 1];
+  const currentChapterIdx = getChapterIndexByLessonId(activeLessonId);
+  const currentChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx] : undefined;
+  const nextChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx + 1] : undefined;
+  const updatedCompleted = new Set([...completedLessonIds, activeLessonId]);
+  const shouldCrossChapter = Boolean(
+    currentChapter &&
+      nextChapter &&
+      (isLastLessonOfChapter(activeLessonId) || isChapterCompleted(currentChapter.id, updatedCompleted)),
+  );
+  const fromWorld = currentChapter ? getWorldByChapterId(currentChapter.id) : undefined;
+  const toWorld = nextChapter && shouldCrossChapter ? getWorldByChapterId(nextChapter.id) : undefined;
 
-  const isCompletedScreen = lesson.currentStep === 4 && lesson.step4Item >= lessonData.step4.items.length;
+  // Câu cuối của bước 4 xong thì ghi sao, đánh dấu bài đã hoàn thành và mở popup 3 sao.
+  const handleAdvanceStep4 = () => {
+    if (!lesson.step4Answered) return;
+    if (lesson.step4Item >= lessonData.step4.items.length - 1) {
+      markCompleted(activeLessonId, lesson.earnedStars);
+      lesson.advanceStep4();
+      setCompletionModalOpen(true);
+    } else {
+      lesson.advanceStep4();
+    }
+  };
+
+  const handleProceedNextFromPopup = () => {
+    setCompletionModalOpen(false);
+    if (shouldCrossChapter && currentChapter && nextChapter && fromWorld && toWorld) {
+      const targetLessonId = nextChapter.lessons[0]?.id ?? nextLessonId;
+      if (!targetLessonId) return;
+      const canAnimate = !settings.reduceMotion && motionAllowed();
+      if (canAnimate) {
+        setChapterTransition({
+          fromWorld,
+          toWorld,
+          fromChapterShort: currentChapter.shortTitle,
+          toChapterShort: nextChapter.shortTitle,
+          targetLessonId,
+        });
+      } else {
+        handleSelectLesson(targetLessonId);
+      }
+      return;
+    }
+    if (nextLessonId) {
+      handleSelectLesson(nextLessonId);
+    }
+  };
+
+  const handleChapterTransitionDone = () => {
+    const target = chapterTransition?.targetLessonId;
+    setChapterTransition(null);
+    if (target) handleSelectLesson(target);
+  };
+
   const lessonCode = String(lessonData.number).padStart(2, '0');
   const learnedSummary = `${lessonData.step1.sounds.map((s) => s.symbol).join(', ')}; dấu ${lessonData.step1.tones.map((t) => t.name).join(', ')}`;
 
@@ -201,7 +275,7 @@ export const PhonicsPracticeView: React.FC = () => {
         responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId, completedLessonIds, onSelectLesson: handleSelectLesson }}
+        phonics={{ activeLessonId, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
       />
 
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-1 xl:h-full justify-between">
@@ -243,6 +317,7 @@ export const PhonicsPracticeView: React.FC = () => {
               items={lessonData.step3.items}
               activeExercise={lesson.step3Exercise}
               completedExercises={lesson.step3Completed}
+              exerciseResults={lesson.step3Results}
               onSelectExercise={lesson.selectStep3Exercise}
             />
           )}
@@ -288,8 +363,10 @@ export const PhonicsPracticeView: React.FC = () => {
               ref={step3ExerciseRef}
               item={lessonData.step3.items[lesson.step3Exercise]}
               exerciseIndex={lesson.step3Exercise}
+              savedResult={lesson.step3Results[lesson.step3Exercise]}
               onReplay={handleReplayStep3}
               onStateChange={lesson.handleStep3StateChange}
+              onAttempt={lesson.handleStep3Attempt}
               onAnswerFeedback={(correct) =>
                 setToast(
                   correct
@@ -302,7 +379,7 @@ export const PhonicsPracticeView: React.FC = () => {
                     : {
                         kind: 'encouragement',
                         title: 'Chưa khớp lần này',
-                        message: 'Cứ bình tĩnh nghe lại âm mẫu rồi thử tiếp nhé.',
+                        message: `Đáp án đúng là “${lessonData.step3.items[lesson.step3Exercise]?.word ?? ''}”.`,
                       },
                 )
               }
@@ -313,35 +390,73 @@ export const PhonicsPracticeView: React.FC = () => {
             <Step4QuizSection
               items={lessonData.step4.items}
               step4Item={lesson.step4Item}
-              step4Choice={lesson.step4Choice}
-              step4Dimmed={lesson.step4Dimmed}
-              learnedSummary={learnedSummary}
+              currentResult={lesson.step4CurrentResult}
+              lessonCompleted={lesson.lessonCompleted}
               isPlaying={isPlaying}
               activeUrl={activeUrl}
               onPlayAudio={(url) => play(url, false, undefined, lessonData.step4.items[lesson.step4Item]?.answer)}
               onChoose={lesson.chooseStep4}
               onAdvance={handleAdvanceStep4}
-              onRestart={lesson.resetLesson}
-              onGoHome={() => navigate('/')}
-              onNextLesson={nextLessonId ? () => handleSelectLesson(nextLessonId) : undefined}
-              onFreePractice={() => navigate('/phonics/practice')}
+              onOpenResults={() => setCompletionModalOpen(true)}
             />
           )}
         </section>
 
-        {!isCompletedScreen && (
-          <PhonicsFooterNav
-            currentStep={lesson.currentStep}
-            step3Exercise={lesson.step3Exercise}
-            step3Total={lessonData.step3.items.length}
-            step3Ready={lesson.step3Ready}
-            step3Correct={lesson.step3Correct}
-            onBack={lesson.goBack}
-            onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
-            onNext={lesson.goNext}
-          />
-        )}
+        <PhonicsFooterNav
+          currentStep={lesson.currentStep}
+          step3Exercise={lesson.step3Exercise}
+          step3Total={lessonData.step3.items.length}
+          step3Ready={lesson.step3Ready}
+          step3Correct={lesson.step3Correct}
+          step3Answered={lesson.step3Answered}
+          step4Answered={lesson.step4Answered}
+          onBack={lesson.goBack}
+          onCheckStep3={() => step3ExerciseRef.current?.checkAnswer()}
+          onNext={lesson.currentStep === 4 ? handleAdvanceStep4 : lesson.goNext}
+        />
       </main>
+
+      <LessonCompleteModal
+        open={completionModalOpen}
+        onClose={() => setCompletionModalOpen(false)}
+        stars={lesson.earnedStars}
+        correctCount={lesson.correctCount}
+        totalQuestions={lesson.totalQuestions}
+        lessonLabel={`Bài ${lessonCode}${currentChapter ? ` · ${currentChapter.shortTitle}` : ''}`}
+        learnedSummary={learnedSummary}
+        nextChapterWorld={toWorld}
+        nextChapterShortTitle={shouldCrossChapter ? nextChapter?.shortTitle : undefined}
+        hasNextLesson={Boolean(nextLessonId || (shouldCrossChapter && nextChapter))}
+        onNextLesson={nextLessonId || (shouldCrossChapter && nextChapter) ? handleProceedNextFromPopup : undefined}
+        onRestart={() => {
+          setCompletionModalOpen(false);
+          lesson.resetLesson();
+        }}
+        onViewProgress={() => {
+          setCompletionModalOpen(false);
+          navigate('/phonics/progress');
+        }}
+        onFreePractice={() => {
+          setCompletionModalOpen(false);
+          navigate('/phonics/practice');
+        }}
+        onGoHome={() => {
+          setCompletionModalOpen(false);
+          navigate('/');
+        }}
+      />
+
+      {chapterTransition && (
+        <ChapterTransitionModal
+          open={Boolean(chapterTransition)}
+          fromWorld={chapterTransition.fromWorld}
+          toWorld={chapterTransition.toWorld}
+          fromChapterTitle={chapterTransition.fromChapterShort}
+          toChapterTitle={chapterTransition.toChapterShort}
+          user={user}
+          onComplete={handleChapterTransitionDone}
+        />
+      )}
     </div>
   );
 };

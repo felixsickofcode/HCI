@@ -13,11 +13,20 @@ export interface ElkoninItem {
   chips: string[];
 }
 
+export interface ElkoninAttemptResult {
+  consonant: string;
+  vowel: string;
+  tone: string | null;
+  correct: boolean;
+}
+
 interface ElkoninExerciseProps {
   item: ElkoninItem;
   exerciseIndex: number;
+  savedResult?: ElkoninAttemptResult;
   onReplay: (audio: string, text?: string) => void;
-  onStateChange: (state: { isReady: boolean; isCorrect: boolean }) => void;
+  onStateChange: (state: { isReady: boolean; isCorrect: boolean; isAnswered: boolean }) => void;
+  onAttempt?: (result: ElkoninAttemptResult) => void;
   onAnswerFeedback?: (correct: boolean) => void;
 }
 
@@ -30,10 +39,10 @@ const TONE_OPTIONS = PHONICS_TONE_OPTIONS;
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const SLOT_BASE =
-  'min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] active:scale-press';
+  'min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] enabled:active:scale-press disabled:cursor-default';
 // Thẻ âm và thẻ dấu: viền 1px khi nghỉ, bóng rất nhẹ khi hover, không nhấc lên.
 const CHIP_BASE =
-  'bg-surface-container-lowest flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover active:scale-press';
+  'bg-surface-container-lowest flex flex-col items-center justify-center transition-ui enabled:cursor-grab enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] enabled:hover:shadow-ui-hover enabled:active:scale-press disabled:cursor-default';
 const SLOT_HINT = 'font-label text-sm text-on-surface-variant';
 
 const consonantStyle = { color: SOUND_COLORS.consonant.text };
@@ -42,25 +51,40 @@ const vowelStyle = { color: SOUND_COLORS.vowel.text };
 export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExerciseProps>(({
   item,
   exerciseIndex,
+  savedResult,
   onReplay,
   onStateChange,
+  onAttempt,
   onAnswerFeedback,
 }, ref) => {
-  const [consonant, setConsonant] = useState<string | null>(null);
-  const [vowel, setVowel] = useState<string | null>(null);
-  const [tone, setTone] = useState<string | null>(null);
+  const [consonant, setConsonant] = useState<string | null>(savedResult?.consonant ?? null);
+  const [vowel, setVowel] = useState<string | null>(savedResult?.vowel ?? null);
+  const [tone, setTone] = useState<string | null>(savedResult?.tone ?? null);
   const [selectedChip, setSelectedChip] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
-  const [isCorrect, setIsCorrect] = useState(false);
+  const [isAnswered, setIsAnswered] = useState(Boolean(savedResult));
+  const [isCorrect, setIsCorrect] = useState(Boolean(savedResult?.correct));
+  const [feedback, setFeedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(() => {
+    if (!savedResult) return null;
+    return savedResult.correct
+      ? { type: 'correct', message: 'Đúng rồi!' }
+      : { type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` };
+  });
 
   useEffect(() => {
-    setConsonant(null);
-    setVowel(null);
-    setTone(null);
+    setConsonant(savedResult?.consonant ?? null);
+    setVowel(savedResult?.vowel ?? null);
+    setTone(savedResult?.tone ?? null);
     setSelectedChip(null);
-    setFeedback(null);
-    setIsCorrect(false);
-  }, [exerciseIndex, item.word]);
+    setIsAnswered(Boolean(savedResult));
+    setIsCorrect(Boolean(savedResult?.correct));
+    setFeedback(
+      savedResult
+        ? savedResult.correct
+          ? { type: 'correct', message: 'Đúng rồi!' }
+          : { type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` }
+        : null,
+    );
+  }, [exerciseIndex, item.word, savedResult]);
 
   const onReplayRef = useRef(onReplay);
   useEffect(() => {
@@ -72,44 +96,47 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   }, [exerciseIndex, item.audio, item.word]);
 
   useEffect(() => {
-    onStateChange({ isReady: Boolean(consonant && vowel), isCorrect });
-  }, [consonant, vowel, isCorrect, onStateChange]);
+    onStateChange({ isReady: Boolean(consonant && vowel), isCorrect, isAnswered });
+  }, [consonant, vowel, isCorrect, isAnswered, onStateChange]);
 
   const placeChip = (chip: string) => {
-    if (isCorrect) return;
+    if (isAnswered) return;
     if (chip === item.consonant) setConsonant(chip);
     else setVowel(chip);
     setSelectedChip(null);
   };
 
   const toggleTone = (value: string) => {
-    if (isCorrect) return;
+    if (isAnswered) return;
     setTone((current) => (current === value ? null : value));
   };
 
   const checkAnswer = () => {
-    if (isCorrect || !consonant || !vowel) return;
+    if (isAnswered || !consonant || !vowel) return;
     const toneMatches = item.tone === null ? tone === null : tone === item.tone;
-    if (consonant === item.consonant && vowel === item.vowel && toneMatches) {
-      setIsCorrect(true);
+    const correct = consonant === item.consonant && vowel === item.vowel && toneMatches;
+    setIsAnswered(true);
+    setIsCorrect(correct);
+    setSelectedChip(null);
+    if (correct) {
       setFeedback({ type: 'correct', message: 'Đúng rồi!' });
-      onAnswerFeedback?.(true);
-      onReplay(item.audio, item.word);
     } else {
-      setFeedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
-      onAnswerFeedback?.(false);
-      onReplay(item.audio, item.word);
+      setFeedback({ type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` });
     }
+    onAttempt?.({ consonant, vowel, tone, correct });
+    onAnswerFeedback?.(correct);
+    onReplay(item.audio, item.word);
   };
 
   useImperativeHandle(ref, () => ({ checkAnswer }));
 
   const handleDrop = (event: React.DragEvent, target: 'consonant' | 'vowel' | 'tone') => {
     event.preventDefault();
+    if (isAnswered) return;
     const chip = event.dataTransfer.getData('text/plain');
     if (target === 'tone') {
       const toneName = event.dataTransfer.getData('application/tone');
-      if (toneName && !isCorrect) setTone(toneName);
+      if (toneName) setTone(toneName);
       return;
     }
     if (chip) placeChip(chip);
@@ -132,9 +159,11 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
         <div className="flex flex-col items-center gap-1">
           <button
             type="button"
+            disabled={isAnswered}
             onClick={() => {
+              if (isAnswered) return;
               if (selectedChip) placeChip(selectedChip);
-              else if (!isCorrect && consonant) setConsonant(null);
+              else if (consonant) setConsonant(null);
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'consonant')}
@@ -154,13 +183,14 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
         <div className="flex flex-col items-center gap-2">
           <button
             type="button"
+            disabled={isAnswered}
             onClick={() => {
-              if (!isCorrect && tone) setTone(null);
+              if (!isAnswered && tone) setTone(null);
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'tone')}
-            className={`w-16 h-14 sm:w-[72px] sm:h-[64px] rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] ${toneMark ? 'border-outline-variant' : 'border-dashed border-outline'} ${FOCUS_RING}`}
-            aria-label={tone ? `Ô dấu thanh: ${tone}, bấm để bỏ` : 'Ô dấu thanh'}
+            className={`w-16 h-14 sm:w-[72px] sm:h-[64px] rounded-card border-2 bg-surface-container-lowest flex items-center justify-center transition-ui enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] disabled:cursor-default ${toneMark ? 'border-outline-variant' : 'border-dashed border-outline'} ${FOCUS_RING}`}
+            aria-label={tone ? `Ô dấu thanh: ${tone}${isAnswered ? '' : ', bấm để bỏ'}` : 'Ô dấu thanh'}
           >
             {toneMark ? (
               <span key={toneMark} className={`text-3xl text-on-surface animate-ui-fade ${LESSON_FONT_CLASS}`}>{toneMark}</span>
@@ -170,9 +200,11 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
           </button>
           <button
             type="button"
+            disabled={isAnswered}
             onClick={() => {
+              if (isAnswered) return;
               if (selectedChip) placeChip(selectedChip);
-              else if (!isCorrect && vowel) setVowel(null);
+              else if (vowel) setVowel(null);
             }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => handleDrop(event, 'vowel')}
@@ -190,11 +222,21 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
         <span className="pb-7 sm:pb-9 material-symbols-outlined text-2xl sm:text-3xl text-secondary" aria-hidden="true">arrow_forward</span>
 
         <div
-          className="min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 border-outline-variant bg-surface-container-low flex items-center justify-center"
-          aria-label={isCorrect ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
+          className={`min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card border-2 flex items-center justify-center ${
+            isAnswered && !isCorrect
+              ? 'border-tertiary bg-tertiary-fixed text-on-tertiary-fixed'
+              : 'border-outline-variant bg-surface-container-low'
+          }`}
+          aria-label={isAnswered ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
         >
-          {isCorrect ? (
-            <span className={`${item.word.length >= 4 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-bold text-primary animate-ui-fade ${LESSON_FONT_CLASS}`}>{item.word}</span>
+          {isAnswered ? (
+            <span
+              className={`${item.word.length >= 4 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-bold animate-ui-fade ${LESSON_FONT_CLASS} ${
+                isCorrect ? 'text-primary' : 'text-on-tertiary-fixed'
+              }`}
+            >
+              {item.word}
+            </span>
           ) : (
             <span className={SLOT_HINT}>Kết quả</span>
           )}
@@ -207,62 +249,66 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
       </div>
 
       <div className="flex flex-wrap items-start justify-center gap-x-10 gap-y-4 shrink-0 pb-1">
-      <div className="flex flex-col items-center gap-2">
-        <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
-          Chọn hoặc kéo thẻ âm vào ô tương ứng
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          {item.chips.map((chip, index) => {
-            const isConsonant = chip === item.consonant;
-            return (
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
+            Chọn hoặc kéo thẻ âm vào ô tương ứng
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {item.chips.map((chip, index) => {
+              const isConsonant = chip === item.consonant;
+              return (
+                <button
+                  key={`${chip}-${index}`}
+                  type="button"
+                  disabled={isAnswered}
+                  draggable={!isAnswered}
+                  onDragStart={(event) => event.dataTransfer.setData('text/plain', chip)}
+                  onClick={() => {
+                    if (!isAnswered) setSelectedChip((current) => (current === chip ? null : chip));
+                  }}
+                  aria-label={`Chip ${chip}`}
+                  aria-pressed={selectedChip === chip}
+                  className={`min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card enabled:active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
+                    selectedChip === chip ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
+                  }`}
+                >
+                  <span className={`${chip.length >= 3 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-bold leading-none ${LESSON_FONT_CLASS}`} style={isConsonant ? consonantStyle : vowelStyle}>{chip}</span>
+                  <span className="mt-1.5 sm:mt-2 font-label text-sm font-emphasis text-on-surface-variant">
+                    {isConsonant ? 'phụ âm' : 'nguyên âm'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
+            Dấu thanh (bấm để chọn)
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 min-h-[80px] sm:min-h-[100px]">
+            {TONE_OPTIONS.map((option) => (
               <button
-                key={`${chip}-${index}`}
+                key={option.name}
                 type="button"
-                draggable
-                onDragStart={(event) => event.dataTransfer.setData('text/plain', chip)}
-                onClick={() => setSelectedChip((current) => current === chip ? null : chip)}
-                aria-label={`Chip ${chip}`}
-                aria-pressed={selectedChip === chip}
-                className={`min-w-[80px] h-20 sm:min-w-[100px] sm:h-[100px] px-2 rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
-                  selectedChip === chip ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
+                disabled={isAnswered}
+                draggable={!isAnswered}
+                onDragStart={(event) => event.dataTransfer.setData('application/tone', option.name)}
+                onClick={() => toggleTone(option.name)}
+                aria-label={option.name}
+                aria-pressed={tone === option.name}
+                className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-card ${CHIP_BASE} ${FOCUS_RING} ${
+                  tone === option.name ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
                 }`}
               >
-                <span className={`${chip.length >= 3 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-bold leading-none ${LESSON_FONT_CLASS}`} style={isConsonant ? consonantStyle : vowelStyle}>{chip}</span>
-                <span className="mt-1.5 sm:mt-2 font-label text-sm font-emphasis text-on-surface-variant">
-                  {isConsonant ? 'phụ âm' : 'nguyên âm'}
+                <span className={`text-2xl sm:text-3xl leading-none text-on-surface ${LESSON_FONT_CLASS}`} aria-hidden="true">{option.mark}</span>
+                <span className="mt-1 font-label text-sm font-emphasis text-on-surface-variant">
+                  {option.name[0].toUpperCase() + option.name.slice(1)}
                 </span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
-
-      <div className="flex flex-col items-center gap-2">
-        <p className="font-label text-base font-emphasis text-on-surface-variant text-center">
-          Dấu thanh (bấm để chọn)
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 min-h-[80px] sm:min-h-[100px]">
-          {TONE_OPTIONS.map((option) => (
-            <button
-              key={option.name}
-              type="button"
-              draggable
-              onDragStart={(event) => event.dataTransfer.setData('application/tone', option.name)}
-              onClick={() => toggleTone(option.name)}
-              aria-label={option.name}
-              aria-pressed={tone === option.name}
-              className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-card ${CHIP_BASE} ${FOCUS_RING} ${
-                tone === option.name ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
-              }`}
-            >
-              <span className={`text-2xl sm:text-3xl leading-none text-on-surface ${LESSON_FONT_CLASS}`} aria-hidden="true">{option.mark}</span>
-              <span className="mt-1 font-label text-sm font-emphasis text-on-surface-variant">
-                {option.name[0].toUpperCase() + option.name.slice(1)}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
       </div>
     </div>
   );

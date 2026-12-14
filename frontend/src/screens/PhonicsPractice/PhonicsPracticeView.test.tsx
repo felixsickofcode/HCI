@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhonicsPracticeView } from './PhonicsPracticeView';
-import { PHONICS_GUEST_PROGRESS_KEY } from './usePhonicsProgress';
+import { PhonicsProgressView } from './PhonicsProgressView';
+import { PHONICS_GUEST_PROGRESS_KEY, PHONICS_STARS_GUEST_KEY } from './usePhonicsProgress';
 import { AuthContext, type AuthContextValue } from '../../context/auth-context';
 import { DisplaySettingsProvider } from '../../context/DisplaySettingsProvider';
 import { GLYPH_FONT_LABELS, GLYPHS } from '../../data/phonics/glyphData';
@@ -24,6 +25,7 @@ const renderPhonics = (initialEntry = '/phonics/bai-01') =>
       <DisplaySettingsProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
+            <Route path="/phonics/progress" element={<PhonicsProgressView />} />
             <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
           </Routes>
         </MemoryRouter>
@@ -32,9 +34,18 @@ const renderPhonics = (initialEntry = '/phonics/bai-01') =>
   );
 
 describe('PhonicsPracticeView', () => {
+  const originalMatchMedia = window.matchMedia;
+
   beforeEach(() => {
     localStorage.removeItem('reader-nav-collapsed');
+    localStorage.removeItem('display-settings');
     localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
+    localStorage.removeItem(PHONICS_STARS_GUEST_KEY);
+  });
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
   });
 
   it('renders four Elkonin exercises and the Step 3 footer controls', () => {
@@ -142,7 +153,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('cọ')).toBeInTheDocument();
   });
 
-  it('allows toggling off a selected tone in Step 3 and completes Step 4 quiz', () => {
+  it('enforces single attempt (no retry) in Step 4 quiz and shows the answer', () => {
     renderPhonics();
 
     for (let tab = 0; tab < 6; tab += 1) {
@@ -165,12 +176,127 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sang bước 4' }));
 
-    // Bước 4: chọn sai hiện "Đã thử", chọn đúng hiện "Đúng rồi" và nút "Câu tiếp theo"
+    // Bước 4: chọn sai 1 lần thì khoá câu hỏi, hiện "Bạn đã chọn" và "Đáp án đúng", mở nút "Câu tiếp theo"
     fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 1: cà' }));
-    expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, đã thử' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 2: cá' }));
-    expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đúng rồi' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Câu tiếp theo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, bạn đã chọn' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đáp án đúng' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Câu tiếp theo' })).toBeEnabled();
+  });
+
+  it('locks Step 3 exercise after a wrong check and preserves locked state on revisit', () => {
+    renderPhonics();
+
+    for (let tab = 0; tab < 6; tab += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /Tiếp tục|Bài tập tiếp theo/ }));
+    }
+
+    // Bài tập 1 ("cà") nhưng không chọn dấu thanh -> sai
+    fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô phụ âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô nguyên âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Bài tập 1, chưa đúng, đang chọn' })).toBeInTheDocument();
+
+    // Sang bài tập 2 rồi quay lại bài tập 1: vẫn bị khoá, không retry được
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 1, chưa đúng' }));
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Chip c' })).toBeDisabled();
+  });
+
+  it('opens 3-star completion popup after finishing the last Step 4 question', () => {
+    renderPhonics();
+
+    // Chuyển thẳng sang Bước 4 qua stepper
+    fireEvent.click(screen.getByRole('button', { name: /Tự đọc/ }));
+
+    // Trả lời đúng cả 4 câu Bước 4 (Step 3 chưa làm -> 4/8 đúng = 2 sao)
+    const answers = ['cá', 'cỏ', 'cọ', 'cô'];
+    answers.forEach((ans, idx) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      if (idx < answers.length - 1) {
+        fireEvent.click(screen.getByRole('button', { name: 'Câu tiếp theo' }));
+      } else {
+        fireEvent.click(screen.getAllByRole('button', { name: /^Tiếp tục$/ })[0]);
+      }
+    });
+
+    const dialog = screen.getByRole('dialog', { name: 'Hoàn thành bài học' });
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole('status')).toHaveAttribute(
+      'aria-label',
+      'Đạt 2 trên 3 sao, đúng 4 trên 8 câu',
+    );
+    expect(screen.getByText('Đúng 4 / 8 câu · 2 / 3 sao')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bài tiếp theo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Học lại' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Luyện tập tự do' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Về trang chủ' })).toBeInTheDocument();
+  });
+
+  it('plays chapter transition clip at end of chapter 1 when motion is allowed, and skips when reduceMotion is on', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: no-preference)' || query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    const { unmount } = renderPhonics('/phonics/bai-04');
+    fireEvent.click(screen.getByRole('button', { name: /Tự đọc/ }));
+
+    const answers = ['ghế', 'già', 'khô', 'mở'];
+    answers.forEach((ans, idx) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      if (idx < answers.length - 1) {
+        fireEvent.click(screen.getByRole('button', { name: 'Câu tiếp theo' }));
+      } else {
+        fireEvent.click(screen.getAllByRole('button', { name: /^Tiếp tục$/ })[0]);
+      }
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sang vùng đất mới' }));
+    expect(screen.getByRole('dialog', { name: /Chuyển từ Thung lũng Khởi đầu sang Rừng Âm Thanh/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    expect(screen.getByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
+    unmount();
+
+    // Khi bật giảm chuyển động: bỏ qua clip và chuyển thẳng sang Bài 05
+    localStorage.setItem('display-settings', JSON.stringify({ reduceMotion: true }));
+    renderPhonics('/phonics/bai-04');
+    fireEvent.click(screen.getByRole('button', { name: /Tự đọc/ }));
+    answers.forEach((ans, idx) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      if (idx < answers.length - 1) {
+        fireEvent.click(screen.getByRole('button', { name: 'Câu tiếp theo' }));
+      } else {
+        fireEvent.click(screen.getAllByRole('button', { name: /^Tiếp tục$/ })[0]);
+      }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sang vùng đất mới' }));
+    expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
+  });
+
+  it('shows Tiến trình học link in sidebar and renders the static world map screen', () => {
+    localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03', 'bai-04']));
+    localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 3, 'bai-02': 2 }));
+    renderPhonics('/phonics/bai-01');
+
+    const progressLink = screen.getByRole('link', { name: 'Tiến trình học' });
+    expect(progressLink).toHaveAttribute('href', '/phonics/progress');
+
+    fireEvent.click(progressLink);
+    expect(screen.getByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
+    expect(screen.getByText(/Vùng đất hiện tại:/)).toBeInTheDocument();
+    expect(screen.getByText('Bạn đang ở đây')).toBeInTheDocument();
   });
 
   it('renders the shared ReadingNav with the lesson tree and supports search and collapse', () => {

@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ElkoninAttemptResult } from '../../components/phonics/ElkoninExercise';
+import { calculateLessonStars } from '../../data/lessons/phonicsWorlds';
 import type { GlyphFontStyle } from '../../data/phonics/glyphData';
 import type { AuthUser } from '../../lib/api';
 import type { Bai01Lesson } from '../../types/phonics';
 import { usePhonicsTelemetry, type PhonicsToast } from './usePhonicsTelemetry';
+
+export interface Step4AttemptResult {
+  chosen: string;
+  correct: boolean;
+}
 
 interface UsePhonicsLessonStateOptions {
   lessonData: Bai01Lesson;
@@ -15,7 +22,7 @@ interface UsePhonicsLessonStateOptions {
 }
 
 /**
- * Quản lý toàn bộ trạng thái 4 bước, tuỳ chỉnh nét viết và phím tắt cho trang luyện âm.
+ * Quản lý toàn bộ trạng thái 4 bước, kết quả trả lời một lần (không retry) và tính sao cho bài học.
  */
 export function usePhonicsLessonState({
   lessonData,
@@ -37,12 +44,13 @@ export function usePhonicsLessonState({
   const [step3Exercise, setStep3Exercise] = useState(0);
   const [step3Ready, setStep3Ready] = useState(false);
   const [step3Correct, setStep3Correct] = useState(false);
-  const [step3Completed, setStep3Completed] = useState<number[]>([]);
+  const [step3Results, setStep3Results] = useState<Record<number, ElkoninAttemptResult>>({});
 
   const [step4Item, setStep4Item] = useState(0);
   const [step4Choice, setStep4Choice] = useState<string | null>(null);
-  const [step4Dimmed, setStep4Dimmed] = useState<string[]>([]);
+  const [step4Results, setStep4Results] = useState<Record<number, Step4AttemptResult>>({});
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
+  const [lessonCompleted, setLessonCompleted] = useState(false);
 
   const timeoutRefs = useRef<number[]>([]);
 
@@ -50,8 +58,7 @@ export function usePhonicsLessonState({
     user,
     activeLessonId,
     lessonAvailable,
-    currentStep,
-    step4Item,
+    lessonCompleted,
     onToast,
   });
 
@@ -63,12 +70,12 @@ export function usePhonicsLessonState({
   useEffect(() => () => clearTimeouts(), [clearTimeouts]);
 
   useEffect(() => {
-    if (currentStep !== 4) return;
+    if (currentStep !== 4 || lessonCompleted) return;
     const item = lessonData.step4.items[step4Item];
     if (!item) return;
     const id = window.setTimeout(() => play(item.audio, false, undefined, item.answer), 80);
     return () => window.clearTimeout(id);
-  }, [currentStep, step4Item, lessonData.step4.items, play]);
+  }, [currentStep, lessonCompleted, step4Item, lessonData.step4.items, play]);
 
   const selectStep1Tab = useCallback(
     (idx: number) => {
@@ -99,17 +106,26 @@ export function usePhonicsLessonState({
   }, [currentStep, step1Screen, step3Exercise, stop]);
 
   const advanceStep4 = useCallback(() => {
+    if (!step4Results[step4Item]) return;
     const totalStep4 = lessonData.step4.items.length;
     if (step4Item < totalStep4 - 1) {
-      setStep4Item((value) => value + 1);
-      setStep4Choice(null);
-      setStep4Dimmed([]);
-      setStep4Feedback(null);
+      const nextIndex = step4Item + 1;
+      const nextItem = lessonData.step4.items[nextIndex];
+      const nextResult = step4Results[nextIndex];
+      setStep4Item(nextIndex);
+      setStep4Choice(nextResult?.chosen ?? null);
+      setStep4Feedback(
+        nextResult
+          ? nextResult.correct
+            ? { type: 'correct', message: 'Đúng rồi!' }
+            : { type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${nextItem?.answer ?? ''}”.` }
+          : null,
+      );
     } else {
-      setStep4Item(totalStep4);
+      setLessonCompleted(true);
       setStep4Feedback(null);
     }
-  }, [lessonData.step4.items.length, step4Item]);
+  }, [lessonData.step4.items, step4Item, step4Results]);
 
   const goNext = useCallback(() => {
     if (currentStep === 1) {
@@ -194,13 +210,20 @@ export function usePhonicsLessonState({
   );
 
   const handleStep3StateChange = useCallback(
-    (state: { isReady: boolean; isCorrect: boolean }) => {
+    (state: { isReady: boolean; isCorrect: boolean; isAnswered: boolean }) => {
       setStep3Ready(state.isReady);
       setStep3Correct(state.isCorrect);
-      if (state.isCorrect) {
-        setStep3Completed((current) =>
-          current.includes(step3Exercise) ? current : [...current, step3Exercise],
-        );
+    },
+    [],
+  );
+
+  const handleStep3Attempt = useCallback(
+    (result: ElkoninAttemptResult) => {
+      setStep3Results((current) => {
+        if (current[step3Exercise]) return current;
+        return { ...current, [step3Exercise]: result };
+      });
+      if (result.correct) {
         awardStep3Answer(step3Exercise);
       }
     },
@@ -220,9 +243,14 @@ export function usePhonicsLessonState({
   const chooseStep4 = useCallback(
     (option: string) => {
       const item = lessonData.step4.items[step4Item];
-      if (!item || step4Choice === item.answer) return;
-      if (option === item.answer) {
-        setStep4Choice(option);
+      if (!item || step4Results[step4Item]) return;
+      const correct = option === item.answer;
+      setStep4Results((current) => {
+        if (current[step4Item]) return current;
+        return { ...current, [step4Item]: { chosen: option, correct } };
+      });
+      setStep4Choice(option);
+      if (correct) {
         setStep4Feedback({ type: 'correct', message: 'Đúng rồi!' });
         onToast({
           kind: 'success',
@@ -233,32 +261,30 @@ export function usePhonicsLessonState({
         play(item.audio, false, undefined, item.answer);
         awardStep4Answer(step4Item);
       } else {
-        setStep4Choice(null);
-        setStep4Dimmed((current) => (current.includes(option) ? current : [...current, option]));
-        setStep4Feedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
+        setStep4Feedback({ type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.answer}”.` });
         onToast({
           kind: 'encouragement',
           title: 'Chưa đúng lần này',
-          message: 'Không sao, mình thử lại nhé. Bạn đang tiến bộ từng chút một!',
+          message: `Đáp án đúng là “${item.answer}”. Mình tiếp tục câu sau nhé!`,
         });
         play(item.audio, true, undefined, item.answer);
       }
     },
-    [awardStep4Answer, lessonData.step4.items, onToast, play, step4Choice, step4Item, user],
+    [awardStep4Answer, lessonData.step4.items, onToast, play, step4Item, step4Results, user],
   );
 
   useEffect(() => {
-    if (currentStep !== 4 || step4Item >= lessonData.step4.items.length) return;
+    if (currentStep !== 4 || lessonCompleted || step4Item >= lessonData.step4.items.length) return;
+    if (step4Results[step4Item]) return;
     const handleKey = (event: KeyboardEvent) => {
       if (!['1', '2', '3'].includes(event.key)) return;
-      if (step4Feedback?.type === 'correct') return;
       const item = lessonData.step4.items[step4Item];
       const option = item?.options[Number(event.key) - 1];
       if (option) chooseStep4(option);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [chooseStep4, currentStep, lessonData.step4.items, step4Feedback?.type, step4Item]);
+  }, [chooseStep4, currentStep, lessonCompleted, lessonData.step4.items, step4Item, step4Results]);
 
   const resetLesson = useCallback(() => {
     clearTimeouts();
@@ -272,11 +298,12 @@ export function usePhonicsLessonState({
     setStep3Exercise(0);
     setStep3Ready(false);
     setStep3Correct(false);
-    setStep3Completed([]);
+    setStep3Results({});
     setStep4Item(0);
     setStep4Choice(null);
-    setStep4Dimmed([]);
+    setStep4Results({});
     setStep4Feedback(null);
+    setLessonCompleted(false);
   }, [clearTimeouts, resetTelemetry, stop]);
 
   const selectStep = useCallback(
@@ -285,6 +312,30 @@ export function usePhonicsLessonState({
       setCurrentStep(step);
     },
     [stop],
+  );
+
+  const step3Completed = useMemo(
+    () =>
+      Object.entries(step3Results)
+        .filter(([, result]) => result.correct)
+        .map(([idx]) => Number(idx)),
+    [step3Results],
+  );
+
+  const step3Answered = Boolean(step3Results[step3Exercise]);
+  const step4CurrentResult = step4Results[step4Item];
+  const step4Answered = Boolean(step4CurrentResult);
+
+  const correctCount = useMemo(() => {
+    const s3 = Object.values(step3Results).filter((r) => r.correct).length;
+    const s4 = Object.values(step4Results).filter((r) => r.correct).length;
+    return s3 + s4;
+  }, [step3Results, step4Results]);
+
+  const totalQuestions = lessonData.step3.items.length + lessonData.step4.items.length;
+  const earnedStars = useMemo(
+    () => calculateLessonStars(correctCount, totalQuestions),
+    [correctCount, totalQuestions],
   );
 
   return {
@@ -301,13 +352,22 @@ export function usePhonicsLessonState({
     step3Exercise,
     step3Ready,
     step3Correct,
+    step3Answered,
+    step3Results,
     step3Completed,
     handleStep3StateChange,
+    handleStep3Attempt,
     selectStep3Exercise,
     step4Item,
     step4Choice,
-    step4Dimmed,
+    step4Results,
+    step4CurrentResult,
+    step4Answered,
     step4Feedback,
+    lessonCompleted,
+    correctCount,
+    totalQuestions,
+    earnedStars,
     chooseStep4,
     advanceStep4,
     goBack,
