@@ -13,13 +13,19 @@ from app.services.groq_asr_provider import AsrTranscript
 from app.services.word_reading_service import compare_transcript
 
 
+def _content_version(lesson: dict) -> str:
+    # Discovery metadata must not invalidate existing practice snapshots.
+    metadata = {"level", "topic", "coverImage", "contentVersion"}
+    content = {key: value for key, value in lesson.items() if key not in metadata}
+    return sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 @lru_cache(maxsize=1)
 def _lessons() -> list[dict]:
     path = Path(__file__).resolve().parents[1] / "data" / "reading_lessons.json"
     lessons = json.loads(path.read_text(encoding="utf-8"))
     for lesson in lessons:
-        content = json.dumps(lesson, ensure_ascii=False, sort_keys=True).encode("utf-8")
-        lesson["contentVersion"] = sha256(content).hexdigest()
+        lesson["contentVersion"] = _content_version(lesson)
     return lessons
 
 

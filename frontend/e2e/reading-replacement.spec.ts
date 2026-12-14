@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 
 test('library replacement preserves the old document until confirmation and supports keyboard cancellation', async ({ page }, info) => {
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).click();
+  await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` }).click();
   await expect(page.getByRole('heading', { level: 1, name: lessons[0].title, exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Mở văn bản mới?' })).toHaveCount(0);
   const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
@@ -78,6 +78,7 @@ for (const path of ['/reading', '/']) {
       value: JSON.stringify(existingDocument),
     });
     await page.goto(path);
+    if (path === '/reading') await page.getByRole('button', { name: 'Mở khung nhập văn bản', exact: true }).click();
     const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
     const input = page.getByRole('textbox');
     await input.fill(draft);

@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, DocumentProvider, useDocument } from '../../context';
 import { ReadingHome } from './ReadingHome';
 import { buildArticleDocument, MAX_PASTE_CHARS } from '../../lib/document';
+import { readingLibraryHref } from '../../lib/reading-library';
 
 vi.mock('../../components/layout/ReadingNav', () => ({ ReadingNav: () => <nav aria-label="Điều hướng" /> }));
 
@@ -16,14 +17,20 @@ const lesson = {
 
 function DocumentProbe() {
   const { document } = useDocument();
-  return <p>{document?.title} · {document?.readingLessonId ?? 'văn bản riêng'}</p>;
+  const { search } = useLocation();
+  return <><p>{document?.title} · {document?.readingLessonId ?? 'văn bản riêng'}</p><Link to={readingLibraryHref(search)}>Bài đọc mẫu</Link></>;
 }
 
-function setup() {
-  return render(<MemoryRouter initialEntries={['/reading']}><AuthProvider><DocumentProvider><Routes>
+function setup(entry = '/reading') {
+  return render(<MemoryRouter initialEntries={[entry]}><AuthProvider><DocumentProvider><Routes>
     <Route path="/reading" element={<ReadingHome />} />
     <Route path="/reading/document" element={<DocumentProbe />} />
   </Routes></DocumentProvider></AuthProvider></MemoryRouter>);
+}
+
+async function openOwnText() {
+  await userEvent.click(screen.getByRole('button', { name: 'Mở khung nhập văn bản' }));
+  return screen.getByRole('textbox', { name: 'Văn bản cần đọc' });
 }
 
 beforeEach(() => {
@@ -34,13 +41,13 @@ beforeEach(() => {
 it('opens an authored reading with practice metadata', async () => {
   setup();
   expect(await screen.findByRole('heading', { name: 'Chú mèo của Lan' })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Đọc bài này: Chú mèo của Lan' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Mở bài: Chú mèo của Lan' }));
   expect(screen.getByText(/reading:cat/)).toBeInTheDocument();
 });
 
 it('keeps the paste flow available beside the compact library', async () => {
   setup();
-  const input = screen.getByRole('textbox');
+  const input = await openOwnText();
   await userEvent.type(input, 'Văn bản của riêng tôi.');
   const section = screen.getByRole('region', { name: 'Văn bản của bạn' });
   await userEvent.click(within(section).getByRole('button', { name: 'Đọc ngay' }));
@@ -51,6 +58,7 @@ it('keeps the text input usable when the library is unavailable', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })));
   setup();
   expect(await screen.findByRole('button', { name: 'Tải lại bài đọc' })).toBeInTheDocument();
+  await openOwnText();
   expect(screen.getByRole('textbox')).toBeEnabled();
 });
 
@@ -83,6 +91,7 @@ it('keeps an empty library usable without inventing a fixed number of lessons', 
   setup();
   expect(await screen.findByText('0 bài đọc')).toBeInTheDocument();
   expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  await openOwnText();
   expect(screen.getByRole('textbox')).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Đọc ngay' })).toBeDisabled();
   expect(screen.queryByRole('link', { name: 'Đọc tiếp' })).not.toBeInTheDocument();
@@ -97,7 +106,7 @@ it.each(['Giữ văn bản hiện tại', 'Đóng', 'Escape'])('keeps the existi
   });
   sessionStorage.setItem('lexiease:reading-document', previous);
   setup();
-  const open = await screen.findByRole('button', { name: 'Đọc bài này: Chú mèo của Lan' });
+  const open = await screen.findByRole('button', { name: 'Mở bài: Chú mèo của Lan' });
   await user.click(open);
   const dialog = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
   expect(within(dialog).getByText('Bài đang đọc')).toBeInTheDocument();
@@ -117,7 +126,7 @@ it.each(['Giữ văn bản hiện tại', 'Đóng', 'Escape'])('keeps the existi
 it('only opens the selected library lesson after confirming replacement', async () => {
   sessionStorage.setItem('lexiease:reading-document', JSON.stringify(buildArticleDocument('Bài đang đọc', 'Nội dung đang đọc.')));
   setup();
-  await userEvent.click(await screen.findByRole('button', { name: 'Đọc bài này: Chú mèo của Lan' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Mở bài: Chú mèo của Lan' }));
   const dialog = screen.getByRole('dialog', { name: 'Mở văn bản mới?' });
   expect(screen.getByRole('heading', { level: 1, name: 'Thư viện bài đọc' })).toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: 'Mở văn bản mới' }));
@@ -130,7 +139,7 @@ it('keeps a pasted draft on cancellation and submits it only after confirmation'
   const previous = JSON.stringify(buildArticleDocument('Bài đang đọc', 'Nội dung đang đọc.'));
   sessionStorage.setItem('lexiease:reading-document', previous);
   setup();
-  const input = screen.getByRole('textbox');
+  const input = await openOwnText();
   const draft = 'Một văn bản mới đang chờ được mở.';
   await user.type(input, draft);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -155,9 +164,49 @@ it('validates pasted text before offering to replace the current document', asyn
   const previous = JSON.stringify(buildArticleDocument('Bài đang đọc', 'Nội dung đang đọc.'));
   sessionStorage.setItem('lexiease:reading-document', previous);
   setup();
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(MAX_PASTE_CHARS + 1) } });
+  fireEvent.change(await openOwnText(), { target: { value: 'a'.repeat(MAX_PASTE_CHARS + 1) } });
   await userEvent.click(screen.getByRole('button', { name: 'Đọc ngay' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Văn bản quá dài');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(sessionStorage.getItem('lexiease:reading-document')).toBe(previous);
+});
+
+it('combines filters locally and keeps them when returning from an opened reading', async () => {
+  const phone = { ...lesson, id: 'reading:phone', title: 'Điện thoại trong giờ học', description: 'Dùng điện thoại để học.', level: 'B2', topic: 'Học tập' };
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ items: [
+    { ...lesson, level: 'A1', topic: 'Động vật' }, phone,
+  ] }), { status: 200 })));
+  const user = userEvent.setup();
+  setup();
+  await screen.findByText('2 bài đọc');
+  await user.type(screen.getByRole('searchbox', { name: 'Tìm bài đọc' }), 'dien thoai');
+  await user.click(screen.getByRole('button', { name: 'B2' }));
+  await user.click(screen.getByRole('combobox', { name: 'Chủ đề' }));
+  expect(screen.getByRole('option', { name: 'Học tập' })).toHaveAccessibleDescription('Sách vở, lớp học 1 bài');
+  await user.click(screen.getByRole('option', { name: 'Học tập' }));
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(screen.getByText('1 bài đọc')).toBeInTheDocument();
+  expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/reading-lessons'))).toHaveLength(1);
+  await user.click(screen.getByRole('button', { name: `Mở bài: ${phone.title}` }));
+  await user.click(screen.getByRole('link', { name: 'Bài đọc mẫu' }));
+  await screen.findByRole('article', { name: phone.title });
+  expect(screen.getByRole('searchbox')).toHaveValue('dien thoai');
+  expect(screen.getByRole('button', { name: 'B2' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('combobox', { name: 'Chủ đề' })).toHaveTextContent('Học tập');
+  await user.click(screen.getByRole('button', { name: 'Bỏ lọc' }));
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  await user.type(screen.getByRole('searchbox'), 'khong co bai nay');
+  expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  expect(screen.getByText(/Không tìm thấy bài phù hợp/)).toBeInTheDocument();
+  expect(screen.getByRole('searchbox')).toHaveValue('khong co bai nay');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('preserves a pasted draft while the input panel is collapsed', async () => {
+  const user = userEvent.setup();
+  setup();
+  await user.type(await openOwnText(), 'Văn bản tôi đang soạn.');
+  await user.click(screen.getByRole('button', { name: 'Thu gọn khung nhập' }));
+  expect(screen.queryByRole('textbox', { name: 'Văn bản cần đọc' })).not.toBeInTheDocument();
+  expect(await openOwnText()).toHaveValue('Văn bản tôi đang soạn.');
 });

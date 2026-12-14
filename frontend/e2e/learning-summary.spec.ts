@@ -224,7 +224,7 @@ test('double advancing a selected quiz cannot skip the next review item', async 
 test('reading review retries only the selected question and merges back after reload', async ({ page }, info) => {
   await page.route('**/api/v1/reading-lessons', route => route.fulfill({ json: { items: readings } }));
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Đọc bài này: ${readings[0].title}`, exact: true }).click();
+  await page.getByRole('button', { name: `Mở bài: ${readings[0].title}`, exact: true }).click();
   for (let index = 0; index < readings[0].sentences.length; index++) await page.getByRole('button', { name: 'Bỏ qua câu này', exact: true }).click();
   await page.getByRole('button', { name: 'Bỏ qua câu hỏi', exact: true }).click();
   const wrong = readings[0].questions[1].options.find((option: string) => option !== readings[0].questions[1].answer);

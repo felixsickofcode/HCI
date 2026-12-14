@@ -1,6 +1,8 @@
 import { apiFetch } from './api';
 import type { WordReadingResult, WordReadingSpeechInput } from '../types/word-reading';
 
+export type ReadingLevel = 'A1' | 'A2' | 'B1' | 'B2';
+
 export interface ReadingSentence { id: string; text: string }
 export interface ReadingQuestion {
   id: string;
@@ -14,6 +16,10 @@ export interface ReadingLesson {
   title: string;
   description: string;
   icon: string;
+  /** Optional for previously cached catalogs and learning snapshots. */
+  level?: ReadingLevel;
+  topic?: string;
+  coverImage?: string;
   contentVersion: string;
   sentences: ReadingSentence[];
   /** Sentence IDs grouped into prose paragraphs, in reading order. */

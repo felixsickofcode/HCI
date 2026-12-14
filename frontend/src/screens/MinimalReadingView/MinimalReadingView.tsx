@@ -4,7 +4,7 @@ import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
@@ -48,6 +48,7 @@ import { logReadingEvent, type ReadingResumeSource } from '../../lib/reading-eve
 import { NEW_DOCUMENT_LABEL, NewDocumentDialog } from './components/NewDocumentDialog';
 import { ReadingLessonPractice } from './components/ReadingLessonPractice';
 import { recordReadingActivity } from '../../lib/reading-activity';
+import { readingLibraryHref } from '../../lib/reading-library';
 
 const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
@@ -84,6 +85,8 @@ const RAIL_TOOLS: ToolRailItem[] = [...TOOLS, NEW_DOCUMENT_TOOL];
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
+  const { search } = useLocation();
+  const libraryHref = readingLibraryHref(search);
   const { document: doc, toggleHighlight } = useDocument();
   const { user, logout, isLoading: authLoading } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
@@ -744,7 +747,7 @@ export const MinimalReadingView: React.FC = () => {
   }
 
   // Phải đặt SAU toàn bộ hook
-  if (!doc) return <Navigate to="/reading" replace />;
+  if (!doc) return <Navigate to={libraryHref} replace />;
 
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
@@ -863,7 +866,7 @@ export const MinimalReadingView: React.FC = () => {
         {(narrow || hasOriginal) && (
           <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
             <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
-            <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <Link to={libraryHref} className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
               {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
             </Link>
@@ -925,7 +928,7 @@ export const MinimalReadingView: React.FC = () => {
                 onClick={toggleNavCollapsed}
                 className="absolute left-3 top-[18px] z-20 border border-outline-variant bg-surface-container-lowest shadow-card-subtle lg:left-5"
               />
-              <Link to="/reading" className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <Link to={libraryHref} className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
                 {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
               </Link>
