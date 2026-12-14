@@ -10,7 +10,7 @@ import {
   type DisplaySettings, type FocusSettings, type FontFamily, type SpeechSettings, type StoredDisplaySettings, type ThemeName,
 } from '../lib/api';
 import { setAppVolume } from '../lib/audio-volume';
-import { SPEECH_SPEEDS } from '../lib/speech';
+import { setPhonicsSpeed } from '../lib/phonics-speed';
 import { useAuth } from './auth-context';
 
 const STORAGE_KEY = 'display-settings';
@@ -208,8 +208,11 @@ function sanitize(raw?: Partial<StoredDisplaySettings> | null): DisplaySettings 
     reduceMotion: Boolean(r.reduceMotion),
     speech: {
       voiceUri: typeof r.speech.voiceUri === 'string' ? r.speech.voiceUri.slice(0, 300) : '',
-      // Chỉ nhận các mức tốc độ của thanh phát âm.
-      rate: (SPEECH_SPEEDS as readonly number[]).includes(r.speech.rate) ? r.speech.rate : DEFAULTS.speech.rate,
+      // Nhận tốc độ trong dải hợp lệ [0.5, 2.0] khớp schema backend.
+      rate:
+        typeof r.speech.rate === 'number' && Number.isFinite(r.speech.rate) && r.speech.rate >= 0.5 && r.speech.rate <= 2
+          ? round2(r.speech.rate)
+          : DEFAULTS.speech.rate,
       volume: round2(clamp(r.speech.volume, [0, 1])),
     },
     focus: {
@@ -329,10 +332,14 @@ export const DisplaySettingsProvider = ({ children }: { children: ReactNode }) =
     applySiteTheme(settings.theme);
   }, [settings.theme]);
 
-  // Âm lượng chung: giọng đọc và âm mẫu phonics đọc giá trị này lúc bắt đầu phát.
+  // Âm lượng và tốc độ đọc chung: giọng đọc và âm mẫu phonics đọc giá trị này lúc bắt đầu phát.
   useEffect(() => {
     setAppVolume(settings.speech.volume);
   }, [settings.speech.volume]);
+
+  useEffect(() => {
+    setPhonicsSpeed(settings.speech.rate);
+  }, [settings.speech.rate]);
 
   // "Luôn giảm chuyển động": lớp `reduce-motion` trên <html> (CSS trong index.css, JS qua motionAllowed()).
   useEffect(() => {

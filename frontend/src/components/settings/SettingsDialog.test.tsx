@@ -22,7 +22,7 @@ const authValue = (current: AuthUser | null, extra: Partial<AuthContextValue> = 
   user: current,
   token: current ? 't' : null,
   isLoading: false,
-  login: async () => {},
+  login: async () => {}, loginWithGoogle: async () => {},
   register: async () => {},
   logout: vi.fn(),
   setCurrentUser: vi.fn(),

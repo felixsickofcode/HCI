@@ -48,7 +48,7 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     const result = await response.json();
     expect(result.source).toBe('word');
     expect(result.ocrUsed).toBe(false);
-    await expect(page).toHaveURL(/\/reading$/);
+    await expect(page).toHaveURL(/\/reading\/document$/);
     const paper = page.locator('.reader-paper');
     await expect(paper.getByText('Tệp Word', { exact: true })).toBeVisible();
     await expect(paper.getByRole('heading', { level: 1, name: 'Bài đọc Word', exact: true })).toBeVisible();

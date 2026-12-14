@@ -1,0 +1,627 @@
+[
+  {
+    "id": "reading:chu-meo-cua-lan",
+    "title": "Chú mèo của Lan",
+    "description": "Cùng Lan chăm sóc một chú mèo nhỏ.",
+    "icon": "pets",
+    "level": "A1",
+    "topic": "Động vật",
+    "coverImage": "/assets/reading/cat-window.png",
+    "sentences": [
+      {"id": "sentence:1", "text": "Lan có một con mèo."},
+      {"id": "sentence:2", "text": "Buổi sáng, Lan cho mèo ăn."},
+      {"id": "sentence:3", "text": "Ăn xong, mèo nằm bên cửa sổ."},
+      {"id": "sentence:4", "text": "Qua khung cửa, mèo tò mò nhìn những chiếc lá rung nhẹ trong gió."},
+      {"id": "sentence:5", "text": "Lan mang quả bóng vải tới, rủ mèo chơi trên tấm thảm."},
+      {"id": "sentence:6", "text": "Mèo đẩy quả bóng bằng chân rồi nhanh nhẹn chạy theo để bắt lại."},
+      {"id": "sentence:7", "text": "Chiều đến, Lan chải bộ lông mềm, còn mèo cuộn tròn ngủ trong chiếc giỏ."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Ai cho mèo ăn?", "options": ["Lan", "Mẹ", "Bố"], "answer": "Lan", "sourceSentenceId": "sentence:2"},
+      {"id": "question:2", "prompt": "Chiều đến, mèo ngủ ở đâu?", "options": ["Trên tấm thảm", "Trong chiếc giỏ", "Bên cửa sổ"], "answer": "Trong chiếc giỏ", "sourceSentenceId": "sentence:7"}
+    ]
+  },
+  {
+    "id": "reading:buoi-sang-o-vuon",
+    "title": "Buổi sáng ở vườn",
+    "description": "Theo Nam ra vườn vào một buổi sáng.",
+    "icon": "local_florist",
+    "level": "A1",
+    "topic": "Thiên nhiên",
+    "coverImage": "/assets/reading/morning-garden.png",
+    "sentences": [
+      {"id": "sentence:1", "text": "Buổi sáng, Nam ra vườn cùng bà."},
+      {"id": "sentence:2", "text": "Nam tưới nước cho luống rau."},
+      {"id": "sentence:3", "text": "Một con bướm vàng đậu trên bông hoa."},
+      {"id": "sentence:4", "text": "Bà chỉ cho Nam những nụ hoa còn khép, đang chờ nắng ấm."},
+      {"id": "sentence:5", "text": "Nam nhặt lá khô bỏ vào giỏ để lối đi trong vườn gọn gàng."},
+      {"id": "sentence:6", "text": "Trước khi vào nhà, hai bà cháu cùng hái một rổ rau xanh."},
+      {"id": "sentence:7", "text": "Nam rửa tay sạch sẽ rồi kể cho mẹ nghe về con bướm vừa gặp."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Nam ra vườn cùng ai?", "options": ["Bà", "Bố", "Bạn"], "answer": "Bà", "sourceSentenceId": "sentence:1"},
+      {"id": "question:2", "prompt": "Trước khi vào nhà, hai bà cháu cùng hái gì?", "options": ["Một rổ rau xanh", "Một giỏ lá khô", "Những nụ hoa"], "answer": "Một rổ rau xanh", "sourceSentenceId": "sentence:6"}
+    ]
+  },
+  {
+    "id": "reading:chiec-o-mau-xanh",
+    "title": "Chiếc ô màu xanh",
+    "description": "Một chiếc ô giúp hai bạn cùng về nhà.",
+    "icon": "umbrella",
+    "level": "A2",
+    "topic": "Tình bạn",
+    "coverImage": "/assets/reading/blue-umbrella.png",
+    "sentences": [
+      {"id": "sentence:1", "text": "Tan học, trời bắt đầu mưa."},
+      {"id": "sentence:2", "text": "Mai mở chiếc ô màu xanh."},
+      {"id": "sentence:3", "text": "Mai che ô cho bạn Hà cùng về nhà."},
+      {"id": "sentence:4", "text": "Hai bạn đi chậm trên vỉa hè, tránh những vũng nước nhỏ."},
+      {"id": "sentence:5", "text": "Gặp một đoạn đường trơn, Mai nắm tay Hà và nhắc bạn bước cẩn thận."},
+      {"id": "sentence:6", "text": "Đến cổng nhà, Hà mỉm cười cảm ơn vì Mai đã chia sẻ chiếc ô."},
+      {"id": "sentence:7", "text": "Mai thấy vui, gấp ô lại rồi đặt ngay ngắn bên cửa cho ráo nước."}
+    ],
+    "paragraphs": [["sentence:1", "sentence:2"], ["sentence:3", "sentence:4", "sentence:5"], ["sentence:6", "sentence:7"]],
+    "questions": [
+      {"id": "question:1", "prompt": "Chiếc ô của Mai có màu gì?", "options": ["Vàng", "Xanh", "Đỏ"], "answer": "Xanh", "sourceSentenceId": "sentence:2"},
+      {"id": "question:2", "prompt": "Vì sao Hà cảm ơn Mai?", "options": ["Mai đã chia sẻ chiếc ô", "Mai đã mang cặp giúp Hà", "Mai đã cho Hà mượn sách"], "answer": "Mai đã chia sẻ chiếc ô", "sourceSentenceId": "sentence:6"}
+    ]
+  },
+  {
+    "id": "reading:mot-buoi-o-thu-vien",
+    "title": "Một buổi ở thư viện",
+    "description": "An tìm sách và học cách mượn sách ở thư viện.",
+    "icon": "menu_book",
+    "level": "A2",
+    "topic": "Học tập",
+    "coverImage": "/assets/reading/library-corner.webp",
+    "sentences": [
+      {
+        "id": "sentence:1",
+        "text": "Chiều thứ bảy, An đến thư viện cùng mẹ."
+      },
+      {
+        "id": "sentence:2",
+        "text": "Ở cửa, cô thủ thư chào hai mẹ con."
+      },
+      {
+        "id": "sentence:3",
+        "text": "An cất chiếc ba lô vào ngăn tủ."
+      },
+      {
+        "id": "sentence:4",
+        "text": "Em tìm một cuốn sách có tranh về biển."
+      },
+      {
+        "id": "sentence:5",
+        "text": "Vì chưa thấy sách, An nhờ cô thủ thư giúp."
+      },
+      {
+        "id": "sentence:6",
+        "text": "Cô chỉ cho em chiếc kệ ở cạnh cửa sổ."
+      },
+      {
+        "id": "sentence:7",
+        "text": "An đọc vài trang rồi làm thẻ mượn sách."
+      },
+      {
+        "id": "sentence:8",
+        "text": "Trước khi về, em hẹn trả sách vào thứ bảy tuần sau."
+      }
+    ],
+    "paragraphs": [
+      [
+        "sentence:1",
+        "sentence:2",
+        "sentence:3"
+      ],
+      [
+        "sentence:4",
+        "sentence:5",
+        "sentence:6"
+      ],
+      [
+        "sentence:7",
+        "sentence:8"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "question:1",
+        "prompt": "An đến thư viện cùng ai?",
+        "options": [
+          "Cô giáo",
+          "Mẹ",
+          "Bạn cùng lớp"
+        ],
+        "answer": "Mẹ",
+        "sourceSentenceId": "sentence:1"
+      },
+      {
+        "id": "question:2",
+        "prompt": "Chiếc kệ An cần tìm nằm ở đâu?",
+        "options": [
+          "Cạnh cửa sổ",
+          "Ngoài sân",
+          "Gần cầu thang"
+        ],
+        "answer": "Cạnh cửa sổ",
+        "sourceSentenceId": "sentence:6"
+      },
+      {
+        "id": "question:3",
+        "prompt": "An hẹn trả sách vào ngày nào?",
+        "options": [
+          "Chủ nhật tuần này",
+          "Ngày mai",
+          "Thứ bảy tuần sau"
+        ],
+        "answer": "Thứ bảy tuần sau",
+        "sourceSentenceId": "sentence:8"
+      }
+    ]
+  },
+  {
+    "id": "reading:khu-vuon-tren-ban-cong",
+    "title": "Khu vườn trên ban công",
+    "description": "Nam điều chỉnh cách chăm rau sau lần tưới quá nhiều.",
+    "icon": "potted_plant",
+    "level": "B1",
+    "topic": "Thiên nhiên",
+    "coverImage": "/assets/reading/balcony-garden.webp",
+    "sentences": [
+      {
+        "id": "sentence:1",
+        "text": "Khi chuyển đến căn hộ mới, Nam nhớ khu vườn ở quê."
+      },
+      {
+        "id": "sentence:2",
+        "text": "Ban công nhà em nhỏ nhưng đón nắng vào buổi sáng."
+      },
+      {
+        "id": "sentence:3",
+        "text": "Nam bàn với bố đặt ba chậu rau dọc theo lan can."
+      },
+      {
+        "id": "sentence:4",
+        "text": "Hai bố con chọn chậu nhẹ và kê khay để hứng nước."
+      },
+      {
+        "id": "sentence:5",
+        "text": "Tuần đầu, Nam tưới thật nhiều vì sợ rau bị khô."
+      },
+      {
+        "id": "sentence:6",
+        "text": "Thấy lá bắt đầu vàng, bố hướng dẫn em kiểm tra độ ẩm của đất."
+      },
+      {
+        "id": "sentence:7",
+        "text": "Từ đó, Nam ghi lại lượng nước tưới vào một cuốn sổ nhỏ."
+      },
+      {
+        "id": "sentence:8",
+        "text": "Em cũng xoay chậu thường xuyên để cây nhận ánh sáng đều hơn."
+      },
+      {
+        "id": "sentence:9",
+        "text": "Sau một tháng, cả nhà có những lá rau đầu tiên cho bữa tối."
+      },
+      {
+        "id": "sentence:10",
+        "text": "Nam hiểu rằng chăm cây cần quan sát và điều chỉnh mỗi ngày."
+      }
+    ],
+    "paragraphs": [
+      [
+        "sentence:1",
+        "sentence:2",
+        "sentence:3"
+      ],
+      [
+        "sentence:4",
+        "sentence:5",
+        "sentence:6",
+        "sentence:7"
+      ],
+      [
+        "sentence:8",
+        "sentence:9",
+        "sentence:10"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "question:1",
+        "prompt": "Ban công nhà Nam đón nắng vào lúc nào?",
+        "options": [
+          "Buổi tối",
+          "Buổi sáng",
+          "Buổi trưa"
+        ],
+        "answer": "Buổi sáng",
+        "sourceSentenceId": "sentence:2"
+      },
+      {
+        "id": "question:2",
+        "prompt": "Nam làm gì sau khi được bố hướng dẫn?",
+        "options": [
+          "Ngừng ghi chép",
+          "Tưới thật nhiều mỗi ngày",
+          "Ghi lại lượng nước tưới"
+        ],
+        "answer": "Ghi lại lượng nước tưới",
+        "sourceSentenceId": "sentence:7"
+      },
+      {
+        "id": "question:3",
+        "prompt": "Nam hiểu rằng chăm cây cần điều gì?",
+        "options": [
+          "Quan sát và điều chỉnh mỗi ngày",
+          "Chỉ tưới khi cây có rau",
+          "Giữ nguyên lượng nước mỗi ngày"
+        ],
+        "answer": "Quan sát và điều chỉnh mỗi ngày",
+        "sourceSentenceId": "sentence:10"
+      }
+    ]
+  },
+  {
+    "id": "reading:doi-sach-cung-ban",
+    "title": "Đổi sách cùng bạn",
+    "description": "Linh cùng cả lớp tìm cách chia sẻ những cuốn sách cũ.",
+    "icon": "swap_horiz",
+    "level": "B1",
+    "topic": "Học tập",
+    "coverImage": "/assets/reading/book-exchange.webp",
+    "sentences": [
+      {
+        "id": "sentence:1",
+        "text": "Lớp của Linh có nhiều bạn thích đọc truyện nhưng ít sách mới."
+      },
+      {
+        "id": "sentence:2",
+        "text": "Linh đề xuất tổ chức một buổi đổi sách vào cuối tháng."
+      },
+      {
+        "id": "sentence:3",
+        "text": "Mỗi bạn mang một cuốn đã đọc và giới thiệu ngắn về nội dung."
+      },
+      {
+        "id": "sentence:4",
+        "text": "Ban đầu, vài bạn lo sách sẽ bị nhàu hoặc thất lạc."
+      },
+      {
+        "id": "sentence:5",
+        "text": "Cả lớp thống nhất ghi tên người mượn và ngày trả vào một tờ phiếu."
+      },
+      {
+        "id": "sentence:6",
+        "text": "Họ cũng dành một chiếc hộp riêng cho những cuốn cần sửa bìa."
+      },
+      {
+        "id": "sentence:7",
+        "text": "Trong buổi đầu tiên, Linh đổi cuốn truyện phiêu lưu lấy sách về các loài chim."
+      },
+      {
+        "id": "sentence:8",
+        "text": "Một bạn chưa có sách vẫn được mượn từ góc đọc chung."
+      },
+      {
+        "id": "sentence:9",
+        "text": "Sau buổi đổi, nhóm trực nhật ghi lại góp ý để lần sau tổ chức gọn hơn."
+      },
+      {
+        "id": "sentence:10",
+        "text": "Linh vui vì những cuốn sách cũ đã tìm được người đọc mới."
+      }
+    ],
+    "paragraphs": [
+      [
+        "sentence:1",
+        "sentence:2",
+        "sentence:3"
+      ],
+      [
+        "sentence:4",
+        "sentence:5",
+        "sentence:6",
+        "sentence:7"
+      ],
+      [
+        "sentence:8",
+        "sentence:9",
+        "sentence:10"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "question:1",
+        "prompt": "Vì sao lớp của Linh cần một buổi đổi sách?",
+        "options": [
+          "Không thích đọc truyện",
+          "Ít sách mới",
+          "Chưa có bàn học"
+        ],
+        "answer": "Ít sách mới",
+        "sourceSentenceId": "sentence:1"
+      },
+      {
+        "id": "question:2",
+        "prompt": "Lớp làm gì để giải quyết nỗi lo sách bị thất lạc?",
+        "options": [
+          "Ghi tên người mượn và ngày trả",
+          "Chỉ đổi sách có bìa mới",
+          "Không cho mang sách về nhà"
+        ],
+        "answer": "Ghi tên người mượn và ngày trả",
+        "sourceSentenceId": "sentence:5"
+      },
+      {
+        "id": "question:3",
+        "prompt": "Bạn không mang sách có thể tham gia bằng cách nào?",
+        "options": [
+          "Chỉ đứng xem các bạn đổi sách",
+          "Đợi đến buổi đổi tháng sau",
+          "Mượn từ góc đọc chung"
+        ],
+        "answer": "Mượn từ góc đọc chung",
+        "sourceSentenceId": "sentence:8"
+      }
+    ]
+  },
+  {
+    "id": "reading:mot-tuan-giam-rac-nhua",
+    "title": "Một tuần giảm rác nhựa",
+    "description": "Một nhóm bạn thử thay đổi thói quen và xem lại kết quả.",
+    "icon": "recycling",
+    "level": "B2",
+    "topic": "Đời sống",
+    "coverImage": "/assets/reading/reusable-school-kit.webp",
+    "sentences": [
+      {
+        "id": "sentence:1",
+        "text": "Nhóm của Mai thử giảm đồ nhựa dùng một lần trong một tuần."
+      },
+      {
+        "id": "sentence:2",
+        "text": "Trước khi bắt đầu, mỗi bạn ghi lại những món mình thường bỏ đi."
+      },
+      {
+        "id": "sentence:3",
+        "text": "Họ nhận ra phần lớn là cốc nước, túi nhỏ và hộp đựng đồ ăn."
+      },
+      {
+        "id": "sentence:4",
+        "text": "Nhóm chọn mang bình nước và hộp cá nhân thay vì thay đổi mọi thứ cùng lúc."
+      },
+      {
+        "id": "sentence:5",
+        "text": "Trong hai ngày đầu, một số bạn quên hộp ở nhà."
+      },
+      {
+        "id": "sentence:6",
+        "text": "Các bạn đặt lời nhắc và chuẩn bị đồ dùng từ tối hôm trước."
+      },
+      {
+        "id": "sentence:7",
+        "text": "Đến giữa tuần, lượng cốc bỏ đi đã ít hơn theo ghi chép của nhóm."
+      },
+      {
+        "id": "sentence:8",
+        "text": "Tuy nhiên, việc mang hộp không thuận tiện với tất cả mọi người."
+      },
+      {
+        "id": "sentence:9",
+        "text": "Một bạn phải đi thẳng từ lớp đến chỗ học thêm và không có nơi rửa hộp."
+      },
+      {
+        "id": "sentence:10",
+        "text": "Nhóm thống nhất ghi nhận trở ngại này khi đánh giá kết quả."
+      },
+      {
+        "id": "sentence:11",
+        "text": "Họ đề xuất thử một điểm rửa chung trước khi mở rộng hoạt động."
+      },
+      {
+        "id": "sentence:12",
+        "text": "Mai cho rằng một giải pháp hữu ích cần giảm rác và phù hợp với sinh hoạt thực tế."
+      }
+    ],
+    "paragraphs": [
+      [
+        "sentence:1",
+        "sentence:2",
+        "sentence:3"
+      ],
+      [
+        "sentence:4",
+        "sentence:5",
+        "sentence:6"
+      ],
+      [
+        "sentence:7",
+        "sentence:8",
+        "sentence:9"
+      ],
+      [
+        "sentence:10",
+        "sentence:11",
+        "sentence:12"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "question:1",
+        "prompt": "Nhóm ghi lại điều gì trước khi bắt đầu?",
+        "options": [
+          "Những món mình thường bỏ đi",
+          "Số sách đã mượn",
+          "Những món ăn yêu thích"
+        ],
+        "answer": "Những món mình thường bỏ đi",
+        "sourceSentenceId": "sentence:2"
+      },
+      {
+        "id": "question:2",
+        "prompt": "Bằng chứng nào cho thấy nhóm đã giảm được một phần rác nhựa?",
+        "options": [
+          "Tất cả các bạn đều không quên hộp",
+          "Nhóm đã mở điểm rửa chung",
+          "Lượng cốc bỏ đi đã ít hơn"
+        ],
+        "answer": "Lượng cốc bỏ đi đã ít hơn",
+        "sourceSentenceId": "sentence:7"
+      },
+      {
+        "id": "question:3",
+        "prompt": "Một bạn gặp trở ngại gì khi mang hộp cá nhân?",
+        "options": [
+          "Không có chỗ để sách",
+          "Không có nơi rửa hộp",
+          "Không có bình nước"
+        ],
+        "answer": "Không có nơi rửa hộp",
+        "sourceSentenceId": "sentence:9"
+      },
+      {
+        "id": "question:4",
+        "prompt": "Mai cho rằng một giải pháp hữu ích cần đáp ứng điều gì?",
+        "options": [
+          "Giảm rác và phù hợp với sinh hoạt thực tế",
+          "Thay đổi mọi thói quen trong một ngày",
+          "Chỉ thuận tiện cho một vài người"
+        ],
+        "answer": "Giảm rác và phù hợp với sinh hoạt thực tế",
+        "sourceSentenceId": "sentence:12"
+      }
+    ]
+  },
+  {
+    "id": "reading:dien-thoai-trong-gio-hoc",
+    "title": "Điện thoại trong giờ học",
+    "description": "Cả lớp cân nhắc lợi ích, trở ngại và một quy ước dùng chung.",
+    "icon": "smartphone",
+    "level": "B2",
+    "topic": "Học tập",
+    "coverImage": "/assets/reading/classroom-phone.webp",
+    "sentences": [
+      {
+        "id": "sentence:1",
+        "text": "Lớp của Quân thảo luận về việc dùng điện thoại trong giờ học."
+      },
+      {
+        "id": "sentence:2",
+        "text": "Một nhóm cho rằng điện thoại giúp tra cứu nhanh và chụp lại thí nghiệm."
+      },
+      {
+        "id": "sentence:3",
+        "text": "Các bạn kể về lần tìm được hình ảnh rõ hơn cho một bài thuyết trình."
+      },
+      {
+        "id": "sentence:4",
+        "text": "Nhóm khác lo thông báo và trò chơi khiến người học mất tập trung."
+      },
+      {
+        "id": "sentence:5",
+        "text": "Một bạn nhắc rằng không phải ai cũng có thiết bị hoặc mạng riêng."
+      },
+      {
+        "id": "sentence:6",
+        "text": "Vì vậy, cả lớp chưa chọn cách cho phép sử dụng tự do."
+      },
+      {
+        "id": "sentence:7",
+        "text": "Họ đề xuất chỉ mở điện thoại khi giáo viên giao nhiệm vụ cụ thể."
+      },
+      {
+        "id": "sentence:8",
+        "text": "Khi làm việc nhóm, các bạn có thể dùng chung một thiết bị."
+      },
+      {
+        "id": "sentence:9",
+        "text": "Thông báo được tắt và điện thoại được cất sau khi hoàn thành nhiệm vụ."
+      },
+      {
+        "id": "sentence:10",
+        "text": "Cô giáo đồng ý thử quy ước này trong hai tuần."
+      },
+      {
+        "id": "sentence:11",
+        "text": "Cuối đợt thử, lớp sẽ xem lại mức độ tham gia và chất lượng bài làm."
+      },
+      {
+        "id": "sentence:12",
+        "text": "Quân nhận ra rằng quyết định cần dựa vào mục đích học tập và điều kiện của từng bạn."
+      }
+    ],
+    "paragraphs": [
+      [
+        "sentence:1",
+        "sentence:2",
+        "sentence:3"
+      ],
+      [
+        "sentence:4",
+        "sentence:5",
+        "sentence:6"
+      ],
+      [
+        "sentence:7",
+        "sentence:8",
+        "sentence:9"
+      ],
+      [
+        "sentence:10",
+        "sentence:11",
+        "sentence:12"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "question:1",
+        "prompt": "Một nhóm nêu lợi ích nào của điện thoại?",
+        "options": [
+          "Chơi trò chơi trong giờ học",
+          "Tra cứu nhanh và chụp lại thí nghiệm",
+          "Thay thế mọi hoạt động nhóm"
+        ],
+        "answer": "Tra cứu nhanh và chụp lại thí nghiệm",
+        "sourceSentenceId": "sentence:2"
+      },
+      {
+        "id": "question:2",
+        "prompt": "Nhóm còn lại lo điều gì khiến người học mất tập trung?",
+        "options": [
+          "Thông báo và trò chơi",
+          "Vở ghi và bút chì",
+          "Ảnh chụp thí nghiệm"
+        ],
+        "answer": "Thông báo và trò chơi",
+        "sourceSentenceId": "sentence:4"
+      },
+      {
+        "id": "question:3",
+        "prompt": "Khi làm việc nhóm, các bạn có thể sử dụng thiết bị thế nào?",
+        "options": [
+          "Mỗi bạn phải có một điện thoại",
+          "Chỉ người có mạng riêng được làm bài",
+          "Dùng chung một thiết bị"
+        ],
+        "answer": "Dùng chung một thiết bị",
+        "sourceSentenceId": "sentence:8"
+      },
+      {
+        "id": "question:4",
+        "prompt": "Lớp dự định dựa vào đâu để xem lại quy ước?",
+        "options": [
+          "Số điện thoại mới được mua",
+          "Mức độ tham gia và chất lượng bài làm",
+          "Số trò chơi được cài trên máy"
+        ],
+        "answer": "Mức độ tham gia và chất lượng bài làm",
+        "sourceSentenceId": "sentence:11"
+      }
+    ]
+  }
+]

@@ -30,6 +30,7 @@ const authValue: AuthContextValue = {
   login: async () => {},
   register: async () => {},
   logout: vi.fn(),
+  loginWithGoogle: async () => {},
   setCurrentUser: vi.fn(),
 };
 

@@ -25,7 +25,7 @@ Thứ tự từ trên xuống: Header → Hero → Mini trang đọc → Call To
 
 | Ở đâu | Khi nào | Người dùng thấy gì | Thời lượng |
 | :--- | :--- | :--- | :--- |
-| Hero | Tải trang | Hai dòng tiêu đề hiện lần lượt (cả dòng, nhích lên 16px, cách nhau 0.12s); sau đó mô tả, ô nhập, chip, hàng định dạng hiện dần (nhích 10px, cách nhau 0.06s) | 0.5s mỗi khối |
+| Hero | Tải trang | Hai dòng tiêu đề hiện lần lượt (cả dòng, nhích lên 16px, cách nhau 0.12s), sau đó mô tả, ô nhập và hàng định dạng hiện dần (nhích 10px, cách nhau 0.06s) | 0.5s mỗi khối |
 | Mini trang đọc | Cuộn tới | Tiêu đề và thẻ hiện dần, nhích lên 12px | 0.5s |
 | Call To Action | Cuộn tới | Dải nền mở ra từ một vòng tròn ở giữa, rồi tiêu đề và nút hiện dần | 0.6s + 0.35s |
 | Nút gửi ô nhập | Bấm | `ClickSpark`: 8 tia ngắn màu `primary` bắn ra quanh chỗ bấm | 0.4s |
@@ -36,7 +36,6 @@ Thứ tự từ trên xuống: Header → Hero → Mini trang đọc → Call To
 - Tiêu đề 2 dòng "Trải nghiệm đọc êm dịu / không rào cản"; cụm "không rào cản" màu `primary`, không gạch hay vệt nền.
 - Mô tả: "Dán văn bản hoặc tải tệp lên, LexiEase trình bày lại để bạn đọc dễ hơn và bớt mỏi mắt."
 - DropZoneInput rộng 768px.
-- Hàng chip **"Thử với"**: Truyện ngắn · Bài báo · Bài học. Bấm là điền văn bản mẫu vào ô; chip đang chọn nền `on-surface`.
 - Hàng icon định dạng: Word · PDF · Ảnh · Văn bản dán │ 🔒 Không lưu tệp.
 - Không có nhãn trang trí, quầng màu mờ hay đường kẻ dọc.
 

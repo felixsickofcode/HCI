@@ -9,85 +9,88 @@ export interface PhonicsFooterNavProps {
   step3Correct?: boolean;
   step3Answered?: boolean;
   step4Answered?: boolean;
+  overlay?: boolean;
   onBack: () => void;
   onCheckStep3: () => void;
   onNext: () => void;
 }
 
+const KBD_SECONDARY =
+  '-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-surface-container-highest dark:bg-white/[0.12] px-1.5 font-label text-sm font-emphasis leading-none text-on-surface-variant';
+
+const KBD_PRIMARY =
+  '-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-primary-container px-1.5 font-label text-sm font-emphasis leading-none text-on-primary';
+
 /**
- * Thanh điều hướng dưới cùng cho các bước luyện âm.
+ * Thanh điều hướng dưới cùng cho các bước luyện âm (tham khảo hiển thị phím tắt kbd-01).
  */
 export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   currentStep,
-  step3Exercise,
-  step3Total = 4,
   step3Ready,
   step3Correct = false,
   step3Answered = false,
   step4Answered = false,
+  overlay = false,
   onBack,
   onCheckStep3,
   onNext,
 }) => {
-  const backLabel = currentStep === 3 ? 'Bài tập trước' : 'Quay lại';
-  const nextLabel = currentStep === 3
-    ? (step3Exercise >= step3Total - 1 ? 'Sang bước 4' : 'Bài tập tiếp theo')
-    : 'Tiếp tục';
+  const backLabel = 'Quay lại';
+  const nextLabel = 'Tiếp tục';
+  const checkDisabled = !step3Ready || step3Answered || step3Correct;
   const nextDisabled = currentStep === 4 && !step4Answered;
 
   return (
     <nav
-      className="w-full max-w-6xl mx-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none"
+      className={
+        overlay
+          ? 'w-full pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:pt-0'
+          : 'w-full mt-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none'
+      }
       aria-label="Điều hướng bài học"
     >
       <Button
+        type="button"
         variant="secondary"
         size="lg"
-        icon="arrow_back"
-        iconPosition="left"
         aria-label={backLabel}
+        title="Quay lại (phím mũi tên trái)"
         onClick={onBack}
-        className="border border-outline"
+        className="pointer-events-auto"
       >
-        {backLabel}
+        <span>{backLabel}</span>
+        <kbd className={KBD_SECONDARY} aria-hidden="true">
+          ←
+        </kbd>
       </Button>
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {currentStep === 1 && (
-          <p className="hidden sm:flex items-center gap-1.5 font-label text-sm text-on-surface-variant">
-            Phím tắt:
-            <kbd
-              className="inline-flex items-center justify-center rounded-control border border-outline bg-surface-container-lowest px-2 py-0.5 text-on-surface"
-              aria-label="Enter"
-            >
-              <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-                keyboard_return
-              </span>
-            </kbd>
-            để qua âm kế tiếp
-          </p>
-        )}
+      <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-3">
         {currentStep === 3 && (
           <Button
-            variant="primary-solid"
+            variant="primary"
             size="lg"
-            icon="spellcheck"
-            iconPosition="left"
             aria-label="Kiểm tra"
+            title="Kiểm tra (phím Enter)"
             onClick={onCheckStep3}
-            disabled={!step3Ready || step3Answered || step3Correct}
+            disabled={checkDisabled}
           >
-            Kiểm tra
+            <span>Kiểm tra</span>
+            <kbd className={!checkDisabled ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
+              ↵
+            </kbd>
           </Button>
         )}
         <Button
-          variant="primary-solid"
+          variant="primary"
           size="lg"
-          icon="arrow_forward"
           aria-label={nextLabel}
+          title="Tiếp tục (phím mũi tên phải)"
           onClick={onNext}
           disabled={nextDisabled}
         >
-          {nextLabel}
+          <span>{nextLabel}</span>
+          <kbd className={!nextDisabled ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
+            →
+          </kbd>
         </Button>
       </div>
     </nav>

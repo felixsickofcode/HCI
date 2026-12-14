@@ -1,26 +1,23 @@
 import { useEffect, useRef } from 'react';
-import type { ThemePalette } from '../../context/DisplaySettingsProvider';
-import { DEFAULT_VOCABULARY_THEME } from './vocabulary-theme';
+import { Button } from '../common';
 
 export interface DeleteVocabularyDialogProps {
   total?: number;
   signedIn: boolean;
   busy: boolean;
   error?: string;
-  theme?: ThemePalette;
   onDelete: () => void;
   onClose: () => void;
 }
 
-export function DeleteVocabularyDialog({
+export const DeleteVocabularyDialog: React.FC<DeleteVocabularyDialogProps> = ({
   total,
   signedIn,
   busy,
   error,
-  theme = DEFAULT_VOCABULARY_THEME,
   onDelete,
   onClose,
-}: DeleteVocabularyDialogProps) {
+}) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -41,49 +38,28 @@ export function DeleteVocabularyDialog({
         else onClose();
       }}
       aria-labelledby="delete-word-title"
-      className="w-[calc(100%_-_2rem)] max-w-md rounded-panel p-6 shadow-ui-float backdrop:bg-black/35"
-      style={{
-        backgroundColor: theme.panelBg,
-        color: theme.fg,
-        border: `1px solid ${theme.border}`,
-      }}
+      className="w-[calc(100%_-_2rem)] max-w-md rounded-panel border border-outline-variant bg-surface-container-lowest p-6 text-on-surface shadow-ui-float backdrop:bg-on-surface/40 dark:backdrop:bg-background/80"
     >
-      <h2 id="delete-word-title" className="font-headline text-lg font-strong">
+      <h2 id="delete-word-title" className="font-headline text-xl font-strong text-on-surface">
         Xóa {total === undefined ? 'toàn bộ từ' : `toàn bộ ${total} từ`} trong danh sách Từ khó{' '}
         {signedIn ? 'của tài khoản' : 'trên thiết bị này'}?
       </h2>
-      <p className="mt-3 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
-        Mọi từ đã lưu, ghi chú cá nhân và từ đang chờ hoàn tác đều sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.
+      <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
+        Mọi từ đã lưu và ghi chú cá nhân sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-emphasis" style={{ color: theme.errorFg }}>
+        <p role="alert" className="mt-3 text-sm font-emphasis text-error">
           {error}
         </p>
       )}
-      <div className="mt-6 flex justify-end gap-3 font-label text-sm">
-        <button
-          autoFocus
-          type="button"
-          onClick={onClose}
-          disabled={busy}
-          className="rounded-full px-5 py-2.5 font-emphasis"
-          style={{
-            backgroundColor: theme.surfaceBg,
-            border: `1px solid ${theme.border}`,
-            color: theme.fg,
-          }}
-        >
+      <div className="mt-6 flex justify-end gap-3">
+        <Button autoFocus type="button" variant="secondary" size="sm" onClick={onClose} disabled={busy}>
           Giữ lại
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={busy}
-          className="rounded-full bg-error px-5 py-2.5 font-strong text-on-error disabled:opacity-50"
-        >
+        </Button>
+        <Button type="button" variant="danger" size="sm" onClick={onDelete} disabled={busy}>
           {busy ? 'Đang xóa…' : total === undefined ? 'Xóa toàn bộ' : `Xóa ${total} từ`}
-        </button>
+        </Button>
       </div>
     </dialog>
   );
-}
+};

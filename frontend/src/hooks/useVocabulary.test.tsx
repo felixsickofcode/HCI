@@ -8,7 +8,7 @@ import { readGuestVocabulary, saveGuestVocabulary } from '../lib/vocabulary-gues
 
 const draft = { term: 'sinh học', contextText: 'Em học sinh học.' };
 const user = (id: number) => ({ id, email: `user${id}@example.com`, fullName: 'Test', isActive: true, createdAt: '' });
-const emptyAuth: AuthContextValue = { user: null, token: null, isLoading: false, login: async () => {}, register: async () => {}, logout: () => {} };
+const emptyAuth: AuthContextValue = { user: null, token: null, isLoading: false, login: async () => {}, loginWithGoogle: async () => {}, register: async () => {}, logout: () => {} };
 let auth = emptyAuth;
 const Wrapper = ({ children }: { children: ReactNode }) => <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 const page = (term: string) => ({ items: [{ ...draft, term, id: 1, createdAt: '2026-11-13T00:00:00Z' }], total: 1, skip: 0, limit: 20 });

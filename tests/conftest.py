@@ -62,6 +62,11 @@ def _schema():
     # Phải đặt TRƯỚC khi import `app`, vì app đọc DATABASE_URL ngay lúc import.
     os.environ["DATABASE_URL"] = test_url
 
+    # Unit-test modules may import Settings while pytest collects tests, before
+    # this fixture runs. Align that singleton before importing the DB engine.
+    from app.core.config import settings
+    settings.DATABASE_URL = test_url
+
     import app.models  # noqa: F401  (để Base.metadata biết hết các bảng)
     from app.db.base import Base
     from app.db.session import engine

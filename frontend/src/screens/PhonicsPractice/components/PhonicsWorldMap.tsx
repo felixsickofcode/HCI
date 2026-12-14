@@ -14,7 +14,7 @@ import { initialsOf } from '../../../components/settings/initials';
 export interface WorldLandIllustrationProps {
   terrain: WorldTerrain;
   state?: 'completed' | 'current' | 'upcoming';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 /**
@@ -25,7 +25,7 @@ export const WorldLandIllustration: React.FC<WorldLandIllustrationProps> = ({
   state = 'upcoming',
   size = 'md',
 }) => {
-  const dim = size === 'lg' ? 112 : size === 'sm' ? 56 : 76;
+  const dim = size === 'xl' ? 148 : size === 'lg' ? 112 : size === 'sm' ? 56 : 76;
   const accentFill =
     state === 'current'
       ? 'rgb(var(--c-primary-fixed))'
@@ -120,7 +120,7 @@ export const WorldLandIllustration: React.FC<WorldLandIllustrationProps> = ({
 
 export interface ExplorerAvatarProps {
   user: AuthUser | null;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   label?: string;
 }
 
@@ -129,7 +129,8 @@ export interface ExplorerAvatarProps {
  */
 export const ExplorerAvatar: React.FC<ExplorerAvatarProps> = ({ user, size = 'md', label }) => {
   const initials = initialsOf(user?.fullName || user?.email || 'Bạn');
-  const dimClass = size === 'sm' ? 'h-9 w-9 text-sm' : 'h-11 w-11 text-base';
+  const dimClass =
+    size === 'lg' ? 'h-14 w-14 text-lg' : size === 'sm' ? 'h-9 w-9 text-sm' : 'h-11 w-11 text-base';
 
   return (
     <div className="inline-flex flex-col items-center gap-1">
@@ -225,7 +226,7 @@ export const PhonicsWorldMap: React.FC<PhonicsWorldMapProps> = ({
 
           {/* Đường nối giữa 7 vùng đất */}
           {TRAIL_SEGMENTS.map((segment, index) => {
-            const passed = index < currentChapterIndex || worldMeta[index]?.chapterDone;
+            const passed = index < currentChapterIndex;
             return (
               <path
                 key={segment.key}

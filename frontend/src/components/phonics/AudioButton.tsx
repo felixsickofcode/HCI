@@ -6,6 +6,7 @@ export interface AudioButtonProps {
   isPlaying?: boolean;
   onClick: () => void;
   icon?: string;
+  shortcut?: string;
   variant?: 'primary' | 'secondary' | 'subtle';
   size?: 'md' | 'lg';
   className?: string;
@@ -17,6 +18,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   isPlaying = false,
   onClick,
   icon = 'volume_up',
+  shortcut,
   variant = 'primary',
   size = 'lg',
   className = '',
@@ -26,7 +28,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   // Phát xong: trở về icon loa và nhãn ban đầu.
   const sizeStyles = {
     md: 'min-h-[48px] px-5 py-2.5 text-base font-emphasis gap-2',
-    lg: 'min-h-[48px] px-7 py-3 text-base font-strong gap-2.5',
+    lg: 'min-h-[48px] px-6 py-3 text-base font-strong gap-2.5',
   };
 
   const playingStyles = {
@@ -41,7 +43,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
       disabled={disabled}
       aria-pressed={isPlaying}
       aria-label={`${isPlaying ? 'Đang phát: ' : ''}${label}`}
-      variant={variant === 'primary' ? 'primary-solid' : 'secondary'}
+      variant={variant === 'primary' ? 'primary' : 'secondary'}
       className={`${sizeStyles[size]} ${isPlaying ? playingStyles[variant] : ''} ${className}`}
     >
       <span
@@ -52,6 +54,14 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
         {isPlaying ? 'graphic_eq' : icon}
       </span>
       <span>{isPlaying ? 'Đang phát...' : label}</span>
+      {shortcut && (
+        <kbd
+          className="-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-primary-container px-2 font-label text-sm font-emphasis leading-none text-on-primary"
+          aria-hidden="true"
+        >
+          {shortcut}
+        </kbd>
+      )}
     </Button>
   );
 };

@@ -191,10 +191,10 @@ export function ReadingNav({
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
       </span>
     );
-    // 24px/700 (cỡ tiêu đề H2), dòng 36px bằng logo. Thu gọn thì mờ hẳn để mép chữ "L" không lộ ra ở rail 64px.
+    // 28px/700, dòng 36px cân bằng với khối logo 36px. Thu gọn thì mờ hẳn để mép chữ "L" không lộ ra ở rail 64px.
     const wordmark = (
       <span
-        className={`whitespace-nowrap font-headline text-2xl font-bold leading-9 tracking-display text-on-surface transition-opacity duration-200 ease-linear motion-reduce:transition-none ${
+        className={`whitespace-nowrap font-headline text-[28px] font-bold leading-9 tracking-display text-on-surface transition-opacity duration-200 ease-linear motion-reduce:transition-none ${
           isCollapsed ? 'opacity-0' : 'opacity-100'
         }`}
       >

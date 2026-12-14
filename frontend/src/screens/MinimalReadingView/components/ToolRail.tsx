@@ -13,14 +13,15 @@ interface ToolRailProps {
   activeKey: string | null;
   onPick: (key: string, trigger: HTMLButtonElement) => void;
   buttonRefs?: MutableRefObject<Record<string, HTMLButtonElement | null>>;
+  ariaLabel?: string;
 }
 
 // Rail công cụ dọc bên phải (76px).
-export function ToolRail({ tools, activeKey, onPick, buttonRefs }: ToolRailProps) {
+export function ToolRail({ tools, activeKey, onPick, buttonRefs, ariaLabel = 'Công cụ đọc' }: ToolRailProps) {
   return (
     <div
       role="toolbar"
-      aria-label="Công cụ đọc"
+      aria-label={ariaLabel}
       aria-orientation="vertical"
       className="flex w-[76px] shrink-0 flex-col items-center gap-4 px-3 pt-[18px]"
     >

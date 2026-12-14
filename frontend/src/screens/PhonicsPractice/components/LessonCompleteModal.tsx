@@ -65,19 +65,19 @@ export const LessonCompleteModal: React.FC<LessonCompleteModalProps> = ({
       onClose={onClose}
       title="Hoàn thành bài học"
       hideTitle
-      className="sm:max-w-lg"
+      className="sm:max-w-xl"
     >
-      <div className="overflow-y-auto px-6 pb-6 pt-8 sm:px-8 sm:pb-8">
+      <div className="overflow-y-auto px-6 pb-8 pt-8 sm:px-10 sm:pb-10">
         {/* Sân khấu 3 sao kiểu game */}
         <div
-          className="relative mx-auto flex max-w-xs items-end justify-center gap-3 rounded-panel border border-outline-variant bg-surface-container-low px-4 py-6"
+          className="relative mx-auto flex max-w-sm items-end justify-center gap-4 rounded-panel border border-outline-variant bg-surface-container-low px-6 py-7"
           role="status"
           aria-label={`Đạt ${stars} trên 3 sao, đúng ${correctCount} trên ${totalQuestions} câu`}
         >
           {[0, 1, 2].map((index) => {
             const earned = index < stars;
             const isCenter = index === 1;
-            const sizePx = isCenter ? 74 : 58;
+            const sizePx = isCenter ? 92 : 70;
             const arcClass = isCenter ? '-translate-y-1' : index === 0 ? 'translate-y-2 -rotate-6' : 'translate-y-2 rotate-6';
             const delayMs = STAR_DELAYS_MS[index];
 
@@ -117,7 +117,7 @@ export const LessonCompleteModal: React.FC<LessonCompleteModalProps> = ({
 
         <div className="mt-5 text-center">
           <p className="font-label text-sm font-strong text-primary">{lessonLabel}</p>
-          <h2 className="mt-1 font-headline text-2xl font-strong text-on-surface leading-snug">
+          <h2 className="mt-1 font-headline text-2xl sm:text-3xl font-strong text-on-surface leading-snug">
             {headingForStars(stars)}
           </h2>
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-4 py-1.5 font-label text-sm font-strong text-on-tertiary-fixed">

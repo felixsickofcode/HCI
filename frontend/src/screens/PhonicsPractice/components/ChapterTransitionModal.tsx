@@ -15,9 +15,9 @@ export interface ChapterTransitionModalProps {
   onComplete: () => void;
 }
 
-const HOLD_BEFORE_JUMP_MS = 350;
-const JUMP_DURATION_MS = 1100;
-const SETTLE_AFTER_LAND_MS = 850;
+const HOLD_BEFORE_JUMP_MS = 650;
+const JUMP_DURATION_MS = 2200;
+const SETTLE_AFTER_LAND_MS = 1400;
 
 /**
  * Clip chuyển cảnh giữa 2 chương: avatar của người học nhảy qua cung đường cong
@@ -82,10 +82,10 @@ export const ChapterTransitionModal: React.FC<ChapterTransitionModalProps> = ({
 
   if (!open) return null;
 
-  // Toạ độ trên sân khấu 600x240: từ (128, 138) nhảy vòng cung lên (300, 38) tới (472, 138)
+  // Toạ độ trên sân khấu 600x270: từ (128, 152) nhảy vòng cung lên (300, 42) tới (472, 152)
   const t = progress;
   const x = (1 - t) * (1 - t) * 128 + 2 * (1 - t) * t * 300 + t * t * 472;
-  const y = (1 - t) * (1 - t) * 138 + 2 * (1 - t) * t * 38 + t * t * 138;
+  const y = (1 - t) * (1 - t) * 152 + 2 * (1 - t) * t * 42 + t * t * 152;
 
   return createPortal(
     <div
@@ -94,29 +94,29 @@ export const ChapterTransitionModal: React.FC<ChapterTransitionModalProps> = ({
       aria-label={`Chuyển từ ${fromWorld.name} sang ${toWorld.name}`}
       className="fixed inset-0 z-[110] flex items-center justify-center bg-on-surface/50 p-4 dark:bg-background/85 animate-ui-fade"
     >
-      <div className="w-full max-w-2xl rounded-panel border border-outline-variant bg-surface-container-lowest p-6 sm:p-8 text-on-surface shadow-ui-float">
+      <div className="w-full max-w-4xl rounded-panel border border-outline-variant bg-surface-container-lowest p-6 sm:p-10 text-on-surface shadow-ui-float">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-label text-sm font-strong text-primary">
               {landed ? `Chào mừng tới ${toChapterTitle}` : `Hoàn thành ${fromChapterTitle}`}
             </p>
-            <h2 className="mt-0.5 font-headline text-xl sm:text-2xl font-strong text-on-surface">
-              {landed ? `Đã đến ${toWorld.name}!` : `Đang di chuyển sang ${toWorld.name}…`}
+            <h2 className="mt-0.5 font-headline text-2xl sm:text-3xl font-strong text-on-surface">
+              Chúc mừng bạn đã mở khóa vùng đất mới
             </h2>
           </div>
-          <Button variant="secondary" size="sm" onClick={onComplete}>
+          <Button variant="secondary" size="md" onClick={onComplete}>
             Bỏ qua
           </Button>
         </div>
 
-        <div className="relative mt-5 aspect-[600/240] w-full overflow-hidden rounded-card border border-outline-variant bg-surface-container-low">
-          <svg viewBox="0 0 600 240" className="h-full w-full" aria-hidden="true">
+        <div className="relative mt-6 aspect-[600/270] min-h-[260px] sm:min-h-[340px] w-full overflow-hidden rounded-card border border-outline-variant bg-surface-container-low">
+          <svg viewBox="0 0 600 270" className="h-full w-full" aria-hidden="true">
             <path
-              d="M0 198 Q180 174 340 194 T600 190 L600 240 L0 240 Z"
+              d="M0 222 Q180 196 340 218 T600 214 L600 270 L0 270 Z"
               fill="rgb(var(--c-surface-container))"
             />
             <path
-              d="M128 148 Q300 44 472 148"
+              d="M128 164 Q300 44 472 164"
               fill="none"
               stroke="rgb(var(--c-primary))"
               strokeWidth="4"
@@ -126,23 +126,23 @@ export const ChapterTransitionModal: React.FC<ChapterTransitionModalProps> = ({
           </svg>
 
           {/* Vùng đất cũ (bên trái) */}
-          <div className="absolute left-[11%] top-[44%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:left-[21%]">
-            <WorldLandIllustration terrain={fromWorld.terrain} state="completed" size="lg" />
-            <span className="mt-1 rounded-full bg-success-container px-2.5 py-0.5 font-label text-sm font-strong text-on-success-container">
+          <div className="absolute left-[13%] top-[48%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:left-[21%]">
+            <WorldLandIllustration terrain={fromWorld.terrain} state="completed" size="xl" />
+            <span className="mt-1.5 rounded-full bg-success-container px-3.5 py-1 font-label text-base font-strong text-on-success-container">
               {fromWorld.name}
             </span>
           </div>
 
           {/* Vùng đất mới (bên phải) */}
-          <div className="absolute left-[89%] top-[44%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:left-[79%]">
+          <div className="absolute left-[87%] top-[48%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:left-[79%]">
             {landed && (
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-full border-2 border-primary animate-phonics-land-pulse"
               />
             )}
-            <WorldLandIllustration terrain={toWorld.terrain} state="current" size="lg" />
-            <span className="mt-1 rounded-full bg-primary-fixed px-2.5 py-0.5 font-label text-sm font-strong text-on-primary-fixed">
+            <WorldLandIllustration terrain={toWorld.terrain} state="current" size="xl" />
+            <span className="mt-1.5 rounded-full bg-primary-fixed px-3.5 py-1 font-label text-base font-strong text-on-primary-fixed">
               {toWorld.name}
             </span>
           </div>
@@ -152,10 +152,10 @@ export const ChapterTransitionModal: React.FC<ChapterTransitionModalProps> = ({
             className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2"
             style={{
               left: `${(x / 600) * 100}%`,
-              top: `${(y / 240) * 100}%`,
+              top: `${(y / 270) * 100}%`,
             }}
           >
-            <ExplorerAvatar user={user} size="md" />
+            <ExplorerAvatar user={user} size="lg" />
           </div>
         </div>
       </div>

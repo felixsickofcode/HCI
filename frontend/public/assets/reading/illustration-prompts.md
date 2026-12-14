@@ -1,0 +1,15 @@
+# Minh họa thư viện bài đọc
+
+Ba ảnh được tạo bằng công cụ image_gen tích hợp ngày 11/12/2026, dùng riêng làm minh họa trang thư viện LexiEase. Các ảnh không chứa chữ hoặc giao diện. Bản gốc được sao chép vào dự án; code chỉ tham chiếu đường dẫn `/assets/reading/`.
+
+## cat-window.png
+
+Use case: illustration-story. Asset type: standalone vertical book-card illustration for a Vietnamese reading library. Create a soft, delicate hand-painted watercolor children's-book illustration: one small gray tabby kitten with a white chest, rosy inner ears and gentle green eyes, sitting on a sunlit windowsill, looking toward green leaves outside a pale blue window. A sheer pale blue curtain and one modest leafy potted plant complete the quiet scene. Composition: vertical 4:5 portrait crop, kitten centered in lower-middle and completely in frame, readable at thumbnail size, calm natural daylight. Watercolor washes, subtle paper grain, soft edges, clean restrained detail, sky blue and fresh leafy green accents. Paint the complete scene to the edges. No text, letters, captions, UI, borders, logo, watermark, people, or extra cats. This is an illustration asset only, not a screenshot or a website design.
+
+## morning-garden.png
+
+Use case: illustration-story. Asset type: standalone vertical book-card illustration for a Vietnamese reading library. Create a soft, delicate hand-painted watercolor children's-book illustration of a peaceful small vegetable and flower garden in morning sunlight: a short white picket fence behind green leaves, a few tiny white daisies, a warm pale stone path and a single small yellow butterfly. No people. Composition: vertical 4:5 portrait crop, simple shapes and coherent focal point readable at small thumbnail size. Watercolor washes, subtle paper grain, soft edges and restrained detail, fresh leafy greens, pale sky blue and warm cream sunlight. Paint the complete scene to the edges. Match the gentle storybook style of a watercolor gray-and-white kitten beside a blue window. No text, letters, captions, UI, borders, logo or watermark. This is an illustration asset only, not a screenshot or a website design.
+
+## blue-umbrella.png
+
+Use case: illustration-story. Asset type: standalone vertical book-card illustration for a Vietnamese reading library. Create a soft, delicate hand-painted watercolor children's-book illustration of one open blue umbrella resting on its curved handle near a little rain puddle, with faint reflections, a few raindrops, green leafy branches at the upper edge and a pale blue rainy background. No people. Composition: vertical 4:5 portrait crop, the whole umbrella canopy and curved handle visible, clean silhouette readable at small thumbnail size. Watercolor washes, subtle paper grain, soft edges and restrained detail, clear medium-blue umbrella, soft sky blues and leafy green accents. Paint the complete scene to the edges. Match the gentle storybook style of a watercolor gray-and-white kitten beside a blue window. No text, letters, captions, UI, borders, logo, watermark or extra umbrellas. This is an illustration asset only, not a screenshot or a website design.

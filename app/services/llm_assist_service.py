@@ -6,12 +6,16 @@ from typing import Protocol
 
 from app.core.exceptions import AssistInputError, AssistRateLimitError, AssistTooLargeError
 from app.schemas.llm_assist import ExplainRequest, ExplainResponse, Explanation
+from app.schemas.reading_questions import ReadingQuestionsRequest, ReadingQuestionsResponse
+from app.services.reading_questions_service import validate_questions
 
 
 class ExplanationProvider(Protocol):
     model: str
 
     def explain(self, term: str, context: str) -> Explanation: ...
+
+    def reading_questions(self, request: ReadingQuestionsRequest) -> dict: ...
 
 
 class LLMAssistService:
@@ -25,6 +29,17 @@ class LLMAssistService:
         self._lock = Lock()
         self._cache: OrderedDict[str, tuple[float, Explanation]] = OrderedDict()
         self._usage: dict[int, deque[float]] = defaultdict(deque)
+
+    def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
+        now = monotonic()
+        with self._lock:
+            usage = self._usage[user_id]
+            while usage and now - usage[0] >= 3600:
+                usage.popleft()
+            if len(usage) >= self.hourly_limit:
+                raise AssistRateLimitError()
+            usage.append(now)
+        return validate_questions(self.provider.reading_questions(request), request)
 
     def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
         context = request.context_text

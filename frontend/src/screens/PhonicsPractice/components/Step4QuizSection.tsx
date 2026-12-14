@@ -9,32 +9,38 @@ export interface Step4QuizSectionProps {
   items: Bai01Lesson['step4']['items'];
   step4Item: number;
   currentResult?: Step4AttemptResult;
-  lessonCompleted: boolean;
   isPlaying: boolean;
   activeUrl: string | null;
   onPlayAudio: (url: string) => void;
   onChoose: (option: string) => void;
   onAdvance: () => void;
-  onOpenResults?: () => void;
+  finalActionLabel?: string;
+  hideAdvanceButton?: boolean;
+  hideProgressPill?: boolean;
+  replayShortcut?: string;
+  busy?: boolean;
 }
 
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 /**
- * Bước 4 (Tự đọc): nghe tiếng và chọn 1 trong 3 cách viết (mỗi câu chọn một lần).
+ * Bước 4 (Nghe và chọn từ): nghe tiếng và chọn 1 trong 3 cách viết (mỗi câu chọn một lần).
  */
 export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   items,
   step4Item,
   currentResult,
-  lessonCompleted,
   isPlaying,
   activeUrl,
   onPlayAudio,
   onChoose,
   onAdvance,
-  onOpenResults,
+  finalActionLabel = 'Tiếp tục',
+  hideAdvanceButton = false,
+  hideProgressPill = false,
+  replayShortcut,
+  busy = false,
 }) => {
   const safeIndex = Math.min(step4Item, Math.max(items.length - 1, 0));
   const item = items[safeIndex];
@@ -44,17 +50,20 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
   const isLastItem = safeIndex >= items.length - 1;
 
   return (
-    <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade">
-      <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
-        Câu {safeIndex + 1} / {items.length}
-      </p>
-      <h2 className="mt-3 text-2xl font-label font-strong text-on-surface text-center leading-snug">
+    <div className="xl:h-full px-1 sm:px-6 py-4 flex flex-col items-center justify-center animate-ui-fade select-none">
+      {!hideProgressPill && (
+        <p className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
+          Câu {safeIndex + 1} / {items.length}
+        </p>
+      )}
+      <h2 className={`${hideProgressPill ? '' : 'mt-3 '}text-2xl font-label font-strong text-on-surface text-center leading-snug`}>
         Đọc tiếng và chọn cách viết đúng
       </h2>
       <AudioButton
         label="Nghe lại"
-        variant="secondary"
+        variant="primary"
         size="lg"
+        shortcut={replayShortcut}
         isPlaying={isPlaying && (activeUrl === item.answer || activeUrl === item.audio)}
         onClick={() => onPlayAudio(item.audio)}
         className="mt-3"
@@ -66,12 +75,12 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
           const isWrongChosen = isAnswered && !currentResult?.correct && currentResult?.chosen === option;
 
           const cardClass = isAnswerOption
-            ? 'border-primary bg-primary-fixed'
+            ? 'bg-primary-fixed ring-2 ring-primary shadow-ui-float'
             : isWrongChosen
-              ? 'border-tertiary bg-tertiary-fixed'
+              ? 'border-2 border-tertiary bg-tertiary-fixed'
               : isAnswered
-                ? 'border-outline-variant bg-surface-container'
-                : 'border-outline-variant bg-surface-container-lowest enabled:hover:border-primary enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] enabled:hover:shadow-ui-hover';
+                ? 'border-2 border-outline-variant bg-surface-container'
+                : 'bg-surface-container-lowest shadow-ui-float enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08]';
 
           const statusSuffix = isAnswerOption
             ? currentResult?.correct
@@ -86,11 +95,11 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
               key={option}
               type="button"
               onClick={() => {
-                if (!isAnswered) onChoose(option);
+                if (!isAnswered && !busy) onChoose(option);
               }}
-              disabled={isAnswered}
+              disabled={isAnswered || busy}
               aria-label={`Lựa chọn ${index + 1}: ${option}${statusSuffix}`}
-              className={`relative min-h-[120px] sm:min-h-[170px] rounded-panel border-2 flex flex-col items-center justify-center gap-2 pt-9 pb-3 px-3 transition-ui enabled:active:scale-press disabled:cursor-default ${FOCUS_RING} ${cardClass}`}
+              className={`relative min-h-[120px] sm:min-h-[170px] rounded-panel flex flex-col items-center justify-center gap-2 pt-9 pb-3 px-3 transition-ui enabled:active:scale-press disabled:cursor-default ${FOCUS_RING} ${cardClass}`}
             >
               <span
                 className="absolute top-3 left-3 w-8 h-8 rounded-control bg-surface-container-high font-label text-sm font-strong text-on-surface-variant flex items-center justify-center"
@@ -128,25 +137,16 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
       </div>
 
       {isAnswered ? (
-        lessonCompleted && isLastItem && onOpenResults ? (
-          <Button
-            variant="primary-solid"
-            size="lg"
-            icon="star"
-            onClick={onOpenResults}
-            className="mt-5"
-          >
-            Xem kết quả sao
-          </Button>
-        ) : (
+        !hideAdvanceButton && (
           <Button
             variant="primary-solid"
             size="lg"
             icon={isLastItem ? 'flag' : 'arrow_forward'}
             onClick={onAdvance}
+            disabled={busy}
             className="mt-5"
           >
-            {isLastItem ? 'Tiếp tục' : 'Câu tiếp theo'}
+            {isLastItem ? finalActionLabel : 'Tiếp tục'}
           </Button>
         )
       ) : (

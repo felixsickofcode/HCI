@@ -32,10 +32,15 @@ describe('phonicsWorlds', () => {
     expect(isLastLessonOfChapter('bai-03')).toBe(false);
   });
 
-  it('advances current chapter index as chapters are completed', () => {
+  it('advances current chapter index only when all lessons of a chapter are completed', () => {
     expect(getCurrentChapterIndex([])).toBe(0);
     expect(getCurrentChapterIndex(['bai-01', 'bai-02'])).toBe(0);
+    // Học nhảy cóc bài cuối chương 1 hoặc bài ở chương 2 nhưng chưa học hết bài 1-3 -> vẫn ở Chương 1
+    expect(getCurrentChapterIndex(['bai-04', 'bai-05'])).toBe(0);
+    // Hoàn thành đủ các bài của Chương 1 (kể cả điểm thấp) -> sang Chương 2
     expect(getCurrentChapterIndex(['bai-01', 'bai-02', 'bai-03', 'bai-04'])).toBe(1);
+    // Hoàn thành Chương 1 và Chương 3 nhưng Chương 2 còn bài chưa học -> vẫn ở Chương 2
+    expect(getCurrentChapterIndex(['bai-01', 'bai-02', 'bai-03', 'bai-04', 'bai-09', 'bai-10', 'bai-11', 'bai-12'])).toBe(1);
     expect(
       getCurrentChapterIndex(['bai-01', 'bai-02', 'bai-03', 'bai-04', 'bai-05', 'bai-06', 'bai-07', 'bai-08']),
     ).toBe(2);

@@ -3,6 +3,12 @@ import { ApiError, tokenStore } from '../lib/api';
 import { getAppVolume } from '../lib/audio-volume';
 import { getSpeechVoices, pickPreferredVoice } from '../lib/speech';
 import { DEFAULT_SERVER_VOICE, fetchSpeech } from '../lib/tts';
+import { resolvePhonicsAudioUrl } from '../lib/phonics-voice';
+import {
+  getPhonicsSpeed,
+  PHONICS_SPEED_CHANGE_EVENT,
+  toAudioPlaybackRate,
+} from '../lib/phonics-speed';
 
 let globalAudio: HTMLAudioElement | null = null;
 let activeTtsAbort: AbortController | null = null;
@@ -12,6 +18,7 @@ export const stopAllPhonicsAudio = () => {
   activeTtsAbort?.abort();
   activeTtsAbort = null;
   if (globalAudio) {
+    globalAudio.ontimeupdate = null;
     globalAudio.pause();
     globalAudio.currentTime = 0;
   }
@@ -37,7 +44,11 @@ export function preloadPhonicsSpeech(texts: string[], rate = 0): void {
   if (!tokenStore.get() || Date.now() < ttsBackoffUntil) return;
   const unique = Array.from(new Set(texts.map((t) => t.trim()).filter(Boolean))).slice(0, 1);
   for (const text of unique) {
-    void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(applyTtsBackoff);
+    // Chữ đã có MP3 tạo sẵn thì không gọi máy chủ, đỡ tốn lượt TTS.
+    void resolvePhonicsAudioUrl(text).then((prebuilt) => {
+      if (prebuilt) return;
+      void fetchSpeech(toClearVietnameseTts(text), rate, undefined, DEFAULT_SERVER_VOICE).catch(applyTtsBackoff);
+    });
   }
 }
 
@@ -45,6 +56,7 @@ export interface PlayAudioOptions {
   slow?: boolean;
   text?: string;
   onEnded?: () => void;
+  onProgress?: (currentTime: number, duration: number) => void;
 }
 
 export const usePhonicsAudio = () => {
@@ -52,28 +64,54 @@ export const usePhonicsAudio = () => {
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
   const [lastNotification, setLastNotification] = useState<string | null>(null);
   const currentCallbackRef = useRef<(() => void) | undefined>(undefined);
+  const currentProgressRef = useRef<((currentTime: number, duration: number) => void) | undefined>(undefined);
 
   const clearNotification = useCallback(() => {
     setLastNotification(null);
   }, []);
 
   const playUrlWithAudioElement = useCallback(
-    (audioSrc: string, activeKey: string, playbackRate: number, suppressMissingNotice: boolean, onEnded?: () => void) => {
+    (
+      audioSrc: string,
+      activeKey: string,
+      playbackRate: number,
+      suppressMissingNotice: boolean,
+      onEnded?: () => void,
+      onProgress?: (currentTime: number, duration: number) => void,
+    ) => {
       setActiveUrl(activeKey);
       setIsPlaying(true);
       currentCallbackRef.current = onEnded;
+      currentProgressRef.current = onProgress;
 
       if (!globalAudio) {
         globalAudio = new Audio();
       }
 
       globalAudio.src = audioSrc;
+      // Đặt cả defaultPlaybackRate lẫn playbackRate (và gắn lại sau khi load) vì trình duyệt
+      // đặt lại playbackRate về defaultPlaybackRate khi đổi src mới.
+      globalAudio.defaultPlaybackRate = playbackRate;
       globalAudio.playbackRate = playbackRate;
       globalAudio.volume = getAppVolume();
+
+      const applyPlaybackRate = () => {
+        if (globalAudio) {
+          globalAudio.defaultPlaybackRate = playbackRate;
+          globalAudio.playbackRate = playbackRate;
+        }
+      };
+
+      const handleTimeUpdate = () => {
+        if (globalAudio && Number.isFinite(globalAudio.duration) && globalAudio.duration > 0) {
+          currentProgressRef.current?.(globalAudio.currentTime, globalAudio.duration);
+        }
+      };
 
       const handleEnded = () => {
         setIsPlaying(false);
         setActiveUrl(null);
+        currentProgressRef.current = undefined;
         currentCallbackRef.current?.();
         currentCallbackRef.current = undefined;
       };
@@ -85,16 +123,19 @@ export const usePhonicsAudio = () => {
         }
         setIsPlaying(false);
         setActiveUrl(null);
+        currentProgressRef.current = undefined;
         currentCallbackRef.current?.();
         currentCallbackRef.current = undefined;
       };
 
+      globalAudio.onloadedmetadata = applyPlaybackRate;
+      globalAudio.ontimeupdate = handleTimeUpdate;
       globalAudio.onended = handleEnded;
       globalAudio.onerror = handleError;
 
       const playPromise = globalAudio.play();
       if (playPromise !== undefined) {
-        playPromise.catch(handleError);
+        playPromise.then(applyPlaybackRate).catch(handleError);
       }
     },
     []
@@ -109,7 +150,7 @@ export const usePhonicsAudio = () => {
     setIsPlaying(true);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'vi-VN';
-    utterance.rate = slow ? 0.72 : 0.95;
+    utterance.rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
     utterance.volume = getAppVolume();
     const preferred = pickPreferredVoice(getSpeechVoices());
     if (preferred && preferred.lang.toLowerCase().startsWith('vi')) {
@@ -130,34 +171,46 @@ export const usePhonicsAudio = () => {
 
   const playAudio = useCallback(
     (url: string, options: PlayAudioOptions = {}) => {
-      const { slow = false, text, onEnded } = options;
+      const { slow = false, text, onEnded, onProgress } = options;
 
       stopAllPhonicsAudio();
 
       if ((!url || url.endsWith('/assets/audio/silence.wav')) && text) {
         const activeKey = text;
         const ttsText = toClearVietnameseTts(text);
-        if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
-          const controller = new AbortController();
-          activeTtsAbort = controller;
-          setActiveUrl(activeKey);
-          setIsPlaying(true);
-          void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
-            .then((speech) => {
-              if (controller.signal.aborted) return;
-              activeTtsAbort = null;
-              playUrlWithAudioElement(speech.url, activeKey, slow ? 0.72 : 1, true, onEnded);
-            })
-            .catch((err: unknown) => {
-              applyTtsBackoff(err);
-              if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
-              activeTtsAbort = null;
-              speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
-            });
-          return;
-        }
+        const controller = new AbortController();
+        activeTtsAbort = controller;
+        setActiveUrl(activeKey);
+        setIsPlaying(true);
 
-        speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+        // Ưu tiên MP3 tạo sẵn theo giọng người dùng chọn; chưa có thì mới tổng hợp lúc chạy.
+        void resolvePhonicsAudioUrl(ttsText).then((prebuilt) => {
+          if (controller.signal.aborted) return;
+          if (prebuilt) {
+            activeTtsAbort = null;
+            playUrlWithAudioElement(prebuilt, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded, onProgress);
+            return;
+          }
+
+          if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
+            void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
+              .then((speech) => {
+                if (controller.signal.aborted) return;
+                activeTtsAbort = null;
+                playUrlWithAudioElement(speech.url, activeKey, toAudioPlaybackRate(getPhonicsSpeed(), slow), true, onEnded, onProgress);
+              })
+              .catch((err: unknown) => {
+                applyTtsBackoff(err);
+                if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
+                activeTtsAbort = null;
+                speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+              });
+            return;
+          }
+
+          activeTtsAbort = null;
+          speakWithBrowserVietnamese(ttsText, slow, activeKey, onEnded);
+        });
         return;
       }
 
@@ -166,20 +219,38 @@ export const usePhonicsAudio = () => {
         return;
       }
 
-      playUrlWithAudioElement(url, url, slow ? 0.75 : 1, url.endsWith('/assets/audio/silence.wav'), onEnded);
+      playUrlWithAudioElement(
+        url,
+        url,
+        toAudioPlaybackRate(getPhonicsSpeed(), slow),
+        url.endsWith('/assets/audio/silence.wav'),
+        onEnded,
+        onProgress
+      );
     },
     [playUrlWithAudioElement, speakWithBrowserVietnamese]
   );
 
   const stop = useCallback(() => {
     stopAllPhonicsAudio();
+    currentProgressRef.current = undefined;
     setIsPlaying(false);
     setActiveUrl(null);
   }, []);
 
   useEffect(() => {
+    const onSpeedChange = () => {
+      if (globalAudio && !globalAudio.paused) {
+        const nextRate = toAudioPlaybackRate(getPhonicsSpeed());
+        globalAudio.defaultPlaybackRate = nextRate;
+        globalAudio.playbackRate = nextRate;
+      }
+    };
+    window.addEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
     return () => {
+      window.removeEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
       currentCallbackRef.current = undefined;
+      currentProgressRef.current = undefined;
     };
   }, []);
 

@@ -4,7 +4,7 @@ import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
@@ -34,7 +34,21 @@ import { ReadingAssistPanel } from './components/ReadingAssistPanel';
 import { SummaryPanel } from './components/SummaryPanel';
 import { SummaryReadingSection } from './components/SummaryReadingSection';
 import { TableOfContents } from './components/TableOfContents';
+import { ReadingReviewPanel } from './components/ReadingReviewPanel';
+import { useReadingSession } from './useReadingSession';
+import { useEyeTracking } from './useEyeTracking';
+import { EyeTrackingPanel, EyeTrackingOverlay } from './components/EyeTrackingPanel';
+import { gazeFlags } from '../../lib/gaze-flags';
+import { useResumeReading } from './useResumeReading';
+import { ResumeReadingPrompt } from './components/ResumeReadingPrompt';
+import { useReadingReview } from './useReadingReview';
+import { segmentIndexOf } from '../../lib/reading-session';
+import { motionAllowed } from '../../lib/motion-core';
+import { logReadingEvent, type ReadingResumeSource } from '../../lib/reading-events';
 import { NEW_DOCUMENT_LABEL, NewDocumentDialog } from './components/NewDocumentDialog';
+import { ReadingLessonPractice } from './components/ReadingLessonPractice';
+import { recordReadingActivity } from '../../lib/reading-activity';
+import { readingLibraryHref } from '../../lib/reading-library';
 
 const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
@@ -51,13 +65,16 @@ function subscribeOverlay(listener: () => void) {
   return () => query.removeEventListener('change', listener);
 }
 
-type Tab = 'Giao diện' | 'Hỗ trợ đọc' | 'Tóm tắt';
+type Tab = 'Giao diện' | 'Hỗ trợ đọc' | 'Tóm tắt' | 'Câu hỏi';
 type ViewMode = 'original' | 'reading';
+
+const REVIEW_TOOL_KEY = 'review';
 
 const TOOLS: { key: string; tab: Tab; label: string; icon: string }[] = [
   { key: 'view', tab: 'Giao diện', label: 'Giao diện', icon: 'palette' },
   { key: 'support', tab: 'Hỗ trợ đọc', label: 'Hỗ trợ đọc', icon: 'visibility' },
   { key: 'summary', tab: 'Tóm tắt', label: 'Tóm tắt', icon: 'summarize' },
+  { key: REVIEW_TOOL_KEY, tab: 'Câu hỏi', label: 'Câu hỏi', icon: 'quiz' },
 ];
 
 const NEW_DOCUMENT_TOOL: ToolRailItem = {
@@ -68,8 +85,10 @@ const RAIL_TOOLS: ToolRailItem[] = [...TOOLS, NEW_DOCUMENT_TOOL];
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
+  const { search } = useLocation();
+  const libraryHref = readingLibraryHref(search);
   const { document: doc, toggleHighlight } = useDocument();
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading: authLoading } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
 
   // --- Trạng thái vỏ (panel, rail, nav, TOC) -------------------------------
@@ -84,6 +103,7 @@ export const MinimalReadingView: React.FC = () => {
   const [tab, setTab] = useState<Tab>('Giao diện');
   const [viewSelection, setViewSelection] = useState<{ documentId: string; mode: ViewMode } | null>(null);
   const [navCollapsed, setNavCollapsed] = useState<boolean>(() => {
+    if (isOverlay()) return true;
     try {
       const saved = localStorage.getItem(NAV_STORAGE_KEY);
       if (saved !== null) return saved === '1';
@@ -92,8 +112,17 @@ export const MinimalReadingView: React.FC = () => {
     }
     return window.matchMedia('(max-width: 1023px)').matches;
   });
+  const [navWasNarrow, setNavWasNarrow] = useState(narrow);
+  if (navWasNarrow !== narrow) {
+    setNavWasNarrow(narrow);
+    if (narrow) setNavCollapsed(true);
+  }
 
   const theme = THEMES[s.theme];
+  const stopPracticeAudio = useRef<(() => void) | null>(null);
+  const registerPracticeStop = useCallback((stop: (() => void) | null) => { stopPracticeAudio.current = stop; }, []);
+  const [practiceSource, setPracticeSource] = useState<{ documentId: string; blockId: string; phrase: string } | null>(null);
+  const practiceSourceId = practiceSource?.documentId === doc?.id ? practiceSource?.blockId : null;
   const hasOriginal = Boolean(doc?.originalFile && (doc.source === 'pdf' || doc.source === 'image'));
   const viewMode = viewSelection && viewSelection.documentId === doc?.id
     ? viewSelection.mode
@@ -104,12 +133,32 @@ export const MinimalReadingView: React.FC = () => {
   const blocks = useMemo(() => doc?.blocks ?? [], [doc?.blocks]);
 
   const mainRef = useRef<HTMLDivElement>(null);
+  const selectionScroll = useRef<{ top: number; left: number } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const summaryMenuRef = useRef<HTMLDivElement>(null);
 
   const { selection: wordSelection, result: wordResult, loading: wordLoading,
     error: wordError, needsLogin: wordNeedsLogin, choose: chooseWord, explain: explainWord, clear: clearWord } = useWordExplanation(doc?.id, blocks);
-  const wordSave = useSaveSelectedWord(doc, wordSelection, explainWord);
+  const explainTracked = useCallback(async () => {
+    const lessonId = doc?.readingLessonId;
+    const learnerId = user?.id ?? null;
+    const result = await explainWord();
+    if (result && lessonId) recordReadingActivity({ lessonId, userId: learnerId, type: 'word_explained', word: result.term });
+    return result;
+  }, [doc?.readingLessonId, user?.id, explainWord]);
+  const wordSave = useSaveSelectedWord(doc, wordSelection, explainTracked);
+  const reviewWordRequest = useRef<string | null>(null);
+  useEffect(() => {
+    if (reviewWordRequest.current && wordSelection?.selectedText === reviewWordRequest.current) {
+      reviewWordRequest.current = null;
+      void explainTracked();
+    }
+  }, [wordSelection, explainTracked]);
+  const chooseWordAtCurrentScroll = useCallback((selection: Parameters<typeof chooseWord>[0]) => {
+    const main = mainRef.current;
+    selectionScroll.current = main ? { top: main.scrollTop, left: main.scrollLeft } : null;
+    chooseWord(selection);
+  }, [chooseWord]);
 
   // FR-08 Tóm tắt hợp nhất: hỗ trợ cả extractive/llm, độ dài ngắn/vừa/dài,
   // chế độ xem tóm tắt riêng, bookmark/copy/nguồn/xuất, tô sáng câu gốc & Nghe ý chính.
@@ -238,21 +287,132 @@ export const MinimalReadingView: React.FC = () => {
     onSelectionSpoken: clearWord,
   });
 
+  // --- Phiên đọc theo đoạn và lượt ôn (mốc 1–2) -----------------------------
+  const [savedReviewEvidence, setSavedReviewEvidence] = useState<{
+    segmentId: string;
+    quote: string;
+    start?: number;
+    end?: number;
+    reviewId: string;
+    questionId: string | null;
+  } | null>(null);
+  const reviewPanelOpen = showSettingsPanel && tab === 'Câu hỏi';
+  const viewingReviewSource = narrow && !panelOpen && tab === 'Câu hỏi' && savedReviewEvidence !== null;
+  // Tạm dừng đo tín hiệu đọc khi: xem bản gốc, hộp thoại che vùng đọc, bảng
+  // phủ màn nhỏ, hoặc đang mở bảng ôn (trong lượt ôn).
+  const sessionPaused =
+    viewMode !== 'reading' ||
+    newDocumentTrigger !== null ||
+    sourcesItemId !== null ||
+    summaryPreviewOpen ||
+    (narrow && showSettingsPanel && panelOpen) ||
+    reviewPanelOpen || viewingReviewSource;
+  const session = useReadingSession({
+    doc,
+    blocks,
+    mainRef,
+    active: viewMode === 'reading',
+    paused: sessionPaused,
+    userId: user?.id ?? null,
+    authPending: authLoading,
+  });
+  const review = useReadingReview({
+    doc,
+    blocks,
+    session: session.session,
+    contentVersion: session.contentVersion,
+    userId: user?.id ?? null,
+  });
+  const [resumePromptVisible, setResumePromptVisible] = useState(false);
+  const eye = useEyeTracking({
+    mainRef,
+    blocks,
+    sessionId: session.session?.sessionId ?? null,
+    scopeKey: `${doc?.id}:${session.contentVersion}:${user?.id ?? 'guest'}`,
+    stopRequested: viewMode !== 'reading' || reviewPanelOpen || viewingReviewSource || authLoading,
+    paused: sessionPaused,
+    suspendedForResume: resumePromptVisible,
+    layoutKey: JSON.stringify([s.fontFamily, s.fontSize, s.lineHeight, s.letterSpacing, s.columnWidth, assist]),
+    navigationKey: JSON.stringify(session.session?.navigationCounts ?? {}),
+    onLayout: session.recordGazeLayout,
+    onResumeSegment: session.recordGazeSegment,
+  });
+  const gazeSegmentsEnabled = gazeFlags().segments;
+  const gazeResumeEnabled = gazeFlags().resume;
+  const { session: readingSession, recordGazeSegment } = session;
+  useEffect(() => {
+    const segmentId = eye.activeSegmentId;
+    if (gazeSegmentsEnabled && eye.phase === 'tracking' && eye.quality?.passed && segmentId &&
+      segmentId !== readingSession?.lastConfirmedSegmentId && readingSession) {
+      recordGazeSegment(segmentId, readingSession.sessionId);
+    }
+  }, [gazeSegmentsEnabled, eye.phase, eye.quality?.passed, eye.activeSegmentId,
+    readingSession, recordGazeSegment]);
+
+  const segmentNumberOf = useCallback(
+    (segmentId: string | null) => {
+      const index = segmentIndexOf(session.segmentIds, segmentId);
+      return index === null ? null : index + 1;
+    },
+    [session.segmentIds],
+  );
+
+  // Câu căn cứ của lượt ôn đang xem: lưu kèm mã câu đang làm; đổi câu thì
+  // nền cũ không khớp mã mới nên tự bỏ tô, không cần effect đặt lại.
+  const activeQuestionId = review.record?.status === 'active' ? review.displayQuestionId : null;
+  const reviewEvidence = savedReviewEvidence && savedReviewEvidence.reviewId === review.record?.reviewId
+    && savedReviewEvidence.questionId === activeQuestionId
+    ? savedReviewEvidence
+    : null;
+  const readingHighlights = useMemo<Record<string, StaticHighlight[]>>(() => {
+    const merged: Record<string, StaticHighlight[]> = { ...summaryHighlights };
+    if (reviewEvidence) {
+      merged[reviewEvidence.segmentId] = [
+        { phrase: reviewEvidence.quote, start: reviewEvidence.start, end: reviewEvidence.end, className: 'reader-review-sentence' },
+        ...(merged[reviewEvidence.segmentId] ?? []),
+      ];
+    }
+    return merged;
+  }, [summaryHighlights, reviewEvidence]);
+  const highlightedSegmentIds = useMemo(() => {
+    const ids = [...(activeSummaryItem?.sources ?? [])];
+    if (reviewEvidence && !ids.includes(reviewEvidence.segmentId)) {
+      ids.push(reviewEvidence.segmentId);
+    }
+    return ids;
+  }, [activeSummaryItem?.sources, reviewEvidence]);
+
+  // Đổi phông/độ rộng làm reflow: tính lại đoạn tại đường neo, không tính
+  // là chuyển đoạn của người dùng.
+  useEffect(() => {
+    session.reanchor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cả object session vào deps sẽ chạy lại reanchor mỗi lần tín hiệu phiên đổi; session.reanchor là useCallback ổn định.
+  }, [s.fontFamily, s.fontSize, s.lineHeight, s.letterSpacing, s.columnWidth,
+    assist.wordSpacing, s.focus.enabled, session.reanchor]);
+
   const closeWord = useCallback((reason: PopoverCloseReason = 'restore-focus') => {
     if (reason === 'restore-focus' && wordSelection) {
       const segment = [...(mainRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? [])]
         .find((element) => element.dataset.segmentId === wordSelection.segmentId);
       const token = [...(segment?.querySelectorAll<HTMLElement>('[data-token-start]') ?? [])]
         .find((element) => Number(element.dataset.tokenEnd) > wordSelection.start);
-      token?.focus();
+      token?.focus({ preventScroll: true });
     }
     clearWord();
   }, [clearWord, wordSelection]);
   useEffect(() => { clearWord(); }, [user?.id, clearWord]);
   useEffect(() => {
     const main = mainRef.current;
-    main?.addEventListener('scroll', clearWord);
-    return () => main?.removeEventListener('scroll', clearWord);
+    const onScroll = () => {
+      const position = selectionScroll.current;
+      // A queued event can arrive after a click, despite no movement since selection.
+      if (main && position && (Math.abs(main.scrollTop - position.top) > 0.5 || Math.abs(main.scrollLeft - position.left) > 0.5)) {
+        selectionScroll.current = null;
+        clearWord();
+      }
+    };
+    main?.addEventListener('scroll', onScroll);
+    return () => main?.removeEventListener('scroll', onScroll);
   }, [clearWord]);
 
   const rulerEnabled = s.focus.enabled && viewMode === 'reading'
@@ -294,6 +454,9 @@ export const MinimalReadingView: React.FC = () => {
       speech.stop();
       speech.clearBoundary();
       clearWord();
+      // Cuộn về đầu do app tạo ra: không tính là chuyển đoạn của người dùng.
+      session.suppressTransition('restore');
+      setSavedReviewEvidence(null);
       if (mainRef.current) {
         mainRef.current.scrollTop = 0;
         mainRef.current.focus({ preventScroll: true });
@@ -304,6 +467,7 @@ export const MinimalReadingView: React.FC = () => {
   }
 
   function pickTool(key: string, trigger: HTMLButtonElement) {
+    setPracticeSource(null);
     if (key === NEW_DOCUMENT_TOOL.key) {
       openNewDocument(trigger);
       return;
@@ -311,13 +475,17 @@ export const MinimalReadingView: React.FC = () => {
     const tool = TOOLS.find((item) => item.key === key);
     if (!tool) return;
     lastToolRef.current = tool.key;
-    capture();
+    if (!narrow || !navCollapsed) capture();
     focusAfterToggle.current = true;
+    // Bấm "Câu hỏi": chốt bộ câu cho lượt ôn; lượt đang dở thì tiếp tục.
+    if (key === REVIEW_TOOL_KEY) review.beginOrResume();
     if (showSettingsPanel && tab === tool.tab) {
+      setSavedReviewEvidence(null);
       setPanelOpen(false);
       return;
     }
     changeNavCollapsed(true);
+    if (key !== REVIEW_TOOL_KEY) setSavedReviewEvidence(null);
     setTab(tool.tab);
     setPanelOpen(true);
   }
@@ -325,6 +493,7 @@ export const MinimalReadingView: React.FC = () => {
   function closePanel() {
     capture();
     focusAfterToggle.current = true;
+    setSavedReviewEvidence(null);
     setPanelOpen(false);
   }
 
@@ -349,6 +518,7 @@ export const MinimalReadingView: React.FC = () => {
         event.preventDefault();
         capture();
         focusAfterToggle.current = true;
+        setSavedReviewEvidence(null);
         setPanelOpen(false);
       }
       if (event.key === 'Tab' && modal) {
@@ -387,21 +557,64 @@ export const MinimalReadingView: React.FC = () => {
   }, [openSummaryMenuId]);
 
   // --- Điều hướng tóm tắt ----------------------------------------------------
-  const scrollToSourceSegment = useCallback((sourceId: string) => {
+  const scrollToSourceSegment = useCallback((sourceId: string, markSelector = 'mark.reader-summary-sentence', cause: 'toc' | 'summary' | 'review-source' | 'restore' = 'summary') => {
     const main = mainRef.current;
     if (!main) return;
+    // Cuộn do app (mục lục, tóm tắt, câu ôn về nguồn): không tính là người
+    // dùng rời đoạn, tránh sinh tín hiệu quay lại giả.
+    session.suppressTransition(markSelector === 'mark.reader-review-sentence' ? 'review-source' : cause);
     const segmentEl = [...main.querySelectorAll<HTMLElement>('[data-segment-id]')]
       .find((el) => el.dataset.segmentId === sourceId);
-    const markEl = segmentEl?.querySelector<HTMLElement>('mark.reader-summary-sentence') ?? segmentEl;
+    const markEl = segmentEl?.querySelector<HTMLElement>(markSelector) ?? segmentEl;
     if (!markEl) return;
-    if (rulerEnabled) {
+    if (rulerEnabled || markSelector === 'mark.reader-review-sentence') {
       const anchor = Math.round(main.clientHeight * RULER_ANCHOR_RATIO);
       const targetTop = markEl.getBoundingClientRect().top - main.getBoundingClientRect().top;
       main.scrollTop += targetTop - anchor;
     } else {
-      markEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      markEl.scrollIntoView({ behavior: cause === 'restore' && !motionAllowed() ? 'instant' : 'smooth', block: 'center' });
     }
-  }, [rulerEnabled]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cả object session vào deps sẽ đổi identity hàm cuộn mỗi lần phiên đổi tín hiệu; suppressTransition là useCallback ổn định.
+  }, [rulerEnabled, session.suppressTransition]);
+
+  const resumeReading = useResumeReading({
+    enabled: gazeResumeEnabled,
+    scopeKey: session.session?.sessionId ?? '',
+    segmentId: session.session?.lastConfirmedSegmentId ?? session.currentSegmentId ?? session.segmentIds[0] ?? null,
+    source: session.session?.lastConfirmedSegmentId ? session.session.gazeResumeSource ?? 'validated'
+      : session.currentSegmentId ? 'reader_position' : session.segmentIds[0] ? 'document_start' : 'none',
+    mainRef,
+    onCounter: session.recordResume,
+    onEvent: (event, segmentId, source: ReadingResumeSource, reason) => {
+      void logReadingEvent({ event, segmentId, source, reason,
+        sessionId: session.session?.sessionId ?? null, documentId: doc?.id ?? null });
+    },
+    onVisibilityChange: (visible) => {
+      setResumePromptVisible(visible);
+      if (visible) setPanelOpen(false);
+    },
+    onAccept: (segmentId) => {
+      if (segmentId) scrollToSourceSegment(segmentId, undefined, 'restore');
+      const main = mainRef.current;
+      if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); }
+    },
+  });
+
+  const showReviewSource = useCallback((segmentId: string, quote: string, start?: number, end?: number) => {
+    if (!review.record) return;
+    if (review.record.status === 'active') review.recordSupportUsed('view_source');
+    setSavedReviewEvidence({ segmentId, quote, start, end, reviewId: review.record.reviewId, questionId: activeQuestionId });
+    // Trên màn nhỏ bảng ôn phủ màn hình: đóng bảng để thấy câu nguồn, nút nổi
+    // "Trở lại câu hỏi" đưa người học quay lại câu đang làm.
+    if (window.matchMedia(overlayQuery).matches) setPanelOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cả object review vào deps sẽ đổi identity callback mỗi render; recordSupportUsed là useCallback ổn định, displayQuestionId là chuỗi suy ra.
+  }, [review.recordSupportUsed, review.record, activeQuestionId]);
+
+  useLayoutEffect(() => {
+    if (!reviewEvidence) return;
+    if (viewingReviewSource) mainRef.current?.focus({ preventScroll: true });
+    scrollToSourceSegment(reviewEvidence.segmentId, 'mark.reader-review-sentence');
+  }, [reviewEvidence, viewingReviewSource, scrollToSourceSegment]);
 
   useEffect(() => {
     if (showingSummaryView || !pendingSummarySourceId) return;
@@ -501,6 +714,8 @@ export const MinimalReadingView: React.FC = () => {
 
   function handleReadSummaryItem(itemId: string) {
     setOpenSummaryMenuId(null);
+    stopPracticeAudio.current?.();
+    setPracticeSource(null);
     speech.readSummaryItem(itemId);
   }
 
@@ -532,7 +747,7 @@ export const MinimalReadingView: React.FC = () => {
   }
 
   // Phải đặt SAU toàn bộ hook
-  if (!doc) return <Navigate to="/" replace />;
+  if (!doc) return <Navigate to={libraryHref} replace />;
 
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
@@ -646,8 +861,15 @@ export const MinimalReadingView: React.FC = () => {
         className="flex h-full min-w-0 flex-1 flex-col transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
         inert={modal}
       >
-        <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
-          <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
+        {/* Thanh header chỉ còn lại khi có nội dung thật (thanh công cụ màn hẹp, nút Bản gốc);
+            không còn thanh trống chỉ để chứa nút thu gọn thanh bên. */}
+        {(narrow || hasOriginal) && (
+          <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
+            <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
+            <Link to={libraryHref} className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
+            </Link>
 
           {narrow && (
             <div role="toolbar" aria-label="Công cụ đọc" className="flex items-center gap-1">
@@ -695,14 +917,36 @@ export const MinimalReadingView: React.FC = () => {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {viewModeSwitcher}
           </div>
-        </header>
+          </header>
+        )}
 
-        <div className="relative min-h-0 flex-1">
+        <div className={gazeResumeEnabled ? 'relative flex min-h-0 flex-1 flex-col' : 'relative min-h-0 flex-1'}>
+          {!narrow && !hasOriginal && (
+            <>
+              <SidebarTrigger
+                collapsed={navCollapsed}
+                onClick={toggleNavCollapsed}
+                className="absolute left-3 top-[18px] z-20 border border-outline-variant bg-surface-container-lowest shadow-card-subtle lg:left-5"
+              />
+              <Link to={libraryHref} className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
+              </Link>
+            </>
+          )}
+          {resumeReading.visible && (
+            <ResumeReadingPrompt
+              segmentNumber={segmentNumberOf(resumeReading.segmentId)}
+              quote={blocks.find((block) => block.id === resumeReading.segmentId)?.text ?? null}
+              onAccept={resumeReading.accept}
+              onDismiss={resumeReading.dismiss}
+            />
+          )}
           <div
             ref={mainRef}
             tabIndex={0}
             aria-label="Nội dung tài liệu"
-            className="doc h-full overflow-y-auto px-4 pb-6 pt-4 sm:px-6"
+            className={`${gazeResumeEnabled ? 'doc min-h-0 flex-1' : 'doc h-full'} overflow-y-auto px-4 pb-6 pt-4 sm:px-6`}
             style={rulerEnabled ? { containerType: 'size', overflowAnchor: 'none' } : undefined}
           >
             {viewMode === 'original' && doc.originalFile ? (
@@ -783,10 +1027,11 @@ export const MinimalReadingView: React.FC = () => {
                           blocks={blocks}
                           open={tocOpen}
                           onToggle={() => setTocOpen((open) => !open)}
-                          onJump={(blockId) => scrollToSourceSegment(blockId)}
+                          onJump={(blockId) => scrollToSourceSegment(blockId, undefined, 'toc')}
                           theme={theme}
                         />
                       )}
+
 
                       {/* Ghi chú OCR & Cảnh báo */}
                       {doc.ocrUsed && (
@@ -832,9 +1077,12 @@ export const MinimalReadingView: React.FC = () => {
                           activeBoundary={speech.activeBoundary}
                           wordSelection={wordSelection}
                           savedHighlights={isSwappedSummary ? undefined : doc.highlights}
-                          staticHighlights={summaryHighlights}
-                          highlightedBlockIds={activeSummaryItem?.sources}
-                          onWordSelection={chooseWord}
+                          staticHighlights={practiceSourceId && practiceSource ? {
+                            ...readingHighlights,
+                            [practiceSourceId]: [...(readingHighlights[practiceSourceId] ?? []), { phrase: practiceSource.phrase, className: 'reader-summary-sentence' }],
+                          } : readingHighlights}
+                          highlightedBlockIds={practiceSourceId ? [practiceSourceId] : highlightedSegmentIds}
+                          onWordSelection={chooseWordAtCurrentScroll}
                           onSegmentClick={selectSummaryForSourceBlock}
                           mirrorLetters={assist.mirrorLetters}
                           paragraphCards={assist.paragraphCards}
@@ -845,7 +1093,10 @@ export const MinimalReadingView: React.FC = () => {
                       {wordSelection && <WordExplanationPopover
                         selection={wordSelection}
                         highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
-                        onToggleHighlight={() => toggleHighlight(doc.id, wordSelection)}
+                        onToggleHighlight={() => {
+                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText, selected: !isRangeHighlighted(doc.highlights ?? [], wordSelection) });
+                          toggleHighlight(doc.id, wordSelection);
+                        }}
                         readingAreaRef={mainRef}
                         result={wordResult}
                         loading={wordLoading}
@@ -854,14 +1105,66 @@ export const MinimalReadingView: React.FC = () => {
                         signedIn={wordSave.signedIn}
                         saveStatus={wordSave.status}
                         saveError={wordSave.error}
-                        onExplain={explainWord}
-                        onSave={() => { void wordSave.save(wordResult); }}
-                        onRead={speech.readSelection}
+                        onExplain={() => {
+                          // Ghi một lượt tra khi người dùng chủ động bấm Giải
+                          // nghĩa (kể cả khi API trả lỗi); giải nghĩa do thao
+                          // tác lưu từ tự gọi không bị đếm.
+                          if (wordSelection && !reviewPanelOpen && !viewingReviewSource) {
+                            session.recordLookup(wordSelection);
+                          }
+                          const selection = wordSelection;
+                          const sessionId = session.session?.sessionId;
+                          void explainTracked().then((result) => {
+                            if (selection && sessionId) session.finishLookup(selection, result !== null, sessionId);
+                          });
+                        }}
+                        onSave={() => {
+                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText });
+                          void wordSave.save(wordResult);
+                        }}
+                        onRead={() => {
+                          stopPracticeAudio.current?.();
+                          if (speech.readSelection() && wordSelection && !reviewPanelOpen && !viewingReviewSource) {
+                            session.recordSelectionListen(wordSelection.segmentId);
+                          }
+                        }}
                         speechSupported={isSpeechSupported()}
                         onClose={closeWord}
                         theme={theme}
                       />}
                     </div>
+
+                    {doc.readingLessonId && (authLoading ? <p role="status" className="my-8 text-base text-on-surface-variant">Đang xác định tài khoản để mở lượt luyện…</p> : <ReadingLessonPractice key={`${doc.id}:${user?.id ?? 'guest'}`} lessonId={doc.readingLessonId}
+                      documentText={doc.text} userId={user?.id ?? null} stopSpeech={speech.stop} registerStop={registerPracticeStop}
+                      onWord={(word) => {
+                        const block = blocks.find(item => item.text.toLocaleLowerCase('vi').includes(word.toLocaleLowerCase('vi')));
+                        if (!block) return;
+                        speech.stop();
+                        const element = Array.from(mainRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? []).find(item => item.dataset.segmentId === block.id);
+                        element?.scrollIntoView({ block: 'center', behavior: 'instant' });
+                        const start = block.text.toLocaleLowerCase('vi').indexOf(word.toLocaleLowerCase('vi'));
+                        requestAnimationFrame(() => {
+                          const rect = element?.getBoundingClientRect();
+                          const selectedText = block.text.slice(start, start + word.length);
+                          reviewWordRequest.current = selectedText;
+                          chooseWordAtCurrentScroll({ segmentId: block.id, contextText: block.text, selectedText, start, end: start + word.length,
+                            rect: { left: rect?.left ?? 20, top: rect?.top ?? 100, bottom: (rect?.top ?? 100) + 40 } });
+                        });
+                      }}
+                      onSource={(location) => {
+                        const block = blocks[location.blockIndex];
+                        if (!block) return;
+                        speech.stop(); setPracticeSource({ documentId: doc.id, blockId: block.id, phrase: location.text });
+                        const element = Array.from(mainRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? []).find(item => item.dataset.segmentId === block.id);
+                        element?.scrollIntoView({ block: 'center', behavior: 'instant' });
+                        element?.focus({ preventScroll: true });
+                      }}
+                      onListen={(location) => {
+                        const block = blocks[location.blockIndex];
+                        if (!block) return;
+                        stopPracticeAudio.current?.();
+                        speech.readSegment({ id: block.id, text: location.text, sourceOffset: location.start, kind: 'paragraph' });
+                      }} />)}
 
                     <div style={rulerEnabled ? { minHeight: trailingCqh } : undefined}>
                       <div className="my-12 flex select-none items-center justify-center gap-3 opacity-60">
@@ -870,7 +1173,11 @@ export const MinimalReadingView: React.FC = () => {
                         <span className="h-px w-8 bg-current" />
                       </div>
 
-                      <footer className="flex items-center justify-center border-t border-outline-variant pb-4 pt-6">
+                      <footer className="flex flex-wrap items-center justify-center gap-3 border-t border-outline-variant pb-4 pt-6">
+                        <Button type="button" onClick={(event) => {
+                          review.confirmReading();
+                          if (!reviewPanelOpen) pickTool(REVIEW_TOOL_KEY, event.currentTarget);
+                        }}>Tôi đã đọc xong</Button>
                         <Button
                           type="button"
                           variant="secondary"
@@ -907,10 +1214,11 @@ export const MinimalReadingView: React.FC = () => {
           )}
         </div>
 
-        {/* Pill giọng đọc AI nổi ở đáy main theo mẫu thiết kế */}
+        {/* Thanh dấu tự đánh giá + pill giọng đọc AI nổi ở đáy main */}
         <div className="shrink-0 px-4 pb-4">
-          <div className="mx-auto w-[min(480px,100%)]">
-            <AudioPlayerCapsule
+          <div className="mx-auto flex w-[min(720px,100%)] flex-col items-center gap-2">
+            <div className="w-[min(480px,100%)]">
+              <AudioPlayerCapsule
               status={speech.status}
               reliability={speech.reliability}
               voices={speech.voices}
@@ -922,15 +1230,32 @@ export const MinimalReadingView: React.FC = () => {
               progressLabel={capsuleProgressLabel}
               progress={speechProgress}
               totalLabel={capsuleTotalLabel}
-              onPlay={speech.play}
+              onPlay={() => {
+                if (isSpeechSupported()) session.recordFullListen();
+                if (doc?.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'passage_listened' });
+                stopPracticeAudio.current?.(); speech.play();
+              }}
               onPause={speech.pause}
-              onResume={speech.resume}
+              onResume={() => { stopPracticeAudio.current?.(); speech.resume(); }}
               onRateCycle={speech.cycleRate}
               onVoiceChange={speech.changeVoice}
             />
+            </div>
           </div>
         </div>
       </main>
+
+      {/* Màn nhỏ: đang ôn dở mà đóng bảng để xem câu nguồn thì có nút quay lại câu. */}
+      {viewingReviewSource && reviewEvidence && viewMode === 'reading' && (
+        <button
+          type="button"
+          onClick={(event) => pickTool(REVIEW_TOOL_KEY, event.currentTarget)}
+          className="fixed bottom-32 right-4 z-30 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-primary px-4 font-label text-sm font-emphasis text-on-primary shadow-card-subtle"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">quiz</span>
+          {review.record?.status === 'finished' ? 'Trở lại kết quả' : 'Trở lại câu hỏi'}
+        </button>
+      )}
 
       {viewMode === 'reading' && (
         <>
@@ -945,14 +1270,14 @@ export const MinimalReadingView: React.FC = () => {
             id="reader-display-settings"
             title={tab}
             theme={theme}
-            modal={modal}
+            modal={narrow}
             open={panelOpen}
             onClose={closePanel}
             closeRef={closeRef}
             appearance={tab === 'Giao diện'}
             width={tab === 'Tóm tắt' ? 'min(56vw, 720px)' : undefined}
             resizable={tab === 'Tóm tắt'}
-            footer={tab !== 'Tóm tắt' ? (
+            footer={tab !== 'Tóm tắt' && tab !== 'Câu hỏi' ? (
               <button
                 type="button"
                 onClick={() => { capture(); reset(); }}
@@ -972,12 +1297,26 @@ export const MinimalReadingView: React.FC = () => {
               />
             )}
             {tab === 'Hỗ trợ đọc' && (
-              <ReadingAssistPanel
-                settings={s}
-                assist={assist}
-                theme={theme}
-                onChange={changeSettings}
-                onAssistChange={(patch) => { capture(); updateAssist(patch); }}
+              <>
+                <ReadingAssistPanel
+                  settings={s}
+                  assist={assist}
+                  theme={theme}
+                  onChange={changeSettings}
+                  onAssistChange={(patch) => { capture(); updateAssist(patch); }}
+                />
+                <EyeTrackingPanel eye={eye} theme={theme} onPrepare={() => { resumeReading.hide(); closePanel(); }} history={session.session?.gazeLayouts ?? []} />
+              </>
+            )}
+            {tab === 'Câu hỏi' && (
+              <ReadingReviewPanel
+                review={review}
+                speechSupported={isSpeechSupported()}
+                onListenQuestion={(parts) => speech.readReviewText(parts)}
+                onViewSource={showReviewSource}
+                onContinueReading={closePanel}
+                onListenSegment={(segmentId) => speech.readSegment(segmentId)}
+                segmentNumberOf={segmentNumberOf}
               />
             )}
             {tab === 'Tóm tắt' && (
@@ -996,7 +1335,7 @@ export const MinimalReadingView: React.FC = () => {
                 onEnterSummaryView={enterSummaryView}
                 onExitSummaryView={() => exitSummaryView(false)}
                 onGenerate={handleGenerateSummary}
-                onReadSummary={speech.readSummary}
+                onReadSummary={() => { stopPracticeAudio.current?.(); speech.readSummary(); }}
                 onReadItem={handleReadSummaryItem}
                 onCopyItem={(itemId, text) => void copySummaryItem(itemId, text)}
                 onToggleBookmark={toggleBookmarkedSummary}
@@ -1053,6 +1392,7 @@ export const MinimalReadingView: React.FC = () => {
       )}
 
       {newDocumentTrigger && <NewDocumentDialog onDismiss={closeNewDocument} />}
+      <EyeTrackingOverlay eye={eye} onPrepare={() => { resumeReading.hide(); closePanel(); }} />
     </div>
   );
 };

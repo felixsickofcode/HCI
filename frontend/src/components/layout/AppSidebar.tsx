@@ -181,13 +181,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         <>
           <div className="px-4 py-2">
             <Input
+              variant="filled"
               icon="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               aria-label="Tìm kiếm bài học"
               placeholder="Tìm bài học..."
               type="search"
-              containerClassName="shadow-card-subtle"
             />
           </div>
 

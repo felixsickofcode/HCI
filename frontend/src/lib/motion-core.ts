@@ -15,6 +15,8 @@ export const MOTION = {
   start: 'top 85%',
   /** Đổi theme: hình tròn lan từ chỗ bấm ra phủ cả trang (giây). */
   themeReveal: 0.6,
+  /** Trang mới hiện dần, không trượt hay phóng to (giây). */
+  pageEnter: 0.2,
 } as const;
 
 export const ALLOW_MOTION = '(prefers-reduced-motion: no-preference)';
@@ -26,6 +28,26 @@ export const REDUCE_MOTION_CLASS = 'reduce-motion';
 export function motionAllowed(): boolean {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains(REDUCE_MOTION_CLASS)) return false;
   return typeof window.matchMedia === 'function' && window.matchMedia(ALLOW_MOTION).matches;
+}
+
+/** Hiện trang mới một lần; hàm trả về dừng hiệu ứng khi đổi trang hoặc giảm chuyển động. */
+export function revealPage(element: HTMLElement): (() => void) | undefined {
+  if (!motionAllowed() || typeof element.animate !== 'function') return;
+
+  const animation = element.animate(
+    { opacity: [0, 1] },
+    { duration: MOTION.pageEnter * 1000, easing: 'ease-out' },
+  );
+  const media = window.matchMedia(ALLOW_MOTION);
+  const stopWhenReduced = () => {
+    if (!media.matches) animation.cancel();
+  };
+  media.addEventListener('change', stopWhenReduced);
+
+  return () => {
+    animation.cancel();
+    media.removeEventListener('change', stopWhenReduced);
+  };
 }
 
 export type RevealOrigin = { x: number; y: number } | null;

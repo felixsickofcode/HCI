@@ -140,7 +140,7 @@ export function WordExplanationPopover({ selection, result, loading, error, sign
           <button type="button" onClick={onSave} disabled={disabled || saved} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 font-emphasis disabled:opacity-70" style={{ backgroundColor: saved ? theme.accentSoft : theme.accent, color: saved ? theme.activeFg : theme.accentFg }}>
             <span className="material-symbols-outlined w-[18px] shrink-0 overflow-hidden text-[18px] leading-none" aria-hidden="true">{saved ? 'bookmark_added' : 'bookmark_add'}</span>{saveLabel}
           </button>
-        ) : <Link to="/login" state={{ from: '/reading' }} className="flex min-h-11 w-full items-center justify-center rounded-[10px] px-3 py-2.5 text-center font-emphasis" style={{ backgroundColor: theme.accent, color: theme.accentFg }}>Đăng nhập để tiếp tục</Link>}
+        ) : <Link to="/login" state={{ from: '/reading/document' }} className="flex min-h-11 w-full items-center justify-center rounded-[10px] px-3 py-2.5 text-center font-emphasis" style={{ backgroundColor: theme.accent, color: theme.accentFg }}>Đăng nhập để tiếp tục</Link>}
         <p role={saved ? 'status' : undefined} className="mt-2 text-sm leading-[1.55]" style={{ color: theme.secondaryText }}>
           {saveStatus === 'saved' ? 'Đã lưu từ và nghĩa' : saveStatus === 'duplicate' ? 'Từ đã có trong Từ khó' : result ? 'Giải thích bằng AI · Đối chiếu với ngữ cảnh khi cần.' : 'Giải nghĩa sẽ gửi từ và câu ngữ cảnh tới dịch vụ AI.'}
         </p>

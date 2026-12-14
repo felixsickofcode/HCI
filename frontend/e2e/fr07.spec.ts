@@ -5,8 +5,8 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     await page.setViewportSize(viewport);
     await page.goto('/');
     await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill('🌱 Em học sinh học. Sinh học thật thú vị.');
-    await page.getByRole('button', { name: /Đọc ngay/ }).click();
-    await expect(page).toHaveURL(/\/reading$/);
+    await page.locator('button[aria-label="Đọc ngay"]').click();
+    await expect(page).toHaveURL(/\/reading\/document$/);
     await page.locator('[data-block-type="paragraph"]').filter({ hasText: 'Sinh học thật thú vị.' }).evaluate(paragraph => {
       const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
       let position = 0, node: Node | null;

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LessonStars } from '../../data/lessons/phonicsWorlds';
 import { getAchievementProgress, recordLearningEvent, type AuthUser } from '../../lib/api';
 
-/** Bài đã xong của khách (chưa đăng nhập). Gửi lên server rồi xoá khi đăng nhập. */
+/** Bài đã xong của khách (chưa đăng nhập). */
 export const PHONICS_GUEST_PROGRESS_KEY = 'lexiease:phonics:guest-completed';
 
-/** Số sao (1–3) đạt được theo từng bài của khách. Gộp vào tài khoản khi đăng nhập. */
+/** Số sao (1–3) đạt được theo từng bài của khách. */
 export const PHONICS_STARS_GUEST_KEY = 'lexiease:phonics:stars:guest';
 
 export function starsStorageKey(userId: number | null): string {
@@ -63,24 +63,10 @@ function writeStars(key: string, starsMap: Record<string, LessonStars>) {
   }
 }
 
-function mergeStarMaps(
-  base: Record<string, LessonStars>,
-  incoming: Record<string, LessonStars>,
-): Record<string, LessonStars> {
-  const next: Record<string, LessonStars> = { ...base };
-  for (const [lessonId, stars] of Object.entries(incoming)) {
-    const current = next[lessonId] ?? 0;
-    if (stars > current) next[lessonId] = stars;
-  }
-  return next;
-}
-
 /**
- * Danh sách bài phonics đã hoàn thành và số sao (1–3) theo từng bài.
- * - Đã đăng nhập: server là nguồn đúng (`completedLessons` của `GET /me/achievements`,
- *   ghi bằng sự kiện `lesson_completed` trong usePhonicsTelemetry).
- * - Khách: localStorage. Khi đăng nhập, các bài này được gửi lên tài khoản
- *   (khoá sự kiện cố định nên không ghi trùng) rồi xoá khỏi máy.
+ * Dấu thưởng theo cơ chế cũ và số sao (1–3) theo từng bài.
+ * Bài đủ bằng chứng qua nhiều lượt dùng sự kiện lesson_completed idempotent hiện có.
+ * Kết quả khách giữ riêng trên máy, không tự nhập vào tài khoản khi đăng nhập.
  */
 export function usePhonicsProgress(user: AuthUser | null) {
   const [guestIds, setGuestIds] = useState<string[]>(readGuest);
@@ -88,41 +74,27 @@ export function usePhonicsProgress(user: AuthUser | null) {
   const [account, setAccount] = useState<{ userId: number; ids: string[] } | null>(null);
   const [accountStars, setAccountStars] = useState<{ userId: number; stars: Record<string, LessonStars> } | null>(null);
   const userId = user?.id ?? null;
+  const known = useRef(new Set<string>());
+  const awarding = useRef(new Map<string, Promise<void>>());
 
   useEffect(() => {
     if (userId === null) return;
     let cancelled = false;
-
     const userStarsKey = starsStorageKey(userId);
-    const existingUserStars = readStars(userStarsKey);
-    const pendingGuestStars = readStars(PHONICS_STARS_GUEST_KEY);
-    const mergedStars = mergeStarMaps(existingUserStars, pendingGuestStars);
-    if (Object.keys(pendingGuestStars).length > 0) {
-      writeStars(userStarsKey, mergedStars);
-      writeStars(PHONICS_STARS_GUEST_KEY, {});
-    }
 
     getAchievementProgress()
       .then((progress) => {
         if (cancelled) return;
-        const pending = readGuest().filter((id) => !progress.completedLessons.includes(id));
-        pending.forEach((lessonId) => {
-          void recordLearningEvent({
-            eventKey: `lesson:${lessonId}:completed`,
-            eventType: 'lesson_completed',
-            lessonId,
-          }).catch(() => undefined);
-        });
-        writeGuest([]);
-        setGuestIds([]);
-        setGuestStars({});
-        setAccount({ userId, ids: [...progress.completedLessons, ...pending] });
-        setAccountStars({ userId, stars: mergedStars });
+        progress.completedLessons.forEach((id) => known.current.add(`${userId}:${id}`));
+        setAccount((current) => ({
+          userId,
+          ids: [...new Set([...progress.completedLessons, ...(current?.userId === userId ? current.ids : [])])],
+        }));
+        setAccountStars({ userId, stars: readStars(userStarsKey) });
       })
       .catch(() => {
         if (cancelled) return;
-        setGuestStars({});
-        setAccountStars({ userId, stars: mergedStars });
+        setAccountStars({ userId, stars: readStars(userStarsKey) });
       });
     return () => {
       cancelled = true;
@@ -136,11 +108,40 @@ export function usePhonicsProgress(user: AuthUser | null) {
 
   const lessonStars = useMemo(() => {
     if (userId === null) return guestStars;
-    return accountStars?.userId === userId ? accountStars.stars : {};
+    return accountStars?.userId === userId ? accountStars.stars : readStars(starsStorageKey(userId));
   }, [accountStars, guestStars, userId]);
 
+  const saveLessonStars = useCallback(
+    (lessonId: string, stars: LessonStars) => {
+      if (userId === null) {
+        setGuestStars((current) => {
+          const existing = current[lessonId] ?? 0;
+          if (stars <= existing) return current;
+          const next = { ...current, [lessonId]: stars };
+          writeStars(PHONICS_STARS_GUEST_KEY, next);
+          return next;
+        });
+        return;
+      }
+      const key = starsStorageKey(userId);
+      setAccountStars((current) => {
+        const base = current?.userId === userId ? current.stars : readStars(key);
+        const existing = base[lessonId] ?? 0;
+        if (stars <= existing && current?.userId === userId) return current;
+        const best = Math.max(existing, stars) as LessonStars;
+        const next = { ...base, [lessonId]: best };
+        writeStars(key, next);
+        return { userId, stars: next };
+      });
+    },
+    [userId],
+  );
+
   const markCompleted = useCallback(
-    (lessonId: string, stars?: LessonStars) => {
+    (lessonId: string, stars?: LessonStars): Promise<void> => {
+      if (stars !== undefined) {
+        saveLessonStars(lessonId, stars);
+      }
       if (userId === null) {
         setGuestIds((current) => {
           if (current.includes(lessonId)) return current;
@@ -148,37 +149,32 @@ export function usePhonicsProgress(user: AuthUser | null) {
           writeGuest(next);
           return next;
         });
-        if (stars !== undefined) {
-          setGuestStars((current) => {
-            const existing = current[lessonId] ?? 0;
-            if (stars <= existing) return current;
-            const next = { ...current, [lessonId]: stars };
-            writeStars(PHONICS_STARS_GUEST_KEY, next);
-            return next;
-          });
-        }
-        return;
+        return Promise.resolve();
       }
-
-      setAccount((current) => {
-        const ids = current?.userId === userId ? current.ids : [];
-        return ids.includes(lessonId) ? current : { userId, ids: [...ids, lessonId] };
-      });
-      if (stars !== undefined) {
-        const key = starsStorageKey(userId);
-        setAccountStars((current) => {
-          const base = current?.userId === userId ? current.stars : readStars(key);
-          const existing = base[lessonId] ?? 0;
-          if (stars <= existing && current?.userId === userId) return current;
-          const best = Math.max(existing, stars) as LessonStars;
-          const next = { ...base, [lessonId]: best };
-          writeStars(key, next);
-          return { userId, stars: next };
+      const key = `${userId}:${lessonId}`;
+      if (known.current.has(key)) return Promise.resolve();
+      const existing = awarding.current.get(key);
+      if (existing) return existing;
+      const work = recordLearningEvent({
+        eventKey: `lesson:${lessonId}:completed`,
+        eventType: 'lesson_completed',
+        lessonId,
+      })
+        .then(() => {
+          known.current.add(key);
+          setAccount((current) => ({
+            userId,
+            ids: [...new Set([...(current?.userId === userId ? current.ids : []), lessonId])],
+          }));
+        })
+        .finally(() => {
+          awarding.current.delete(key);
         });
-      }
+      awarding.current.set(key, work);
+      return work;
     },
-    [userId],
+    [saveLessonStars, userId],
   );
 
-  return { completedLessonIds, lessonStars, markCompleted };
+  return { completedLessonIds, lessonStars, saveLessonStars, markCompleted };
 }

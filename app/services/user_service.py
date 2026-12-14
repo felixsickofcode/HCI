@@ -54,9 +54,24 @@ class UserService:
 
     def authenticate(self, email: str, password: str):
         user = self.repo.get_by_email(email)
-        if not user or not verify_password(password, user.hashed_password):
+        if not user or not verify_password(password, user.hashed_password or ""):
             return None
         return user
+
+    def get_or_create_google_user(self, email: str, full_name: str | None) -> User:
+        """Tài khoản Google có thể trùng email tài khoản mật khẩu đã có: nối vào luôn."""
+        user = self.repo.get_by_email(email)
+        if user:
+            return user
+        user = User(
+            email=email,
+            full_name=(full_name or email.split("@")[0])[:100],
+            hashed_password=None,
+        )
+        try:
+            return self.repo.create(user)
+        except IntegrityError:
+            return self.repo.get_by_email(email)
 
     def delete_user(self, user_id: int) -> None:
         user = self.get_user(user_id)

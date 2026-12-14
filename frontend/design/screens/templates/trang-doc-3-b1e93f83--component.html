@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LexiEase Trang đọc</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Serif:wght@400;600&amp;family=Public+Sans:wght@500;600;700&amp;family=Lexend:wght@400;600&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;family=Merriweather:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+button{font-family:'Public Sans',sans-serif;cursor:pointer;color:inherit;transition:filter .18s,background .18s}
+button:hover{filter:brightness(.92)}
+button:focus-visible,input:focus-visible{outline:2px solid #3366CC;outline-offset:2px}
+.doc::-webkit-scrollbar{width:12px}
+.doc::-webkit-scrollbar-track{background:transparent;margin:12px 0}
+.doc::-webkit-scrollbar-thumb{background:rgba(115,119,132,.28);border-radius:999px;border:4px solid transparent;background-clip:padding-box}
+.doc::-webkit-scrollbar-thumb:hover{background-color:rgba(9,76,178,.65);border-width:3px}
+@supports not selector(::-webkit-scrollbar){.doc{scrollbar-width:thin;scrollbar-color:rgba(115,119,132,.35) transparent}}
+</style>
+</helmet>
+<div style="{{ vars }};position:relative;display:flex;flex-wrap:wrap;height:1000px;overflow:auto;background:var(--bg);color:var(--ink);font-family:'Public Sans',sans-serif">
+
+<div role="progressbar" aria-label="Tiến độ đọc" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" style="position:absolute;left:0;right:0;top:0;z-index:5;height:3px;background:var(--line2)"><div style="width:42%;height:3px;background:var(--accent)"></div></div>
+<nav aria-label="Điều hướng chính" style="width:{{ sideW }};flex-shrink:0;height:1000px;display:flex;flex-direction:column;background:var(--soft);border-right:1px solid var(--hair)">
+  <sc-if value="{{ wide }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:12px;padding:22px 18px 16px"><span style="width:44px;height:44px;flex-shrink:0;border-radius:12px;background:#094CB2;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"></path></svg></span><div style="flex:1"><div style="font-family:'Noto Serif',serif;font-size:21px;font-weight:600;line-height:1.2">LexiEase</div><div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold)">HỖ TRỢ ĐỌC</div></div>
+      <button type="button" onClick="{{ toggleSide }}" aria-label="Thu gọn thanh bên" style="height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted);width:44px;font-size:22px">«</button></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:6px">
+      <button type="button" aria-current="page" style="display:flex;gap:12px;align-items:center;min-height:48px;flex-shrink:0;padding:0 14px;border:0;border-radius:14px;text-align:left;font-size:15px;font-weight:600;background:#094CB2;color:#fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"></path></svg>Hỗ trợ đọc</button>
+      <button type="button" onClick="{{ toggleLessons }}" aria-expanded="{{ lessons }}" style="display:flex;gap:12px;align-items:center;min-height:48px;flex-shrink:0;padding:0 14px;border:0;border-radius:14px;text-align:left;font-size:15px;font-weight:600;background:transparent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg><span style="flex:1">Học đa giác quan</span><span aria-hidden="true">{{ lessonArrow }}</span></button>
+      <sc-if value="{{ lessons }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="2">
+          <div style="padding:10px 14px 4px 46px;font-size:13px;font-weight:700">{{ c.name }}</div>
+          <sc-for list="{{ c.items }}" as="l" hint-placeholder-count="4"><button type="button" style="min-height:40px;flex-shrink:0;padding:0 14px 0 46px;border:0;border-radius:12px;background:transparent;text-align:left;font-size:14px;color:var(--muted)">{{ l.name }}</button></sc-for>
+        </sc-for>
+      </sc-if>
+      <button type="button" style="display:flex;gap:12px;align-items:center;min-height:48px;flex-shrink:0;padding:0 14px;border:0;border-radius:14px;text-align:left;font-size:15px;font-weight:600;background:transparent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M5 4h4v16H5zM11 4h4v16h-4zM17 5l4 15"></path></svg>Thư viện từ khó</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--card);border-top:1px solid var(--hair)"><span style="width:42px;height:42px;border-radius:999px;background:#094CB2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">HQ</span><div style="flex:1"><div style="font-size:14px;font-weight:700">Hong Quan</div><div style="font-size:13px;color:var(--muted)">Học viên</div></div><button type="button" aria-label="Đăng xuất" style="height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted);width:44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"></path></svg></button></div>
+  </sc-if>
+  <sc-if value="{{ narrow }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 0;height:100%;box-sizing:border-box">
+      <button type="button" onClick="{{ toggleSide }}" aria-label="Mở thanh bên" title="Mở thanh bên" style="padding:0;border:0;background:transparent;margin-bottom:20px"><span style="width:44px;height:44px;flex-shrink:0;border-radius:12px;background:#094CB2;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"></path></svg></span></button>
+      <sc-for list="{{ navs }}" as="n" hint-placeholder-count="4"><button type="button" aria-label="{{ n.label }}" title="{{ n.label }}" style="height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted);width:48px;background:{{ n.bg }};color:{{ n.fg }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="{{ n.d }}"></path></svg></button></sc-for>
+      <span style="margin-top:auto;width:42px;height:42px;border-radius:999px;background:#094CB2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">HQ</span>
+    </div>
+  </sc-if>
+</nav>
+
+
+
+
+
+<main style="flex:999 1 520px;min-width:0;height:1000px;position:relative;display:flex;flex-direction:column">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:18px 28px">
+    <button type="button" style="display:flex;gap:8px;align-items:center;min-height:44px;padding:0;border:0;background:transparent;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Trang chủ</button>
+    <div role="group" aria-label="Chế độ xem" style="display:flex;gap:4px">
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="display:flex;gap:8px;align-items:center;min-height:40px;padding:0 18px;border:0;border-radius:12px;font-size:14px;font-weight:600;background:{{ v.bg }};color:{{ v.fg }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="{{ v.d }}"></path></svg>{{ v.label }}</button></sc-for>
+    </div>
+  </header>
+  
+
+
+  <div style="position:relative;flex:1;min-height:0">
+    <div class="doc" ref="{{ scroller }}" style="height:100%;overflow:auto;box-sizing:border-box;padding:16px 24px 24px">
+      <article style="max-width:{{ colW }};margin:0 auto;padding:24px 0">
+        <div style="font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--muted)">BẢO HIỂM Y TẾ</div>
+        <h1 style="margin:18px 0 20px;font-family:'Noto Serif',serif;font-size:40px;line-height:1.35;font-weight:600;letter-spacing:-.02em">Định phí và thẩm định rủi ro bảo hiểm y tế</h1>
+        <div style="padding-bottom:28px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--muted)">PGS.TS Nguyễn Minh Anh&nbsp;&nbsp;·&nbsp;&nbsp;18 phút</div>
+        <button type="button" onClick="{{ toggleToc }}" aria-expanded="{{ toc }}" style="width:100%;display:flex;gap:12px;align-items:center;min-height:56px;padding:0;border:0;border-bottom:1px solid var(--hair);background:transparent;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M4 6h16M4 12h10M4 18h13"></path></svg><span style="flex:1;text-align:left">Mục lục</span><span aria-hidden="true">{{ tocArrow }}</span></button>
+        <sc-if value="{{ toc }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 0 8px 32px;border-bottom:1px solid var(--hair);font-size:15px;line-height:2.4">Đặt vấn đề<br>1.1 Bối cảnh và mô tả vấn đề<br><span style="color:var(--muted)">[13 mục còn lại]</span></div></sc-if>
+        <sc-for list="{{ paras }}" as="p" hint-placeholder-count="3">
+          <sc-if value="{{ p.heading }}" hint-placeholder-val="{{ false }}"><h2 style="margin:48px 0 0;font-family:'Noto Serif',serif;font-size:23px;line-height:1.4;font-weight:600">Bối cảnh và mô tả vấn đề</h2></sc-if>
+          <div style="margin-top:28px;padding:{{ p.pad }};background:{{ p.bg }};border-radius:16px">
+            <sc-if value="{{ cards }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--muted)">{{ p.num }}</div></sc-if>
+            <p style="margin:0;font-family:{{ font }};font-size:{{ sizePx }};line-height:{{ lh }};letter-spacing:{{ ls }};word-spacing:{{ ws }}"><sc-for list="{{ p.runs }}" as="r" hint-placeholder-count="1"><span style="background:{{ r.bg }};color:{{ r.fg }};font-weight:{{ r.w }};border-radius:2px">{{ r.t }}</span></sc-for></p>
+          </div>
+        </sc-for>
+        <div style="margin-top:48px;text-align:center;color:var(--gold);font-size:20px" aria-hidden="true">❦</div>
+      </article>
+    </div>
+    <sc-if value="{{ ruler }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;top:40%;height:{{ rulerH }};background:rgba(249,227,122,.22);border-bottom:2px solid var(--gold);pointer-events:none"></div>
+      <div style="position:absolute;right:16px;top:40%;display:flex;flex-direction:column;gap:4px">
+        <button type="button" onClick="{{ up }}" aria-label="Lùi một dòng" style="width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted);background:var(--card)">↑</button>
+        <button type="button" onClick="{{ down }}" aria-label="Xuống một dòng" style="width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted);background:var(--card)">↓</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="align-self:center;flex-shrink:0;margin:8px 0 16px;width:min(480px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--card);border:1px solid var(--hair);box-shadow:0 20px 40px -15px rgba(27,28,29,.22)">
+    <button type="button" onClick="{{ togglePlay }}" aria-label="{{ playName }}" title="Giọng đọc Hoài My" style="width:44px;height:44px;flex-shrink:0;border:0;border-radius:999px;background:#094CB2;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="{{ playPath }}"></path></svg></button>
+    <span style="font-size:12px;color:var(--muted)">05:24</span>
+    <div style="flex:1;height:3px;border-radius:9px;background:var(--line)"><div style="width:42%;height:3px;border-radius:9px;background:var(--accent)"></div></div>
+    <span style="font-size:12px;color:var(--muted)">12:40</span>
+    <button type="button" onClick="{{ cycleSpeed }}" aria-label="Đổi tốc độ đọc" style="min-width:44px;height:36px;border:0;background:transparent;font-size:13px;font-weight:700">{{ speed }}</button>
+  </div>
+</main><sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<aside aria-label="{{ panelTitle }}" style="flex:1 0 300px;max-width:320px;height:1000px;box-sizing:border-box;overflow:auto;padding:22px 24px;display:flex;flex-direction:column;gap:22px;background:var(--card);border-left:1px solid var(--hair)">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-family:'Noto Serif',serif;font-size:19px;font-weight:400">{{ panelTitle }}</h2><button type="button" onClick="{{ close }}" aria-label="Đóng bảng" style="width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+
+  <sc-if value="{{ isView }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;justify-content:space-between">
+      <sc-for list="{{ themes }}" as="o" hint-placeholder-count="5"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" aria-label="{{ o.label }}" title="{{ o.label }}" style="width:44px;height:44px;border-radius:999px;border:{{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font-family:'Noto Serif',serif;font-size:14px">Aa</button></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <sc-for list="{{ fonts }}" as="o" hint-placeholder-count="6"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:72px;border-radius:12px;border:{{ o.border }};background:transparent;font-family:{{ o.family }}"><span style="display:block;font-size:22px">Ag</span><span style="font-size:11px;color:var(--muted)">{{ o.label }}</span></button></sc-for>
+    </div>
+    <sc-for list="{{ sliders }}" as="s" hint-placeholder-count="5">
+      <label style="display:block;font-size:13px;color:var(--muted)"><span style="display:flex;justify-content:space-between"><span>{{ s.label }}</span><span style="color:var(--ink)">{{ s.show }}</span></span><input type="range" min="{{ s.min }}" max="{{ s.max }}" step="{{ s.step }}" value="{{ s.value }}" onChange="{{ s.set }}" style="width:100%;height:28px;accent-color:#3366CC"></label>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ isSupport }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ switches }}" as="w" hint-placeholder-count="3">
+      <button type="button" role="switch" aria-checked="{{ w.on }}" onClick="{{ w.flip }}" title="{{ w.help }}" style="display:flex;gap:14px;align-items:center;min-height:56px;padding:0 0 12px;text-align:left;border:0;border-bottom:1px solid var(--hair);background:transparent">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="{{ w.d }}"></path></svg><span style="flex:1;font-size:15px">{{ w.label }}</span>
+        <span style="width:44px;height:26px;border-radius:999px;background:{{ w.track }};display:flex;justify-content:{{ w.side }};align-items:center;padding:0 3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span>
+      </button>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+    <p style="margin:0;font-family:'Noto Serif',serif;font-size:18px;line-height:1.8">Mức phí phải đủ trả chi phí dự kiến mà vẫn cạnh tranh.</p>
+    <sc-for list="{{ points }}" as="k" hint-placeholder-count="3"><div style="display:flex;gap:16px;padding-top:18px;border-top:1px solid var(--hair);font-family:Inter,sans-serif;font-size:15px;line-height:1.8"><span style="font-family:'Noto Serif',serif;color:var(--gold)">{{ k.n }}</span><span><b style="font-weight:600">{{ k.title }}</b><br><span style="color:var(--muted)">{{ k.text }}</span></span></div></sc-for>
+    <button type="button" style="display:flex;gap:10px;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:14px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 1.5 1.5 4.5 0 6"></path></svg>Nghe</button>
+  </sc-if>
+
+  <sc-if value="{{ notSummary }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ reset }}" style="margin-top:auto;flex-shrink:0;min-height:44px;border:0;background:transparent;font-size:13px;color:var(--muted)">Đặt lại mặc định</button></sc-if>
+</aside>
+</sc-if>
+
+<div role="toolbar" aria-label="Công cụ đọc" style="width:76px;flex-shrink:0;box-sizing:border-box;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:16px">
+  <sc-for list="{{ tools }}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" aria-label="{{ t.label }}" title="{{ t.label }}" style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:16px;background:{{ t.bg }};color:{{ t.fg }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="{{ t.d }}"></path></svg></button></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"panel":{"editor":null},"side":{"editor":null},"$preview":{"width":1440,"height":1000}}'>
+const DEF = {theme:'cream',font:'Inter',size:19,line:2.1,letter:0.035,word:0.08,width:760,ruler:false,bdpq:false,cards:false};
+const THEMES = {
+ cream:['Kem ấm','#F9F8F5','#FFFFFF','#F5F3F4','#1B1C1D','#434653','#C3C6D5','#094CB2','#6D5E00'],
+ mint:['Bạc hà','#E8F3EB','#F6FBF7','#E3EFE6','#17211A','#3B4A40','#B7CCBD','#094CB2','#5C5000'],
+ blue:['Xanh êm','#E6F1FA','#F5FAFE','#E1EDF7','#14202B','#3A4856','#B4C8DA','#094CB2','#5C5000'],
+ gray:['Xám đêm','#1E2430','#272E3B','#313949','#ECE8DF','#C3C6D5','#4A5263','#B1C5FF','#DCC661'],
+ navy:['Xanh đêm','#121D33','#1A2742','#24324F','#ECE8DF','#C3C9DB','#3D4C6B','#B1C5FF','#DCC661']};
+const FONTS = {Inter:"Inter,sans-serif",Lexend:"Lexend,sans-serif",Atkinson:"'Atkinson Hyperlegible',sans-serif",Verdana:"Verdana,sans-serif",Arial:"Arial,sans-serif",Merriweather:"Merriweather,serif"};
+const LETTERS = {b:['#D9E2FF','#001946'],d:['#FFD9B8','#4A2000'],p:['#EDE2F7','#45216E'],q:['#F9E37A','#211B00']};
+const TEXT = [
+ 'Ngành bảo hiểm y tế đứng trước bài toán cân bằng kinh điển: mức phí thu từ người tham gia phải đủ trang trải chi phí chăm sóc sức khỏe kỳ vọng, đồng thời giữ được sức cạnh tranh trên thị trường.',
+ 'Điểm xuất phát của vấn đề là sự bất cân xứng thông tin giữa người mua và công ty bảo hiểm. Người tham gia hiểu rõ sức khỏe của mình hơn hãng, dẫn đến hiện tượng lựa chọn ngược và [rủi ro đạo đức] khi hành vi sử dụng dịch vụ y tế thay đổi sau khi được bảo hiểm.',
+ 'Để đối phó, các hãng xây dựng quy trình [thẩm định rủi ro] có hệ thống: đánh giá tuổi, tiền sử bệnh tật và thói quen sinh hoạt trước khi chấp nhận đơn.'];
+class Component extends DCLogic {
+  state = Object.assign({panel:null,side:null,toc:false,lessons:null,play:false,speed:1,view:'read'}, DEF);
+  scroller = (el) => { this.el = el; };
+  runs(text, color) {
+    const out = [];
+    text.split(/(\[[^\]]+\])/).forEach((part) => {
+      const mark = part.charAt(0) === '[';
+      const s = mark ? part.slice(1, -1) : part;
+      const base = {bg: mark ? '#F9E37A' : 'transparent', fg: mark ? '#211B00' : 'inherit', w: mark ? 600 : 400, u: 'none'};
+      if (!color) { if (s) out.push(Object.assign({t:s}, base)); return; }
+      s.split(/([bdpqBDPQ])/).forEach((t) => {
+        if (!t) return;
+        const c = t.length === 1 && LETTERS[t.toLowerCase()];
+        out.push(c ? {t:t,bg:c[0],fg:c[1],w:700,u:'none'} : Object.assign({t:t}, base));
+      });
+    });
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const panel = s.panel !== null ? s.panel : (this.props.panel || '');
+    const set = (o) => () => this.setState(o);
+    const original = s.view === 'original';
+    const side = s.side !== null ? s.side : !!this.props.side;
+    const t = THEMES[s.theme];
+    const dark = s.theme === 'gray' || s.theme === 'navy';
+    const names = ['bg','card','soft','ink','muted','line','accent','gold'];
+    const vars = names.map((n, i) => '--' + n + ':' + t[i + 1]).join(';') + ';--line2:' + (dark ? 'rgba(255,255,255,.12)' : '#E9E8E9') + ';--hair:' + (dark ? 'rgba(255,255,255,.09)' : 'rgba(27,28,29,.08)');
+    const on = '2px solid var(--accent)', off = '1px solid var(--line)';
+    const active = (x) => ({bg: x ? '#094CB2' : 'transparent', fg: x ? '#FFFFFF' : 'var(--ink)'});
+    const lessons = s.lessons !== null ? s.lessons : !!this.props.side;
+    const scroll = (dir) => () => { if (this.el) this.el.scrollBy({top: dir * s.size * s.line, behavior:'auto'}); };
+    const slider = (key, label, min, max, step, show) => ({label:label,min:min,max:max,step:step,value:s[key],show:show,set:(e) => this.setState({[key]: Number(e.target.value)})});
+    const sw = (key, label, help, d) => ({label:label,help:help,d:d,on:s[key],track:s[key] ? '#3366CC' : 'var(--line)',side:s[key] ? 'flex-end' : 'flex-start',flip:set({[key]:!s[key]})});
+    const speeds = [0.75, 1, 1.25, 1.5];
+    return {
+      vars: vars, scroller: this.scroller,
+      wide: side, narrow: !side, sideW: side ? '288px' : '80px', toggleSide: set({side:!side}),
+      navs: [['Hỗ trợ đọc','M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',true],['Học đa giác quan','M3 12h4l3-8 4 16 3-8h4'],['Thư viện từ khó','M5 4h4v16H5zM11 4h4v16h-4zM17 5l4 15']].map((n) => Object.assign({label:n[0],d:n[1]}, active(n[2]))),
+      lessons: lessons, lessonArrow: lessons ? '▴' : '▾', toggleLessons: set({lessons:!lessons}), tocArrow: s.toc ? '▴' : '▾',
+      chapters: [['Chương 1: Âm và chữ cơ bản',['Bài 1: a, c, o, ô','Bài 2: ơ, d, đ, e, ê, l','Bài 3: b, g, h, i, ia','Bài 4: gh, gi, k, kh, m']],['Chương 2',['Bài 5: n, nh, ng, ngh','Bài 6: p, ph, qu, r, s, x','Bài 7: t, th, tr, ch','Bài 8: u, ư, ua, ưa, v, y']],['Chương 3',[]],['Chương 4: Vần -n, -t',[]],['Chương 5: Vần -ng, -c, -nh, -ch',[]]].map((c) => ({name:c[0],items:c[1].map((n) => ({name:n}))})),
+      views: [['read','Trang đọc','M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14'],['original','Bản gốc','M6 3h8l4 4v14H6zM14 3v4h4']].map((v) => Object.assign({label:v[1],d:v[2],on:s.view === v[0],pick:set({view:v[0]})}, active(s.view === v[0]))),
+      tools: [['view','Giao diện','M4 7V5h16v2M12 5v14M9 19h6'],['support','Hỗ trợ đọc','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z'],['summary','Tóm tắt','M5 6h14M5 12h14M5 18h8']].map((x) => Object.assign({label:x[1],d:x[2],on:panel === x[0],pick:set({panel: panel === x[0] ? '' : x[0]})}, active(panel === x[0]))),
+      open: !!panel, isView: panel === 'view', isSupport: panel === 'support', isSummary: panel === 'summary', notSummary: panel !== 'summary',
+      panelTitle: {view:'Giao diện',support:'Hỗ trợ đọc',summary:'Tóm tắt'}[panel] || '', close: set({panel:''}),
+      font: original ? "'Noto Serif',serif" : FONTS[s.font], sizePx: (original ? 16 : s.size) + 'px', lh: original ? 1.6 : s.line,
+      ls: original ? 'normal' : s.letter + 'em', ws: original ? 'normal' : s.word + 'em', colW: s.width + 'px',
+      cards: s.cards,
+      paras: TEXT.map((x, i) => ({num:'0' + (i + 1), heading:i === 1, runs:this.runs(x, s.bdpq), pad:s.cards ? '16px 20px' : '0', bg:s.cards ? 'var(--soft)' : 'transparent'})),
+      toc: s.toc, tocLabel: s.toc ? 'Đóng ▴' : 'Mở ▾', toggleToc: set({toc:!s.toc}),
+      ruler: s.ruler, rulerH: Math.round(s.size * s.line) + 'px', up: scroll(-1), down: scroll(1),
+      playPath: s.play ? 'M9 5v14M15 5v14' : 'M8 5l11 7-11 7z', playName: s.play ? 'Tạm dừng' : 'Nghe đọc bài viết', togglePlay: set({play:!s.play}),
+      speed: s.speed + 'x', cycleSpeed: set({speed: speeds[(speeds.indexOf(s.speed) + 1) % speeds.length]}),
+      themes: Object.keys(THEMES).map((k) => ({label:THEMES[k][0],bg:THEMES[k][1],fg:THEMES[k][4],on:s.theme === k,border:s.theme === k ? '3px solid #3366CC' : off,pick:set({theme:k})})),
+      fonts: Object.keys(FONTS).map((k) => ({label:k,family:FONTS[k],on:s.font === k,border:s.font === k ? on : off,pick:set({font:k})})),
+      sliders: [slider('size','Cỡ chữ',16,30,1,s.size + 'px'), slider('line','Giãn dòng',1.5,2.6,0.1,s.line.toFixed(1)), slider('letter','Giãn chữ',0,0.12,0.005,s.letter + 'em'), slider('word','Giãn từ',0,0.4,0.02,s.word + 'em'), slider('width','Độ rộng trang',560,760,20,s.width + 'px')],
+      switches: [sw('ruler','Thước đọc','Dải sáng đứng yên. Bấm ↑ ↓ để đưa từng dòng vào thước.', 'M3 9h18v6H3zM7 9v3M12 9v3M17 9v3'), sw('bdpq','Phân biệt b, d, p, q','Mỗi chữ dễ nhầm có một màu nền riêng và in đậm.', 'M5 4v16M5 13a4 4 0 118 0 4 4 0 11-8 0M19 4v16'), sw('cards','Chia đoạn và đánh số','Đóng khung từng đoạn 01, 02 để đỡ ngợp chữ.', 'M4 4h16v6H4zM4 14h16v6H4z')],
+      points: [['1','Thông tin không cân xứng','Dẫn đến lựa chọn ngược và rủi ro đạo đức.'],['2','Thẩm định rủi ro','Xét tuổi, bệnh nền và thói quen sinh hoạt.'],['3','Chi phí thay đổi','Chi phí y tế tăng nên bảng phí cần cập nhật định kỳ.']].map((p) => ({n:p[0],title:p[1],text:p[2]})),
+      reset: set(DEF)
+    };
+  }
+}
+</script>
+</body>
+</html>

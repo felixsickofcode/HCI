@@ -180,7 +180,7 @@ export function SummaryPanel({
           </p>
           <Link
             to="/login"
-            state={{ from: '/reading' }}
+            state={{ from: '/reading/document' }}
             className="inline-flex w-full items-center justify-center rounded-card px-3.5 py-2.5 font-label text-sm font-strong transition-opacity hover:opacity-95"
             style={{ backgroundColor: theme.accent, color: theme.accentFg }}
           >
@@ -437,26 +437,13 @@ export function SummaryPanel({
               return (
                 <li
                   key={item.id}
-                  className="group rounded-card p-4 transition-all duration-200"
-                  style={{
-                    backgroundColor: bookmarked
-                      ? theme.warningBg
+                  className={`group rounded-card p-4 text-on-surface shadow-ui-float transition-colors duration-200 ${
+                    bookmarked
+                      ? 'bg-tertiary-fixed ring-2 ring-tertiary'
                       : active
-                        ? theme.accentSoft
-                        : theme.surfaceBg,
-                    border: active
-                      ? `1.5px solid ${theme.accent}`
-                      : bookmarked
-                        ? `1.5px solid ${theme.warningBorder}`
-                        : `1px solid ${theme.border}`,
-                    borderLeft: bookmarked
-                      ? `4px solid ${theme.warningBorder}`
-                      : active
-                        ? `4px solid ${theme.accent}`
-                        : `1px solid ${theme.border}`,
-                    boxShadow: active ? 'var(--shadow-hover)' : undefined,
-                    color: theme.fg,
-                  }}
+                        ? 'bg-surface-container-lowest ring-1 ring-primary/50'
+                        : 'bg-surface-container-lowest'
+                  }`}
                 >
                   <div className="mb-2 flex items-center justify-between gap-2 font-label text-sm font-bold">
                     <button
@@ -487,7 +474,7 @@ export function SummaryPanel({
                             color: theme.accentFg,
                           }}
                         >
-                          <span className="material-symbols-outlined text-xs" aria-hidden="true">flag</span>
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
                           Đã đánh dấu
                         </span>
                       )}

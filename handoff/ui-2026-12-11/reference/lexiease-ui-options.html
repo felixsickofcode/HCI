@@ -1,0 +1,353 @@
+<div id="lexiease-ui-options">
+  <style>
+    #lexiease-ui-options { font-family: Inter, Arial, sans-serif; }
+    #lexiease-ui-options * { box-sizing: border-box; }
+    #lexiease-ui-options .lex-stage {
+      --lx-bg: light-dark(#ffffff, #08090a);
+      --lx-soft: light-dark(#f7f7f7, #0f1011);
+      --lx-card: light-dark(#ffffff, #111213);
+      --lx-ink: light-dark(#191919, #f7f8f8);
+      --lx-muted: light-dark(#4a4a4a, #d0d6e0);
+      --lx-border: light-dark(#e6e6e6, #23252a);
+      --lx-primary: light-dark(#0070d6, #828fff);
+      --lx-on-primary: light-dark(#ffffff, #08090a);
+      --lx-tint: light-dark(#e3f0fc, #18182f);
+      --lx-tint-ink: light-dark(#002a52, #d6d9ff);
+      --lx-success: light-dark(#1a7432, #86d69b);
+      --lx-success-bg: light-dark(#e2f4e6, #1e3a27);
+      --lx-warm: light-dark(#fbf1d1, #4a3f10);
+      --lx-warm-ink: light-dark(#715500, #f9e37a);
+      --lx-radius: 14px;
+      --lx-gap: 20px;
+      min-height: 1080px;
+      color: var(--lx-ink);
+      background: var(--lx-bg);
+      border: 1px solid var(--lx-border);
+      border-radius: 16px;
+      overflow: clip;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    #lexiease-ui-options .lex-shell { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: inherit; }
+    #lexiease-ui-options .lex-sidebar { background: var(--lx-soft); border-right: 1px solid var(--lx-border); padding: 25px 14px 18px; display: flex; flex-direction: column; gap: 24px; }
+    #lexiease-ui-options .lex-brand { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 700; letter-spacing: -.6px; padding-left: 5px; }
+    #lexiease-ui-options .lex-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; color: var(--lx-on-primary); background: var(--lx-primary); border-radius: 10px; }
+    #lexiease-ui-options .lex-brand-mark svg { width: 20px; height: 20px; }
+    #lexiease-ui-options .lex-nav { display: grid; gap: 5px; }
+    #lexiease-ui-options .lex-nav button { width: 100%; text-align: left; border: 0; padding: 11px 12px; background: transparent; color: var(--lx-muted); border-radius: 10px; min-height: 44px; display: flex; align-items: center; gap: 10px; font: inherit; }
+    #lexiease-ui-options .lex-nav button[aria-current="page"] { background: var(--lx-tint); color: var(--lx-tint-ink); font-weight: 600; }
+    #lexiease-ui-options .lex-sidebar-caption { color: var(--lx-muted); padding: 0 12px 8px; font-size: 14px; font-weight: 600; }
+    #lexiease-ui-options .lex-chapter-link { padding: 8px 12px; color: var(--lx-muted); display: flex; align-items: center; gap: 8px; }
+    #lexiease-ui-options .lex-chapter-link.active { color: var(--lx-primary); }
+    #lexiease-ui-options .lex-sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--lx-border); display: flex; align-items: center; gap: 10px; }
+    #lexiease-ui-options .lex-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--lx-tint); color: var(--lx-primary); font-weight: 600; }
+    #lexiease-ui-options .lex-main { min-width: 0; }
+    #lexiease-ui-options .lex-toolbar { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 28px; border-bottom: 1px solid var(--lx-border); color: var(--lx-muted); }
+    #lexiease-ui-options .lex-crumb { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-content { padding: 28px; }
+    #lexiease-ui-options .lex-stack { display: grid; gap: var(--lx-gap); }
+    #lexiease-ui-options .lex-content h1, #lexiease-ui-options .lex-content h2, #lexiease-ui-options .lex-content h3, #lexiease-ui-options .lex-content p { margin: 0; }
+    #lexiease-ui-options .lex-content h1 { font-size: 29px; line-height: 1.25; font-weight: 700; letter-spacing: -.7px; }
+    #lexiease-ui-options .lex-content h2 { font-size: 19px; line-height: 1.4; font-weight: 600; letter-spacing: -.3px; }
+    #lexiease-ui-options .lex-content h3 { font-size: 16px; line-height: 1.5; font-weight: 600; }
+    #lexiease-ui-options .lex-muted { color: var(--lx-muted); }
+    #lexiease-ui-options .lex-eyebrow { font-size: 14px; font-weight: 600; color: var(--lx-primary); margin-bottom: 7px !important; }
+    #lexiease-ui-options .lex-heading { display: flex; align-items: start; gap: 14px; }
+    #lexiease-ui-options .lex-heading p:last-child { margin-top: 8px; max-width: 56ch; color: var(--lx-muted); }
+    #lexiease-ui-options .lex-emblem { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; background: var(--lx-tint); color: var(--lx-primary); display: grid; place-items: center; }
+    #lexiease-ui-options .lex-emblem svg { width: 24px; height: 24px; }
+    #lexiease-ui-options .lex-panel { background: var(--lx-card); border: 1px solid var(--lx-border); border-radius: var(--lx-radius); padding: var(--lx-gap); }
+    #lexiease-ui-options .lex-panel-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    #lexiease-ui-options .lex-panel-title p { color: var(--lx-muted); font-size: 14px; }
+    #lexiease-ui-options .lex-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    #lexiease-ui-options .lex-metric { padding: 17px 18px; background: var(--lx-soft); border-radius: var(--lx-radius); }
+    #lexiease-ui-options .lex-metric-label { color: var(--lx-muted); font-size: 14px; display: flex; align-items: center; gap: 7px; }
+    #lexiease-ui-options .lex-number { margin-top: 6px; display: flex; align-items: baseline; gap: 4px; font-size: 28px; line-height: 1.3; font-weight: 600; letter-spacing: -.5px; }
+    #lexiease-ui-options .lex-number span { font-size: 16px; font-weight: 400; color: var(--lx-muted); letter-spacing: 0; }
+    #lexiease-ui-options .lex-meter { height: 6px; border-radius: 99px; background: var(--lx-border); overflow: hidden; margin-top: 13px; }
+    #lexiease-ui-options .lex-meter > span { height: 100%; display: block; background: var(--lx-primary); border-radius: inherit; }
+    #lexiease-ui-options .lex-two-col { display: grid; grid-template-columns: minmax(0,1fr) 225px; gap: var(--lx-gap); align-items: start; }
+    #lexiease-ui-options .lex-btn { appearance: none; border: 1px solid var(--lx-border); border-radius: 999px; padding: 10px 17px; min-height: 44px; background: var(--lx-card); color: var(--lx-ink); font: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.4; }
+    #lexiease-ui-options .lex-btn.primary { color: var(--lx-on-primary); border-color: var(--lx-primary); background: var(--lx-primary); }
+    #lexiease-ui-options .lex-btn.quiet { background: transparent; border-color: transparent; color: var(--lx-muted); }
+    #lexiease-ui-options .lex-btn:disabled { color: var(--lx-muted); background: var(--lx-soft); cursor: not-allowed; }
+    #lexiease-ui-options .lex-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-word-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    #lexiease-ui-options .lex-word { position: relative; display: flex; align-items: start; gap: 10px; border: 1px solid var(--lx-border); border-radius: 12px; padding: 14px; background: var(--lx-card); min-height: 98px; }
+    #lexiease-ui-options .lex-word.selected { border-color: var(--lx-primary); background: var(--lx-tint); }
+    #lexiease-ui-options .lex-word input { accent-color: var(--lx-primary); width: 17px; height: 17px; margin: 4px 0 0; flex-shrink: 0; }
+    #lexiease-ui-options .lex-word strong { display: block; font-family: Lexend, Inter, Arial, sans-serif; font-size: 23px; font-weight: 500; line-height: 1.25; }
+    #lexiease-ui-options .lex-word small { display: block; color: var(--lx-muted); font-size: 14px; margin-top: 7px; line-height: 1.45; }
+    #lexiease-ui-options .lex-note { display: flex; align-items: start; gap: 9px; padding: 13px 15px; border-radius: 12px; background: var(--lx-soft); color: var(--lx-muted); font-size: 14px; }
+    #lexiease-ui-options .lex-note.warm { background: var(--lx-warm); color: var(--lx-warm-ink); }
+    #lexiease-ui-options .lex-note svg { flex-shrink: 0; margin-top: 3px; }
+    #lexiease-ui-options .lex-lessons { display: grid; gap: 16px; }
+    #lexiease-ui-options .lex-lesson { display: grid; grid-template-columns: 29px minmax(0,1fr); gap: 10px; align-items: start; }
+    #lexiease-ui-options .lex-lesson > span { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--lx-soft); color: var(--lx-muted); }
+    #lexiease-ui-options .lex-lesson.done > span { color: var(--lx-success); background: var(--lx-success-bg); }
+    #lexiease-ui-options .lex-lesson p { font-size: 14px; margin-top: 2px; color: var(--lx-muted); }
+    #lexiease-ui-options .lex-status { color: var(--lx-success); display: flex; align-items: center; gap: 6px; font-size: 14px; }
+    #lexiease-ui-options .lex-divider { border: 0; border-top: 1px solid var(--lx-border); margin: 17px 0; }
+    #lexiease-ui-options .lex-count-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 0; font-size: 14px; color: var(--lx-muted); }
+    #lexiease-ui-options .lex-count-row b { color: var(--lx-ink); font-weight: 600; }
+    #lexiease-ui-options .lex-topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--lx-soft); color: var(--lx-muted); font-size: 14px; font-weight: 500; }
+    #lexiease-ui-options .lex-tag.blue { background: var(--lx-tint); color: var(--lx-primary); }
+    #lexiease-ui-options .lex-tag.warm { background: var(--lx-warm); color: var(--lx-warm-ink); }
+    #lexiease-ui-options .lex-footnote { font-size: 14px; color: var(--lx-muted); margin-top: 12px !important; }
+    #lexiease-ui-options .lex-split-hero { display: grid; grid-template-columns: minmax(0,1fr) 180px; gap: 20px; padding: 23px; background: var(--lx-tint); border-radius: var(--lx-radius); align-items: center; }
+    #lexiease-ui-options .lex-split-hero h1 { font-size: 28px; }
+    #lexiease-ui-options .lex-split-hero p { color: var(--lx-tint-ink); }
+    #lexiease-ui-options .lex-progress-box { border-left: 1px solid var(--lx-border); padding-left: 23px; }
+    #lexiease-ui-options .lex-progress-box strong { display: block; font-size: 34px; line-height: 1.3; font-weight: 600; }
+    #lexiease-ui-options .lex-journey { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+    #lexiease-ui-options .lex-stop { border-top: 3px solid var(--lx-border); padding-top: 14px; }
+    #lexiease-ui-options .lex-stop.done { border-color: var(--lx-success); }
+    #lexiease-ui-options .lex-stop.active { border-color: var(--lx-primary); }
+    #lexiease-ui-options .lex-stop .lex-tag { margin-bottom: 8px; }
+    #lexiease-ui-options .lex-stop p { color: var(--lx-muted); margin-top: 4px; }
+    #lexiease-ui-options .lex-priority { display: grid; grid-template-columns: minmax(0,1fr) 215px; align-items: center; gap: 20px; }
+    #lexiease-ui-options .lex-priority-list { display: grid; gap: 12px; }
+    #lexiease-ui-options .lex-priority-row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--lx-border); }
+    #lexiease-ui-options .lex-priority-row .lex-emblem { width: 34px; height: 34px; border-radius: 10px; }
+    #lexiease-ui-options .lex-priority-row p { color: var(--lx-muted); font-size: 14px; }
+    #lexiease-ui-options .lex-workspace { display: grid; grid-template-columns: 156px minmax(0,1fr); gap: 22px; }
+    #lexiease-ui-options .lex-filter { width: 100%; background: transparent; border: 0; color: var(--lx-muted); border-radius: 10px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; min-height: 44px; text-align: left; }
+    #lexiease-ui-options .lex-filter[aria-pressed="true"] { background: var(--lx-tint); color: var(--lx-primary); font-weight: 600; }
+    #lexiease-ui-options .lex-compact-metrics { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 15px 0; border-top: 1px solid var(--lx-border); border-bottom: 1px solid var(--lx-border); }
+    #lexiease-ui-options .lex-compact-metrics span { display: flex; align-items: baseline; gap: 7px; color: var(--lx-muted); }
+    #lexiease-ui-options .lex-compact-metrics b { font-size: 21px; color: var(--lx-ink); font-weight: 600; }
+    #lexiease-ui-options .lex-library-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    #lexiease-ui-options .lex-book { padding: 18px; border: 1px solid var(--lx-border); border-radius: var(--lx-radius); background: var(--lx-card); display: flex; flex-direction: column; align-items: start; gap: 13px; }
+    #lexiease-ui-options .lex-book .lex-emblem { width: 40px; height: 40px; }
+    #lexiease-ui-options .lex-book h2 { font-size: 18px; }
+    #lexiease-ui-options .lex-book .lex-btn { margin-top: auto; width: 100%; }
+    #lexiease-ui-options .lex-book p { color: var(--lx-muted); }
+    #lexiease-ui-options .lex-library-grid.featured { grid-template-columns: 1.35fr 1fr; }
+    #lexiease-ui-options .lex-library-grid.featured .lex-book:first-child { grid-row: span 2; background: var(--lx-tint); padding: 25px; }
+    #lexiease-ui-options .lex-library-grid.featured .lex-book:first-child h2 { font-size: 27px; }
+    #lexiease-ui-options .lex-library-grid.featured .lex-book:not(:first-child) { flex-direction: row; align-items: center; }
+    #lexiease-ui-options .lex-library-grid.featured .lex-book:not(:first-child) .lex-btn { width: auto; margin: 0 0 0 auto; padding: 10px; }
+    #lexiease-ui-options .lex-library-grid.featured .lex-book:not(:first-child) .lex-book-excerpt { display: none; }
+    #lexiease-ui-options .lex-library-list { display: grid; gap: 12px; }
+    #lexiease-ui-options .lex-library-list .lex-book { flex-direction: row; align-items: center; }
+    #lexiease-ui-options .lex-library-list .lex-btn { width: auto; margin: 0 0 0 auto; }
+    #lexiease-ui-options .lex-library-list .lex-book-excerpt { display: none; }
+    #lexiease-ui-options .lex-input { display: block; width: 100%; min-height: 90px; resize: vertical; border: 1px solid var(--lx-border); border-radius: 12px; padding: 14px 16px; background: var(--lx-card); color: var(--lx-ink); font: inherit; font-size: 16px; line-height: 1.6; }
+    #lexiease-ui-options .lex-own-text { margin-top: 12px; }
+    #lexiease-ui-options .lex-own-text .lex-actions { margin-top: 12px; }
+    #lexiease-ui-options .lex-reading-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    #lexiease-ui-options .lex-question { display: flex; align-items: start; gap: 12px; padding: 17px 0; border-bottom: 1px solid var(--lx-border); }
+    #lexiease-ui-options .lex-question:last-child { border: 0; padding-bottom: 0; }
+    #lexiease-ui-options .lex-question strong { display: block; font-size: 16px; font-weight: 500; }
+    #lexiease-ui-options .lex-question .lex-btn { min-height: 44px; margin-top: 10px; }
+    #lexiease-ui-options .lex-source { border-left: 3px solid var(--lx-primary); background: var(--lx-tint); color: var(--lx-tint-ink); padding: 13px 16px; margin-top: 10px; border-radius: 0 10px 10px 0; }
+    #lexiease-ui-options .lex-practice-word { text-align: center; font-family: Lexend, Inter, sans-serif; font-size: 68px; line-height: 1.5; padding: 22px; font-weight: 500; }
+    #lexiease-ui-options .lex-record { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-selected-word { padding: 6px 12px; border-radius: 8px; background: var(--lx-tint); color: var(--lx-primary); font-weight: 500; }
+    #lexiease-ui-options .lex-body-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    #lexiease-ui-options .lex-toast { margin-top: 12px; min-height: 25px; text-align: center; color: var(--lx-muted); font-size: 14px; }
+    #lexiease-ui-options .lex-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    #lexiease-ui-options .lex-side-title { margin-bottom: 12px !important; }
+    @media (max-width: 900px) {
+      #lexiease-ui-options .lex-shell { grid-template-columns: 165px minmax(0,1fr); }
+      #lexiease-ui-options .lex-content { padding: 23px; }
+      #lexiease-ui-options .lex-two-col { grid-template-columns: minmax(0,1fr) 195px; gap: 15px; }
+      #lexiease-ui-options .lex-workspace { grid-template-columns: 132px minmax(0,1fr); gap: 14px; }
+      #lexiease-ui-options .lex-compact-metrics { gap: 14px; }
+    }
+    @media (max-width: 760px) {
+      #lexiease-ui-options .lex-shell { grid-template-columns: minmax(0,1fr); }
+      #lexiease-ui-options .lex-sidebar { display: none; }
+      #lexiease-ui-options .lex-toolbar { padding: 12px 18px; }
+      #lexiease-ui-options .lex-content { padding: 22px 18px; }
+      #lexiease-ui-options .lex-two-col { grid-template-columns: minmax(0,1fr); }
+      #lexiease-ui-options .lex-stage { min-height: 1760px; }
+      #lexiease-ui-options .lex-library-grid { grid-template-columns: 1fr; }
+      #lexiease-ui-options .lex-library-grid.featured { grid-template-columns: 1fr; }
+      #lexiease-ui-options .lex-library-grid.featured .lex-book:first-child { grid-row: auto; }
+      #lexiease-ui-options .lex-library-grid.featured .lex-book:not(:first-child) { flex-direction: column; align-items: start; }
+      #lexiease-ui-options .lex-library-grid.featured .lex-book:not(:first-child) .lex-btn { width: 100%; margin: 0; }
+      #lexiease-ui-options .lex-metrics { gap: 8px; }
+      #lexiease-ui-options .lex-metric { padding: 13px 11px; }
+      #lexiease-ui-options .lex-metric-label { gap: 5px; }
+      #lexiease-ui-options .lex-metric-label svg { display: none; }
+      #lexiease-ui-options .lex-journey { grid-template-columns: 1fr 1fr; gap: 18px; }
+      #lexiease-ui-options .lex-priority { grid-template-columns: minmax(0,1fr); }
+      #lexiease-ui-options .lex-split-hero { grid-template-columns: minmax(0,1fr); padding: 20px; }
+      #lexiease-ui-options .lex-progress-box { border-left: 0; border-top: 1px solid var(--lx-border); padding-left: 0; padding-top: 15px; }
+      #lexiease-ui-options .lex-workspace { grid-template-columns: minmax(0,1fr); }
+      #lexiease-ui-options .lex-workspace > aside { display: flex; gap: 6px; flex-wrap: wrap; }
+      #lexiease-ui-options .lex-workspace > aside h2 { width: 100%; }
+      #lexiease-ui-options .lex-filter { width: auto; padding: 9px 12px; gap: 12px; }
+    }
+    @media (max-width: 420px) {
+      #lexiease-ui-options .lex-content h1 { font-size: 26px; }
+      #lexiease-ui-options .lex-heading .lex-emblem { display: none; }
+      #lexiease-ui-options .lex-toolbar > .lex-status { display: none; }
+      #lexiease-ui-options .lex-reading-grid { grid-template-columns: minmax(0,1fr); }
+      #lexiease-ui-options .lex-number { font-size: 24px; }
+      #lexiease-ui-options .lex-metric-label { font-size: 14px; }
+      #lexiease-ui-options .lex-priority-row { grid-template-columns: 28px minmax(0,1fr); }
+      #lexiease-ui-options .lex-priority-row > .lex-btn { grid-column: 2; justify-self: start; }
+      #lexiease-ui-options .lex-library-list .lex-book { flex-wrap: wrap; }
+      #lexiease-ui-options .lex-library-list .lex-btn { width: 100%; margin: 0; }
+    }
+  </style>
+
+  <div class="viz-carousel" aria-label="Ba hướng thiết kế LexiEase" data-previous-label="Mẫu trước" data-next-label="Mẫu tiếp">
+    <section data-variant="Tổng quan gọn" aria-label="Mẫu Tổng quan gọn">
+      <div class="lex-stage" data-design="overview" aria-label="Thiết kế Tổng quan gọn">
+        <div class="lex-shell">
+          <aside class="lex-sidebar">
+            <div class="lex-brand"><span class="lex-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span>LexiEase</div>
+            <nav class="lex-nav" aria-label="Điều hướng mẫu Tổng quan gọn">
+              <button type="button" data-page="library"><i data-lucide="book-open" aria-hidden="true"></i>Hỗ trợ đọc</button>
+              <button type="button" data-page="chapter" aria-current="page"><i data-lucide="audio-lines" aria-hidden="true"></i>Học đa giác quan</button>
+              <button type="button" disabled><i data-lucide="bookmark" aria-hidden="true"></i>Từ khó</button>
+            </nav>
+            <div><div class="lex-sidebar-caption">Bài học của bạn</div><div class="lex-chapter-link active"><i data-lucide="chevron-down" aria-hidden="true"></i>Chương 1</div><div class="lex-chapter-link">Chương 2</div><div class="lex-chapter-link">Chương 3</div></div>
+            <div class="lex-sidebar-footer"><span class="lex-avatar">B</span><span>Bạn học<br><span class="lex-muted">Tài khoản của bạn</span></span></div>
+          </aside>
+          <main class="lex-main"><div class="lex-toolbar"><div class="lex-crumb"><i data-lucide="panel-left" aria-hidden="true"></i><span class="lex-location">Học đa giác quan</span><i data-lucide="chevron-right" aria-hidden="true"></i><span>Chương 1</span></div><span class="lex-status"><i data-lucide="check" aria-hidden="true"></i>Đã lưu tiến độ</span></div><div class="lex-content"><div class="lex-main-content"><h1>Kết quả chương 1</h1></div></div></main>
+        </div>
+      </div>
+    </section>
+    <section data-variant="Hành trình học" aria-label="Mẫu Hành trình học" hidden>
+      <div class="lex-stage" data-design="journey" aria-label="Thiết kế Hành trình học">
+        <div class="lex-shell">
+          <aside class="lex-sidebar"><div class="lex-brand"><span class="lex-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span>LexiEase</div><nav class="lex-nav" aria-label="Điều hướng mẫu Hành trình học"><button type="button" data-page="library"><i data-lucide="book-open" aria-hidden="true"></i>Hỗ trợ đọc</button><button type="button" data-page="chapter" aria-current="page"><i data-lucide="audio-lines" aria-hidden="true"></i>Học đa giác quan</button><button type="button" disabled><i data-lucide="bookmark" aria-hidden="true"></i>Từ khó</button></nav><div><div class="lex-sidebar-caption">Bài học của bạn</div><div class="lex-chapter-link active"><i data-lucide="chevron-down" aria-hidden="true"></i>Chương 1</div><div class="lex-chapter-link">Chương 2</div><div class="lex-chapter-link">Chương 3</div></div><div class="lex-sidebar-footer"><span class="lex-avatar">B</span><span>Bạn học<br><span class="lex-muted">Tài khoản của bạn</span></span></div></aside>
+          <main class="lex-main"><div class="lex-toolbar"><div class="lex-crumb"><i data-lucide="panel-left" aria-hidden="true"></i><span class="lex-location">Học đa giác quan</span><i data-lucide="chevron-right" aria-hidden="true"></i><span>Chương 1</span></div><span class="lex-status"><i data-lucide="check" aria-hidden="true"></i>Đã lưu tiến độ</span></div><div class="lex-content"><div class="lex-main-content"><h1>Kết quả chương 1</h1></div></div></main>
+        </div>
+      </div>
+    </section>
+    <section data-variant="Ôn tập trọng tâm" aria-label="Mẫu Ôn tập trọng tâm" hidden>
+      <div class="lex-stage" data-design="practice" aria-label="Thiết kế Ôn tập trọng tâm">
+        <div class="lex-shell">
+          <aside class="lex-sidebar"><div class="lex-brand"><span class="lex-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span>LexiEase</div><nav class="lex-nav" aria-label="Điều hướng mẫu Ôn tập trọng tâm"><button type="button" data-page="library"><i data-lucide="book-open" aria-hidden="true"></i>Hỗ trợ đọc</button><button type="button" data-page="chapter" aria-current="page"><i data-lucide="audio-lines" aria-hidden="true"></i>Học đa giác quan</button><button type="button" disabled><i data-lucide="bookmark" aria-hidden="true"></i>Từ khó</button></nav><div><div class="lex-sidebar-caption">Bài học của bạn</div><div class="lex-chapter-link active"><i data-lucide="chevron-down" aria-hidden="true"></i>Chương 1</div><div class="lex-chapter-link">Chương 2</div><div class="lex-chapter-link">Chương 3</div></div><div class="lex-sidebar-footer"><span class="lex-avatar">B</span><span>Bạn học<br><span class="lex-muted">Tài khoản của bạn</span></span></div></aside>
+          <main class="lex-main"><div class="lex-toolbar"><div class="lex-crumb"><i data-lucide="panel-left" aria-hidden="true"></i><span class="lex-location">Học đa giác quan</span><i data-lucide="chevron-right" aria-hidden="true"></i><span>Chương 1</span></div><span class="lex-status"><i data-lucide="check" aria-hidden="true"></i>Đã lưu tiến độ</span></div><div class="lex-content"><div class="lex-main-content"><h1>Kết quả chương 1</h1></div></div></main>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('lexiease-ui-options');
+      const icon = name => `<i class="lex-body-icon" data-lucide="${name}" aria-hidden="true"></i>`;
+      const wordData = [
+        { word: 'cà', reason: 'Nghe mẫu rồi đọc lại', group: 'retry' },
+        { word: 'cỏ', reason: 'Nghe mẫu rồi đọc lại', group: 'retry' },
+        { word: 'cọ', reason: 'Máy chưa nghe rõ', group: 'unclear' },
+        { word: 'cô', reason: 'Bạn đã bỏ qua', group: 'new' },
+        { word: 'dê', reason: 'Nghe mẫu rồi đọc lại', group: 'retry' },
+        { word: 'bò', reason: 'Máy chưa nghe rõ', group: 'unclear' },
+        { word: 'gà', reason: 'Bạn đã bỏ qua', group: 'new' },
+        { word: 'khế', reason: 'Bạn đã bỏ qua', group: 'new' }
+      ];
+      const books = [
+        { name: 'Chú mèo của Lan', icon: 'cat', excerpt: 'Lan có một con mèo. Buổi sáng, Lan cho mèo ăn.' },
+        { name: 'Buổi sáng ở vườn', icon: 'flower-2', excerpt: 'Một buổi sáng trong khu vườn với cây và hoa.' },
+        { name: 'Chiếc ô màu xanh', icon: 'umbrella', excerpt: 'Một câu chuyện nhỏ về sự quan tâm và chia sẻ.' }
+      ];
+      const defaults = { page: 'chapter', filter: 'all', radius: 14, spacing: 20 };
+      const states = {};
+      const persist = () => {
+        if (window.openai?.setWidgetState) window.openai.setWidgetState({
+          modelContent: { selectedWords: Object.fromEntries(Object.entries(states).map(([key, value]) => [key, [...value.selected]])) },
+          privateContent: { pages: Object.fromEntries(Object.entries(states).map(([key, value]) => [key, value.page])) }
+        }).catch(() => {});
+      };
+      const button = (text, action, kind = '', glyph = '', disabled = false) => `<button ${disabled ? 'disabled' : ''} type="button" class="lex-btn ${kind} cursor-interaction" data-action="${action}">${glyph ? icon(glyph) : ''}${text}</button>`;
+      const metrics = () => `<div class="lex-metrics"><div class="lex-metric"><div class="lex-metric-label">${icon('layers')}Bài đã làm đủ</div><div class="lex-number">2<span>/ 4 bài</span></div><div class="lex-meter"><span style="width:50%"></span></div></div><div class="lex-metric"><div class="lex-metric-label">${icon('puzzle')}Bài tập đã làm</div><div class="lex-number">24<span>/ 32</span></div><div class="lex-meter"><span style="width:75%"></span></div></div><div class="lex-metric"><div class="lex-metric-label">${icon('mic')}Từ đã luyện</div><div class="lex-number">18<span>/ 23 từ</span></div><div class="lex-meter"><span style="width:78%"></span></div></div></div>`;
+      const lessons = () => `<div class="lex-lessons">${[['1','a, c, o, ô','Đã làm đủ'],['2','ơ, d, đ, e, ê, l','Đã làm đủ'],['3','b, g, h, i, ia','Còn 3 hoạt động'],['4','gh, gi, k, kh, m','Còn 6 hoạt động']].map(([number, title, status], index) => `<div class="lex-lesson ${index < 2 ? 'done' : ''}"><span>${index < 2 ? icon('check') : number}</span><div><h3>Bài ${number}</h3><p>${title}</p><p>${status}</p></div></div>`).join('')}</div>`;
+      const wordTiles = (state, all = false) => {
+        const words = wordData.filter(item => state.filter === 'all' || state.filter === item.group).slice(0, all ? 8 : 4);
+        return `<div class="lex-word-grid">${words.map(item => `<label class="lex-word ${state.selected.has(item.word) ? 'selected' : ''} cursor-interaction"><input type="checkbox" data-word="${item.word}" aria-label="Chọn từ ${item.word}" ${state.selected.has(item.word) ? 'checked' : ''}><span><strong>${item.word}</strong><small>${item.reason}</small></span></label>`).join('')}</div>`;
+      };
+      const selectionActions = state => `<div class="lex-actions"><span class="lex-muted">Đã chọn <b>${state.selected.size}</b> từ</span>${button('Ôn lại phần đã chọn','review','primary','arrow-right',state.selected.size===0)}</div>`;
+      const heading = (eyebrow, title, subtitle, glyph = 'book-open-check') => `<div class="lex-heading"><div class="lex-emblem">${icon(glyph)}</div><div><p class="lex-eyebrow">${eyebrow}</p><h1>${title}</h1><p>${subtitle}</p></div></div>`;
+      function chapter(design, state) {
+        if (design === 'overview') return `<div class="lex-stack">${heading('Âm và chữ cơ bản','Kết quả chương 1','Bạn đã làm đủ 2 bài. Chọn phần muốn luyện tiếp nhé.')}${metrics()}<div class="lex-two-col"><div class="lex-stack"><div class="lex-panel"><div class="lex-panel-title"><div><h2>Bạn muốn luyện lại từ nào?</h2><p>Nghe mẫu, đọc lại theo nhịp của bạn.</p></div><span class="lex-tag warm">8 mục gợi ý</span></div>${wordTiles(state)}<hr class="lex-divider">${selectionActions(state)}</div><div class="lex-note">${icon('info')}Chương vẫn còn phần chưa hoàn thành. Những gì bạn đã làm đều được giữ lại.</div><div class="lex-actions">${button('Xem kết quả bài đọc','reading','quiet','book-open')}${button('Tiếp tục bài 3','continue','','arrow-right')}</div></div><aside class="lex-panel"><div class="lex-panel-title"><h2>Trong chương này</h2></div>${lessons()}<hr class="lex-divider"><div class="lex-count-row"><span>Máy chưa nghe rõ</span><b>2 từ</b></div><div class="lex-count-row"><span>Đã bỏ qua</span><b>3 từ</b></div></aside></div></div>`;
+        if (design === 'journey') return `<div class="lex-stack"><div class="lex-split-hero"><div><p class="lex-eyebrow">Hành trình chương 1</p><h1>Tiếp tục từ chỗ bạn đã học</h1><p style="margin-top:10px">Bạn đã làm đủ 2 bài. Phần còn lại đã được lưu.</p></div><div class="lex-progress-box"><strong>2 / 4</strong><p>bài đã làm đủ</p><div class="lex-meter"><span style="width:50%"></span></div></div></div><div class="lex-panel"><div class="lex-panel-title"><h2>Các bài trong chương</h2><span class="lex-tag">Chương 1</span></div><div class="lex-journey">${[['1','a, c, o, ô','Đã làm đủ'],['2','ơ, d, đ, e, ê, l','Đã làm đủ'],['3','b, g, h, i, ia','Đang học'],['4','gh, gi, k, kh, m','Còn 6 hoạt động']].map(([n, title, label],i) => `<div class="lex-stop ${i<2?'done':i===2?'active':''}"><span class="lex-tag ${i===2?'blue':''}">${i<2?icon('check'):''}Bài ${n}</span><h3>${title}</h3><p>${label}</p></div>`).join('')}</div></div><div class="lex-panel"><div class="lex-priority"><div><p class="lex-eyebrow">Bước tiếp theo</p><h2>Nghe và luyện lại một vài từ</h2><p class="lex-muted" style="margin-top:8px">Có 3 từ chưa khớp với mẫu. Bạn muốn thử lại không?</p></div>${button(`Luyện ${state.selected.size} từ đã chọn`,'review','primary','volume-2',state.selected.size===0)}</div><div style="margin-top:18px">${wordTiles(state)}</div></div><div class="lex-two-col"><div class="lex-panel"><h2>Kết quả đã ghi nhận</h2><div class="lex-priority-list"><div class="lex-count-row"><span>Bài tập đã làm</span><b>24 / 32</b></div><div class="lex-count-row"><span>Từ có kết quả đối chiếu</span><b>18 / 23</b></div><div class="lex-count-row"><span>Máy chưa nghe rõ</span><b>2 từ</b></div></div></div><div class="lex-panel"><h2>Bạn muốn học tiếp?</h2><p class="lex-muted" style="margin:8px 0 16px">Mở lại đúng bài đang học.</p>${button('Tiếp tục bài 3','continue','','arrow-right')}</div></div></div>`;
+        return `<div class="lex-stack">${heading('Ôn tập theo lựa chọn','Kết quả chương 1','Chọn phần bạn muốn luyện. Bạn có thể ôn từng mục riêng.','sliders-horizontal')}<div class="lex-compact-metrics"><span><b>2/4</b>bài đã làm đủ</span><span><b>24/32</b>bài tập đã làm</span><span><b>18/23</b>từ đã luyện</span></div><div class="lex-workspace"><aside><h2 class="lex-side-title">Phần luyện tiếp</h2>${[['all','Tất cả',8],['retry','Chưa khớp',3],['unclear','Chưa nghe rõ',2],['new','Đã bỏ qua',3]].map(([key,name,count]) => `<button type="button" class="lex-filter cursor-interaction" data-filter="${key}" aria-pressed="${state.filter===key}">${name}<span>${count}</span></button>`).join('')}</aside><div class="lex-stack"><div class="lex-topline"><h2>Chọn từ muốn ôn</h2><span class="lex-muted">Chương 1</span></div>${wordTiles(state,true)}<div class="lex-note warm">${icon('volume-2')}Máy chưa nghe rõ không có nghĩa là bạn đọc sai. Bạn có thể thu lại hoặc bỏ qua.</div><hr class="lex-divider">${selectionActions(state)}</div></div><div class="lex-actions">${button('Xem các bài trong chương','details','quiet','layers')}${button('Tiếp tục bài 3','continue','','arrow-right')}</div>${state.details ? `<div class="lex-panel">${lessons()}</div>` : ''}</div>`;
+      }
+      function library(design) {
+        const own = `<div class="lex-own-text lex-panel"><h2>Văn bản của bạn</h2><label class="lex-muted" for="lex-input-${design}">Dán văn bản hoặc tải tài liệu để đọc.</label><textarea class="lex-input" id="lex-input-${design}" placeholder="Dán văn bản cần đọc…" style="margin-top:12px"></textarea><div class="lex-actions"><span class="lex-muted">${icon('paperclip')} Word · PDF · Ảnh</span>${button('Đọc ngay','reading','primary','arrow-up')}</div></div>`;
+        const list = `<div class="${design==='practice'?'lex-library-list':`lex-library-grid ${design==='journey'?'featured':''}`}">${books.map((book,index) => `<article class="lex-book"><div class="lex-emblem">${icon(book.icon)}</div><div><p class="lex-eyebrow">Bài đọc ${index+1}</p><h2>${book.name}</h2><p>7 câu · 2 câu hỏi</p></div><p class="lex-book-excerpt">${book.excerpt}</p>${button(design==='journey'&&index>0?'Mở bài':'Chọn bài','reading',index===0?'primary':'','arrow-right')}</article>`).join('')}</div>`;
+        return `<div class="lex-stack">${heading('Thư viện nhỏ của bạn','Hôm nay mình đọc gì?','Chọn bài có sẵn hoặc mở văn bản của bạn.','book-open')}<div class="lex-topline"><h2>Bài đọc có sẵn</h2><span class="lex-tag">3 bài đọc</span></div>${design==='practice'?`<div class="lex-two-col">${list}${own}</div>`:list+own}</div>`;
+      }
+      function reading(design, state) {
+        const result = `<div class="lex-reading-grid"><div class="lex-panel"><div class="lex-metric-label">${icon('mic')}Đọc thành tiếng</div><div class="lex-number">5<span>/ 7 câu khớp</span></div><div class="lex-meter"><span style="width:71%"></span></div><p class="lex-footnote">1 câu chưa nghe rõ · 1 câu bỏ qua</p></div><div class="lex-panel"><div class="lex-metric-label">${icon('messages-square')}Đọc hiểu</div><div class="lex-number">1<span>/ 2 câu trả lời đúng</span></div><div class="lex-meter"><span style="width:50%"></span></div><p class="lex-footnote">Bạn có thể xem lại câu hỏi còn lại.</p></div></div>`;
+        const review = `<div class="lex-panel"><div class="lex-panel-title"><div><h2>Phần bạn có thể xem lại</h2><p>Chọn điều bạn muốn luyện tiếp.</p></div>${icon('bookmark')}</div><div class="lex-question"><span class="lex-emblem">${icon('mic')}</span><div><strong>Đọc lại câu 6</strong><p class="lex-muted">Máy chưa nghe rõ lần này.</p>${button('Nghe mẫu và đọc lại','review','','volume-2')}</div></div><div class="lex-question"><span class="lex-emblem">${icon('book-open-text')}</span><div><strong>Câu hỏi về buổi sáng của Lan</strong><p class="lex-muted">Bạn có thể xem lại câu trong bài.</p>${button('Xem lại đoạn','source','','text-search')}${state.source?'<div class="lex-source">Buổi sáng, Lan cho mèo ăn.</div>':''}</div></div></div>`;
+        const words = `<div class="lex-panel"><h2>Từ bạn vừa tìm hiểu</h2><div class="lex-buttons" style="margin-top:13px">${button('buổi sáng','source','','book-open')}${button('chăm sóc','source','','book-open')}</div><p class="lex-footnote">Đã dùng nghe mẫu 3 lần, giải nghĩa 2 lần.</p></div>`;
+        return `<div class="lex-stack">${design==='journey'?`<div class="lex-split-hero"><div><p class="lex-eyebrow">Chú mèo của Lan</p><h1>Kết quả bài đọc</h1><p style="margin-top:9px">Lượt luyện đã được lưu. Bạn muốn xem lại phần nào?</p></div><div class="lex-progress-box">${icon('book-open-check')}<p>Đọc · Hiểu · Ôn lại</p></div></div>`:heading('Chú mèo của Lan','Kết quả bài đọc','Lượt luyện đã được lưu. Bạn có thể xem lại hoặc chọn bài mới.')}${result}${design==='practice'?`<div class="lex-two-col">${review}${words}</div>`:review+words}<div class="lex-actions">${button('Luyện lại bài','review','','rotate-ccw')}${button('Chọn bài khác','library','primary','arrow-right')}</div></div>`;
+      }
+      function practice(state) {
+        const word = [...state.selected][state.reviewIndex || 0] || 'cà';
+        return `<div class="lex-stack">${heading('Luyện theo lựa chọn','Ôn phần đã chọn',`Mục ${(state.reviewIndex || 0)+1} / ${Math.max(1,state.selected.size)} · Nghe mẫu rồi đọc lại`,'mic')}<div class="lex-panel"><div class="lex-topline"><span class="lex-tag">Đọc từ</span><span class="lex-muted">Bài 1</span></div><div class="lex-practice-word">${word}</div><div class="lex-record">${button('Nghe mẫu','preview','','volume-2')}${button('Bấm để đọc','preview','primary','mic')}</div><p class="lex-toast" role="status">${state.notice||''}</p><hr class="lex-divider"><div class="lex-actions">${button('Bỏ qua từ này','preview','quiet')}${button('Từ tiếp theo','next','','arrow-right')}</div></div><div class="lex-note">${icon('info')}Bạn có thể nghe mẫu nhiều lần. Khi chưa sẵn sàng, bạn vẫn có thể bỏ qua.</div>${button('Trở lại kết quả','chapter','quiet','arrow-left')}</div>`;
+      }
+      function render(app, design, state) {
+        app.style.setProperty('--lx-radius',`${state.radius}px`);
+        app.style.setProperty('--lx-gap',`${state.spacing}px`);
+        const content = app.querySelector('.lex-main-content');
+        content.innerHTML = state.page==='library' ? library(design) : state.page==='reading' ? reading(design,state) : state.page==='review' ? practice(state) : chapter(design,state);
+        app.querySelector('.lex-location').textContent = state.page==='library' ? 'Hỗ trợ đọc' : state.page==='reading' ? 'Bài đọc của bạn' : 'Học đa giác quan';
+        app.querySelectorAll('[data-page]').forEach(element => {
+          if (element.dataset.page===state.page || (state.page==='review'&&element.dataset.page==='chapter') || (state.page==='reading'&&element.dataset.page==='library')) element.setAttribute('aria-current','page');
+          else element.removeAttribute('aria-current');
+        });
+        if (globalThis.lucide) lucide.createIcons({ attrs:{ width:16,height:16 } });
+      }
+      root.querySelectorAll('[data-design]').forEach(app => {
+        const design = app.dataset.design;
+        const saved = window.openai?.widgetState?.modelContent?.selectedWords?.[design];
+        const savedPage=window.openai?.widgetState?.privateContent?.pages?.[design];
+        const state = { ...defaults, page:['chapter','library','reading','review'].includes(savedPage)?savedPage:'chapter', selected:new Set(Array.isArray(saved)?saved:['cà','cỏ']), source:false, details:false, notice:'', reviewIndex:0 };
+        states[design] = state;
+        render(app,design,state);
+        app.addEventListener('click',event => {
+          const page = event.target.closest('[data-page]');
+          const action = event.target.closest('[data-action]');
+          const filter = event.target.closest('[data-filter]');
+          if (page) state.page=page.dataset.page;
+          else if (filter) state.filter=filter.dataset.filter;
+          else if (action) {
+            const value=action.dataset.action;
+            if (value==='source') state.source=!state.source;
+            else if (value==='review'||value==='continue') { state.page='review'; state.notice=''; state.reviewIndex=0; }
+            else if (value==='details') state.details=!state.details;
+            else if (value==='preview') state.notice='Bản xem trước giao diện · chưa bật âm thanh hoặc micro.';
+            else if (value==='next') { if ((state.reviewIndex || 0)<state.selected.size-1) state.reviewIndex=(state.reviewIndex || 0)+1; else state.page='chapter'; state.notice=''; }
+            else state.page=value;
+          } else return;
+          render(app,design,state); persist();
+        });
+        app.addEventListener('change',event => {
+          const input=event.target.closest('[data-word]');
+          if (!input) return;
+          if(input.checked) state.selected.add(input.dataset.word); else state.selected.delete(input.dataset.word);
+          render(app,design,state); persist();
+        });
+        if(globalThis.Tweak) {
+          const tweak=new Tweak({container:app,onChange:()=>render(app,design,state)});
+          tweak.addSelect(state,'page',{label:'Màn hình xem thử',options:[{label:'Kết quả chương',value:'chapter'},{label:'Thư viện bài đọc',value:'library'},{label:'Kết quả bài đọc',value:'reading'},{label:'Ôn phần đã chọn',value:'review'}]});
+          tweak.addSlider(state,'radius',{label:'Bo góc thẻ',min:10,max:20,step:2,unit:'px',reference:'--lx-radius'});
+          tweak.addSlider(state,'spacing',{label:'Khoảng cách nội dung',min:16,max:28,step:2,unit:'px',reference:'--lx-gap'});
+        }
+      });
+      window.addEventListener('openai:set_globals',event => {
+        const saved=event.detail?.globals?.widgetState;
+        if (!saved) return;
+        root.querySelectorAll('[data-design]').forEach(app => {
+          const design=app.dataset.design; const state=states[design];
+          const words=saved.modelContent?.selectedWords?.[design];
+          const page=saved.privateContent?.pages?.[design];
+          if(Array.isArray(words)) state.selected=new Set(words);
+          if(['chapter','library','reading','review'].includes(page)) state.page=page;
+          render(app,design,state);
+        });
+      });
+    })();
+  </script>
+</div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../components/common';
 import { Header, Footer } from '../../components/layout';
 import { useAuth } from '../../context';
 import { getAchievementProgress } from '../../lib/api';
@@ -160,7 +161,7 @@ export const Achievement: React.FC = () => {
     <div className="min-h-screen bg-background text-on-surface">
       <Header />
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8 lg:px-12">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-6 rounded-panel border border-outline-variant bg-surface-container-lowest p-6 shadow-card-subtle sm:p-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-6 rounded-panel bg-surface-container-lowest p-6 shadow-ui-float sm:p-8">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 py-1 text-sm font-strong text-on-tertiary-fixed">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">stars</span>
@@ -170,7 +171,7 @@ export const Achievement: React.FC = () => {
             <p className="mt-2 max-w-xl text-on-surface-variant">Mỗi bước nhỏ đều đưa bạn tiến gần hơn đến mục tiêu đọc tốt.</p>
           </div>
           {user && (
-            <div className="min-w-64 rounded-panel border border-primary/30 bg-surface-container-lowest px-5 py-4 shadow-ui-float">
+            <div className="min-w-64 rounded-panel bg-surface-container-lowest px-5 py-4 shadow-ui-float">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 py-0.5 text-sm font-strong text-on-tertiary-fixed">
                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">military_tech</span>
@@ -216,24 +217,24 @@ export const Achievement: React.FC = () => {
 
         {isLoading || (user && progressLoading) ? (
           <section aria-label="Đang tải thành tựu" className="space-y-6">
-            <div className="grid gap-5 rounded-panel bg-surface-container-lowest p-6 shadow-card-subtle sm:grid-cols-3">
+            <div className="grid gap-5 rounded-panel bg-surface-container-lowest p-6 shadow-ui-float sm:grid-cols-3">
               <div className="h-40 animate-pulse rounded-card bg-surface-container-low sm:col-span-2" />
               <div className="h-40 animate-pulse rounded-card bg-surface-container-low" />
             </div>
-            <div className="h-64 animate-pulse rounded-panel bg-surface-container-lowest p-6 shadow-card-subtle" />
+            <div className="h-64 animate-pulse rounded-panel bg-surface-container-lowest p-6 shadow-ui-float" />
           </section>
         ) : !user ? (
-          <section className="rounded-panel bg-surface-container-lowest p-8 text-center shadow-card-subtle">
+          <section className="rounded-panel bg-surface-container-lowest p-8 text-center shadow-ui-float">
             <span className="material-symbols-outlined text-5xl text-primary">lock</span>
             <h2 className="mt-3 text-xl font-strong">Đăng nhập để lưu tiến độ</h2>
             <p className="mt-2 text-on-surface-variant">Thành tựu và XP được lưu theo tài khoản của bạn.</p>
-            <Link to="/login" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-6 font-emphasis text-on-primary transition-colors hover:bg-primary-container">Đăng nhập</Link>
+            <Link to="/login" className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-primary px-6 font-label text-base font-emphasis text-on-primary transition-colors hover:bg-primary-container active:scale-press motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Đăng nhập</Link>
           </section>
         ) : (
           <>
-            {loadError && <section role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-error/30 bg-error-container p-4 text-sm text-on-error-container"><span>Chưa tải được tiến độ thành tựu.</span><button type="button" onClick={() => { setLoadError(false); setProgressLoading(true); getAchievementProgress().then(setProgress).catch(() => setLoadError(true)).finally(() => setProgressLoading(false)); }} className="min-h-[44px] rounded-full bg-surface-container-lowest px-4 font-emphasis transition-colors hover:bg-surface-container-low">Thử lại</button></section>}
+            {loadError && <section role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-error-container p-4 text-sm text-on-error-container shadow-ui-float"><span>Chưa tải được tiến độ thành tựu.</span><Button type="button" variant="secondary" size="sm" onClick={() => { setLoadError(false); setProgressLoading(true); getAchievementProgress().then(setProgress).catch(() => setLoadError(true)).finally(() => setProgressLoading(false)); }}>Thử lại</Button></section>}
             <section className="grid gap-5 lg:grid-cols-[1fr_240px]">
-              <div className="relative rounded-panel border border-outline-variant bg-surface-container-lowest p-6 shadow-card-subtle sm:p-8">
+              <div className="relative rounded-panel bg-surface-container-lowest p-6 shadow-ui-float sm:p-8">
                 <div>
                 <div className="flex flex-col items-center gap-7 sm:flex-row">
                   <div className="relative grid h-44 w-44 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(rgb(var(--c-primary)) ${percent * 3.6}deg, rgb(var(--c-surface-container-high)) 0deg)` }} role="img" aria-label={`Hoàn thành ${percent}% khóa học`}>
@@ -251,15 +252,15 @@ export const Achievement: React.FC = () => {
                 </div>
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                <article className={`flex items-center gap-4 rounded-panel border p-6 shadow-card-subtle ${(progress?.streakDays ?? 0) > 3 ? 'border-tertiary-fixed-dim bg-tertiary-fixed/30' : 'border-outline-variant bg-surface-container-lowest'}`}>
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-tertiary-fixed text-on-tertiary-fixed shadow-card-subtle">
+                <article className={`flex items-center gap-4 rounded-panel p-6 shadow-ui-float ${(progress?.streakDays ?? 0) > 3 ? 'bg-tertiary-fixed/30' : 'bg-surface-container-lowest'}`}>
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-card bg-tertiary-fixed text-on-tertiary-fixed">
                     <span className="material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]">local_fire_department</span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm text-on-surface-variant">Chuỗi đăng nhập</p>
                       {(progress?.streakDays ?? 0) > 3 && (
-                        <span className="rounded-full bg-tertiary px-2.5 py-0.5 text-xs font-bold text-on-primary">Đang giữ nhịp</span>
+                        <span className="rounded-full bg-tertiary px-2.5 py-0.5 text-sm font-bold text-on-primary">Đang giữ nhịp</span>
                       )}
                     </div>
                     <p className="mt-1 text-2xl font-bold text-on-surface">{progress?.streakDays ?? 0} ngày</p>
@@ -268,15 +269,15 @@ export const Achievement: React.FC = () => {
                     </div>
                   </div>
                 </article>
-                <article className={`flex items-center gap-4 rounded-panel border p-6 shadow-card-subtle ${(progress?.totalStudySeconds ?? 0) > 1800 ? 'border-primary-fixed-dim bg-primary-fixed/30' : 'border-outline-variant bg-surface-container-lowest'}`}>
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary-fixed text-on-primary-fixed shadow-card-subtle">
+                <article className={`flex items-center gap-4 rounded-panel p-6 shadow-ui-float ${(progress?.totalStudySeconds ?? 0) > 1800 ? 'bg-primary-fixed/30' : 'bg-surface-container-lowest'}`}>
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-card bg-primary-fixed text-on-primary-fixed">
                     <span className="material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]">schedule</span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm text-on-surface-variant">Thời gian học đa giác quan</p>
                       {(progress?.totalStudySeconds ?? 0) > 1800 && (
-                        <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-on-primary">Tích cực</span>
+                        <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-on-primary">Tích cực</span>
                       )}
                     </div>
                     <p className="mt-1 text-xl font-bold text-on-surface">{minutesLabel}</p>
@@ -308,10 +309,10 @@ export const Achievement: React.FC = () => {
                   <span className="text-sm text-on-surface-variant">{progress?.achievements.length ?? 0} đã mở khóa</span>
                 </div>
               </div>
-              <div className="mb-6 inline-grid grid-cols-3 rounded-full border border-outline-variant bg-surface-container-low p-1 relative" role="group" aria-label="Lọc huy hiệu">
+              <div className="mb-6 inline-grid grid-cols-3 rounded-full bg-surface-container-low p-1 relative" role="group" aria-label="Lọc huy hiệu">
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333%-0.25rem)] rounded-full bg-primary shadow-card-subtle transition-transform duration-300 ease-out motion-reduce:transition-none ${badgeFilter === 'all' ? 'translate-x-0' : badgeFilter === 'unlocked' ? 'translate-x-full' : 'translate-x-[200%]'}`}
+                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333%-0.25rem)] rounded-full bg-on-surface transition-transform duration-300 ease-out motion-reduce:transition-none ${badgeFilter === 'all' ? 'translate-x-0' : badgeFilter === 'unlocked' ? 'translate-x-full' : 'translate-x-[200%]'}`}
                 />
                 {([['all', 'Tất cả'], ['unlocked', 'Đã đạt'], ['locked', 'Chưa đạt']] as const).map(([value, label]) => (
                   <button
@@ -319,7 +320,7 @@ export const Achievement: React.FC = () => {
                     type="button"
                     aria-pressed={badgeFilter === value}
                     onClick={() => setBadgeFilter(value)}
-                    className={`relative z-10 min-h-[40px] rounded-full px-5 text-sm font-emphasis transition-colors ${badgeFilter === value ? 'text-on-primary' : 'text-on-surface hover:text-primary'}`}
+                    className={`relative z-10 min-h-[40px] rounded-full px-5 text-sm font-emphasis transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${badgeFilter === value ? 'text-surface' : 'text-on-surface hover:text-on-surface'}`}
                   >
                     {label}
                   </button>
@@ -513,7 +514,7 @@ export const Achievement: React.FC = () => {
                 </div>
               )}
             </section>
-            <section className="mt-8 rounded-panel border border-outline-variant bg-surface-container-lowest/80 p-5 shadow-card-subtle sm:p-7">
+            <section className="mt-8 rounded-panel bg-surface-container-lowest p-5 shadow-ui-float sm:p-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-strong text-tertiary">Các cột mốc</p>
@@ -541,7 +542,7 @@ export const Achievement: React.FC = () => {
               )}
             </section>
 
-            <section className="mt-8 rounded-panel border border-outline-variant bg-surface-container-lowest p-5 shadow-card-subtle sm:p-7">
+            <section className="mt-8 rounded-panel bg-surface-container-lowest p-5 shadow-ui-float sm:p-7">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-strong text-primary">Hỗ trợ đọc</p><h2 className="mt-1 text-xl font-strong">Khám phá tài liệu PDF</h2><p className="mt-1 text-sm text-on-surface-variant">Mỗi PDF xử lý thành công sẽ góp vào hành trình của bạn.</p></div><div className="rounded-card bg-surface-container-lowest px-4 py-2 text-right shadow-card-subtle"><p className="text-sm text-on-surface-variant">Đã tải lên</p><p className="text-xl font-bold text-primary">{pdfCount} <span className="text-sm font-strong">PDF</span></p></div></div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {pdfMilestones.map((milestone) => {
@@ -555,7 +556,7 @@ export const Achievement: React.FC = () => {
             </section>
 
             {nearestGoals.length > 0 && (
-              <section className="mt-8 rounded-panel border border-outline-variant bg-surface-container-lowest p-6 shadow-card-subtle">
+              <section className="mt-8 rounded-panel bg-surface-container-lowest p-6 shadow-ui-float">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
                     <p className="text-sm font-strong text-primary">Đề xuất cho bạn</p>
@@ -592,7 +593,7 @@ export const Achievement: React.FC = () => {
                 </div>
               </section>
             )}
-            <div className="mt-10 text-center"><Link to="/phonics" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-7 font-emphasis text-on-primary shadow-card-subtle transition-all hover:scale-105 hover:bg-primary-container motion-reduce:hover:scale-100"><span className="material-symbols-outlined animate-bounce text-xl motion-reduce:animate-none">school</span>Tiếp tục học</Link></div>
+            <div className="mt-10 text-center"><Link to="/phonics" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-7 font-label text-base font-strong text-on-primary transition-colors hover:bg-primary-container active:scale-press motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><span className="material-symbols-outlined text-xl" aria-hidden="true">school</span>Tiếp tục học</Link></div>
           </>
         )}
       </main>

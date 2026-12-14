@@ -10,3 +10,5 @@ export * from './ToastNotice';
 export * from './ClickSpark';
 export * from './ThemeDock';
 export * from './Dialog';
+export * from './DocumentFormats';
+export * from './GlideSelect';

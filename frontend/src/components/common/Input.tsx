@@ -5,7 +5,7 @@ import { ClickSpark } from './ClickSpark';
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: string;
   containerClassName?: string;
-  /** `outline` (mặc định): nền sáng + viền mảnh. `filled`: nền xám nhạt, không viền, dùng cho ô tìm kiếm trong thanh bên. */
+  /** `outline` (mặc định): nền sáng + viền mảnh. `filled`: nền xám nhạt, không viền, dùng cho mọi ô tìm kiếm trong app. */
   variant?: 'outline' | 'filled';
 }
 
@@ -13,7 +13,7 @@ const INPUT_VARIANTS = {
   outline:
     'bg-surface-container-lowest border border-outline-variant hover:border-outline/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
   filled:
-    'bg-surface-container hover:bg-surface-container-high dark:bg-white/[0.06] dark:hover:bg-white/[0.08] focus-within:bg-surface-container-lowest dark:focus-within:bg-white/[0.08] focus-within:ring-2 focus-within:ring-primary/50',
+    'bg-surface-container dark:bg-white/[0.06]',
 } as const;
 
 export const Input: React.FC<InputProps> = ({
@@ -33,7 +33,7 @@ export const Input: React.FC<InputProps> = ({
         </span>
       )}
       <input
-        className={`w-full bg-transparent text-base text-on-surface placeholder:text-outline focus:outline-none font-body disabled:cursor-not-allowed disabled:text-on-surface-variant ${className}`}
+        className={`w-full bg-transparent text-base text-on-surface placeholder:text-outline !outline-none focus:!outline-none focus-visible:!outline-none font-body disabled:cursor-not-allowed disabled:text-on-surface-variant ${className}`}
         {...props}
       />
     </div>

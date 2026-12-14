@@ -6,6 +6,7 @@ export interface AuthContextValue {
   token: string | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (idToken: string) => Promise<void>;
   register: (email: string, fullName: string, password: string) => Promise<void>;
   logout: () => void;
   /** Cập nhật thông tin người dùng sau khi sửa hồ sơ (tên mới hiện ngay ở mọi nơi). */

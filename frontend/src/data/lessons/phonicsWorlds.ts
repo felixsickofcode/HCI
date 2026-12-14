@@ -125,23 +125,10 @@ export function isChapterCompleted(chapterId: string, completedLessonIds: Iterab
 
 export function getCurrentChapterIndex(completedLessonIds: Iterable<string>): number {
   const completedSet = new Set(completedLessonIds);
-  if (phonicsCurriculum.every((chapter) => chapter.lessons.every((lesson) => completedSet.has(lesson.id)))) {
-    return phonicsCurriculum.length - 1;
-  }
-
-  let highestTouched = -1;
-  for (let i = 0; i < phonicsCurriculum.length; i += 1) {
-    if (phonicsCurriculum[i].lessons.some((lesson) => completedSet.has(lesson.id))) {
-      highestTouched = i;
-    }
-  }
-
-  if (highestTouched === -1) return 0;
-  const highestChapter = phonicsCurriculum[highestTouched];
-  if (highestChapter.lessons.every((lesson) => completedSet.has(lesson.id))) {
-    return Math.min(highestTouched + 1, phonicsCurriculum.length - 1);
-  }
-  return highestTouched;
+  const firstIncomplete = phonicsCurriculum.findIndex(
+    (chapter) => !chapter.lessons.every((lesson) => completedSet.has(lesson.id)),
+  );
+  return firstIncomplete === -1 ? phonicsCurriculum.length - 1 : firstIncomplete;
 }
 
 export function getChapterStarSummary(

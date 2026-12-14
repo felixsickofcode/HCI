@@ -13,6 +13,7 @@ import {
 } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
 import { PhonicsWorldMap } from './components/PhonicsWorldMap';
+import { usePhonicsChapterProgress } from './useChapterSummary';
 import { usePhonicsProgress } from './usePhonicsProgress';
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
@@ -39,7 +40,12 @@ export const PhonicsProgressView: React.FC = () => {
   const navigate = useNavigate();
   const auth = React.useContext(AuthContext);
   const user = auth?.user ?? null;
-  const { completedLessonIds, lessonStars } = usePhonicsProgress(user);
+  const { completedLessonIds: legacyCompletedIds, lessonStars } = usePhonicsProgress(user);
+  const chapterCompletedIds = usePhonicsChapterProgress(user?.id ?? null, '');
+  const completedLessonIds = useMemo(
+    () => [...new Set([...chapterCompletedIds, ...legacyCompletedIds, ...Object.keys(lessonStars)])],
+    [chapterCompletedIds, legacyCompletedIds, lessonStars],
+  );
 
   const [navCollapsed, setNavCollapsed] = useState(() => {
     try {

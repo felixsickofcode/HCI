@@ -9,6 +9,8 @@ import { SnapshotFigure } from './SnapshotFigure';
 export interface StaticHighlight {
   phrase: string;
   className?: string;
+  start?: number;
+  end?: number;
 }
 
 export interface ReadingTextProps {
@@ -48,6 +50,13 @@ function tokenize(text: string): Token[] {
 function findHighlightRanges(text: string, highlights: StaticHighlight[] = []) {
   const ranges: Array<{ start: number; end: number; className: string }> = [];
   for (const highlight of highlights) {
+    if (!highlight.phrase) continue;
+    if (highlight.start !== undefined && highlight.end !== undefined) {
+      if (text.slice(highlight.start, highlight.end) === highlight.phrase) {
+        ranges.push({ start: highlight.start, end: highlight.end, className: highlight.className ?? 'bg-tertiary-fixed text-on-tertiary-fixed' });
+      }
+      continue;
+    }
     let from = 0;
     while (true) {
       const index = text.indexOf(highlight.phrase, from);

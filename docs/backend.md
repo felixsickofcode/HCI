@@ -41,6 +41,7 @@ Tiền tố chung `/api/v1`. Xem chi tiết và gọi thử ở http://127.0.0.1
 | Nhóm | Đường dẫn | Xác thực |
 |---|---|---|
 | Góp ý | `POST /feedback` | Không bắt buộc |
+| Nhật ký đọc | `POST /reading-events` | Không cần |
 | Kiểm tra sống | `GET /health` (không có tiền tố) | Không |
 | Đăng ký, đăng nhập | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | `/me` cần token |
 | Người dùng | `GET, POST /users`, `GET, PATCH, DELETE /users/{user_id}` | Cần token, trừ `POST /users` |
@@ -125,3 +126,15 @@ Quy tắc:
 Áp dụng bảng mới: `python -m alembic upgrade head` (revision `d31d7a2b5c90`). Nhóm xuất CSV từ gốc repo: `python -m scripts.export_feedback output/feedback.csv`. Lệnh tạo tệp mới UTF-8 BOM, không ghi đè; dữ liệu email trong tệp dành cho nhóm xử lý góp ý.
 
 Cài đặt phông cũ `atkinson` được chuẩn hóa thành `inter` trên cả đọc và ghi. Theme Đen dùng khóa `navy`, được giữ nguyên khi đọc và lưu cài đặt.
+
+## Nhật ký quay lại trang đọc
+
+`POST /api/v1/reading-events` nhận metadata sự kiện, trả **204**, không truy cập database và hỗ trợ khách. Xem ngay trong terminal chạy Uvicorn ở mức INFO (mặc định): lọc **`[ReadingResume]`**. Nếu chạy backend không có `--reload`, khởi động lại sau khi thêm endpoint.
+
+```text
+[ReadingResume] event=resume_shown eventId=... session=... document=... segment=block-2 source=calibrated reason=-
+```
+
+Các sự kiện: `gaze_checkpoint`, `resume_departed`, `resume_returned`, `resume_shown`, `resume_accepted`, `resume_dismissed`, `resume_unavailable` (lý do `disabled` khi tắt cờ). Nguồn `calibrated`/`validated` là checkpoint gaze; `reader_position`/`document_start` là vị trí đọc dự phòng; `none` là gợi ý chung chưa có đoạn.
+
+Payload chỉ có ID tham chiếu và enum sự kiện/nguồn/lý do. Schema từ chối trường dư, nội dung bài, tọa độ, ảnh/video, mẫu hay timestamp gaze; ID bị giới hạn độ dài và ký tự an toàn cho log. Không log token hoặc văn bản người dùng. Frontend gửi bằng `apiRequest` với `keepalive`; gửi lỗi không chặn luồng đọc.
