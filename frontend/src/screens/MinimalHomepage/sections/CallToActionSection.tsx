@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../components/common';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
 
 export const CallToActionSection: React.FC = () => {
@@ -32,14 +33,15 @@ export const CallToActionSection: React.FC = () => {
             Hãy để đôi mắt được nghỉ ngơi chiều nay
           </h2>
           <div data-reveal className="mt-8">
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="lg"
+              icon="arrow_forward"
               onClick={() => navigate('/reading')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-6 text-base font-label font-emphasis text-on-primary transition-colors hover:bg-primary-container active:scale-[0.98]"
             >
               Đọc ngay
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

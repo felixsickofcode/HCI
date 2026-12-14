@@ -36,10 +36,10 @@ export const Step3HeaderBar: React.FC<Step3HeaderBarProps> = ({
             onClick={() => onSelectExercise(index)}
             aria-label={`${itemLabel} ${index + 1}${isDone ? ', đã đúng' : ''}${isCurrent ? ', đang chọn' : ''}`}
             aria-current={isCurrent ? 'step' : undefined}
-            className={`min-w-[44px] h-11 rounded-card font-label text-base font-strong flex items-center justify-center transition-ui active:scale-press ${FOCUS_RING} ${
+            className={`min-w-[44px] h-11 rounded-full px-3 font-label text-sm font-emphasis flex items-center justify-center transition-colors active:scale-press motion-reduce:transition-none ${FOCUS_RING} ${
               isCurrent
-                ? 'bg-primary text-on-primary'
-                : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-white/[0.08] hover:text-on-surface'
+                ? 'bg-on-surface text-surface'
+                : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
             }`}
           >
             {isDone ? (

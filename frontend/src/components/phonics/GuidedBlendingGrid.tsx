@@ -128,7 +128,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
   onPlayExample,
 }) => {
   return (
-    <div className="h-full min-h-0 flex flex-col items-center justify-center animate-ui-fade select-none">
+    <div className="h-full min-h-0 flex flex-col items-center justify-center px-4 sm:px-6 py-4 animate-ui-fade select-none">
       <ul
         className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mb-4 font-label text-sm font-emphasis text-on-surface-variant"
         aria-label="Chú giải màu"
@@ -173,10 +173,10 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
               type="button"
               onClick={() => onPlayExample(index)}
               aria-label={`Nghe cách ghép ${example.result}`}
-              className={`min-h-[260px] sm:min-h-[296px] lg:min-h-[312px] rounded-card border-2 p-4 sm:p-5 flex flex-col items-center justify-between gap-3 text-center cursor-pointer transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`min-h-[260px] sm:min-h-[296px] lg:min-h-[312px] rounded-card p-4 sm:p-5 flex flex-col items-center justify-between gap-3 text-center cursor-pointer shadow-ui-float transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 isActive
-                  ? 'border-primary bg-primary-fixed'
-                  : 'border-outline-variant bg-surface-container-lowest hover:border-primary hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover'
+                  ? 'bg-primary-fixed ring-2 ring-primary'
+                  : 'bg-surface-container-lowest hover:bg-surface-container-low dark:hover:bg-white/[0.08]'
               }`}
             >
               <div

@@ -152,7 +152,7 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
   symbol,
   fontStyle = 'sans',
   strokeColor = 'currentColor',
-  strokeWidth = 14,
+  strokeWidth = 10,
   speed = 0.85,
   compactRightSpace = false,
   onPlaySound,
@@ -434,12 +434,12 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
         {/* Nút "Phát lại" neo ở cạnh dưới để không làm lệch tâm chữ */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex justify-center">
           <Button
-            variant="primary-solid"
+            variant="primary"
             size="lg"
             onClick={handleReplay}
             aria-label="Phát lại"
             title="Phát lại âm thanh và nét vẽ (phím Space)"
-            className="px-6 shadow-card-subtle hover:shadow-card-hover"
+            className="px-6"
           >
             <span>Phát lại</span>
             <kbd

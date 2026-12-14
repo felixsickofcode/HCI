@@ -30,18 +30,18 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantStyles = {
     primary:
-      'bg-primary text-on-primary rounded-full border border-primary shadow-card-subtle hover:bg-primary-container hover:border-primary-container active:scale-[0.98]',
+      'bg-primary text-on-primary rounded-full hover:bg-primary-container active:scale-[0.98]',
     'primary-solid':
-      'bg-primary text-on-primary rounded-full border border-primary hover:bg-primary-container hover:border-primary-container active:scale-[0.98]',
+      'bg-primary text-on-primary rounded-full hover:bg-primary-container active:scale-[0.98]',
     secondary:
-      'bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:border-outline/40 rounded-full',
+      'bg-surface-container text-on-surface rounded-full border border-transparent hover:bg-surface-container-high dark:bg-surface-container-high dark:border-white/[0.10] dark:hover:bg-white/[0.12] dark:hover:border-white/[0.16] active:scale-[0.98]',
     ghost:
       'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-white/[0.08] rounded-full',
     // Hành động không hoàn tác được (xoá tài khoản): nền đỏ, chỉ dùng sau bước xác nhận.
     danger:
-      'bg-error text-on-error rounded-full border border-error hover:bg-error/90 active:scale-[0.98]',
+      'bg-error text-on-error rounded-full hover:bg-error/90 active:scale-[0.98]',
     icon:
-      'h-11 w-11 shrink-0 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-primary hover:border-primary hover:text-on-primary p-0',
+      'h-11 w-11 shrink-0 rounded-full bg-surface-container-lowest border border-outline-variant dark:border-white/[0.10] text-on-surface hover:bg-primary hover:border-primary hover:text-on-primary p-0',
   };
 
   const currentSize = variant === 'icon' ? '' : sizeStyles[size];

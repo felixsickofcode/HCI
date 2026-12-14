@@ -36,17 +36,17 @@ const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const SQUARE_SLOT_BASE =
   'relative w-28 h-28 sm:w-32 sm:h-32 px-2 rounded-card border-2 flex items-center justify-center transition-colors';
-// Thẻ âm và thẻ dấu: viền 1px khi nghỉ, bóng rất nhẹ khi hover, không nhấc lên.
+// Thẻ âm và thẻ dấu: không viền, luôn có bóng nổi shadow-ui-float giống thẻ chuẩn trong DESIGN.md.
 const CHIP_BASE =
-  'bg-surface-container-lowest flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] hover:shadow-ui-hover active:scale-press';
+  'bg-surface-container-lowest shadow-ui-float flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] active:scale-press';
 const SLOT_HINT = 'font-label text-sm text-on-surface-variant';
 
 type SlotIndex = 0 | 1;
 
 function blockVisualClass(filled: boolean, draggingOver: boolean): string {
-  if (draggingOver) return 'border-primary bg-primary-fixed';
+  if (draggingOver) return 'border-primary bg-primary-fixed shadow-ui-float';
   return filled
-    ? 'border-primary bg-surface-container-lowest'
+    ? 'border-primary bg-surface-container-lowest shadow-ui-float'
     : 'border-outline-variant bg-surface-container-low';
 }
 
@@ -286,7 +286,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
                 aria-label={`Chip ${chip}`}
                 aria-pressed={selectedChip === chip}
                 className={`w-24 h-24 sm:w-28 sm:h-28 px-2 rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
-                  selectedChip === chip ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
+                  selectedChip === chip ? 'ring-4 ring-primary' : ''
                 }`}
               >
                 <span className={`${chip.length >= 3 ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'} font-bold leading-none text-on-surface ${LESSON_FONT_CLASS}`}>
@@ -315,7 +315,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
                 title={`Dấu ${option.name}`}
                 aria-pressed={tone === option.name}
                 className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
-                  tone === option.name ? 'ring-4 ring-primary' : 'ring-1 ring-outline-variant'
+                  tone === option.name ? 'ring-4 ring-primary' : ''
                 }`}
               >
                 <VietnameseToneGlyph tone={option.name} className="w-9 h-8 text-on-surface" />

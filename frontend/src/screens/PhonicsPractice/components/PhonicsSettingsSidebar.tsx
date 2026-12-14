@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useSyncExternalStore } from 'react';
-import { ThemeDock } from '../../../components/common';
+import React, { useEffect, useId, useRef, useSyncExternalStore } from 'react';
+import { GlideSelect, ThemeDock } from '../../../components/common';
 import { ReaderSlider } from '../../../components/reading/ReaderSlider';
 import { DEFAULTS, THEMES, useDisplaySettings } from '../../../context/DisplaySettingsProvider';
+import { SPEC_FONT_LABELS, type GlyphFontStyle } from '../../../data/phonics/glyphData';
 import { stopAllPhonicsAudio } from '../../../hooks/usePhonicsAudio';
 import {
   clampPhonicsSpeed,
@@ -41,23 +42,43 @@ const PHONICS_TOOLS: ToolRailItem[] = [
   { key: 'settings', label: 'Tuỳ chỉnh giao diện và âm thanh', icon: 'tune' },
 ];
 
+export type StrokeFontOptionValue = 'script' | 'sans' | 'mono';
+
+const STROKE_FONT_OPTIONS: Array<{ value: StrokeFontOptionValue; label: string }> = [
+  { value: 'script', label: SPEC_FONT_LABELS.script },
+  { value: 'sans', label: SPEC_FONT_LABELS.sans },
+  { value: 'mono', label: SPEC_FONT_LABELS.mono },
+];
+
+function normalizeStrokeFontStyle(style: GlyphFontStyle): StrokeFontOptionValue {
+  if (style === 'sans' || style === 'arial') return 'sans';
+  if (style === 'mono' || style === 'verdana') return 'mono';
+  return 'script';
+}
+
 export interface PhonicsSettingsSidebarProps {
   open: boolean;
+  strokeFontStyle: GlyphFontStyle;
+  onChangeStrokeFontStyle: (style: StrokeFontOptionValue) => void;
   onToggle: () => void;
   onClose: () => void;
 }
 
 /**
  * Sidebar tuỳ chỉnh bên phải của /phonics: dùng lại trực tiếp `ReadingPanel` và `ToolRail`
- * của `/reading`, gồm màu nền, tốc độ (đồng bộ viết + đọc), âm lượng và giọng đọc.
+ * của `/reading`, gồm màu nền, kiểu nét vẽ, tốc độ (đồng bộ viết + đọc), âm lượng và giọng đọc.
  */
 export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
   open,
+  strokeFontStyle,
+  onChangeStrokeFontStyle,
   onToggle,
   onClose,
 }) => {
   const { settings, update } = useDisplaySettings();
   const theme = THEMES[settings.theme];
+  const strokeFontId = useId();
+  const normalizedStrokeFont = normalizeStrokeFontStyle(strokeFontStyle);
   const modal = useSyncExternalStore(subscribeModal, isModalViewport, () => false);
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrowViewport, () => false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -99,6 +120,7 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
       },
     });
     setPhonicsVoice(DEFAULT_PHONICS_VOICE);
+    onChangeStrokeFontStyle('script');
   };
 
   return (
@@ -134,6 +156,20 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
           <div className="-mx-2">
             <ThemeDock value={settings.theme} onChange={(nextTheme) => update({ theme: nextTheme })} />
           </div>
+        </section>
+
+        <section aria-label="Kiểu nét vẽ" className="flex flex-col gap-2">
+          <label htmlFor={strokeFontId} className="font-label text-sm text-on-surface-variant">
+            Kiểu nét vẽ
+          </label>
+          <GlideSelect
+            id={strokeFontId}
+            value={normalizedStrokeFont}
+            options={STROKE_FONT_OPTIONS}
+            ariaLabel="Kiểu nét vẽ"
+            className="w-full"
+            onChange={(nextStyle) => onChangeStrokeFontStyle(nextStyle as StrokeFontOptionValue)}
+          />
         </section>
 
         <section aria-label="Tốc độ">

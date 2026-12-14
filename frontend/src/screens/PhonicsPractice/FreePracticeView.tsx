@@ -216,15 +216,15 @@ export function FreePracticeView() {
         </div>
 
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Thống kê buổi luyện tập">
-          <div className="rounded-card border border-outline-variant bg-surface-container-lowest p-4 shadow-card-subtle">
+          <div className="rounded-card bg-surface-container-lowest p-4 shadow-ui-float">
             <p className="font-label text-sm text-on-surface-variant">Đã trả lời đúng</p>
             <p className="mt-1 font-display text-2xl font-strong text-primary">{score} câu</p>
           </div>
-          <div className="rounded-card border border-outline-variant bg-surface-container-lowest p-4 shadow-card-subtle">
+          <div className="rounded-card bg-surface-container-lowest p-4 shadow-ui-float">
             <p className="font-label text-sm text-on-surface-variant">Chuỗi đúng liên tiếp</p>
             <p className="mt-1 font-display text-2xl font-strong text-tertiary">{streak} câu</p>
           </div>
-          <div className="rounded-card border border-outline-variant bg-surface-container-lowest p-4 shadow-card-subtle">
+          <div className="rounded-card bg-surface-container-lowest p-4 shadow-ui-float">
             <p className="font-label text-sm text-on-surface-variant">Dạng bài đang luyện</p>
             <p className="mt-1 font-label text-lg font-strong text-on-surface">{MODE_LABELS[currentKind]}</p>
           </div>
@@ -240,10 +240,10 @@ export function FreePracticeView() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleChangeMode(item)}
-                className={`min-h-11 rounded-full border px-4 py-2 font-label text-sm font-strong transition-colors ${
+                className={`min-h-[44px] whitespace-nowrap rounded-full px-4 py-2 font-label text-sm font-emphasis transition-colors active:scale-press motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   active
-                    ? 'border-primary bg-primary text-on-primary'
-                    : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary'
+                    ? 'bg-on-surface text-surface'
+                    : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
                 }`}
               >
                 {MODE_LABELS[item]}
@@ -252,7 +252,7 @@ export function FreePracticeView() {
           })}
         </div>
 
-        <section className="mt-6 rounded-panel border border-outline-variant bg-surface-container-lowest p-6 sm:p-8 shadow-card-subtle">
+        <section className="mt-6 rounded-panel bg-surface-container-lowest p-6 sm:p-8 shadow-ui-float">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center rounded-full bg-primary-fixed px-3 py-1 font-label text-sm font-strong text-on-primary-fixed">
               {MODE_LABELS[currentKind]}

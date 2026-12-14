@@ -121,7 +121,7 @@ export const ReadingHome: React.FC = () => {
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <ReadingLibraryHero />
         <section aria-labelledby="own-text-heading">
-          <Card hoverable={false} className="!p-4 !shadow-none motion-reduce:transition-none sm:!p-5">
+          <Card hoverable={false} className="!p-4 motion-reduce:transition-none sm:!p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="own-text-heading" className="text-xl font-strong leading-snug">Văn bản của bạn</h2>

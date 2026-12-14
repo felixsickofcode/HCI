@@ -74,12 +74,7 @@ export function WordCard({
 
   return (
     <li
-      className="vocabulary-word-card rounded-panel p-5 sm:p-6 transition-shadow duration-200"
-      style={{
-        backgroundColor: theme.panelBg,
-        border: `1px solid ${theme.border}`,
-        boxShadow: 'var(--shadow-hover)',
-      }}
+      className="vocabulary-word-card rounded-panel bg-surface-container-lowest p-5 sm:p-6 shadow-ui-float transition-shadow duration-200"
     >
       {/* Hàng tiêu đề thẻ: Từ khóa, Loại từ, Phát âm, Ngày lưu, Mức độ nhớ, Ghim, Xóa */}
       <div className="flex flex-wrap items-center justify-between gap-3">

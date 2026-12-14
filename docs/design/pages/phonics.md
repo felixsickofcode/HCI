@@ -12,23 +12,24 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 ## 2. Bố cục
 
 ```
-┌──────────────┬──────────────────────────────────────────────────┐
-│ ReadingNav   │ Đầu bài: tên bài · "Tiến độ: x/5"                │
-│ (dùng chung  │ LessonStepper: 5 ô bước                           │
-│  + danh mục  │ [Thanh phụ của bước: Step1SubNav / số bài tập]    │
-│              │ [FeedbackBanner: gợi ý / đúng / thử lại]          │
-│              │ ── Khu nội dung của bước ──                       │
-│              │ Thanh điều hướng: Quay lại ·· (Kiểm tra) Tiếp tục │
-└──────────────┴──────────────────────────────────────────────────┘
+┌──────────────┬──────────────────────────────────────────┬──────────┐
+│ ReadingNav   │ Đầu bài: tên bài · "Tiến độ: x/5"        │ ToolRail │
+│ (dùng chung  │ LessonStepper: 5 ô bước                  │ + Panel  │
+│  + danh mục) │ [Thanh phụ của bước: Step1SubNav / câu]  │ Tuỳ chỉnh│
+│              │ ── Khu nội dung của bước ──              │ (mở/đóng)│
+│              │   (Thanh điều hướng trong khu nội dung:  │          │
+│              │    Quay lại ·· (Kiểm tra) Tiếp tục)      │          │
+└──────────────┴──────────────────────────────────────────┴──────────┘
 ```
 
 | Vùng | Quy định |
 | :--- | :--- |
 | Trang | Không dùng Header/Footer chung; dùng **ReadingNav** bên trái dùng chung với `/reading` và `/vocabulary` (thu gọn được, đồng bộ `reader-nav-collapsed`), chỉ hiện danh mục bài học phonics khi ở `/phonics` và thanh bên đang mở rộng. Nút `SidebarTrigger` đầu trang: ≥ 1024px thì thu gọn/mở rộng, dưới 1024px thì thanh bên ẩn và nút này mở ngăn kéo (đủ 3 trang chính + danh mục): focus vào nút đóng, Tab chạy vòng trong ngăn kéo, đóng bằng `Esc`, nút đóng hoặc bấm ngoài thì trả focus về nút đã mở. Ngăn kéo và nền mờ hiện dần 150ms (`animate-ui-fade`), tắt khi giảm chuyển động |
 | Vùng chính | `max-w-6xl`, lề `px-4 sm:px-6 lg:px-8`. Trên màn ≥ 1280px, trang vừa đúng một màn hình (`xl:h-screen`), vùng nội dung chính cuộn dọc bên trong (`xl:overflow-y-auto`) khi phóng to 200% |
-| Đầu bài | H1 tên bài + "Tiến độ: x/5 bước" bên phải |
+| Đầu bài | H1 tên bài + "Tiến độ: x/5 bước" bên phải (`PhonicsLessonHeading`). `FeedbackBanner` nổi giữa thanh đầu trang khi có phản hồi |
 | Khu nội dung | Chiếm phần còn lại, mỗi bước một bố cục riêng (mục 4) |
-| Thanh điều hướng | Bước 1–4: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Bước 5 dùng nút riêng **Bỏ qua từ này** và **Từ tiếp theo** / **Xem kết quả**. Ẩn thanh chung ở bước 5 và màn hoàn thành |
+| Thanh điều hướng | Đặt ngay trong khu nội dung (`PhonicsFooterNav`). Ở Bước 1 (`StrokeGuide`) nằm nổi hai góc dưới (`sm:absolute sm:inset-x-0 sm:bottom-0`) để khung chữ chiếm trọn chiều cao; ở các bước khác nằm cuối nội dung (`mt-auto`). Bước 1–4: trái **Quay lại**, phải **Tiếp tục** (bước 3 thêm **Kiểm tra**). Bước 5 dùng nút riêng **Bỏ qua từ này** và **Từ tiếp theo** / **Xem kết quả**. Ẩn thanh chung ở bước 5 và màn hoàn thành |
+| Thanh tuỳ chỉnh phải | `PhonicsSettingsSidebar` dùng lại `ToolRail` + `ReadingPanel` của `/reading` (dưới 1024px mở dạng ngăn kéo; dưới 768px mở bằng nút `tune` trên thanh đầu trang). Gồm: **Màu nền** (`ThemeDock`), **Kiểu nét vẽ** (`GlideSelect`: Lexend / Không chân / Đều nét, lưu `lexiease:phonics:stroke-font-style`), **Tốc độ** viết và đọc, **Âm lượng**, **Giọng đọc** (`PhonicsVoicePicker`) và **Đặt lại mặc định** |
 
 ### Danh mục bài học (`PhonicsLessonTree`)
 
@@ -62,12 +63,12 @@ Hiện có **28 bài trong 7 chương**, lấy từ `src/data/lessons/allLessons
 
 | Bước | Tên | Người học làm gì | Bố cục và thành phần |
 | :--- | :--- | :--- | :--- |
-| 1 | **Học đa giác quan** | Xem chữ được viết từng nét, nghe âm, viết theo bằng tay và đọc to | `Step1SubNav`: các âm của bài + mục thanh điệu, đánh dấu ô đã xem. Mỗi âm chia 2 cột ≥ 1280px: trái 2/3 là **StrokeGuide**, phải 1/3 là hướng dẫn giác quan và kiểu chữ mẫu. Mục cuối là **ToneCardsDisplay** |
+| 1 | **Học đa giác quan** | Xem chữ được viết từng nét, nghe âm, viết theo bằng tay và đọc to | `Step1SubNav`: các âm của bài + mục thanh điệu, đánh dấu ô đã xem. Vùng giữa là **StrokeGuide** (nét vẽ mặc định dày `10`, chỉnh kiểu nét và tốc độ trong `PhonicsSettingsSidebar`). Mục cuối là **ToneCardsDisplay** |
 | 2 | **Xem và nghe cách ghép** | Bấm một ví dụ để nghe ghép phụ âm + vần + dấu thành tiếng | **GuidedBlendingGrid**: lưới ví dụ, phần đang đọc được tô theo từng pha ghép |
 | 3 | **Nghe và tự ghép** | Nghe âm mẫu rồi bấm hoặc kéo thẻ âm vào ô, chọn/bỏ dấu, bấm **Kiểm tra** | Hàng số bài tập (1–4, bài đã đúng hiện ✓). **ElkoninExercise**: ô Phụ âm + (ô Dấu trên ô Nguyên âm) → ô Kết quả; bên dưới là thẻ âm 80–100px và thẻ dấu 64–72px. Dòng phản hồi có chỗ giữ sẵn (`min-h-[52px]`) để không đẩy thẻ |
 | 4 | **Nghe và chọn từ** | Nghe tiếng, chọn cách viết đúng trong 3 lựa chọn | "Câu x / 4", **Nghe lại**, 3 thẻ đáp án và phím 1/2/3. Đúng thì hiện **Câu tiếp theo**; câu cuối là **Sang bước 5** |
 | 5 | **Luyện đọc từ** | Đọc một từ, thu bằng micro, xem transcript và phản hồi; có thể nghe mẫu, nghe bản thu, thu lại hoặc bỏ qua | `Step5WordReadingSection`: mỗi màn một từ Lexend lớn, "Từ x / n", **Nghe mẫu**, **Bắt đầu thu** / **Dừng thu**, trình phát bản thu, vùng phản hồi và nút chuyển từ. Micro cần đăng nhập và lượt học sẵn sàng |
-| — | **Hoàn thành** | Xem lời xác nhận và nội dung đã học, chọn học lại hoặc sang bài khác | Dùng lại màn hoàn thành cũ sau bước 5: **Học lại**, **Bài tiếp theo** khi có, **Luyện tập tự do**, **Về trang chủ**. Kết thúc lượt mở kết quả/tiến độ chương và chọn đúng mục ôn; xem mục Phần 3 bên dưới |
+| — | **Hoàn thành** | Xem lời xác nhận sau bước 5, sang bài tiếp theo hoặc học lại | `PhonicsLessonComplete`: thẻ ngắn xác nhận "Bạn đã học xong Bài N" (khi đủ mọi mục) hoặc "Bạn đã đi hết Bài N" (khi còn mục bỏ qua), nút chính **Học bài tiếp theo** (bài cuối là **Xem thành tựu**) và nút phụ **Học lại bài này** |
 
 Quy tắc chung của các bước:
 - Khi đang học có thể bấm các bước 1–5 (`LessonStepper`); khi đã hoàn thành thì ngừng chuyển bước, muốn học lại tạo lượt mới.
@@ -123,8 +124,10 @@ Quy tắc chung của các bước:
 | :--- | :--- |
 | `LessonStepper` | Trang truyền 5 ô bước; ô hiện tại nền `primary`, ô trước đó nền `primary-fixed` + ✓ |
 | `Step1SubNav` | Chọn âm trong bước 1, đánh dấu đã xem |
-| `StrokeGuide` | Chữ lớn + nét viết động + nút phát âm |
-| `StrokeCustomizerModal` | Màu nét (5 sắc xanh), tốc độ, độ dày, 3 kiểu chữ đứng (Lexend, Không chân, Đều nét; không italic) |
+| `StrokeGuide` | Chữ lớn + nét viết động (độ dày mặc định `10`, hỗ trợ 3 kiểu chữ đứng: Lexend, Không chân, Đều nét) |
+| `PhonicsSettingsSidebar` | Thanh tuỳ chỉnh bên phải (`ToolRail` + `ReadingPanel`): màu nền, kiểu nét vẽ (`GlideSelect`), tốc độ, âm lượng, giọng đọc |
+| `PhonicsFooterNav` | Thanh điều hướng Quay lại / Kiểm tra / Tiếp tục đặt trong khu nội dung (overlay ở Bước 1 `StrokeGuide`) |
+| `PhonicsLessonComplete` | Màn xác nhận ngắn sau bước 5: sang bài tiếp theo (hoặc Thành tựu) và học lại bài |
 | `ToneCardsDisplay` | Thẻ dấu thanh, bấm để nghe |
 | `GuidedBlendingGrid` | Ví dụ ghép âm có hướng dẫn |
 | `ElkoninExercise` | Bài tập ghép âm (ô Elkonin) |
@@ -138,14 +141,4 @@ Quy tắc chung của các bước:
 
 ## 9. Lịch sử dọn code
 
-Đã đưa trang về quy định chung (12/2026): màu loại âm có bộ cho theme tối; H1 đúng chuẩn; bo góc dùng tên token (`rounded-control` / `rounded-card` / `rounded-panel`); xóa 7 component không trang nào dùng (`LearningToolbar`, `MultisensoryOptionCard`, `VisualLetterCard`, `AudioWaveformPlayer`, `ListenAndChoose`, `KeywordCard`, `SoundBoxes`); màu nét mặc định chỉ khai báo một chỗ.
-
-
-## Phần 3: Kết quả chương và ôn
-
-Mở bằng **Kết quả chương** ở đầu bài hoặc liên kết trong cây chương. Màn tổng kết giữ khung/typography/token hiện có, trình bày bài và bài tập đã làm, đọc từ, mục còn thiếu, nghe mẫu đã dùng. Chương đang dở dùng lời nhắc trung tính, không báo đã hoàn thành. Chương đủ có nút sang chương tiếp; chương cuối mở Thành tựu.
-
-- **Gom theo bài:** phần luyện tiếp có một hàng cho mỗi bài, mặc định đóng; chỉ một bài mở tại một thời điểm. Hàng ghi số phần có thể ôn, nội dung còn thiếu và số đã chọn. Vùng mở dùng dòng chọn gọn, hiện trước tối đa bốn mục rồi có **Xem thêm**; không có vùng cuộn lồng. Lựa chọn giữ nguyên khi đóng/mở bài, nút chung **Luyện … phần đã chọn** mở đúng phạm vi. Sau lượt ôn, quay lại bài đang mở.
-- **Tách học tiếp và ôn:** nội dung chưa làm/bỏ qua chưa có kết quả hợp lệ dẫn bằng **Tiếp tục bài …**. Mục có đáp án chưa đúng, nhận dạng chưa khớp/chưa rõ, lỗi mới hoặc yêu cầu ôn hiện tại mới vào phần ôn; xem nguồn/nghe mẫu không tự thành một nhu cầu ôn thường trực.
-- **Để sau:** ẩn lời mời cho đúng bằng chứng hiện tại trong phiên trình duyệt, tách theo người học/chương/phiên bản; có nút hiện lại. Kết quả mới tạo lý do mới sẽ hiện lại. Không làm thay đổi tiến độ hoặc kết quả trên server.
-- **Nhận xét:** khối **Ở lượt gần nhất** hoặc **Phần ôn gần nhất** mô tả đúng lượt/mục gần nhất có hoạt động và thay đổi có bằng chứng; số liệu bên dưới mang nhãn **Kết quả tích lũy đến nay**. Không gộp thành điểm năng lực, không gọi độ khớp transcript là điểm phát âm.
+Đã đưa trang về quy định chung (12/2026): màu loại âm có bộ cho theme tối; H1 đúng chuẩn; bo góc dùng tên token (`rounded-control` / `rounded-card` / `rounded-panel`); xóa các component cũ không dùng (`LearningToolbar`, `MultisensoryOptionCard`, `VisualLetterCard`, `AudioWaveformPlayer`, `ListenAndChoose`, `KeywordCard`, `SoundBoxes`, `StrokeCustomizerModal`, và bộ `ChapterResults*` / `PhonicsSelectedReview` thay bằng `PhonicsLessonComplete`); màu nét mặc định chỉ khai báo một chỗ; đưa chọn kiểu nét vẽ vào `PhonicsSettingsSidebar` và chuyển `PhonicsFooterNav` vào khu nội dung chính.

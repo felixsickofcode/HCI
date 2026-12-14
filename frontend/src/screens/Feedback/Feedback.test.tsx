@@ -6,6 +6,10 @@ import { Feedback } from './Feedback';
 vi.mock('../../components/layout', () => ({ Header: () => null, Footer: () => null }));
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
 const receipt = () => new Response(JSON.stringify({ id: 17, createdAt: '2026-12-07T12:00:00Z' }), { status: 201 });
+async function selectFeature(user: ReturnType<typeof userEvent.setup>, optionLabel: string) {
+  await user.click(screen.getByRole('combobox', { name: /Phần liên quan/ }));
+  await user.click(screen.getByRole('option', { name: optionLabel }));
+}
 
 it.each([
   { status: 422, detail: [{ loc: ['body', 'experience', 'replyEmail'], msg: 'value is not a valid email address' }], expected: 'Email chưa đúng định dạng.' },
@@ -13,7 +17,7 @@ it.each([
 ])('explains how to recover from API rejection $status without losing the email', async ({ status, detail, expected }) => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ detail }), { status })));
   const user = userEvent.setup(); render(<Feedback />);
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'reading');
+  await selectFeature(user, 'Giao diện đọc');
   await user.click(screen.getByRole('button', { name: 'Dễ' }));
   await user.type(screen.getByLabelText(/Email để nhận phản hồi/), 'reader@example..com');
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
@@ -32,7 +36,7 @@ it('requires a feature and a difficulty rating for experience feedback before co
   const user = userEvent.setup(); render(<Feedback />);
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
   expect(screen.getByText('Bạn hãy chọn phần muốn góp ý.')).toBeInTheDocument();
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'reading');
+  await selectFeature(user, 'Giao diện đọc');
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
   expect(screen.getByText('Bạn hãy chọn mức độ dễ sử dụng.')).toBeInTheDocument();
   expect(request).not.toHaveBeenCalled();
@@ -41,7 +45,7 @@ it('requires a feature and a difficulty rating for experience feedback before co
 it('submits guest experience feedback directly without requiring a written message or email', async () => {
   const request = vi.fn(async () => receipt()); vi.stubGlobal('fetch', request);
   const user = userEvent.setup(); render(<Feedback />);
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'reading');
+  await selectFeature(user, 'Giao diện đọc');
   await user.click(screen.getByRole('button', { name: 'Dễ' }));
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
   expect(await screen.findByText(/Đã gửi góp ý/)).toBeInTheDocument();
@@ -57,7 +61,7 @@ it('retains the report after a failed request and blocks duplicate pending submi
   const request = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; })); vi.stubGlobal('fetch', request);
   const user = userEvent.setup(); render(<Feedback />);
   await user.click(screen.getByRole('button', { name: 'Báo lỗi' }));
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'upload');
+  await selectFeature(user, 'Tải tài liệu');
   await user.type(screen.getByLabelText(/Điều gì đã xảy ra/), 'Không mở được tệp PDF.');
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
   expect(screen.getByRole('button', { name: /Đang gửi/ })).toBeDisabled();
@@ -73,7 +77,7 @@ it('omits fields belonging to the previous feedback kind and trims the submitted
   const request = vi.fn(async () => receipt()); vi.stubGlobal('fetch', request);
   const user = userEvent.setup(); render(<Feedback />);
   await user.click(screen.getByRole('button', { name: 'Báo lỗi' }));
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'speech');
+  await selectFeature(user, 'Nghe đọc');
   await user.type(screen.getByLabelText(/Bạn đã thao tác thế nào/), 'Bật nghe đọc.');
   await user.click(screen.getByRole('button', { name: 'Đề xuất cải tiến' }));
   await user.type(screen.getByLabelText(/Bạn muốn thay đổi điều gì/), '  Thêm giọng đọc.  ');
@@ -89,7 +93,7 @@ it('rejects whitespace-only bug descriptions and malformed optional email locall
   const request = vi.fn(); vi.stubGlobal('fetch', request);
   const user = userEvent.setup(); render(<Feedback />);
   await user.click(screen.getByRole('button', { name: 'Báo lỗi' }));
-  await user.selectOptions(screen.getByLabelText(/Phần liên quan/), 'other');
+  await selectFeature(user, 'Khác');
   await user.type(screen.getByLabelText(/Điều gì đã xảy ra/), '   ');
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
   expect(screen.getByText('Bạn hãy viết nội dung góp ý.')).toBeInTheDocument();
