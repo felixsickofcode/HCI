@@ -27,18 +27,16 @@ function readModule(relative) {
 }
 
 const lessons = readModule('frontend/src/data/lessons/allLessons.ts').allPhonicsLessons;
+const { buildSpelling, buildToneSpelling } = readModule('frontend/src/lib/phonics-spelling.ts');
 const phrases = new Set();
 for (const lesson of Object.values(lessons)) {
   const sounds = lesson.step1?.sounds ?? [];
   for (const example of lesson.step2?.examples ?? []) {
     if (example.parts) {
-      const [first, second] = example.parts;
-      const firstSound = sounds.find((sound) => sound.symbol === first);
-      const secondSound = sounds.find((sound) => sound.symbol === second);
-      phrases.add(`${firstSound?.readAs || first}, ${secondSound?.readAs || second}, ${example.result}.`);
+      phrases.add(buildSpelling(example.parts[0], example.result).phrase);
     } else {
       const baseText = example.base || sounds[0]?.readAs || '';
-      phrases.add(`${baseText} ${example.tone} ${example.result}.`);
+      phrases.add(buildToneSpelling(baseText, example.tone || '', example.result).phrase);
     }
   }
 }

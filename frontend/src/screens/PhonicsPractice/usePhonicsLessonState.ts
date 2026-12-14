@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GlyphFontStyle } from '../../data/phonics/glyphData';
 import type { AuthUser } from '../../lib/api';
+import { getPhonicsSpeed, toAudioPlaybackRate } from '../../lib/phonics-speed';
+import { buildSpelling, buildToneSpelling, computeSegmentOffsets } from '../../lib/phonics-spelling';
 import type { Bai01Lesson } from '../../types/phonics';
 import { usePhonicsTelemetry, type PhonicsToast } from './usePhonicsTelemetry';
 
@@ -9,7 +11,13 @@ interface UsePhonicsLessonStateOptions {
   user: AuthUser | null;
   activeLessonId: string;
   lessonAvailable: boolean;
-  play: (url: string, slow?: boolean, onEnded?: () => void, text?: string) => void;
+  play: (
+    url: string,
+    slow?: boolean,
+    onEnded?: () => void,
+    text?: string,
+    onProgress?: (currentTime: number, duration: number) => void,
+  ) => void;
   stop: () => void;
   onToast: (toast: PhonicsToast) => void;
   onLearningAction?: (itemId: string, actionType: 'listened' | 'answer_submitted', payload?: Record<string, unknown>) => void;
@@ -184,22 +192,58 @@ export function usePhonicsLessonState({
       const example = lessonData.step2.examples[exampleIndex];
       if (!example) return;
       onLearningAction?.(`step2:${example.result}`, 'listened', { automatic: false });
-      if (example.parts) {
-        const [first, second] = example.parts;
-        const firstSound = lessonData.step1.sounds.find((sound) => sound.symbol === first);
-        const secondSound = lessonData.step1.sounds.find((sound) => sound.symbol === second);
-        const phrase = `${firstSound?.readAs || first}, ${secondSound?.readAs || second}, ${example.result}.`;
-        setStep2Phase(0);
-        play(example.audio, false, undefined, phrase);
-        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(1), 550));
-        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 1100));
-      } else {
-        const baseSound = lessonData.step1.sounds[0];
-        const baseText = example.base || baseSound?.readAs || '';
-        const phrase = `${baseText} ${example.tone} ${example.result}.`;
-        setStep2Phase(1);
-        play(example.audio, false, undefined, phrase);
-        timeoutRefs.current.push(window.setTimeout(() => setStep2Phase(2), 700));
+
+      const spelling = example.parts
+        ? buildSpelling(example.parts[0], example.result)
+        : buildToneSpelling(
+            example.base || lessonData.step1.sounds[0]?.readAs || '',
+            example.tone || '',
+            example.result,
+          );
+
+      const { ratios, weights } = computeSegmentOffsets(spelling.segments);
+      const lastPhase = spelling.segments.length - 1;
+      let syncedByAudio = false;
+
+      setStep2Phase(0);
+      play(
+        example.audio,
+        false,
+        () => {
+          clearTimeouts();
+          setStep2Phase(lastPhase);
+        },
+        spelling.phrase,
+        (currentTime, duration) => {
+          if (!syncedByAudio) {
+            syncedByAudio = true;
+            clearTimeouts();
+          }
+          const progress = Math.min(1, Math.max(0, currentTime / duration));
+          let phase = 0;
+          for (let i = ratios.length - 1; i >= 0; i -= 1) {
+            if (progress >= ratios[i]) {
+              phase = i;
+              break;
+            }
+          }
+          setStep2Phase(phase);
+        },
+      );
+
+      // Dự phòng khi đọc bằng speechSynthesis (không có ontimeupdate): chia thời gian theo trọng số đoạn và tốc độ đọc.
+      const rate = toAudioPlaybackRate(getPhonicsSpeed());
+      let elapsedMs = 0;
+      for (let i = 1; i < spelling.segments.length; i += 1) {
+        elapsedMs += Math.round((weights[i - 1] * 110) / rate);
+        const nextPhase = i;
+        timeoutRefs.current.push(
+          window.setTimeout(() => {
+            if (!syncedByAudio) {
+              setStep2Phase(nextPhase);
+            }
+          }, elapsedMs),
+        );
       }
     },
     [clearTimeouts, lessonData.step1.sounds, lessonData.step2.examples, onLearningAction, play],

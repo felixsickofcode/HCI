@@ -131,9 +131,15 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
   const play = useCallback(
-    (url: string, slow = false, onEnded?: () => void, text?: string) => {
+    (
+      url: string,
+      slow = false,
+      onEnded?: () => void,
+      text?: string,
+      onProgress?: (currentTime: number, duration: number) => void,
+    ) => {
       clearNotification();
-      playAudio(url, { slow, text, onEnded });
+      playAudio(url, { slow, text, onEnded, onProgress });
     },
     [clearNotification, playAudio],
   );
