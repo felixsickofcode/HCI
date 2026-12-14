@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import type React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
+import type { LessonStars } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
 
 export interface PhonicsLessonTreeProps {
   activeLessonId?: string;
   completedLessonIds?: string[];
+  lessonStars?: Record<string, LessonStars>;
   onSelectLesson?: (id: string) => void;
 }
 
@@ -28,8 +30,11 @@ interface VisibleItem {
 export function PhonicsLessonTree({
   activeLessonId = 'bai-01',
   completedLessonIds = [],
+  lessonStars,
   onSelectLesson,
 }: PhonicsLessonTreeProps) {
+  const { pathname } = useLocation();
+  const isProgressPage = pathname === '/phonics/progress';
   const [query, setQuery] = useState('');
   const [openIds, setOpenIds] = useState<string[]>(() => {
     const current = phonicsCurriculum.find((chapter) =>
@@ -208,9 +213,15 @@ export function PhonicsLessonTree({
                   >
                     <ul role="group" className="flex min-h-0 flex-col gap-0.5 overflow-hidden pt-0.5">
                       {chapter.lessons.map((lesson) => {
-                        const active = lesson.id === activeLessonId;
+                        const active = !isProgressPage && lesson.id === activeLessonId;
                         const done = completed.has(lesson.id);
+                        const stars = lessonStars?.[lesson.id];
                         const lessonItem: VisibleItem = { id: lesson.id, kind: 'lesson', chapterId: chapter.id };
+                        const ariaSuffix = stars
+                          ? `, đã học xong, ${stars} trên 3 sao`
+                          : done
+                            ? ', đã học xong'
+                            : '';
                         return (
                           <li key={lesson.id} role="none">
                             <button
@@ -220,7 +231,7 @@ export function PhonicsLessonTree({
                               aria-level={2}
                               aria-selected={active}
                               aria-current={active ? 'page' : undefined}
-                              aria-label={`${lesson.title}${done ? ', đã học xong' : ''}`}
+                              aria-label={`${lesson.title}${ariaSuffix}`}
                               title={lesson.title}
                               tabIndex={tabStopId === lesson.id ? 0 : -1}
                               onFocus={() => setFocusedId(lesson.id)}
@@ -237,11 +248,26 @@ export function PhonicsLessonTree({
                               </span>
                               {/* Âm viết bằng Lexend như trong bài học: nét chữ tròn, đậm hơn Inter 400 ở cỡ nhỏ. */}
                               <span className={`min-w-0 flex-1 truncate text-[15px] ${LESSON_FONT_CLASS}`}>{lesson.sounds}</span>
-                              {done && (
+                              {stars ? (
+                                <span className="flex shrink-0 items-center gap-0.5" aria-hidden="true">
+                                  {[1, 2, 3].map((slot) => (
+                                    <span
+                                      key={slot}
+                                      className={`material-symbols-outlined text-[14px] ${
+                                        slot <= stars
+                                          ? "text-tertiary [font-variation-settings:'FILL'_1]"
+                                          : 'text-outline-variant'
+                                      }`}
+                                    >
+                                      star
+                                    </span>
+                                  ))}
+                                </span>
+                              ) : done ? (
                                 <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">
                                   check
                                 </span>
-                              )}
+                              ) : null}
                             </button>
                           </li>
                         );
@@ -253,6 +279,26 @@ export function PhonicsLessonTree({
             })}
           </ul>
         )}
+
+        <div className="mt-3 border-t border-outline-variant pt-3">
+          <Link
+            to="/phonics/progress"
+            aria-current={isProgressPage ? 'page' : undefined}
+            className={`flex min-h-[44px] items-center gap-2 rounded-control px-2 font-label text-sm font-strong transition-colors ${
+              isProgressPage
+                ? 'bg-surface-container-high text-on-surface dark:bg-white/[0.10]'
+                : `text-on-surface ${hoverBg}`
+            }`}
+          >
+            <span className="material-symbols-outlined shrink-0 text-[20px] text-primary" aria-hidden="true">
+              map
+            </span>
+            <span className="min-w-0 flex-1 truncate">Tiến trình học</span>
+            <span className="material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant" aria-hidden="true">
+              arrow_forward
+            </span>
+          </Link>
+        </div>
       </div>
     </div>
   );

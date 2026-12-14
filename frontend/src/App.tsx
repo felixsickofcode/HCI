@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { MinimalHomepage, MinimalReadingView, ReadingHome, Auth, Vocabulary, PhonicsPracticeView, Achievement, Accessibility, Feedback } from './screens';
+import { MinimalHomepage, MinimalReadingView, ReadingHome, Auth, Vocabulary, PhonicsPracticeView, PhonicsProgressView, Achievement, Accessibility, Feedback } from './screens';
 import { FreePracticeView } from './screens/PhonicsPractice/FreePracticeView';
 import { PdfReview } from './dev/pdf-review/PdfReview';
 import { ToastNotice } from './components/common';
@@ -123,6 +123,7 @@ function App() {
           <Route path="/reading/document" element={<MinimalReadingView />} />
           <Route path="/phonics" element={<PhonicsPracticeView />} />
           <Route path="/phonics/practice" element={<FreePracticeView />} />
+          <Route path="/phonics/progress" element={<PhonicsProgressView />} />
           <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
           <Route path="/achievement" element={<Achievement />} />
           <Route path="/tro-nang" element={<Accessibility />} />

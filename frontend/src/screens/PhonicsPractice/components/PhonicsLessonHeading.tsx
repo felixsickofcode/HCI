@@ -19,9 +19,9 @@ export const PhonicsLessonHeading: React.FC<PhonicsLessonHeadingProps> = ({ data
     {lesson.currentStep === 1 && <Step1SubNav sounds={data.step1.sounds} activeIndex={lesson.step1Screen}
       viewedTabs={lesson.viewedStep1Tabs} lessonNumber={data.number} onSelectTab={lesson.selectStep1Tab} />}
     {lesson.currentStep === 3 && <Step3HeaderBar items={data.step3.items} activeExercise={lesson.step3Exercise}
-      completedExercises={lesson.step3Completed} onSelectExercise={lesson.selectStep3Exercise} />}
+      completedExercises={lesson.step3Completed} exerciseResults={lesson.step3Results} onSelectExercise={lesson.selectStep3Exercise} />}
     {lesson.currentStep === 4 && <Step3HeaderBar items={data.step4.items} activeExercise={lesson.step4Item}
-      completedExercises={lesson.step4Completed} onSelectExercise={lesson.selectStep4Item}
+      completedExercises={lesson.step4Completed} exerciseResults={lesson.step4Results} onSelectExercise={lesson.selectStep4Item}
       label="Câu hỏi:" itemLabel="Câu" />}
   </div>
 );

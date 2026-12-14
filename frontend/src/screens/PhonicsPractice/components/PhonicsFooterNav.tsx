@@ -7,6 +7,8 @@ export interface PhonicsFooterNavProps {
   step3Total?: number;
   step3Ready: boolean;
   step3Correct?: boolean;
+  step3Answered?: boolean;
+  step4Answered?: boolean;
   overlay?: boolean;
   onBack: () => void;
   onCheckStep3: () => void;
@@ -25,6 +27,9 @@ const KBD_PRIMARY =
 export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
   currentStep,
   step3Ready,
+  step3Correct = false,
+  step3Answered = false,
+  step4Answered = false,
   overlay = false,
   onBack,
   onCheckStep3,
@@ -32,6 +37,8 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
 }) => {
   const backLabel = 'Quay lại';
   const nextLabel = 'Tiếp tục';
+  const checkDisabled = !step3Ready || step3Answered || step3Correct;
+  const nextDisabled = currentStep === 4 && !step4Answered;
 
   return (
     <nav
@@ -64,10 +71,10 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
             aria-label="Kiểm tra"
             title="Kiểm tra (phím Enter)"
             onClick={onCheckStep3}
-            disabled={!step3Ready}
+            disabled={checkDisabled}
           >
             <span>Kiểm tra</span>
-            <kbd className={step3Ready ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
+            <kbd className={!checkDisabled ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
               ↵
             </kbd>
           </Button>
@@ -78,9 +85,10 @@ export const PhonicsFooterNav: React.FC<PhonicsFooterNavProps> = ({
           aria-label={nextLabel}
           title="Tiếp tục (phím mũi tên phải)"
           onClick={onNext}
+          disabled={nextDisabled}
         >
           <span>{nextLabel}</span>
-          <kbd className={KBD_PRIMARY} aria-hidden="true">
+          <kbd className={!nextDisabled ? KBD_PRIMARY : KBD_SECONDARY} aria-hidden="true">
             →
           </kbd>
         </Button>

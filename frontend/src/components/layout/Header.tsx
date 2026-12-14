@@ -4,6 +4,8 @@ import { mockHeaderNavLinks } from '../../mocks';
 import { useAuth, useDocument } from '../../context';
 import { Button } from '../common';
 import { SettingsDialog } from '../settings';
+import { AccountMenuHeader } from './AccountMenuHeader';
+import { useAccountRank } from './account-rank';
 
 export interface HeaderProps {
   className?: string;
@@ -31,6 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const { progress: accountProgress, loading: accountProgressLoading } = useAccountRank(user?.id, menuOpen);
   const [navDots, setNavDots] = useState<{ vocabulary: boolean; achievement: boolean }>({ vocabulary: false, achievement: false });
   const [pulseDots, setPulseDots] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -189,9 +192,9 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                 onClick={() => setMenuOpen((current) => !current)}
                 aria-label="Mở thực đơn tài khoản"
                 aria-expanded={menuOpen}
-                className="flex h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1 pr-1.5 transition-colors hover:border-outline/40 hover:bg-surface-container-low dark:hover:bg-white/[0.08] sm:pr-3"
+                className="flex h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1 pr-1.5 shadow-card-subtle transition-all hover:border-outline/40 hover:bg-surface-container-low hover:shadow-ui-hover dark:hover:bg-white/[0.08] sm:pr-3"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-label font-strong text-on-primary">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-label font-strong text-on-primary shadow-card-subtle">
                   {getInitials(user.fullName, user.email)}
                 </span>
                 <span className="hidden max-w-[130px] truncate text-[15px] font-label font-emphasis text-on-surface sm:block">
@@ -203,36 +206,45 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-[min(17.5rem,calc(100vw-1.5rem))] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float">
-                  <div className="px-3 py-2.5">
-                    <p className="truncate text-base font-strong text-on-surface">{user.fullName}</p>
-                    <p className="truncate text-sm text-on-surface-variant">{user.email}</p>
+                <div className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest p-3 shadow-ui-float">
+                  <AccountMenuHeader user={user} progress={accountProgress} loading={accountProgressLoading} expanded />
+                  <div className="mt-3 flex flex-col gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setSettingsOpen(true);
+                      }}
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-card-subtle" aria-hidden="true">
+                        <span className="material-symbols-outlined text-[18px]">settings</span>
+                      </span>
+                      Cài đặt
+                    </button>
+                    <Link
+                      to="/achievement"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-primary shadow-card-subtle" aria-hidden="true">
+                        <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
+                      </span>
+                      Thành tựu học tập
+                      <span className="material-symbols-outlined ml-auto text-[18px] text-outline" aria-hidden="true">arrow_forward</span>
+                    </Link>
+                    <div className="my-2 h-px bg-outline-variant" />
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex min-h-[48px] w-full items-center gap-3 rounded-control px-3 py-2 text-[15px] font-emphasis text-error transition-colors hover:bg-error-container/50"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-error shadow-card-subtle" aria-hidden="true">
+                        <span className="material-symbols-outlined text-[18px]">logout</span>
+                      </span>
+                      Đăng xuất
+                    </button>
                   </div>
-                  <div className="my-1 h-px bg-outline-variant" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setSettingsOpen(true);
-                    }}
-                    className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">settings</span>
-                    Cài đặt
-                  </button>
-                  <Link to="/achievement" onClick={() => setMenuOpen(false)} className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]">
-                    <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">workspace_premium</span>
-                    Thành tựu học tập
-                    <span className="material-symbols-outlined ml-auto text-[17px] text-outline" aria-hidden="true">arrow_forward</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-3 text-sm font-emphasis text-error transition-colors hover:bg-error-container/50"
-                  >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-                    Đăng xuất
-                  </button>
                 </div>
               )}
             </div>

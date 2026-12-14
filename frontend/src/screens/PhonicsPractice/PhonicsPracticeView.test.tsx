@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhonicsPracticeView } from './PhonicsPracticeView';
-import { PHONICS_GUEST_PROGRESS_KEY } from './usePhonicsProgress';
+import { PhonicsProgressView } from './PhonicsProgressView';
+import { PHONICS_GUEST_PROGRESS_KEY, PHONICS_STARS_GUEST_KEY } from './usePhonicsProgress';
 import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
 import { AuthContext, type AuthContextValue } from '../../context/auth-context';
 import { DisplaySettingsProvider } from '../../context/DisplaySettingsProvider';
@@ -43,7 +44,8 @@ const guest: AuthContextValue = {
   isLoading: false,
   login: async () => {},
   register: async () => {},
-  logout: () => {}, loginWithGoogle: async () => {},
+  logout: () => {},
+  loginWithGoogle: async () => {},
 };
 
 const renderPhonics = (initialEntry = '/phonics/bai-01') =>
@@ -52,6 +54,7 @@ const renderPhonics = (initialEntry = '/phonics/bai-01') =>
       <DisplaySettingsProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
+            <Route path="/phonics/progress" element={<PhonicsProgressView />} />
             <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
           </Routes>
         </MemoryRouter>
@@ -63,38 +66,68 @@ const renderPhonics = (initialEntry = '/phonics/bai-01') =>
 const seedFinishedSession = (lessonId: string, complete: boolean) => {
   const catalog = practiceCatalog(lessonId);
   const now = '2026-12-14T00:00:00.000Z';
-  const definitions = [...catalog.learningItems!, ...catalog.items.map((item, index) => ({ id: item.id, index, step: 5, kind: 'word_reading' }))];
+  const definitions = [
+    ...(catalog.learningItems ?? []),
+    ...catalog.items.map((item, index) => ({ id: item.id, index, step: 5, kind: 'word_reading' })),
+  ];
   const items: LearningItemResult[] = definitions.map((definition, index) => {
     const skipped = !complete && definition.step === 5 && definition.index === 0;
     const result = definition.step >= 3 && !skipped
       ? { outcome: definition.step === 5 ? 'matched' as const : 'correct' as const, actionId: `${lessonId}-${index}`, recordedAt: now }
       : null;
     return {
-      itemId: definition.id, step: definition.step, kind: definition.kind,
+      itemId: definition.id,
+      step: definition.step,
+      kind: definition.kind,
       target: definition.id.split(':').slice(definition.step === 1 ? 2 : 1).join(':'),
-      status: skipped ? 'skipped' : 'completed', attemptCount: result ? 1 : 0, listenCount: definition.step === 2 ? 1 : 0,
-      automaticListenCount: 0, skipCount: skipped ? 1 : 0, technicalErrorCount: 0, reviewRequested: false,
-      firstResult: result, latestResult: result, latestValidResult: result, lastError: null, updatedAt: now,
+      status: skipped ? 'skipped' : 'completed',
+      attemptCount: result ? 1 : 0,
+      listenCount: definition.step === 2 ? 1 : 0,
+      automaticListenCount: 0,
+      skipCount: skipped ? 1 : 0,
+      technicalErrorCount: 0,
+      reviewRequested: false,
+      firstResult: result,
+      latestResult: result,
+      latestValidResult: result,
+      lastError: null,
+      updatedAt: now,
     };
   });
   const session: LearningSession = {
-    sessionId: `finished-${lessonId}`, lessonId, chapterId: catalog.chapterId, contentVersion: catalog.contentVersion,
-    status: complete ? 'completed' : 'in_progress', currentStep: 5, currentItemId: catalog.items.at(-1)!.id,
-    startedAt: now, updatedAt: now, finishedAt: now, items,
+    sessionId: `finished-${lessonId}`,
+    lessonId,
+    chapterId: catalog.chapterId,
+    contentVersion: catalog.contentVersion,
+    status: complete ? 'completed' : 'in_progress',
+    currentStep: 5,
+    currentItemId: catalog.items.at(-1)!.id,
+    startedAt: now,
+    updatedAt: now,
+    finishedAt: now,
+    items,
   };
   localStorage.setItem(`${PHONICS_SESSION_PREFIX}guest:${lessonId}`, JSON.stringify({ catalog, session, pending: [] }));
 };
 
 describe('PhonicsPracticeView', () => {
+  const originalMatchMedia = window.matchMedia;
+
   beforeEach(() => {
     localStorage.removeItem('reader-nav-collapsed');
+    localStorage.removeItem('display-settings');
     localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
-    Object.keys(localStorage).filter((key) => key.startsWith(PHONICS_SESSION_PREFIX))
+    localStorage.removeItem(PHONICS_STARS_GUEST_KEY);
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PHONICS_SESSION_PREFIX))
       .forEach((key) => localStorage.removeItem(key));
     vi.spyOn(wordReadingApi, 'getWordPracticeCatalog').mockImplementation(async (lessonId) => practiceCatalog(lessonId));
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
+  });
 
   it('keeps the step selected before the learning catalog finishes loading', async () => {
     const catalog = deferred<WordPracticeCatalog>();
@@ -156,7 +189,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.queryByText('c - a - ca')).not.toBeInTheDocument();
   });
 
-  it('renders the Bai 01 four-step shell', () => {
+  it('renders the Bai 01 five-step shell', () => {
     renderPhonics();
 
     expect(screen.getByText('Bài 01 – Âm và chữ')).toBeInTheDocument();
@@ -164,6 +197,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('Xem và nghe cách ghép')).toBeInTheDocument();
     expect(screen.getByText('Nghe và tự ghép')).toBeInTheDocument();
     expect(screen.getByText('Nghe và chọn từ')).toBeInTheDocument();
+    expect(screen.getByText('Luyện đọc từ')).toBeInTheDocument();
   });
 
   it('shows the coming-soon state for an unknown lesson', () => {
@@ -249,7 +283,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.keyDown(step1Button, { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: /Âm c/i })).toHaveAttribute('aria-selected', 'true');
 
-    // Bước 3: gắn 1 âm đã cho phép Kiểm tra; ghép đúng rồi nhấn Enter vẫn giữ nút Kiểm tra hoạt động
+    // Bước 3: gắn 1 âm đã cho phép Kiểm tra; sau khi bấm Enter kiểm tra 1 lần thì khoá câu (no-retry)
     fireEvent.click(screen.getByRole('button', { name: /Nghe và tự ghép/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập 4' }));
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
@@ -259,7 +293,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
     fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
-    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
     expect(screen.getAllByText('Đúng rồi!').length).toBeGreaterThan(0);
   });
 
@@ -288,7 +322,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByText('cọ')).toBeInTheDocument();
   });
 
-  it('supports drag-and-drop tones (including dấu nặng) in Step 3 and completes Step 4 quiz', () => {
+  it('supports drag-and-drop tones in Step 3 and enforces single attempt (no retry) in Step 4 quiz', () => {
     renderPhonics();
 
     for (let tab = 0; tab < 6; tab += 1) {
@@ -326,15 +360,142 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Bước 4: có thanh chọn 4 câu, không còn pill "Câu 1 / 4"; chọn sai hiện "Đã thử", chọn đúng hiện "Đúng rồi" và chỉ có 1 nút "Tiếp tục"
+    // Bước 4: có thanh chọn 4 câu; chọn sai 1 lần thì khoá câu hỏi, hiện "Bạn đã chọn" & "Đáp án đúng", mở nút "Tiếp tục"
     expect(screen.getByRole('button', { name: 'Câu 1, đang chọn' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Câu 4' })).toBeInTheDocument();
     expect(screen.queryByText('Câu 1 / 4')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeDisabled();
+
     fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 1: cà' }));
-    expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, đã thử' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Lựa chọn 2: cá' }));
-    expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đúng rồi' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Tiếp tục' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Lựa chọn 1: cà, bạn đã chọn' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lựa chọn 2: cá, đáp án đúng' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled();
+  });
+
+  it('locks Step 3 exercise after a wrong check and preserves locked state on revisit', () => {
+    renderPhonics();
+
+    for (let tab = 0; tab < 6; tab += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    }
+
+    // Bài tập 1 ("cà") nhưng không kéo dấu thanh -> sai
+    fireEvent.click(screen.getByRole('button', { name: 'Chip c' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chip a' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Bài tập 1, chưa đúng, đang chọn' })).toBeInTheDocument();
+
+    // Sang bài tập 2 rồi quay lại bài tập 1: vẫn bị khoá, không retry được
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập 1, chưa đúng' }));
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Chip c' })).toBeDisabled();
+  });
+
+  it('opens 3-star completion popup after finishing Step 5 and plays chapter transition clip', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: no-preference)' || query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    // Đã học xong các bài trước đó (kể cả 1 sao) -> hoàn thành bài 4 là hết Chương 1
+    localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 1, 'bai-02': 2, 'bai-03': 3 }));
+
+    renderPhonics('/phonics/bai-04');
+    await waitFor(() => expect(wordReadingApi.getWordPracticeCatalog).toHaveBeenCalled());
+
+    // Làm đúng 4 câu Bước 4 (4/8 đúng -> 2 sao) rồi sang Bước 5
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và chọn từ/ }));
+    for (const ans of ['ghế', 'già', 'khô', 'mở']) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    }
+
+    // Hoàn thành Bước 5 (bỏ qua các từ mẫu trong test) -> mở popup 3 sao
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Bỏ qua từ này' }));
+    }
+
+    const dialog = await screen.findByRole('dialog', { name: 'Hoàn thành bài học' });
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole('status')).toHaveAttribute(
+      'aria-label',
+      'Đạt 2 trên 3 sao, đúng 4 trên 8 câu',
+    );
+    expect(screen.getByText('Đúng 4 / 8 câu · 2 / 3 sao')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Học lại' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Luyện tập tự do' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Về trang chủ' })).toBeInTheDocument();
+
+    // Bấm "Sang vùng đất mới" -> chạy clip chuyển chương (từ Thung lũng Khởi đầu sang Rừng Âm Thanh)
+    fireEvent.click(screen.getByRole('button', { name: 'Sang vùng đất mới' }));
+    expect(screen.getByRole('dialog', { name: /Chuyển từ Thung lũng Khởi đầu sang Rừng Âm Thanh/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
+    expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
+  });
+
+  it('skips chapter transition clip when reduceMotion is enabled', async () => {
+    localStorage.setItem('display-settings', JSON.stringify({ reduceMotion: true }));
+    localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 1, 'bai-02': 2, 'bai-03': 3 }));
+    renderPhonics('/phonics/bai-04');
+    await waitFor(() => expect(wordReadingApi.getWordPracticeCatalog).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và chọn từ/ }));
+    for (const ans of ['ghế', 'già', 'khô', 'mở']) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    }
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Bỏ qua từ này' }));
+    }
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sang vùng đất mới' }));
+    expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
+  });
+
+  it('does not cross chapter when finishing bai-04 if earlier lessons in chapter 1 are unstudied', async () => {
+    renderPhonics('/phonics/bai-04');
+    await waitFor(() => expect(wordReadingApi.getWordPracticeCatalog).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và chọn từ/ }));
+    for (const ans of ['ghế', 'già', 'khô', 'mở']) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    }
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Bỏ qua từ này' }));
+    }
+
+    expect(await screen.findByRole('dialog', { name: 'Hoàn thành bài học' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sang vùng đất mới' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tiếp theo' }));
+    expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
+  });
+
+  it('shows Tiến trình học link in sidebar and renders the static world map screen', () => {
+    localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03', 'bai-04']));
+    localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 3, 'bai-02': 2 }));
+    renderPhonics('/phonics/bai-01');
+
+    const progressLink = screen.getByRole('link', { name: 'Tiến trình học' });
+    expect(progressLink).toHaveAttribute('href', '/phonics/progress');
+
+    fireEvent.click(progressLink);
+    expect(screen.getByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
+    expect(screen.getByText(/Vùng đất hiện tại:/)).toBeInTheDocument();
+    expect(screen.getByText('Bạn đang ở đây')).toBeInTheDocument();
   });
 
   it('renders the shared ReadingNav with the lesson tree and supports search and collapse', () => {

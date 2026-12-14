@@ -3,7 +3,8 @@ import React from 'react';
 export interface Step3HeaderBarProps {
   items: ReadonlyArray<{ word?: string; answer?: string }>;
   activeExercise: number;
-  completedExercises: number[];
+  completedExercises?: number[];
+  exerciseResults?: Record<number, { correct: boolean }>;
   onSelectExercise: (index: number) => void;
   label?: string;
   itemLabel?: string;
@@ -18,7 +19,8 @@ const FOCUS_RING =
 export const Step3HeaderBar: React.FC<Step3HeaderBarProps> = ({
   items,
   activeExercise,
-  completedExercises,
+  completedExercises = [],
+  exerciseResults,
   onSelectExercise,
   label = 'Bài tập thực hành:',
   itemLabel = 'Bài tập',
@@ -28,22 +30,28 @@ export const Step3HeaderBar: React.FC<Step3HeaderBarProps> = ({
       <span className="text-sm font-label font-strong text-on-surface-variant mr-1">{label}</span>
       {items.map((item, index) => {
         const isCurrent = index === activeExercise;
-        const isDone = completedExercises.includes(index);
+        const result = exerciseResults?.[index];
+        const isDoneCorrect = result ? result.correct : completedExercises.includes(index);
+        const isDoneWrong = Boolean(result && !result.correct);
         return (
           <button
             key={item.word ?? item.answer ?? index}
             type="button"
             onClick={() => onSelectExercise(index)}
-            aria-label={`${itemLabel} ${index + 1}${isDone ? ', đã đúng' : ''}${isCurrent ? ', đang chọn' : ''}`}
+            aria-label={`${itemLabel} ${index + 1}${isDoneCorrect ? ', đã đúng' : isDoneWrong ? ', chưa đúng' : ''}${isCurrent ? ', đang chọn' : ''}`}
             aria-current={isCurrent ? 'step' : undefined}
             className={`min-w-[44px] h-11 rounded-full px-3 font-label text-sm font-emphasis flex items-center justify-center transition-colors active:scale-press motion-reduce:transition-none ${FOCUS_RING} ${
               isCurrent
                 ? 'bg-on-surface text-surface'
-                : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
+                : isDoneWrong
+                  ? 'bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim'
+                  : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
             }`}
           >
-            {isDone ? (
+            {isDoneCorrect ? (
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            ) : isDoneWrong ? (
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">info</span>
             ) : (
               index + 1
             )}
