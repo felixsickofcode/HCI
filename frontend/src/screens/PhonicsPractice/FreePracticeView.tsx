@@ -8,7 +8,6 @@ import { TONE_MARK_BY_NAME } from '../../data/phonics/toneMarks';
 import { preloadPhonicsSpeech, usePhonicsAudio } from '../../hooks/usePhonicsAudio';
 import { useStudyTimer } from '../../hooks/useStudyTimer';
 import { recordLearningEvent } from '../../lib/api';
-import { PhonicsVoicePicker } from './components/PhonicsVoicePicker';
 
 type PracticeMode = 'all' | 'listen_pick' | 'blend_word' | 'pick_tone';
 type QuestionKind = 'listen_pick' | 'blend_word' | 'pick_tone';
@@ -205,7 +204,6 @@ export function FreePracticeView() {
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <PhonicsVoicePicker />
             <Button variant="secondary" size="md" icon="arrow_back" iconPosition="left" onClick={() => navigate('/phonics')}>
               Về bài học
             </Button>

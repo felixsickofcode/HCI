@@ -190,7 +190,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.queryByText('Tuỳ chỉnh nét')).not.toBeInTheDocument();
   });
 
-  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect voice controls', () => {
+  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect stroke font controls', () => {
     localStorage.removeItem('display-settings');
     localStorage.removeItem('lexiease:phonics:speed');
     localStorage.removeItem('lexiease:phonics:stroke-font-style');
@@ -223,11 +223,8 @@ describe('PhonicsPracticeView', () => {
     expect(strokeFontCombo).toHaveTextContent('Không chân');
     expect(localStorage.getItem('lexiease:phonics:stroke-font-style')).toBe('sans');
 
-    // Chọn giọng bằng GlideSelect
-    const voiceCombo = screen.getByRole('combobox', { name: 'Giọng đọc' });
-    fireEvent.click(voiceCombo);
-    fireEvent.click(screen.getByRole('option', { name: 'Giọng nam' }));
-    expect(voiceCombo).toHaveTextContent('Giọng nam');
+    // Không còn ô chọn giọng đọc (chỉ giữ giọng nữ)
+    expect(screen.queryByRole('combobox', { name: 'Giọng đọc' })).not.toBeInTheDocument();
   });
 
   it('handles ArrowRight, ArrowLeft, and Step 3 Enter shortcuts immediately across step switches', () => {

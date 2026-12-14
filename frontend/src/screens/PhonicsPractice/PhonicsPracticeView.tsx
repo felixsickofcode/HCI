@@ -174,7 +174,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const step3ExerciseRef = useRef<ElkoninExerciseHandle>(null);
 
-  const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
+  const { isPlaying, activeUrl, playAudio, playSequence, stop, lastNotification, clearNotification } = usePhonicsAudio();
 
   const play = useCallback(
     (
@@ -182,12 +182,19 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
       slow = false,
       onEnded?: () => void,
       text?: string,
-      onProgress?: (currentTime: number, duration: number) => void,
     ) => {
       clearNotification();
-      playAudio(url, { slow, text, onEnded, onProgress });
+      playAudio(url, { slow, text, onEnded });
     },
     [clearNotification, playAudio],
+  );
+
+  const playBlendingSequence = useCallback(
+    (texts: string[], options?: Parameters<typeof playSequence>[1]) => {
+      clearNotification();
+      playSequence(texts, options);
+    },
+    [clearNotification, playSequence],
   );
 
   const lesson = usePhonicsLessonState({
@@ -196,6 +203,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
     activeLessonId,
     lessonAvailable,
     play,
+    playSequence: playBlendingSequence,
     stop,
     onToast: setToast,
     onLearningAction,
@@ -479,8 +487,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
           {lesson.currentStep === 2 && !isCompletedScreen && (
             <GuidedBlendingGrid
               examples={lessonData.step2.examples}
-              activeExample={lesson.step2Phase >= 0 ? lesson.step2Example : null}
-              activePhase={lesson.step2Phase}
+              activeExample={isPlaying ? lesson.step2Example : null}
               activeUrl={activeUrl}
               onPlayExample={lesson.runBlendingExample}
             />

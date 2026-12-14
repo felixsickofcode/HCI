@@ -1,5 +1,5 @@
-/* In ra các câu đánh vần ở mục 2 "Xem và nghe cách ghép", mỗi dòng một câu.
- * scripts/generate_phonics_audio.py gọi file này để tạo MP3 cho các câu đó.
+/* In ra từng đoạn text (segment) của mục 2 "Xem và nghe cách ghép", bỏ trùng, mỗi dòng một đoạn.
+ * scripts/generate_phonics_audio.py gọi file này để tạo MP3 cho từng đoạn đó.
  * Công thức phải khớp với runBlendingExample trong
  * frontend/src/screens/PhonicsPractice/usePhonicsLessonState.ts.
  * Run: node scripts/export_phonics_phrases.cjs
@@ -28,16 +28,18 @@ function readModule(relative) {
 
 const lessons = readModule('frontend/src/data/lessons/allLessons.ts').allPhonicsLessons;
 const { buildSpelling, buildToneSpelling } = readModule('frontend/src/lib/phonics-spelling.ts');
-const phrases = new Set();
+const segments = new Set();
 for (const lesson of Object.values(lessons)) {
   const sounds = lesson.step1?.sounds ?? [];
   for (const example of lesson.step2?.examples ?? []) {
-    if (example.parts) {
-      phrases.add(buildSpelling(example.parts[0], example.result).phrase);
-    } else {
-      const baseText = example.base || sounds[0]?.readAs || '';
-      phrases.add(buildToneSpelling(baseText, example.tone || '', example.result).phrase);
+    const spelling = example.parts
+      ? buildSpelling(example.parts[0], example.result)
+      : buildToneSpelling(example.base || sounds[0]?.readAs || '', example.tone || '', example.result);
+    for (const segment of spelling.segments) {
+      if (segment.text) {
+        segments.add(segment.text);
+      }
     }
   }
 }
-process.stdout.write([...phrases].join('\n') + '\n');
+process.stdout.write([...segments].join('\n') + '\n');

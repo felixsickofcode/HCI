@@ -10,10 +10,8 @@ import {
   PHONICS_SPEED_MIN,
   PHONICS_SPEED_STEP,
 } from '../../../lib/phonics-speed';
-import { DEFAULT_PHONICS_VOICE, setPhonicsVoice } from '../../../lib/phonics-voice';
 import { ReadingPanel } from '../../MinimalReadingView/components/ReadingPanel';
 import { ToolRail, type ToolRailItem } from '../../MinimalReadingView/components/ToolRail';
-import { PhonicsVoicePicker } from './PhonicsVoicePicker';
 
 const MODAL_QUERY = '(max-width: 1023px)';
 const NARROW_QUERY = '(max-width: 767px)';
@@ -66,7 +64,7 @@ export interface PhonicsSettingsSidebarProps {
 
 /**
  * Sidebar tuỳ chỉnh bên phải của /phonics: dùng lại trực tiếp `ReadingPanel` và `ToolRail`
- * của `/reading`, gồm màu nền, kiểu nét vẽ, tốc độ (đồng bộ viết + đọc), âm lượng và giọng đọc.
+ * của `/reading`, gồm màu nền, kiểu nét vẽ, tốc độ (đồng bộ viết + đọc) và âm lượng.
  */
 export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
   open,
@@ -119,7 +117,6 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
         volume: DEFAULTS.speech.volume,
       },
     });
-    setPhonicsVoice(DEFAULT_PHONICS_VOICE);
     onChangeStrokeFontStyle('script');
   };
 
@@ -198,10 +195,6 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
             ariaValueText={volumePercent === 0 ? 'Tắt tiếng' : `${volumePercent} phần trăm`}
             onChange={(value) => update({ speech: { volume: value / 100 } })}
           />
-        </section>
-
-        <section aria-label="Giọng đọc">
-          <PhonicsVoicePicker layout="stacked" />
         </section>
       </ReadingPanel>
 
