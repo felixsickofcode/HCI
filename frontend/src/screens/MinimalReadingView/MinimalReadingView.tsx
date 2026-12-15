@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useReadingAnchor } from './useReadingAnchor';
 import { isRangeHighlighted } from '../../lib/document-highlights';
+import { recordLearningEvent } from '../../lib/api';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
@@ -1094,8 +1095,23 @@ export const MinimalReadingView: React.FC = () => {
                         selection={wordSelection}
                         highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
                         onToggleHighlight={() => {
-                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText, selected: !isRangeHighlighted(doc.highlights ?? [], wordSelection) });
+                          const adding = !isRangeHighlighted(doc.highlights ?? [], wordSelection);
+                          if (doc.readingLessonId) {
+                            recordReadingActivity({
+                              lessonId: doc.readingLessonId,
+                              userId: user?.id ?? null,
+                              type: 'word_selected',
+                              word: wordSelection.selectedText,
+                              selected: adding,
+                            });
+                          }
                           toggleHighlight(doc.id, wordSelection);
+                          if (adding) {
+                            void recordLearningEvent({
+                              eventKey: 'feature:highlight_used',
+                              eventType: 'highlight_used',
+                            }).catch(() => undefined);
+                          }
                         }}
                         readingAreaRef={mainRef}
                         result={wordResult}

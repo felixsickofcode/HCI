@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDisplaySettings } from '../../context/DisplaySettingsProvider';
+import { recordLearningEvent } from '../../lib/api';
 import type { ReadingBlock } from '../../lib/document';
 import type { WordSelection } from '../../lib/assist';
 import type { SummaryItem } from '../../lib/summary';
@@ -128,12 +129,22 @@ export function useReaderSpeech({
   const selectedVoiceURI = selectedVoice?.voiceURI ?? '';
   const activeReadingSegments = showingSummaryView ? summarySegments : docSegments;
 
+  const trackTtsUsed = () => {
+    void recordLearningEvent({
+      eventKey: `tts:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
+      eventType: 'tts_used',
+    }).catch(() => undefined);
+  };
+
   const play = () => {
     setError('');
     setReadingMode(showingSummaryView ? 'summary' : 'full');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
-    speechRef.current?.speak({ segments: activeReadingSegments, rate, voice: selectedVoice });
+    if (activeReadingSegments.length > 0 && speechRef.current && isSpeechSupported()) {
+      speechRef.current.speak({ segments: activeReadingSegments, rate, voice: selectedVoice });
+      trackTtsUsed();
+    }
   };
 
   const readSelection = () => {
@@ -151,6 +162,7 @@ export function useReaderSpeech({
       }],
       rate, voice: selectedVoice,
     });
+    trackTtsUsed();
     onSelectionSpoken();
     return true;
   };
@@ -174,7 +186,10 @@ export function useReaderSpeech({
     setReadingMode('summary');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
-    speechRef.current?.speak({ segments: targets, rate, voice: selectedVoice });
+    if (speechRef.current) {
+      speechRef.current.speak({ segments: targets, rate, voice: selectedVoice });
+      trackTtsUsed();
+    }
   };
 
   const readSummaryItem = (itemId: string) => {
@@ -184,7 +199,10 @@ export function useReaderSpeech({
     setReadingMode('excerpt');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
-    speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
+    if (speechRef.current) {
+      speechRef.current.speak({ segments: [segment], rate, voice: selectedVoice });
+      trackTtsUsed();
+    }
   };
 
   const readSegment = (segmentOrId: ReadingSegment | string) => {
@@ -196,7 +214,10 @@ export function useReaderSpeech({
     setReadingMode('excerpt');
     setActiveBoundary(null);
     setCurrentSegmentIndex(0);
-    speechRef.current?.speak({ segments: [segment], rate, voice: selectedVoice });
+    if (speechRef.current) {
+      speechRef.current.speak({ segments: [segment], rate, voice: selectedVoice });
+      trackTtsUsed();
+    }
     return true;
   };
 
