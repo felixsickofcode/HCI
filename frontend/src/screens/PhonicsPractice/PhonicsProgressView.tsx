@@ -13,7 +13,7 @@ import {
 } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
 import { PhonicsWorldMap } from './components/PhonicsWorldMap';
-import { usePhonicsChapterProgress } from './useChapterSummary';
+import { mergeLessonStars, usePhonicsChapterData } from './useChapterSummary';
 import { usePhonicsProgress } from './usePhonicsProgress';
 
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
@@ -41,10 +41,14 @@ export const PhonicsProgressView: React.FC = () => {
   const auth = React.useContext(AuthContext);
   const user = auth?.user ?? null;
   const { completedLessonIds: legacyCompletedIds, lessonStars } = usePhonicsProgress(user);
-  const chapterCompletedIds = usePhonicsChapterProgress(user?.id ?? null, '');
+  const { completedLessonIds: chapterCompletedIds, derivedLessonStars } = usePhonicsChapterData(user?.id ?? null, '');
+  const mergedLessonStars = useMemo(
+    () => mergeLessonStars(derivedLessonStars, lessonStars),
+    [derivedLessonStars, lessonStars],
+  );
   const completedLessonIds = useMemo(
-    () => [...new Set([...chapterCompletedIds, ...legacyCompletedIds, ...Object.keys(lessonStars)])],
-    [chapterCompletedIds, legacyCompletedIds, lessonStars],
+    () => [...new Set([...chapterCompletedIds, ...legacyCompletedIds, ...Object.keys(mergedLessonStars)])],
+    [chapterCompletedIds, legacyCompletedIds, mergedLessonStars],
   );
 
   const [navCollapsed, setNavCollapsed] = useState(() => {
@@ -96,7 +100,7 @@ export const PhonicsProgressView: React.FC = () => {
 
   const selectedChapter = phonicsCurriculum.find((c) => c.id === (selectedChapterId ?? currentChapter.id)) ?? currentChapter;
   const selectedWorld = getWorldByChapterId(selectedChapter.id) ?? currentWorld;
-  const selectedStars = getChapterStarSummary(selectedChapter.id, lessonStars);
+  const selectedStars = getChapterStarSummary(selectedChapter.id, mergedLessonStars);
 
   const totalLessons = useMemo(
     () => phonicsCurriculum.reduce((sum, chapter) => sum + chapter.lessons.length, 0),
@@ -104,8 +108,8 @@ export const PhonicsProgressView: React.FC = () => {
   );
   const maxTotalStars = totalLessons * 3;
   const earnedTotalStars = useMemo(
-    () => Object.values(lessonStars).reduce((sum, s) => sum + s, 0),
-    [lessonStars],
+    () => Object.values(mergedLessonStars).reduce((sum, s) => sum + s, 0),
+    [mergedLessonStars],
   );
   const completedChaptersCount = useMemo(
     () => phonicsCurriculum.filter((chapter) => isChapterCompleted(chapter.id, completedLessonIds)).length,
@@ -132,7 +136,7 @@ export const PhonicsProgressView: React.FC = () => {
         responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId: undefined, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
+        phonics={{ activeLessonId: undefined, completedLessonIds, lessonStars: mergedLessonStars, onSelectLesson: handleSelectLesson }}
       />
 
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-0 pb-10">
@@ -190,7 +194,7 @@ export const PhonicsProgressView: React.FC = () => {
           <section aria-label="Bản đồ các vùng đất">
             <PhonicsWorldMap
               completedLessonIds={completedLessonIds}
-              lessonStars={lessonStars}
+              lessonStars={mergedLessonStars}
               currentChapterIndex={currentChapterIndex}
               selectedChapterId={selectedChapter.id}
               user={user}
@@ -218,7 +222,7 @@ export const PhonicsProgressView: React.FC = () => {
             <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {selectedChapter.lessons.map((lesson) => {
                 const done = completedSet.has(lesson.id);
-                const stars = lessonStars[lesson.id];
+                const stars = mergedLessonStars[lesson.id];
                 return (
                   <li
                     key={lesson.id}

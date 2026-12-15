@@ -1,18 +1,54 @@
 import { useEffect, useState } from 'react';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
+import { calculateLessonStars, type LessonStars } from '../../data/lessons/phonicsWorlds';
 import { getChapterLearningSummary, type LearningChapterSummary, type LearningItemResult, type LearningSession } from '../../lib/learning-results';
 import { getWordPracticeCatalog } from '../../lib/word-reading';
 import { learningProgress, mergeLearningItems } from '../../lib/learning-progress';
 import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
 import { recentLearningRound } from '../../lib/learning-review';
 
+interface ChapterProgressSnapshot {
+  completedLessonIds: string[];
+  derivedLessonStars: Record<string, LessonStars>;
+  fetchedAt: number;
+}
+
 const CACHE_TTL_MS = 10_000;
-const chapterProgressCache = new Map<string, { ids: string[]; fetchedAt: number }>();
-const chapterProgressInFlight = new Map<string, Promise<string[]>>();
+const chapterProgressCache = new Map<string, ChapterProgressSnapshot>();
+const chapterProgressInFlight = new Map<string, Promise<ChapterProgressSnapshot>>();
 
 export function clearPhonicsChapterProgressCache() {
   chapterProgressCache.clear();
   chapterProgressInFlight.clear();
+}
+
+export function deriveLessonStarsFromChapterSummary(
+  summary: LearningChapterSummary,
+): Record<string, LessonStars> {
+  const stars: Record<string, LessonStars> = {};
+  for (const lesson of summary.lessons) {
+    if (!lesson.progress.isComplete) continue;
+    const scoredItems = lesson.items.filter((item) => item.step === 3 || item.step === 4);
+    if (scoredItems.length === 0) continue;
+    const correctCount = scoredItems.filter((item) => {
+      const outcome = (item.firstResult ?? item.latestValidResult)?.outcome;
+      return outcome === 'correct';
+    }).length;
+    stars[lesson.lessonId] = calculateLessonStars(correctCount, scoredItems.length);
+  }
+  return stars;
+}
+
+export function mergeLessonStars(
+  derived: Record<string, LessonStars>,
+  local: Record<string, LessonStars>,
+): Record<string, LessonStars> {
+  const merged: Record<string, LessonStars> = { ...derived };
+  for (const [lessonId, stars] of Object.entries(local)) {
+    const existing = merged[lessonId];
+    merged[lessonId] = existing ? (Math.max(existing, stars) as LessonStars) : stars;
+  }
+  return merged;
 }
 
 export async function loadChapterSummary(chapterId: string, userId: number | null): Promise<LearningChapterSummary> {
@@ -48,12 +84,12 @@ export async function loadChapterSummary(chapterId: string, userId: number | nul
     recentRound: recentLearningRound(lessons.flatMap(lesson => lesson.recentRound ? [lesson.recentRound] : [])) };
 }
 
-function fetchAllCompletedLessonIds(userId: number | null, revision: string): Promise<string[]> {
+function fetchAllChapterData(userId: number | null, revision: string): Promise<ChapterProgressSnapshot> {
   const cacheKey = `${userId ?? 'guest'}:${revision}`;
   if (userId !== null) {
     const cached = chapterProgressCache.get(cacheKey);
     if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
-      return Promise.resolve(cached.ids);
+      return Promise.resolve(cached);
     }
   }
   const existing = chapterProgressInFlight.get(cacheKey);
@@ -61,11 +97,22 @@ function fetchAllCompletedLessonIds(userId: number | null, revision: string): Pr
 
   const request = Promise.allSettled(phonicsCurriculum.map(chapter => loadChapterSummary(chapter.id, userId)))
     .then(results => {
-      const ids = results.flatMap(result => result.status === 'fulfilled' ? result.value.completedLessonIds : []);
-      if (userId !== null) {
-        chapterProgressCache.set(cacheKey, { ids, fetchedAt: Date.now() });
+      const completedLessonIds: string[] = [];
+      const derivedLessonStars: Record<string, LessonStars> = {};
+      for (const result of results) {
+        if (result.status !== 'fulfilled') continue;
+        completedLessonIds.push(...result.value.completedLessonIds);
+        Object.assign(derivedLessonStars, deriveLessonStarsFromChapterSummary(result.value));
       }
-      return ids;
+      const snapshot: ChapterProgressSnapshot = {
+        completedLessonIds,
+        derivedLessonStars,
+        fetchedAt: Date.now(),
+      };
+      if (userId !== null) {
+        chapterProgressCache.set(cacheKey, snapshot);
+      }
+      return snapshot;
     })
     .finally(() => {
       if (chapterProgressInFlight.get(cacheKey) === request) {
@@ -76,19 +123,33 @@ function fetchAllCompletedLessonIds(userId: number | null, revision: string): Pr
   return request;
 }
 
-/** Completion checkmarks reflect evidence for every chapter, independently of XP. */
-export function usePhonicsChapterProgress(userId: number | null, revision: string) {
-  const [value, setValue] = useState<{ userId: number | null; ids: string[] } | null>(() => {
+const EMPTY_STARS: Record<string, LessonStars> = {};
+const EMPTY_IDS: string[] = [];
+
+export function usePhonicsChapterData(userId: number | null, revision: string) {
+  const [value, setValue] = useState<{ userId: number | null; data: ChapterProgressSnapshot } | null>(() => {
     if (userId === null) return null;
     const cached = chapterProgressCache.get(`${userId}:${revision}`);
-    return cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS ? { userId, ids: cached.ids } : null;
+    return cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS ? { userId, data: cached } : null;
   });
   useEffect(() => {
     let cancelled = false;
-    void fetchAllCompletedLessonIds(userId, revision).then(ids => {
-      if (!cancelled) setValue({ userId, ids });
+    void fetchAllChapterData(userId, revision).then(data => {
+      if (!cancelled) setValue({ userId, data });
     });
     return () => { cancelled = true; };
   }, [userId, revision]);
-  return value?.userId === userId ? value.ids : [];
+
+  if (value?.userId !== userId) {
+    return { completedLessonIds: EMPTY_IDS, derivedLessonStars: EMPTY_STARS };
+  }
+  return {
+    completedLessonIds: value.data.completedLessonIds,
+    derivedLessonStars: value.data.derivedLessonStars,
+  };
+}
+
+/** Completion checkmarks reflect evidence for every chapter, independently of XP. */
+export function usePhonicsChapterProgress(userId: number | null, revision: string) {
+  return usePhonicsChapterData(userId, revision).completedLessonIds;
 }
