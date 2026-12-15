@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../components/common';
+import { Button, Card } from '../../components/common';
 import { ReadingNav, SidebarTrigger } from '../../components/layout';
 import { AuthContext } from '../../context/auth-context';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
@@ -34,7 +34,7 @@ const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonE
 
 /**
  * Trang Tiến trình học (`/phonics/progress`): giao diện tĩnh của bản đồ 7 vùng đất,
- * hiển thị vị trí hiện tại của người học và chi tiết số sao từng bài theo chương.
+ * đồng bộ cấu trúc thanh đầu trang và thẻ nổi của LexiEase.
  */
 export const PhonicsProgressView: React.FC = () => {
   const navigate = useNavigate();
@@ -135,30 +135,32 @@ export const PhonicsProgressView: React.FC = () => {
         phonics={{ activeLessonId: undefined, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
       />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-4 pb-10">
-        <div className="flex shrink-0">
-          <SidebarTrigger
-            ref={mobileMenuButtonRef}
-            collapsed={sidebarCollapsed}
-            onClick={handleToggleSidebar}
-            className="-ml-1 mt-0.5 sm:-ml-3"
-          />
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-0 pb-10">
+        <div className="sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between gap-2 bg-background/95 backdrop-blur-sm">
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger
+              ref={mobileMenuButtonRef}
+              collapsed={sidebarCollapsed}
+              onClick={handleToggleSidebar}
+              className="-ml-1 sm:-ml-3"
+            />
+          </div>
         </div>
 
-        <div className="mx-auto mt-2 flex w-full max-w-6xl flex-col gap-6">
+        <div className="mx-auto mt-1 flex w-full max-w-6xl flex-col gap-6">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-label text-sm font-strong text-primary">Học đa giác quan</p>
               <h1 className="mt-1 font-headline text-3xl sm:text-4xl font-bold tracking-display text-on-surface">
                 Tiến trình học
               </h1>
-              <p className="mt-2 font-label text-base text-on-surface-variant">
+              <p className="mt-2 font-body text-base text-on-surface-variant">
                 Vùng đất hiện tại: <span className="font-strong text-on-surface">{currentWorld.name}</span> ({currentChapter.shortTitle})
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-card border border-outline-variant bg-surface-container-lowest px-4 py-2.5 shadow-card-subtle">
+              <div className="inline-flex items-center gap-2 rounded-card bg-surface-container-lowest px-4 py-2.5 shadow-ui-float">
                 <span className="material-symbols-outlined text-[20px] text-tertiary [font-variation-settings:'FILL'_1]" aria-hidden="true">
                   star
                 </span>
@@ -166,7 +168,7 @@ export const PhonicsProgressView: React.FC = () => {
                   {earnedTotalStars}/{maxTotalStars} sao
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-card border border-outline-variant bg-surface-container-lowest px-4 py-2.5 shadow-card-subtle">
+              <div className="inline-flex items-center gap-2 rounded-card bg-surface-container-lowest px-4 py-2.5 shadow-ui-float">
                 <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
                   check_circle
                 </span>
@@ -174,7 +176,7 @@ export const PhonicsProgressView: React.FC = () => {
                   {completedLessonIds.length}/{totalLessons} bài
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-card border border-outline-variant bg-surface-container-lowest px-4 py-2.5 shadow-card-subtle">
+              <div className="inline-flex items-center gap-2 rounded-card bg-surface-container-lowest px-4 py-2.5 shadow-ui-float">
                 <span className="material-symbols-outlined text-[20px] text-success" aria-hidden="true">
                   explore
                 </span>
@@ -196,19 +198,16 @@ export const PhonicsProgressView: React.FC = () => {
             />
           </section>
 
-          <section
-            aria-label={`Chi tiết ${selectedChapter.shortTitle}`}
-            className="rounded-panel border border-outline-variant bg-surface-container-lowest p-5 sm:p-6 shadow-card-subtle"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
+          <Card hoverable={false} aria-label={`Chi tiết ${selectedChapter.shortTitle}`}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 pb-4">
               <div>
                 <p className="font-label text-sm font-strong text-primary">{selectedChapter.shortTitle}</p>
                 <h2 className="mt-0.5 font-headline text-xl sm:text-2xl font-strong text-on-surface">
                   {selectedWorld.name}
                 </h2>
-                <p className="mt-1 font-label text-sm text-on-surface-variant">{selectedWorld.subtitle}</p>
+                <p className="mt-1 font-body text-sm text-on-surface-variant">{selectedWorld.subtitle}</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3.5 py-1.5 font-label text-sm font-strong text-on-tertiary-fixed">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-4 py-1.5 font-label text-sm font-strong text-on-surface">
                 <span className="material-symbols-outlined text-[18px] text-tertiary [font-variation-settings:'FILL'_1]" aria-hidden="true">
                   star
                 </span>
@@ -216,14 +215,14 @@ export const PhonicsProgressView: React.FC = () => {
               </span>
             </div>
 
-            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {selectedChapter.lessons.map((lesson) => {
                 const done = completedSet.has(lesson.id);
                 const stars = lessonStars[lesson.id];
                 return (
                   <li
                     key={lesson.id}
-                    className="flex items-center justify-between gap-3 rounded-card border border-outline-variant bg-surface-container-low p-4"
+                    className="flex items-center justify-between gap-3 rounded-card bg-surface-container-low p-4 transition-colors hover:bg-surface-container dark:hover:bg-white/[0.08]"
                   >
                     <div className="min-w-0 flex-1">
                       <p className={`truncate font-label text-base font-strong text-on-surface ${LESSON_FONT_CLASS}`}>
@@ -255,7 +254,7 @@ export const PhonicsProgressView: React.FC = () => {
                     </div>
 
                     <Button
-                      variant={done ? 'secondary' : 'primary-solid'}
+                      variant={done ? 'secondary' : 'primary'}
                       size="sm"
                       icon="arrow_forward"
                       iconPosition="right"
@@ -267,7 +266,7 @@ export const PhonicsProgressView: React.FC = () => {
                 );
               })}
             </ul>
-          </section>
+          </Card>
         </div>
       </main>
     </div>

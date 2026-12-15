@@ -223,7 +223,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
     onNavigate: learning.markInteracted,
   });
 
-  const { lessonStars, saveLessonStars, markCompleted } = usePhonicsProgress(user);
+  const { completedLessonIds: progressCompletedIds, lessonStars, saveLessonStars, markCompleted } = usePhonicsProgress(user);
   useEffect(() => {
     for (const id of completedLessonIds) void markCompleted(id).catch(() => {});
   }, [completedLessonIds, markCompleted]);
@@ -438,7 +438,12 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const currentChapterIdx = getChapterIndexByLessonId(activeLessonId);
   const currentChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx] : undefined;
   const nextChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx + 1] : undefined;
-  const updatedCompleted = new Set([...completedLessonIds, ...Object.keys(lessonStars), activeLessonId]);
+  const updatedCompleted = new Set([
+    ...completedLessonIds,
+    ...progressCompletedIds,
+    ...Object.keys(lessonStars),
+    activeLessonId,
+  ]);
   const shouldCrossChapter = Boolean(
     currentChapter &&
       nextChapter &&

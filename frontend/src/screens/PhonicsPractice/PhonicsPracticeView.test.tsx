@@ -484,6 +484,35 @@ describe('PhonicsPracticeView', () => {
     expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
   });
 
+  it('triggers chapter transition clip when earlier lessons are completed in usePhonicsProgress without lessonStars', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: no-preference)' || query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03']));
+    renderPhonics('/phonics/bai-04');
+    await waitFor(() => expect(wordReadingApi.getWordPracticeCatalog).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và chọn từ/ }));
+    for (const ans of ['ghế', 'già', 'khô', 'mở']) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Lựa chọn \\d+: ${ans}$`) }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    }
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Bỏ qua từ này' }));
+    }
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sang vùng đất mới' }));
+    expect(screen.getByRole('dialog', { name: /Chuyển từ Thung lũng Khởi đầu sang Rừng Âm Thanh/ })).toBeInTheDocument();
+  });
+
   it('shows Tiến trình học link in sidebar and renders the static world map screen', () => {
     localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03', 'bai-04']));
     localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 3, 'bai-02': 2 }));
@@ -495,7 +524,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(progressLink);
     expect(screen.getByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
     expect(screen.getByText(/Vùng đất hiện tại:/)).toBeInTheDocument();
-    expect(screen.getByText('Bạn đang ở đây')).toBeInTheDocument();
+    expect(screen.getAllByText('Bạn đang ở đây').length).toBeGreaterThan(0);
   });
 
   it('renders the shared ReadingNav with the lesson tree and supports search and collapse', () => {
