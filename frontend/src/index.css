@@ -263,33 +263,12 @@ html.reduce-motion *::after {
   }
 }
 
-@keyframes neon-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 @keyframes neon-spin {
   from {
     transform: rotate(0deg);
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes border-orbit {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
   }
 }
 
@@ -310,27 +289,6 @@ html.reduce-motion *::after {
   }
   50% {
     transform: translateY(-5px);
-  }
-}
-
-@keyframes electric-arc {
-  0%, 100% {
-    opacity: 0.15;
-    filter: drop-shadow(0 0 2px rgb(var(--c-primary)));
-  }
-  12%, 28% {
-    opacity: 1;
-    filter: drop-shadow(0 0 10px rgb(var(--c-tertiary)));
-  }
-  20% {
-    opacity: 0.35;
-  }
-  55% {
-    opacity: 0.1;
-  }
-  65%, 72% {
-    opacity: 0.95;
-    filter: drop-shadow(0 0 12px rgb(var(--c-primary)));
   }
 }
 
