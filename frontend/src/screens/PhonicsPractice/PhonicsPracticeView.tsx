@@ -33,7 +33,7 @@ import { PhonicsSettingsSidebar, type StrokeFontOptionValue } from './components
 import { Step1MultisensorySection } from './components/Step1MultisensorySection';
 import { Step4QuizSection } from './components/Step4QuizSection';
 import { Step5WordReadingSection } from './components/Step5WordReadingSection';
-import { usePhonicsChapterProgress } from './useChapterSummary';
+import { mergeLessonStars, usePhonicsChapterData } from './useChapterSummary';
 import { usePhonicsLearningSession } from './usePhonicsLearningSession';
 import { usePhonicsLearningTracking, usePhonicsSpeechPreload, useReturnFocus } from './usePhonicsLearningTracking';
 import { usePhonicsLessonState } from './usePhonicsLessonState';
@@ -137,7 +137,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const resumeItemId = new URLSearchParams(location.search).get('resume');
   const [resultsVisible, setResultsVisible] = useState<boolean | null>(() => (resumeItemId ? false : null));
   const isCompletedScreen = resultsVisible ?? Boolean(learning.session?.finishedAt);
-  const completedLessonIds = usePhonicsChapterProgress(user?.id ?? null, learning.session?.finishedAt ?? '');
+  const { completedLessonIds, derivedLessonStars } = usePhonicsChapterData(user?.id ?? null, learning.session?.finishedAt ?? '');
   const sessionItems = learning.session?.items;
   // ✓ của bước đi từ dưới lên: bước chỉ xong khi mọi mục của bước đó trong lượt học đã xong.
   const completedSteps = useMemo(
@@ -151,11 +151,15 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const lessonComplete =
     completedLessonIds.includes(activeLessonId) || (sessionItems ? learningProgress(sessionItems).isComplete : false);
   const nextLessonId = LESSON_ORDER[LESSON_ORDER.indexOf(activeLessonId) + 1] ?? null;
+  const currentChapterIdx = getChapterIndexByLessonId(activeLessonId);
+  const currentChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx] : undefined;
+  const nextChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx + 1] : undefined;
   const [completionError, setCompletionError] = useState<string | null>(null);
   const onLearningAction = learning.recordAction;
 
   const [toast, setToast] = useState<PhonicsToast | null>(null);
   const [completionModalOpen, setCompletionModalOpen] = useState(false);
+  const [shouldCrossChapterOnComplete, setShouldCrossChapterOnComplete] = useState(false);
   const [chapterTransition, setChapterTransition] = useState<ChapterTransitionState | null>(null);
   const [step3Feedback, setStep3Feedback] = useState<{
     id: number;
@@ -223,7 +227,11 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
     onNavigate: learning.markInteracted,
   });
 
-  const { lessonStars, saveLessonStars, markCompleted } = usePhonicsProgress(user);
+  const { completedLessonIds: progressCompletedIds, lessonStars, saveLessonStars, markCompleted } = usePhonicsProgress(user);
+  const mergedLessonStars = useMemo(
+    () => mergeLessonStars(derivedLessonStars, lessonStars),
+    [derivedLessonStars, lessonStars],
+  );
   useEffect(() => {
     for (const id of completedLessonIds) void markCompleted(id).catch(() => {});
   }, [completedLessonIds, markCompleted]);
@@ -357,6 +365,23 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   ]);
 
   const handleComplete = async () => {
+    const completedBefore = new Set([
+      ...completedLessonIds,
+      ...progressCompletedIds,
+      ...Object.keys(mergedLessonStars),
+    ]);
+    const wasChapterCompleteBefore = currentChapter
+      ? isChapterCompleted(currentChapter.id, completedBefore)
+      : false;
+    const completedAfter = new Set([...completedBefore, activeLessonId]);
+    const isChapterCompleteAfter = currentChapter
+      ? isChapterCompleted(currentChapter.id, completedAfter)
+      : false;
+    const isLastInChapter = Boolean(
+      currentChapter &&
+        currentChapter.lessons[currentChapter.lessons.length - 1]?.id === activeLessonId,
+    );
+
     const result = await learning.complete();
     const sessionCorrectCount = result.items.filter(
       (item) => (item.step === 3 || item.step === 4) && item.latestValidResult?.outcome === 'correct',
@@ -369,12 +394,21 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
       void markCompleted(activeLessonId, finalStars).catch(() => {});
       lesson.finishStep5();
     }
+    setShouldCrossChapterOnComplete(
+      Boolean(
+        currentChapter &&
+          nextChapter &&
+          isChapterCompleteAfter &&
+          (!wasChapterCompleteBefore || isLastInChapter),
+      ),
+    );
     setResultsVisible(true);
     setCompletionModalOpen(true);
   };
 
   const handleRestart = async () => {
     setCompletionModalOpen(false);
+    setShouldCrossChapterOnComplete(false);
     setChapterTransition(null);
     setResultsVisible(true);
     try {
@@ -403,6 +437,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   const handleSelectLesson = useCallback(
     (id: string) => {
       setCompletionModalOpen(false);
+      setShouldCrossChapterOnComplete(false);
       setChapterTransition(null);
       lesson.resetLesson();
       setMobileSidebarOpen(false);
@@ -423,7 +458,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
           responsiveDrawer
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
-          phonics={{ activeLessonId, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
+          phonics={{ activeLessonId, completedLessonIds, lessonStars: mergedLessonStars, onSelectLesson: handleSelectLesson }}
         />
         <LessonUnavailableState
           mobileMenuButtonRef={mobileMenuButtonRef}
@@ -435,15 +470,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
     );
   }
 
-  const currentChapterIdx = getChapterIndexByLessonId(activeLessonId);
-  const currentChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx] : undefined;
-  const nextChapter = currentChapterIdx >= 0 ? phonicsCurriculum[currentChapterIdx + 1] : undefined;
-  const updatedCompleted = new Set([...completedLessonIds, ...Object.keys(lessonStars), activeLessonId]);
-  const shouldCrossChapter = Boolean(
-    currentChapter &&
-      nextChapter &&
-      isChapterCompleted(currentChapter.id, updatedCompleted),
-  );
+  const shouldCrossChapter = shouldCrossChapterOnComplete;
   const fromWorld = currentChapter ? getWorldByChapterId(currentChapter.id) : undefined;
   const toWorld = nextChapter && shouldCrossChapter ? getWorldByChapterId(nextChapter.id) : undefined;
 
@@ -481,7 +508,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
 
   const lessonCode = String(lessonData.number).padStart(2, '0');
   const learnedSummary = `${lessonData.step1.sounds.map((s) => s.symbol).join(', ')}; dấu ${lessonData.step1.tones.map((t) => t.name).join(', ')}`;
-  const displayStars = lessonStars[activeLessonId] ?? lesson.earnedStars;
+  const displayStars = mergedLessonStars[activeLessonId] ?? lesson.earnedStars;
 
   return (
     <div className="min-h-screen xl:h-screen flex text-on-surface xl:overflow-hidden">

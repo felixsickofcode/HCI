@@ -29,7 +29,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Làm quen nguyên âm và phụ âm đầu tiên',
     icon: 'park',
     terrain: 'valley',
-    mapPos: { x: 86, y: 268 },
+    mapPos: { x: 115, y: 112 },
   },
   {
     chapterId: 'chapter-2',
@@ -38,7 +38,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Mở rộng phụ âm ghép và nguyên âm đôi',
     icon: 'forest',
     terrain: 'forest',
-    mapPos: { x: 204, y: 120 },
+    mapPos: { x: 338, y: 112 },
   },
   {
     chapterId: 'chapter-3',
@@ -47,7 +47,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Chinh phục nhóm vần kết thúc bằng m, p',
     icon: 'landscape',
     terrain: 'hills',
-    mapPos: { x: 326, y: 256 },
+    mapPos: { x: 562, y: 112 },
   },
   {
     chapterId: 'chapter-4',
@@ -56,7 +56,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Luyện vần kết thúc bằng n, t và dấu thanh',
     icon: 'waves',
     terrain: 'bay',
-    mapPos: { x: 448, y: 108 },
+    mapPos: { x: 785, y: 112 },
   },
   {
     chapterId: 'chapter-5',
@@ -65,7 +65,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Ghép vần kết thúc bằng ng, c, nh, ch',
     icon: 'holiday_village',
     terrain: 'village',
-    mapPos: { x: 568, y: 262 },
+    mapPos: { x: 674, y: 286 },
   },
   {
     chapterId: 'chapter-6',
@@ -74,7 +74,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Làm chủ vần có âm cuối i, y, o, u',
     icon: 'cloud',
     terrain: 'plateau',
-    mapPos: { x: 678, y: 122 },
+    mapPos: { x: 450, y: 286 },
   },
   {
     chapterId: 'chapter-7',
@@ -83,7 +83,7 @@ export const PHONICS_WORLDS: PhonicsWorld[] = [
     subtitle: 'Hoàn thiện vần có âm đệm và vần ít gặp',
     icon: 'auto_awesome',
     terrain: 'summit',
-    mapPos: { x: 762, y: 244 },
+    mapPos: { x: 226, y: 286 },
   },
 ];
 

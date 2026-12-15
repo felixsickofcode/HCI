@@ -30,13 +30,16 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
   const { user, isLoading, logout } = useAuth();
   const { document: readingDocument } = useDocument();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
   const { progress: accountProgress, loading: accountProgressLoading } = useAccountRank(user?.id, menuOpen);
   const [navDots, setNavDots] = useState<{ vocabulary: boolean; achievement: boolean }>({ vocabulary: false, achievement: false });
   const [pulseDots, setPulseDots] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -78,6 +81,30 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
       window.clearTimeout(stopTimer);
     };
   }, [navDots.vocabulary, navDots.achievement]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (mobileNavRef.current && !mobileNavRef.current.contains(event.target as Node)) {
+        setMobileNavOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileNavOpen(false);
+        mobileNavButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileNavOpen]);
 
   const handleLogout = () => {
     logout();
@@ -150,14 +177,72 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
           </nav>
         </div>
 
-        {/* Mobile entry: the desktop navigation is hidden below md. */}
-        <Link
-          to="/vocabulary"
-          aria-label="Từ khó"
-          className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
-        >
-          <span className="material-symbols-outlined" aria-hidden>bookmarks</span>
-        </Link>
+        {/* Mobile entry: compact menu below md so all 4 primary routes are reachable. */}
+        <div className="relative md:hidden" ref={mobileNavRef}>
+          <button
+            type="button"
+            ref={mobileNavButtonRef}
+            onClick={() => {
+              setMenuOpen(false);
+              setMobileNavOpen((current) => !current);
+            }}
+            aria-label="Mở menu điều hướng"
+            aria-expanded={mobileNavOpen}
+            aria-controls="header-mobile-nav"
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface dark:hover:bg-white/[0.08]"
+          >
+            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+              {mobileNavOpen ? 'close' : 'menu'}
+            </span>
+            {(navDots.vocabulary || navDots.achievement) && (
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-error" aria-label="Có cập nhật mới" />
+            )}
+          </button>
+          {mobileNavOpen && (
+            <nav
+              id="header-mobile-nav"
+              aria-label="Điều hướng di động"
+              className="absolute left-0 mt-2 w-60 rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float"
+            >
+              <ul className="flex flex-col gap-1">
+                {mockHeaderNavLinks.map((link) => {
+                  const isCurrent = isCurrentPath(link.path);
+                  const showDot =
+                    (link.path === '/vocabulary' && navDots.vocabulary) ||
+                    (link.path === '/achievement' && navDots.achievement);
+                  return (
+                    <li key={link.path}>
+                      <Link
+                        to={link.path}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        onClick={() => {
+                          setMobileNavOpen(false);
+                          if (link.path === '/vocabulary' || link.path === '/achievement') {
+                            const key = link.path === '/vocabulary' ? 'lexiease:nav-dot:vocabulary' : 'lexiease:nav-dot:achievement';
+                            try {
+                              localStorage.removeItem(key);
+                              window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
+                            } catch {
+                              // ignore storage errors
+                            }
+                          }
+                        }}
+                        className={`flex min-h-[44px] items-center justify-between gap-2 rounded-control px-3 text-[15px] font-label font-emphasis transition-colors ${
+                          isCurrent
+                            ? 'bg-surface-container-high text-on-surface'
+                            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface dark:hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        {showDot && <span className="h-2 w-2 rounded-full bg-error" aria-label="Có cập nhật mới" />}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+        </div>
         {/* Right actions */}
         <div className="flex items-center gap-2">
           {readingDocument && location.pathname !== '/vocabulary' && (
@@ -189,7 +274,10 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
               <button
                 type="button"
                 ref={accountButtonRef}
-                onClick={() => setMenuOpen((current) => !current)}
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setMenuOpen((current) => !current);
+                }}
                 aria-label="Mở thực đơn tài khoản"
                 aria-expanded={menuOpen}
                 className="flex h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1 pr-1.5 shadow-card-subtle transition-all hover:border-outline/40 hover:bg-surface-container-low hover:shadow-ui-hover dark:hover:bg-white/[0.08] sm:pr-3"

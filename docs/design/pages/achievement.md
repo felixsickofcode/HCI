@@ -4,7 +4,7 @@
 
 ## 1. Mục đích
 
-Cho người học thấy tiến bộ của mình và có động lực học tiếp: tiến độ khóa luyện âm, chuỗi ngày học, thời gian học, các mốc mở khóa và bộ sưu tập huy hiệu. Dữ liệu lấy từ `getAchievementProgress()` theo tài khoản.
+Cho người học thấy tiến bộ của mình và có động lực học tiếp: tiến độ khóa luyện âm, chuỗi ngày học, thời gian học, các mốc mở khóa, bộ sưu tập huy hiệu tương tác và 3 mục tiêu gần nhất. Dữ liệu lấy từ `getAchievementProgress()` theo tài khoản.
 
 ## 2. Bố cục
 
@@ -12,52 +12,32 @@ Header → `main` (`max-w-7xl`, `px-5 sm:px-8 lg:px-12`, `pt-28 pb-16`) → Foot
 
 | Thứ tự | Khối | Quy định |
 | :--- | :--- | :--- |
-| 1 | **Đầu trang** | Nhãn nhóm "Hành trình của bạn" (14px, 600, `tertiary`, viết thường), H1 "Thành tựu học tập" (36 → 48px, 700, `tracking-display`), một câu mô tả. Bên phải: thẻ **Tổng kinh nghiệm** (XP, cấp) khi đã đăng nhập |
-| 2 | **Tiến độ khóa học** + 2 thẻ số liệu | Lưới `lg:grid-cols-[1.15fr_0.85fr]`. Trái: vòng tiến độ tròn 176px (màu `primary` trên rãnh `surface-container-high`), "x / y bài đã học", thanh tiến độ 12px, gợi ý mốc tiếp theo (nền `primary-fixed/40`). Phải: thẻ **Chuỗi ngày học** (icon nền `tertiary-fixed`) và **Thời gian học** (icon nền `primary-fixed`) |
-| 3 | **Các cột mốc** (bài học) | 4 thẻ: 1 · 3 · 5 · 10 bài. Lưới 1 → 2 → 4 cột |
-| 4 | **Khám phá tài liệu PDF** | 5 thẻ: 1 · 5 · 20 · 100 · 500 PDF. Lưới 1 → 2 → 5 cột |
-| 5 | **Huy hiệu thành tựu** | 34 huy hiệu (`BADGE_INFO` trong `src/data/achievements.ts`), lưới 1 → 2 → 3 cột, kèm số "đã mở khóa" |
+| 1 | **Đầu trang** | Nhãn nhóm "Hành trình của bạn", H1 "Thành tựu học tập", mô tả ngắn. Bên phải: thẻ **Tổng kinh nghiệm** (danh hiệu, XP, nút `Cấp` mở rộng giải thích 25 → 7000 XP, thanh tiến độ cấp) khi đã đăng nhập |
+| 2 | **Tiến độ khóa học** + 2 thẻ số liệu | Lưới `lg:grid-cols-[1fr_240px]`. Trái: vòng tiến độ tròn 176px (`conic-gradient` theo `primary`), "x / y bài đã học", thanh tiến độ, gợi ý mốc tiếp theo. Phải: thẻ **Chuỗi đăng nhập** và **Thời gian học đa giác quan** |
+| 3 | **Bộ sưu tập huy hiệu** (`BadgeGridSection`) | Công tắc bật/tắt thông báo thành tựu (`role="switch"`), bộ lọc phân đoạn (**Tất cả / Đã đạt / Chưa đạt**), băng chuyền xem trước 5 thẻ (`BadgeShowcaseCarousel`, hỗ trợ phím mũi tên trái/phải), lưới huy hiệu 16 thẻ/trang kèm phân trang |
+| 4 | **Các cột mốc & PDF** (`NearestGoalsSection`) | Các cột mốc bài học (1 · 3 · 5 · 10 bài, thu gọn/mở rộng được) và các mốc tải PDF (1 · 5 · 20 · 100 · 500 PDF) |
+| 5 | **3 mục tiêu gần nhất** (`NearestGoalsSection`) | Tối đa 3 huy hiệu chưa đạt sắp xếp theo độ khó tăng dần (`getBadgeActionRoute`), dẫn trực tiếp sang `/reading`, `/vocabulary`, `/gop-y`, `/phonics/practice` hoặc `/phonics` |
 | 6 | **Tiếp tục học** | Một nút chính dẫn tới `/phonics` |
 
-Khối 2–5 là thẻ `surface-container-lowest`, bo `rounded-panel` (khối lớn) hoặc `rounded-card` (thẻ con), `shadow-card-subtle`, viền `outline-variant` nếu có.
+Trang được tách gọn theo quy chuẩn: `Achievement.tsx`, `useAchievementState.ts` và 4 component con (`BadgeDetailDialog.tsx`, `BadgeShowcaseCarousel.tsx`, `BadgeGridSection.tsx`, `NearestGoalsSection.tsx`).
 
-## 3. Trạng thái
+## 3. Trạng thái & Hộp thoại
 
 | Trạng thái | Hiển thị |
 | :--- | :--- |
-| **Đang tải** | Khung xương (skeleton) cùng bố cục, `animate-pulse` trên nền `surface-container-low`; có `aria-label="Đang tải thành tựu"` |
-| **Chưa đăng nhập** | Một thẻ giữa trang: icon khóa, "Đăng nhập để lưu tiến độ", nút **Đăng nhập** (bo tròn, `primary`) |
-| **Lỗi tải** | Dải `role="alert"` nền `error-container`, chữ `on-error-container`, nút **Thử lại** (bo tròn, cao 44px) |
-| **Mốc / huy hiệu đã đạt** | Nền `tertiary-fixed/40`, viền `tertiary-fixed-dim`, nhãn "Đã đạt" (chip `tertiary-fixed`). Mốc PDF đã đạt thêm `shadow-card-subtle` |
-| **Chưa đạt** | Nền `background` hoặc `surface-container-lowest/70`, viền `outline-variant`, huy hiệu mờ `opacity-70`; vẫn hiện tên, điều kiện và XP thưởng để người học biết cần làm gì |
-| **Vừa mở khóa huy hiệu mới** | `ToastNotice` loại `achievement`: "Bạn vừa đạt thành tựu!" + tên huy hiệu + XP. So với danh sách đã biết lưu trong localStorage (`achievement-badges:<userId>`) để chỉ báo một lần |
+| **Đang tải** | Khung chờ tĩnh cùng bố cục trên nền `surface-container-low`; có `aria-label="Đang tải thành tựu"` |
+| **Chưa đăng nhập** | Thẻ giữa trang: icon khóa, "Đăng nhập để lưu tiến độ", nút **Đăng nhập** |
+| **Lỗi tải** | Dải `role="alert"` nền `error-container`, chữ `on-error-container`, nút **Thử lại** (`Button` chuẩn, cao ≥ 44px) |
+| **Huy hiệu đã đạt** | Nổi bật bằng viền quay `neon-spin`, hiệu ứng `badge-gentle-bob` & `badge-sparkle` ở thẻ tâm và vòng sáng `animate-pulse` ở lưới (tự tắt khi bật `prefers-reduced-motion` / `reduceMotion`) |
+| **Chưa đạt** | Giảm sắc độ nhẹ ở biểu tượng để phân biệt với huy hiệu đã đạt, vẫn giữ đủ chữ tên và điều kiện |
+| **Vừa mở khóa huy hiệu mới** | `BadgeDetailDialog` dùng `Dialog` chuẩn (`Esc`, focus trap, trả focus) hiện spotlight các huy hiệu mới chưa xem (`achievement-spotlight-seen:<userId>`) và `ToastNotice` loại `achievement` nếu bật thông báo |
 
 ## 4. Màu và số liệu
 
-- Chỉ dùng token, kể cả vòng tiến độ (`conic-gradient` với `rgb(var(--c-primary))` / `rgb(var(--c-surface-container-high))`). Không dùng màu mặc định của Tailwind (`amber-50`, `sky-*`…). Ngoại lệ có chủ đích: màu `hsl(...)` riêng cho từng huy hiệu trong `BADGE_INFO`.
-- Màu theo ý nghĩa:
-  - `primary`: tiến độ, số phần trăm, nút.
-  - `tertiary` (vàng): thành tựu, chuỗi ngày, huy hiệu đã đạt.
-  - `error`: chỉ dùng cho lỗi tải.
-- Số liệu không chỉ dựa vào màu: luôn kèm chữ ("Đã đạt", "x / y bài", "% hoàn thành"). Vòng tiến độ có `role="img"` và `aria-label`; thanh tiến độ có `role="progressbar"` và `aria-valuenow`.
-- Không có hiệu ứng số chạy (count-up). Thanh tiến độ được phép trượt tới giá trị một lần khi tải; tắt khi giảm chuyển động.
+- Chỉ dùng token trong toàn bộ khung trang, chữ và nút; ngoại lệ có chủ đích là `accentGradient` trong `BADGE_INFO` (`src/data/achievements.ts`) để tạo bản sắc riêng cho từng huy hiệu.
+- Số liệu không chỉ dựa vào màu: luôn kèm chữ ("Đã đạt", "Chưa mở", "x / y bài", "% hoàn thành"). Vòng tiến độ có `role="img"` và `aria-label`; thanh tiến độ có `role="progressbar"` và `aria-valuenow`.
 
-## 5. Chữ
+## 5. Nút và tương tác
 
-| Vai trò | Quy định |
-| :--- | :--- |
-| H1 | 36 → 48px, 700, `tracking-display` |
-| Tiêu đề khối (H2) | 20 → 24px, 600, kèm nhãn nhóm 14px `tertiary` / `primary` phía trên |
-| Số lớn (phần trăm, XP) | 36px, 700, `primary` |
-| Nhãn, điều kiện huy hiệu | 14px (tối thiểu), `on-surface-variant`. Không in hoa cả câu |
-
-## 6. Nút và tương tác
-
-- Mọi nút bo tròn (`rounded-full`), cao ≥ 44px. Có 3 nút: Đăng nhập, Thử lại, Tiếp tục học. Nút chính nền `primary`, hover `primary-container`.
-- Thẻ mốc và huy hiệu không bấm được, nên không có hiệu ứng hover nhấc thẻ.
-- Trang chỉ có một nút chính ở cuối là **Tiếp tục học**.
-
-## 7. Văn phong
-
-- Câu ngắn, khích lệ nhẹ, không phóng đại: "Còn 2 bài để đạt mốc 5 bài", "Hoàn thành bài để nhận XP thưởng".
-- Tên huy hiệu ngắn (2–4 chữ), mô tả là điều kiện đạt ("Hoàn thành 3 bài học").
+- Mọi nút và thẻ lọc/phân trang đều có vùng chạm `min-h-[44px]`, vòng focus chuẩn (`focus-visible:outline-primary`), và `aria-hidden="true"` cho icon trang trí.
+- Nhãn cấp độ dùng tiếng Việt thống nhất (**Cấp**).

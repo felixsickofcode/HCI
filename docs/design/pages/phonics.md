@@ -128,6 +128,9 @@ Quy tắc chung của các bước:
 | `PhonicsSettingsSidebar` | Thanh tuỳ chỉnh bên phải (`ToolRail` + `ReadingPanel`): màu nền, kiểu nét vẽ (`GlideSelect`), tốc độ, âm lượng, giọng đọc |
 | `PhonicsFooterNav` | Thanh điều hướng Quay lại / Kiểm tra / Tiếp tục đặt trong khu nội dung (overlay ở Bước 1 `StrokeGuide`) |
 | `PhonicsLessonComplete` | Màn xác nhận ngắn sau bước 5: sang bài tiếp theo (hoặc Thành tựu) và học lại bài |
+| `LessonCompleteModal` | Popup hoàn thành bài học hiển thị số sao (1–3 sao) với hiệu ứng xuất hiện từng sao và gom các nút điều hướng (Bài tiếp / Sang vùng đất mới, Học lại, Tiến trình học, Luyện tự do, Trang chủ) |
+| `ChapterTransitionModal` | Clip chuyển vùng đất cuối chương (avatar nhảy từ vùng đất cũ sang vùng đất mới); tự bỏ qua khi bật giảm chuyển động (`reduceMotion` hoặc `prefers-reduced-motion`) |
+| `PhonicsProgressView` / `PhonicsWorldMap` | Trang `/phonics/progress` mở từ mục **Tiến trình học** ở cuối sidebar: bản đồ tĩnh 7 vùng đất, hiển thị vị trí "Bạn đang ở đây" (chương chưa hoàn thành đầu tiên) và tổng sao |
 | `ToneCardsDisplay` | Thẻ dấu thanh, bấm để nghe |
 | `GuidedBlendingGrid` | Ví dụ ghép âm có hướng dẫn |
 | `ElkoninExercise` | Bài tập ghép âm (ô Elkonin) |
@@ -138,6 +141,8 @@ Quy tắc chung của các bước:
 | `usePhonicsLearningSession` | Lưu và khôi phục lượt học, kết quả từng mục; khách lưu cục bộ, tài khoản lưu riêng trên server |
 | `ReadingNav` (layout) | Thanh điều hướng trái dùng chung với `/reading`, `/vocabulary`; hiện danh mục bài học phonics khi ở `/phonics` |
 | `PhonicsLessonTree` (layout) | Danh mục bài dạng cây trong `ReadingNav`: ô tìm kiếm + chương → bài, dấu ✓ cho bài đã xong |
+
+- Khi hoàn thành bước 5, hệ thống tính 1–3 sao (`calculateLessonStars`) dựa trên tỷ lệ trả lời đúng ngay lần đầu ở Bước 3 và Bước 4 (không cho retry để cày điểm), lưu cục bộ và đồng bộ từ `learning_sessions`. Chỉ kích hoạt chuyển vùng đất khi vừa hoàn thành toàn bộ bài trong chương lần đầu hoặc vừa học xong bài cuối của chương.
 
 ## 9. Lịch sử dọn code
 
