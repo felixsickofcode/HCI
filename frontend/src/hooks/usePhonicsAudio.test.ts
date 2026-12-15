@@ -79,21 +79,22 @@ describe('usePhonicsAudio.playSequence', () => {
     expect(audio).toBeDefined();
     expect(result.current.isPlaying).toBe(true);
     expect(result.current.activeUrl).toBe('hồ');
+    expect(audio.playbackRate).toBe(0.8);
     expect(audio.playedSrcs).toEqual([`/assets/audio/phonics/hoaimy/${encodeURIComponent('hờ')}.mp3`]);
 
     for (let i = 1; i < segments.length; i += 1) {
       act(() => {
         audio.finish();
       });
-      // Chưa đủ gapMs thì chưa phát đoạn kế tiếp
+      // Ở mức 1.0×, playbackRate = 0.8 nên khoảng nghỉ là round(250 / 0.8) = 313 ms.
       await act(async () => {
-        vi.advanceTimersByTime(200);
+        vi.advanceTimersByTime(300);
         await flushMicrotasks();
       });
       expect(audio.playedSrcs).toHaveLength(i);
 
       await act(async () => {
-        vi.advanceTimersByTime(50);
+        vi.advanceTimersByTime(13);
         await flushMicrotasks();
       });
       expect(audio.playedSrcs).toHaveLength(i + 1);

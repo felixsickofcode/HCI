@@ -59,6 +59,11 @@ CARRIERS = [
     "{text}, nhé.",
 ]
 
+# Bảng ngoại lệ cho chữ TTS đọc sai khi đứng đầu câu (segment tính từ 0).
+SPECIAL: dict[str, dict[str, object]] = {
+    "quờ": {"carrier": "qu, quờ, rồi nghỉ.", "segment": 1, "rate": "-30%"},
+}
+
 # Tham số giải mã / cắt / mã hoá PCM 24 kHz mono 16-bit.
 SAMPLE_RATE = 24000
 FRAME_MS = 10
@@ -191,8 +196,8 @@ def encode_pcm_to_mp3(ffmpeg_exe: str, samples: array, out_path: Path) -> None:
     )
 
 
-def trim_first_utterance(samples: array) -> tuple[array, float]:
-    """Cắt đoạn đầu từ PCM câu mồi theo RMS khung 10 ms.
+def trim_first_utterance(samples: array, segment_index: int = 0) -> tuple[array, float]:
+    """Cắt đoạn có tiếng thứ `segment_index` (tính từ 0) từ PCM câu mồi theo RMS khung 10 ms.
 
     Trả về (pcm_đã_cắt_và_đệm, thời_lượng_phần_có_tiếng_giây).
     """
@@ -212,20 +217,32 @@ def trim_first_utterance(samples: array) -> tuple[array, float]:
         return array("h"), 0.0
 
     threshold = peak * RMS_THRESHOLD_RATIO
-    start_frame = next((i for i, v in enumerate(rms) if v > threshold), -1)
-    if start_frame < 0:
+    segments: list[tuple[int, int]] = []
+    pos = 0
+    while pos < n_frames:
+        while pos < n_frames and rms[pos] <= threshold:
+            pos += 1
+        if pos >= n_frames:
+            break
+        seg_start = pos
+        silence_run = 0
+        seg_end = n_frames
+        while pos < n_frames:
+            if rms[pos] <= threshold:
+                silence_run += 1
+                if silence_run >= SILENCE_FRAMES:
+                    seg_end = pos - SILENCE_FRAMES + 1
+                    pos += 1
+                    break
+            else:
+                silence_run = 0
+            pos += 1
+        segments.append((seg_start, seg_end))
+
+    if segment_index < 0 or segment_index >= len(segments):
         return array("h"), 0.0
 
-    silence_run = 0
-    silence_start_frame = n_frames
-    for i in range(start_frame, n_frames):
-        if rms[i] <= threshold:
-            silence_run += 1
-            if silence_run >= SILENCE_FRAMES:
-                silence_start_frame = i - SILENCE_FRAMES + 1
-                break
-        else:
-            silence_run = 0
+    start_frame, silence_start_frame = segments[segment_index]
 
     voiced_duration = max(0.0, (silence_start_frame - start_frame) * (FRAME_MS / 1000.0))
 
@@ -260,7 +277,7 @@ async def _replace_with_retry(src: Path, dst: Path) -> None:
     src.replace(dst)
 
 
-async def fetch_edge_tts_bytes(voice: str, carrier_text: str) -> bytes:
+async def fetch_edge_tts_bytes(voice: str, carrier_text: str, rate: str = "+0%") -> bytes:
     """Tổng hợp câu mồi thành bytes MP3, chỉ thử lại khi gặp lỗi mạng/dịch vụ."""
     import edge_tts
 
@@ -268,7 +285,7 @@ async def fetch_edge_tts_bytes(voice: str, carrier_text: str) -> bytes:
     for attempt in range(len(RETRY_WAITS) + 1):
         try:
             chunks: list[bytes] = []
-            communicate = edge_tts.Communicate(carrier_text, EDGE_VOICE_IDS[voice])
+            communicate = edge_tts.Communicate(carrier_text, EDGE_VOICE_IDS[voice], rate=rate)
             async for message in communicate.stream():
                 if message["type"] == "audio":
                     chunks.append(message["data"])
@@ -297,26 +314,36 @@ def _pick_best_candidate(candidates: list[tuple[array, float]]) -> tuple[array, 
 
 
 async def synthesize(voice: str, text: str, path: Path, ffmpeg_exe: str) -> float:
-    """Tổng hợp text qua CARRIERS, cắt đoạn đầu và ghi ra path. Trả về thời lượng phần có tiếng."""
+    """Tổng hợp text qua SPECIAL (nếu có) hoặc CARRIERS, cắt đoạn cần lấy và ghi ra path."""
     candidates: list[tuple[array, float]] = []
     last_error: Exception | None = None
 
-    for idx, template in enumerate(CARRIERS):
-        carrier_text = template.format(text=text)
-        try:
-            raw_mp3 = await fetch_edge_tts_bytes(voice, carrier_text)
-            pcm = decode_mp3_to_pcm(ffmpeg_exe, raw_mp3)
-            trimmed, duration = trim_first_utterance(pcm)
-            candidates.append((trimmed, duration))
-            if idx == 0 and MIN_GOOD_DURATION_S <= duration <= MAX_VALID_DURATION_S:
-                break
-        except Exception as exc:
-            last_error = exc
-            if idx < len(CARRIERS) - 1:
-                await asyncio.sleep(DELAY_BETWEEN)
-        else:
-            if idx < len(CARRIERS) - 1:
-                await asyncio.sleep(DELAY_BETWEEN)
+    special = SPECIAL.get(text)
+    if special is not None:
+        carrier_text = str(special["carrier"])
+        segment_index = int(special.get("segment", 0))
+        rate = str(special.get("rate", "+0%"))
+        raw_mp3 = await fetch_edge_tts_bytes(voice, carrier_text, rate=rate)
+        pcm = decode_mp3_to_pcm(ffmpeg_exe, raw_mp3)
+        trimmed, duration = trim_first_utterance(pcm, segment_index=segment_index)
+        candidates.append((trimmed, duration))
+    else:
+        for idx, template in enumerate(CARRIERS):
+            carrier_text = template.format(text=text)
+            try:
+                raw_mp3 = await fetch_edge_tts_bytes(voice, carrier_text)
+                pcm = decode_mp3_to_pcm(ffmpeg_exe, raw_mp3)
+                trimmed, duration = trim_first_utterance(pcm)
+                candidates.append((trimmed, duration))
+                if idx == 0 and MIN_GOOD_DURATION_S <= duration <= MAX_VALID_DURATION_S:
+                    break
+            except Exception as exc:
+                last_error = exc
+                if idx < len(CARRIERS) - 1:
+                    await asyncio.sleep(DELAY_BETWEEN)
+            else:
+                if idx < len(CARRIERS) - 1:
+                    await asyncio.sleep(DELAY_BETWEEN)
 
     if not candidates:
         assert last_error is not None

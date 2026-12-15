@@ -200,15 +200,16 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(trigger);
 
     expect(screen.getByRole('heading', { name: 'Tuỳ chỉnh' })).toBeInTheDocument();
-    const speedSlider = screen.getByRole('slider', { name: 'Tốc độ viết và đọc' });
-    expect(speedSlider).toHaveValue('1');
-    fireEvent.change(speedSlider, { target: { value: '0.7' } });
-    expect(speedSlider).toHaveValue('0.7');
-    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.7);
+    const speedGroup = screen.getByRole('group', { name: 'Tốc độ viết và đọc' });
+    expect(speedGroup).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1.0×' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '0.8×' }));
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.8);
 
     // Chuyển tab âm trong Bước 1 vẫn giữ nguyên tốc độ đã chọn
     fireEvent.click(screen.getByRole('tab', { name: /Âm c/i }));
-    expect(screen.getByRole('slider', { name: 'Tốc độ viết và đọc' })).toHaveValue('0.7');
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
 
     // Âm lượng đồng bộ với cài đặt chung
     const volumeSlider = screen.getByRole('slider', { name: 'Âm lượng' });
