@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { mockHeaderNavLinks } from '../../mocks';
 import { useAuth, useDocument } from '../../context';
-import { motionAllowed } from '../../lib/motion-core';
 import { Button } from '../common';
 import { SettingsDialog } from '../settings';
 import { AccountMenuHeader } from './AccountMenuHeader';
@@ -72,7 +71,6 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
 
   useEffect(() => {
     if (!navDots.vocabulary && !navDots.achievement) return;
-    if (!motionAllowed()) return;
     const startTimer = window.setTimeout(() => setPulseDots(true), 0);
     const stopTimer = window.setTimeout(() => setPulseDots(false), 2500);
     return () => {
@@ -140,6 +138,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                       <span>{link.label}</span>
                       {showDot && (
                         <span className="relative flex h-2 w-2" aria-label="Có cập nhật mới">
+                          {pulseDots && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-error opacity-75 motion-reduce:animate-none" />}
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-error" />
                         </span>
                       )}
