@@ -41,16 +41,15 @@ export const BadgeShowcaseCarousel: React.FC<BadgeShowcaseCarouselProps> = ({
           isFar ? 'w-32 lg:flex' : 'w-40 sm:flex'
         } ${
           sideUnlocked
-            ? 'border-tertiary/40 bg-tertiary-fixed/40 hover:bg-tertiary-fixed/60'
-            : 'border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
+            ? 'border-tertiary-fixed-dim bg-tertiary-fixed/30'
+            : 'border-outline-variant bg-surface-container-highest/90 grayscale-[60%] saturate-75'
         }`}
       >
         <span
-          className={`grid h-12 w-12 place-items-center rounded-full border-2 shadow-card-subtle ${
-            sideUnlocked
-              ? sideBadge.accentClass
-              : 'border-outline-variant bg-surface-container-high text-on-surface-variant'
+          className={`grid h-12 w-12 place-items-center rounded-full border-2 shadow-card-subtle ${sideBadge.accentClass} ${
+            sideUnlocked ? '' : 'opacity-90'
           }`}
+          style={{ background: sideBadge.accentGradient }}
         >
           <span className="material-symbols-outlined text-2xl [font-variation-settings:'FILL'_1]" aria-hidden="true">
             {sideBadge.icon}
@@ -126,11 +125,13 @@ export const BadgeShowcaseCarousel: React.FC<BadgeShowcaseCarouselProps> = ({
               <span
                 className={`relative grid h-28 w-28 animate-[badge-coin-flip_0.55s_ease-out_1_forwards] place-items-center rounded-full border-4 border-surface-container-lowest shadow-ui-float ring-4 motion-reduce:animate-none ${
                   centerUnlocked
-                    ? `ring-tertiary shadow-[0_0_24px_rgb(var(--c-tertiary)/0.55)] ${centerBadge.accentClass}`
-                    : 'border-outline-variant bg-surface-container-high text-on-surface-variant ring-outline-variant'
-                }`}
+                    ? 'ring-tertiary shadow-[0_0_24px_rgb(var(--c-tertiary)/0.55)]'
+                    : 'ring-outline-variant grayscale-[60%] saturate-75 opacity-90'
+                } ${centerBadge.accentClass}`}
+                style={{ background: centerBadge.accentGradient }}
               >
-                <span className="material-symbols-outlined text-5xl [font-variation-settings:'FILL'_1]" aria-hidden="true">
+                <span className="pointer-events-none absolute inset-1.5 rounded-full border border-white/40" aria-hidden="true" />
+                <span className="material-symbols-outlined text-5xl drop-shadow-sm [font-variation-settings:'FILL'_1]" aria-hidden="true">
                   {centerBadge.icon}
                 </span>
               </span>
@@ -150,8 +151,8 @@ export const BadgeShowcaseCarousel: React.FC<BadgeShowcaseCarouselProps> = ({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-strong ${
                     centerUnlocked
-                      ? 'bg-tertiary-fixed text-on-tertiary-fixed'
-                      : 'border border-outline-variant bg-surface-container-high text-on-surface-variant'
+                      ? 'bg-tertiary text-on-primary'
+                      : 'bg-surface-container text-on-surface-variant'
                   }`}
                 >
                   {centerUnlocked && <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>}

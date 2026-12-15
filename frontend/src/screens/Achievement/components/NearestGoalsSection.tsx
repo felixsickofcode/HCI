@@ -159,6 +159,7 @@ export const NearestGoalsSection: React.FC<NearestGoalsSectionProps> = ({
                 <div className="flex items-center gap-3">
                   <span
                     className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border ${goal.accentClass}`}
+                    style={{ background: goal.accentGradient }}
                   >
                     <span className="material-symbols-outlined text-xl" aria-hidden="true">{goal.icon}</span>
                   </span>

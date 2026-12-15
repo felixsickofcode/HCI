@@ -128,7 +128,7 @@ export const Achievement: React.FC = () => {
                   type="button"
                   onClick={() => setShowLevelInfo((visible) => !visible)}
                   aria-expanded={showLevelInfo}
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-tertiary/35 bg-tertiary-fixed px-4 text-sm font-strong text-on-tertiary-fixed shadow-card-subtle transition-colors hover:bg-tertiary-fixed-dim focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-tertiary px-4 text-sm font-strong text-on-primary shadow-card-subtle transition-colors hover:bg-tertiary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Cấp {currentLevel}
                 </button>
@@ -247,7 +247,7 @@ export const Achievement: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm text-on-surface-variant">Chuỗi đăng nhập</p>
                       {(progress?.streakDays ?? 0) > 3 && (
-                        <span className="rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-sm font-strong text-on-tertiary-fixed">
+                        <span className="rounded-full bg-tertiary px-2.5 py-0.5 text-sm font-strong text-on-primary">
                           Đang giữ nhịp
                         </span>
                       )}
@@ -272,7 +272,7 @@ export const Achievement: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm text-on-surface-variant">Thời gian học đa giác quan</p>
                       {(progress?.totalStudySeconds ?? 0) > 1800 && (
-                        <span className="rounded-full bg-primary-fixed px-2.5 py-0.5 text-sm font-strong text-on-primary-fixed">
+                        <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-strong text-on-primary">
                           Tích cực
                         </span>
                       )}

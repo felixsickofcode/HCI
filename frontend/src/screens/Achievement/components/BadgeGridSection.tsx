@@ -114,30 +114,34 @@ export const BadgeGridSection: React.FC<BadgeGridSectionProps> = ({
                 isSelected ? 'ring-2 ring-primary ring-offset-2' : ''
               } ${
                 unlocked
-                  ? 'border-tertiary/40 bg-tertiary-fixed/30 hover:bg-tertiary-fixed/50'
-                  : 'border-dashed border-outline-variant bg-surface-container-low hover:bg-surface-container'
+                  ? 'border-tertiary-fixed-dim bg-tertiary-fixed/25 hover:bg-tertiary-fixed/40'
+                  : 'border-dashed border-outline-variant bg-surface-container-high/50 hover:bg-surface-container-high'
               }`}
             >
               <span
                 className={`relative grid h-16 w-16 place-items-center rounded-full border-2 transition-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
                   unlocked
                     ? `${badge.accentClass} ring-2 ring-tertiary/60`
-                    : 'border-outline-variant bg-surface-container-high text-on-surface-variant'
+                    : 'border-outline-variant bg-surface-container text-outline'
                 }`}
+                style={unlocked ? { background: badge.accentGradient } : undefined}
               >
                 {unlocked && (
-                  <span
-                    className="pointer-events-none absolute -inset-1.5 animate-pulse rounded-full bg-tertiary-fixed/70 motion-reduce:animate-none"
-                    style={{ animationDelay: `${(index % 5) * 350}ms`, animationDuration: `${1800 + (index % 4) * 400}ms` }}
-                    aria-hidden="true"
-                  />
+                  <>
+                    <span
+                      className="pointer-events-none absolute -inset-1.5 animate-pulse rounded-full bg-tertiary-fixed/70 motion-reduce:animate-none"
+                      style={{ animationDelay: `${(index % 5) * 350}ms`, animationDuration: `${1800 + (index % 4) * 400}ms` }}
+                      aria-hidden="true"
+                    />
+                    <span className="pointer-events-none absolute inset-1 rounded-full border border-white/40" aria-hidden="true" />
+                  </>
                 )}
                 <span className="relative material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]" aria-hidden="true">
                   {badge.icon}
                 </span>
                 {unlocked && (
                   <span
-                    className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed ring-2 ring-surface-container-lowest"
+                    className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-tertiary text-on-primary ring-2 ring-surface-container-lowest"
                     aria-hidden="true"
                   >
                     <span className="material-symbols-outlined text-[14px]">check</span>
