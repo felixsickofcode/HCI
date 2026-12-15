@@ -376,34 +376,17 @@ export const Achievement: React.FC = () => {
                       {renderSideCard(-1)}
                       <div
                         key={centerKey}
-                        className={`relative w-full max-w-sm animate-[badge-card-enter_0.45s_cubic-bezier(0.22,1,0.36,1)] overflow-hidden rounded-panel p-[4px] motion-reduce:animate-none ${centerUnlocked ? 'shadow-[0_0_42px_rgb(var(--c-primary)/0.55),0_0_20px_rgb(var(--c-tertiary)/0.45)]' : 'bg-outline-variant/80 shadow-card-subtle'}`}
+                        className={`relative w-full max-w-sm animate-[badge-card-enter_0.45s_cubic-bezier(0.22,1,0.36,1)] overflow-hidden rounded-panel border-2 motion-reduce:animate-none ${centerUnlocked ? 'border-tertiary shadow-ui-float' : 'border-outline-variant shadow-card-subtle'}`}
                       >
-                        {centerUnlocked && (
-                          <span
-                            className="pointer-events-none absolute -inset-[60%] animate-[neon-spin_16s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,rgb(var(--c-primary))_20deg,rgb(var(--c-tertiary))_45deg,transparent_65deg,transparent_180deg,rgb(var(--c-success))_200deg,rgb(var(--c-primary))_225deg,transparent_245deg)] motion-reduce:animate-none"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <article className={`relative flex flex-col items-center gap-3 overflow-hidden rounded-[calc(var(--radius-panel,1.25rem)-4px)] p-5 text-center ${centerUnlocked ? 'bg-surface-container-lowest' : 'bg-surface-container-highest/90'}`}>
+                        <article className={`relative flex flex-col items-center gap-3 overflow-hidden p-5 text-center ${centerUnlocked ? 'bg-surface-container-lowest' : 'bg-surface-container-highest/90'}`}>
                           {centerUnlocked && (
                             <span className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_top,rgb(var(--c-primary)/0.16),transparent_70%)]" aria-hidden="true" />
                           )}
-                          <div className={`relative my-1 ${centerUnlocked ? 'animate-[badge-gentle-bob_2.2s_ease-in-out_infinite] motion-reduce:animate-none' : ''}`}>
-                            {centerUnlocked && (
-                              <span className="absolute -inset-3 animate-pulse rounded-full bg-tertiary-fixed/80 blur-[2px] motion-reduce:animate-none" aria-hidden="true" />
-                            )}
-                            <span className={`relative grid h-28 w-28 animate-[badge-coin-flip_0.55s_ease-out_1_forwards] place-items-center rounded-full border-4 border-surface-container-lowest shadow-ui-float ring-4 motion-reduce:animate-none ${centerUnlocked ? 'ring-tertiary shadow-[0_0_24px_rgb(var(--c-tertiary)/0.55)]' : 'ring-outline-variant grayscale-[60%] saturate-75 opacity-90'} ${centerBadge.accentClass}`} style={{ background: centerBadge.accentGradient }}>
+                          <div className="relative my-1">
+                            <span className={`relative grid h-28 w-28 animate-[badge-coin-flip_0.55s_ease-out_1_forwards] place-items-center rounded-full border-4 border-surface-container-lowest shadow-ui-float ring-4 motion-reduce:animate-none ${centerUnlocked ? 'ring-tertiary' : 'ring-outline-variant grayscale-[60%] saturate-75 opacity-90'} ${centerBadge.accentClass}`} style={{ background: centerBadge.accentGradient }}>
                               <span className="pointer-events-none absolute inset-1.5 rounded-full border border-white/40" aria-hidden="true" />
                               <span className="material-symbols-outlined text-5xl drop-shadow-sm [font-variation-settings:'FILL'_1]">{centerBadge.icon}</span>
                             </span>
-                            {centerUnlocked && (
-                              <>
-                                <span className="absolute -right-2 -top-2 animate-[badge-sparkle_1.8s_ease-in-out_infinite] text-xl text-tertiary motion-reduce:animate-none" aria-hidden="true">✦</span>
-                                <span className="absolute -bottom-2 -left-2 animate-[badge-sparkle_2.2s_ease-in-out_infinite_0.4s] text-lg text-primary motion-reduce:animate-none" aria-hidden="true">✦</span>
-                                <span className="absolute -left-2 -top-1 animate-[badge-sparkle_2s_ease-in-out_infinite_0.8s] text-sm text-success motion-reduce:animate-none" aria-hidden="true">★</span>
-                                <span className="absolute -bottom-1 -right-2 animate-[badge-sparkle_2.5s_ease-in-out_infinite_1.1s] text-sm text-tertiary motion-reduce:animate-none" aria-hidden="true">★</span>
-                              </>
-                            )}
                           </div>
                           <div>
                             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -453,7 +436,7 @@ export const Achievement: React.FC = () => {
                 );
               })()}
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                {pagedBadges.map(([key, badge], index) => {
+                {pagedBadges.map(([key, badge]) => {
                   const unlocked = progress?.achievements.includes(key) ?? false;
                   const isSelected = filteredBadges[activeIndex]?.[0] === key;
                   return (
@@ -467,14 +450,7 @@ export const Achievement: React.FC = () => {
                     >
                       <span className={`relative grid h-16 w-16 place-items-center rounded-full border-2 transition-transform group-hover:scale-105 ${unlocked ? `${badge.accentClass} ring-2 ring-tertiary/60` : 'border-outline-variant bg-surface-container text-outline'}`} style={unlocked ? { background: badge.accentGradient } : undefined}>
                         {unlocked && (
-                          <>
-                            <span
-                              className="pointer-events-none absolute -inset-1.5 animate-pulse rounded-full bg-tertiary-fixed/70 motion-reduce:animate-none"
-                              style={{ animationDelay: `${(index % 5) * 350}ms`, animationDuration: `${1800 + (index % 4) * 400}ms` }}
-                              aria-hidden="true"
-                            />
-                            <span className="pointer-events-none absolute inset-1 rounded-full border border-white/40" aria-hidden="true" />
-                          </>
+                          <span className="pointer-events-none absolute inset-1 rounded-full border border-white/40" aria-hidden="true" />
                         )}
                         <span className="relative material-symbols-outlined text-3xl [font-variation-settings:'FILL'_1]">{badge.icon}</span>
                         {unlocked && (

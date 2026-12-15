@@ -80,40 +80,9 @@ function GamificationToastOutlet() {
   );
 }
 
-function GlobalClickRipple() {
-  const [ripples, setRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let nextId = 0;
-    const onPointerDown = (event: PointerEvent) => {
-      const id = ++nextId;
-      setRipples((prev) => [...prev.slice(-4), { id, x: event.clientX, y: event.clientY }]);
-      window.setTimeout(() => {
-        setRipples((prev) => prev.filter((item) => item.id !== id));
-      }, 850);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    return () => window.removeEventListener('pointerdown', onPointerDown);
-  }, []);
-
-  return (
-    <>
-      {ripples.map((ripple) => (
-        <span
-          key={ripple.id}
-          aria-hidden="true"
-          style={{ left: ripple.x, top: ripple.y }}
-          className="pointer-events-none fixed z-[120] h-9 w-9 animate-[click-ripple_850ms_ease-out_forwards] rounded-full border-2 border-primary/75 bg-primary/25"
-        />
-      ))}
-    </>
-  );
-}
-
 function App() {
   return (
     <BrowserRouter>
-      <GlobalClickRipple />
       <GamificationToastOutlet />
       <PageTransition>
         <Routes>
