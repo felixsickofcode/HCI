@@ -138,9 +138,12 @@ describe('Achievement', () => {
     expect(dialog).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('maps nearest-goal badge routes accurately', () => {

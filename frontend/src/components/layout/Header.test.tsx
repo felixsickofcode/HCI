@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthContextValue } from '../../context/auth-context';
@@ -77,5 +77,32 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: /Cài đặt/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Thành tựu học tập/ })).toHaveAttribute('href', '/achievement');
     expect(screen.getByRole('button', { name: /Đăng xuất/ })).toBeInTheDocument();
+  });
+
+  it('opens mobile navigation menu with all 4 links and closes on Escape', () => {
+    api.getAchievementProgress.mockResolvedValue(progress);
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AuthContext.Provider value={authValue}>
+          <DisplaySettingsProvider>
+            <DocumentProvider>
+              <Header />
+            </DocumentProvider>
+          </DisplaySettingsProvider>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByRole('button', { name: 'Mở menu điều hướng' });
+    fireEvent.click(toggle);
+
+    const mobileNav = screen.getByRole('navigation', { name: 'Điều hướng di động' });
+    expect(within(mobileNav).getByRole('link', { name: 'Hỗ trợ đọc' })).toHaveAttribute('href', '/reading');
+    expect(within(mobileNav).getByRole('link', { name: 'Học đa giác quan' })).toHaveAttribute('href', '/phonics');
+    expect(within(mobileNav).getByRole('link', { name: 'Từ khó' })).toHaveAttribute('href', '/vocabulary');
+    expect(within(mobileNav).getByRole('link', { name: 'Thành tựu' })).toHaveAttribute('href', '/achievement');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('navigation', { name: 'Điều hướng di động' })).not.toBeInTheDocument();
   });
 });
