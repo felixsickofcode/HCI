@@ -541,6 +541,9 @@ describe('PhonicsPracticeView', () => {
 
     const progressLink = screen.getByRole('link', { name: 'Tiến trình học' });
     expect(progressLink).toHaveAttribute('href', '/phonics/progress');
+    const firstChapter = screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ });
+    expect(firstChapter).toHaveAttribute('aria-expanded', 'false');
+    expect(progressLink.compareDocumentPosition(firstChapter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(progressLink);
     expect(screen.getByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
@@ -552,9 +555,11 @@ describe('PhonicsPracticeView', () => {
     renderPhonics();
 
     expect(screen.getByRole('searchbox', { name: 'Tìm kiếm bài học' })).toBeInTheDocument();
-    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Bài tiếp theo')).not.toBeInTheDocument();
+    expect(screen.queryByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login');
 
@@ -612,6 +617,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Học bài tiếp theo' }));
 
     expect(await screen.findByText(/^Bài 02 –/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: /^Bài 2:/ })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -662,6 +668,7 @@ describe('PhonicsPracticeView', () => {
     localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01']));
     renderPhonics();
 
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toBeInTheDocument();
     expect(screen.queryByRole('treeitem', { name: /Bài 1:.*đã học xong/ })).not.toBeInTheDocument();
     expect(screen.getByRole('treeitem', { name: 'Bài 2: ơ, d, đ, e, ê, l' })).toBeInTheDocument();
