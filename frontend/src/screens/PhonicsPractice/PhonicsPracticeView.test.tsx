@@ -224,7 +224,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.queryByText('Tuỳ chỉnh nét')).not.toBeInTheDocument();
   });
 
-  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect voice controls', () => {
+  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect stroke font controls', () => {
     localStorage.removeItem('display-settings');
     localStorage.removeItem('lexiease:phonics:speed');
     localStorage.removeItem('lexiease:phonics:stroke-font-style');
@@ -234,15 +234,16 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(trigger);
 
     expect(screen.getByRole('heading', { name: 'Tuỳ chỉnh' })).toBeInTheDocument();
-    const speedSlider = screen.getByRole('slider', { name: 'Tốc độ viết và đọc' });
-    expect(speedSlider).toHaveValue('1');
-    fireEvent.change(speedSlider, { target: { value: '0.7' } });
-    expect(speedSlider).toHaveValue('0.7');
-    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.7);
+    const speedGroup = screen.getByRole('group', { name: 'Tốc độ viết và đọc' });
+    expect(speedGroup).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1.0×' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '0.8×' }));
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.8);
 
     // Chuyển tab âm trong Bước 1 vẫn giữ nguyên tốc độ đã chọn
     fireEvent.click(screen.getByRole('tab', { name: /Âm c/i }));
-    expect(screen.getByRole('slider', { name: 'Tốc độ viết và đọc' })).toHaveValue('0.7');
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
 
     // Âm lượng đồng bộ với cài đặt chung
     const volumeSlider = screen.getByRole('slider', { name: 'Âm lượng' });
@@ -257,11 +258,8 @@ describe('PhonicsPracticeView', () => {
     expect(strokeFontCombo).toHaveTextContent('Không chân');
     expect(localStorage.getItem('lexiease:phonics:stroke-font-style')).toBe('sans');
 
-    // Chọn giọng bằng GlideSelect
-    const voiceCombo = screen.getByRole('combobox', { name: 'Giọng đọc' });
-    fireEvent.click(voiceCombo);
-    fireEvent.click(screen.getByRole('option', { name: 'Giọng nam' }));
-    expect(voiceCombo).toHaveTextContent('Giọng nam');
+    // Không còn ô chọn giọng đọc (chỉ giữ giọng nữ)
+    expect(screen.queryByRole('combobox', { name: 'Giọng đọc' })).not.toBeInTheDocument();
   });
 
   it('handles ArrowRight, ArrowLeft, and Step 3 Enter shortcuts immediately across step switches', () => {
@@ -541,6 +539,9 @@ describe('PhonicsPracticeView', () => {
 
     const progressLink = screen.getByRole('link', { name: 'Tiến trình học' });
     expect(progressLink).toHaveAttribute('href', '/phonics/progress');
+    const firstChapter = screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ });
+    expect(firstChapter).toHaveAttribute('aria-expanded', 'false');
+    expect(progressLink.compareDocumentPosition(firstChapter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(progressLink);
     expect(screen.getByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
@@ -552,9 +553,11 @@ describe('PhonicsPracticeView', () => {
     renderPhonics();
 
     expect(screen.getByRole('searchbox', { name: 'Tìm kiếm bài học' })).toBeInTheDocument();
-    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Bài tiếp theo')).not.toBeInTheDocument();
+    expect(screen.queryByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login');
 
@@ -612,6 +615,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Học bài tiếp theo' }));
 
     expect(await screen.findByText(/^Bài 02 –/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: /^Bài 2:/ })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -662,6 +666,7 @@ describe('PhonicsPracticeView', () => {
     localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01']));
     renderPhonics();
 
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(screen.getByRole('treeitem', { name: 'Bài 1: a, c, o, ô' })).toBeInTheDocument();
     expect(screen.queryByRole('treeitem', { name: /Bài 1:.*đã học xong/ })).not.toBeInTheDocument();
     expect(screen.getByRole('treeitem', { name: 'Bài 2: ơ, d, đ, e, ê, l' })).toBeInTheDocument();
@@ -671,6 +676,7 @@ describe('PhonicsPracticeView', () => {
     seedFinishedSession('bai-01', true);
     renderPhonics('/phonics/bai-02');
 
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(await screen.findByRole('treeitem', { name: /Bài 1:.*3 trên 3 sao/ })).toBeInTheDocument();
   });
 });

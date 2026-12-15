@@ -126,6 +126,7 @@ describe('FreePracticeView', () => {
     const practiceLink = screen.getByRole('link', { name: /Luyện tập tự do/ });
     expect(practiceLink).toHaveAttribute('aria-current', 'page');
 
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     const bai1Item = await screen.findByRole('treeitem', { name: /Bài 1:.*3 trên 3 sao/ });
     expect(bai1Item).not.toHaveAttribute('aria-current', 'page');
 
@@ -144,7 +145,7 @@ describe('FreePracticeView', () => {
     fireEvent.click(trigger);
 
     expect(screen.getByRole('heading', { name: 'Tuỳ chỉnh' })).toBeInTheDocument();
-    expect(screen.getByRole('slider', { name: 'Tốc độ viết và đọc' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Tốc độ viết và đọc' })).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: 'Âm lượng' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Kiểu nét vẽ')).not.toBeInTheDocument();
   });

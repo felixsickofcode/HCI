@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ElkoninAttemptResult } from '../../components/phonics/ElkoninExercise';
 import { calculateLessonStars } from '../../data/lessons/phonicsWorlds';
 import type { GlyphFontStyle } from '../../data/phonics/glyphData';
 import type { AuthUser } from '../../lib/api';
-import { getPhonicsSpeed, toAudioPlaybackRate } from '../../lib/phonics-speed';
-import { buildSpelling, buildToneSpelling, computeSegmentOffsets } from '../../lib/phonics-spelling';
+import type { PlaySequenceOptions } from '../../hooks/usePhonicsAudio';
+import { buildSpelling, buildToneSpelling } from '../../lib/phonics-spelling';
 import type { Bai01Lesson } from '../../types/phonics';
 import { usePhonicsTelemetry, type PhonicsToast } from './usePhonicsTelemetry';
 
@@ -23,8 +23,8 @@ interface UsePhonicsLessonStateOptions {
     slow?: boolean,
     onEnded?: () => void,
     text?: string,
-    onProgress?: (currentTime: number, duration: number) => void,
   ) => void;
+  playSequence?: (texts: string[], options?: PlaySequenceOptions) => void;
   stop: () => void;
   onToast: (toast: PhonicsToast) => void;
   onLearningAction?: (itemId: string, actionType: 'listened' | 'answer_submitted', payload?: Record<string, unknown>) => void;
@@ -40,6 +40,7 @@ export function usePhonicsLessonState({
   activeLessonId,
   lessonAvailable,
   play,
+  playSequence,
   stop,
   onToast,
   onLearningAction,
@@ -51,7 +52,6 @@ export function usePhonicsLessonState({
   const [strokeFontStyle, setStrokeFontStyle] = useState<GlyphFontStyle>('script');
 
   const [step2Example, setStep2Example] = useState(0);
-  const [step2Phase, setStep2Phase] = useState(-1);
 
   const [step3Exercise, setStep3Exercise] = useState(0);
   const [step3Ready, setStep3Ready] = useState(false);
@@ -64,8 +64,6 @@ export function usePhonicsLessonState({
   const [step4Feedback, setStep4Feedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
   const [step5Completed, setStep5Completed] = useState(false);
 
-  const timeoutRefs = useRef<number[]>([]);
-
   const { awardStep3Answer, awardStep4Answer, resetTelemetry } = usePhonicsTelemetry({
     user,
     activeLessonId,
@@ -73,13 +71,6 @@ export function usePhonicsLessonState({
     lessonCompleted: step5Completed,
     onToast,
   });
-
-  const clearTimeouts = useCallback(() => {
-    timeoutRefs.current.forEach((id) => window.clearTimeout(id));
-    timeoutRefs.current = [];
-  }, []);
-
-  useEffect(() => () => clearTimeouts(), [clearTimeouts]);
 
   useEffect(() => {
     if (currentStep !== 4 || step5Completed) return;
@@ -207,9 +198,7 @@ export function usePhonicsLessonState({
 
   const runBlendingExample = useCallback(
     (exampleIndex: number) => {
-      clearTimeouts();
       setStep2Example(exampleIndex);
-      setStep2Phase(-1);
       const example = lessonData.step2.examples[exampleIndex];
       if (!example) return;
       onLearningAction?.(`step2:${example.result}`, 'listened', { automatic: false });
@@ -222,52 +211,14 @@ export function usePhonicsLessonState({
             example.result,
           );
 
-      const { ratios, weights } = computeSegmentOffsets(spelling.segments);
-      const lastPhase = spelling.segments.length - 1;
-      let syncedByAudio = false;
-
-      setStep2Phase(0);
-      play(
-        example.audio,
-        false,
-        () => {
-          clearTimeouts();
-          setStep2Phase(lastPhase);
-        },
-        spelling.phrase,
-        (currentTime, duration) => {
-          if (!syncedByAudio) {
-            syncedByAudio = true;
-            clearTimeouts();
-          }
-          const progress = Math.min(1, Math.max(0, currentTime / duration));
-          let phase = 0;
-          for (let i = ratios.length - 1; i >= 0; i -= 1) {
-            if (progress >= ratios[i]) {
-              phase = i;
-              break;
-            }
-          }
-          setStep2Phase(phase);
-        },
-      );
-
-      // Dự phòng khi đọc bằng speechSynthesis (không có ontimeupdate): chia thời gian theo trọng số đoạn và tốc độ đọc.
-      const rate = toAudioPlaybackRate(getPhonicsSpeed());
-      let elapsedMs = 0;
-      for (let i = 1; i < spelling.segments.length; i += 1) {
-        elapsedMs += Math.round((weights[i - 1] * 110) / rate);
-        const nextPhase = i;
-        timeoutRefs.current.push(
-          window.setTimeout(() => {
-            if (!syncedByAudio) {
-              setStep2Phase(nextPhase);
-            }
-          }, elapsedMs),
-        );
+      const segmentTexts = spelling.segments.map((segment) => segment.text);
+      if (playSequence) {
+        playSequence(segmentTexts, { activeKey: example.result });
+      } else {
+        play(example.audio, false, undefined, spelling.phrase);
       }
     },
-    [clearTimeouts, lessonData.step1.sounds, lessonData.step2.examples, onLearningAction, play],
+    [lessonData.step1.sounds, lessonData.step2.examples, onLearningAction, play, playSequence],
   );
 
   const handleStep3StateChange = useCallback(
@@ -369,14 +320,12 @@ export function usePhonicsLessonState({
   }, [chooseStep4, currentStep, lessonData.step4.items, step4Item, step4Results, step5Completed]);
 
   const resetLesson = useCallback(() => {
-    clearTimeouts();
     stop();
     resetTelemetry();
     setCurrentStep(1);
     setStep1Screen(0);
     setViewedStep1Tabs([0]);
     setStep2Example(0);
-    setStep2Phase(-1);
     setStep3Exercise(0);
     setStep3Ready(false);
     setStep3Correct(false);
@@ -386,7 +335,7 @@ export function usePhonicsLessonState({
     setStep4Results({});
     setStep4Feedback(null);
     setStep5Completed(false);
-  }, [clearTimeouts, resetTelemetry, stop]);
+  }, [resetTelemetry, stop]);
 
   const selectStep = useCallback(
     (step: number) => {
@@ -496,7 +445,6 @@ export function usePhonicsLessonState({
     strokeFontStyle,
     setStrokeFontStyle,
     step2Example,
-    step2Phase,
     runBlendingExample,
     step3Exercise,
     step3Ready,

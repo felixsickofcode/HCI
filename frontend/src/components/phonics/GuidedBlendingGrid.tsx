@@ -1,10 +1,6 @@
 import React from 'react';
-import {
-  buildSpelling,
-  buildToneSpelling,
-  splitTone,
-  type SpellingSegment,
-} from '../../lib/phonics-spelling';
+import { TONE_MARK_BY_NAME } from '../../data/phonics/toneMarks';
+import { splitTone } from '../../lib/phonics-spelling';
 import { LESSON_FONT_CLASS, SOUND_COLORS } from '../../types/phonics';
 
 interface BlendingExample {
@@ -18,7 +14,6 @@ interface BlendingExample {
 export interface GuidedBlendingGridProps {
   examples: BlendingExample[];
   activeExample: number | null;
-  activePhase: number;
   activeUrl: string | null;
   onPlayExample: (index: number) => void;
 }
@@ -26,12 +21,6 @@ export interface GuidedBlendingGridProps {
 // Màu âm vị lấy từ SOUND_COLORS (docs/design/pages/phonics.md); dấu thanh dùng token tertiary.
 const consonantStyle = { color: SOUND_COLORS.consonant.text };
 const vowelStyle = { color: SOUND_COLORS.vowel.text };
-
-function highlightTokenClass(active: boolean): string {
-  return active
-    ? 'inline-flex items-center rounded-sm bg-surface-container-lowest px-1 ring-2 ring-primary'
-    : 'inline-flex items-center px-0.5';
-}
 
 function SyllableParts({ text, consonantLen }: { text: string; consonantLen: number }) {
   const letters = Array.from(text);
@@ -56,62 +45,14 @@ function ResultText({ result, consonantLen }: { result: string; consonantLen: nu
   );
 }
 
-function PhaseDisplay({
-  segment,
-  result,
-  consonantLen,
-}: {
-  segment: SpellingSegment | null;
-  result: string;
-  consonantLen: number;
-}) {
-  if (!segment || segment.role === 'result') {
-    return (
-      <span key={`result-${result}`} className="animate-ui-fade">
-        <ResultText result={result} consonantLen={consonantLen} />
-      </span>
-    );
-  }
-
-  if (segment.role === 'onset') {
-    return (
-      <span
-        key={`onset-${segment.display}`}
-        className={`text-5xl sm:text-6xl font-bold leading-none animate-ui-fade ${LESSON_FONT_CLASS}`}
-        style={consonantStyle}
-      >
-        {segment.display}
-      </span>
-    );
-  }
-
-  if (segment.role === 'rime') {
-    const sizeClass = Array.from(segment.display).length >= 4 ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl';
-    return (
-      <span
-        key={`rime-${segment.display}`}
-        className={`${sizeClass} font-bold leading-none animate-ui-fade ${LESSON_FONT_CLASS}`}
-        style={vowelStyle}
-      >
-        {segment.display}
-      </span>
-    );
-  }
-
-  if (segment.role === 'base') {
-    return (
-      <span key={`base-${segment.display}`} className="animate-ui-fade">
-        <ResultText result={segment.display} consonantLen={consonantLen} />
-      </span>
-    );
-  }
-
+function ToneMarkToken({ tone }: { tone: string }) {
+  const mark = TONE_MARK_BY_NAME[tone] ?? tone;
   return (
     <span
-      key={`tone-${segment.display}`}
-      className="font-label text-2xl sm:text-3xl font-bold leading-none text-tertiary animate-ui-fade"
+      className="inline-flex items-center px-0.5 font-label text-lg sm:text-xl font-bold leading-none text-tertiary"
+      aria-label={`dấu ${tone}`}
     >
-      dấu {segment.display}
+      {mark}
     </span>
   );
 }
@@ -123,7 +64,6 @@ function PhaseDisplay({
 export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
   examples,
   activeExample,
-  activePhase,
   activeUrl,
   onPlayExample,
 }) => {
@@ -160,11 +100,6 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
           const isActive = activeExample === index;
           const isCardPlaying = Boolean(activeUrl) && isActive;
           const consonantLen = example.parts?.[0]?.length ?? 1;
-          const spelling = example.parts
-            ? buildSpelling(example.parts[0], example.result)
-            : buildToneSpelling(example.base ?? '', example.tone ?? '', example.result);
-          const activeSegment = isActive && activePhase >= 0 ? spelling.segments[activePhase] ?? null : null;
-          const activeRole = activeSegment?.role ?? null;
           const { base, tone } = splitTone(example.result);
 
           return (
@@ -185,37 +120,27 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
                 {example.parts ? (
                   <>
                     <div className="flex flex-wrap items-center justify-center gap-1">
-                      <span className={highlightTokenClass(activeRole === 'onset')} style={consonantStyle}>
+                      <span className="inline-flex items-center px-0.5" style={consonantStyle}>
                         {example.parts[0]}
                       </span>
                       <span className="text-on-surface-variant" aria-hidden="true">+</span>
-                      <span className={highlightTokenClass(activeRole === 'rime')} style={vowelStyle}>
+                      <span className="inline-flex items-center px-0.5" style={vowelStyle}>
                         {example.parts[1]}
                       </span>
                       <span className="text-on-surface-variant" aria-hidden="true">→</span>
-                      <span
-                        className={highlightTokenClass(
-                          tone ? activeRole === 'base' : activeRole === 'result',
-                        )}
-                      >
+                      <span className="inline-flex items-center px-0.5">
                         <SyllableParts text={base} consonantLen={consonantLen} />
                       </span>
                     </div>
                     {tone && (
                       <div className="flex flex-wrap items-center justify-center gap-1 text-base sm:text-lg">
-                        <span className={highlightTokenClass(activeRole === 'base')}>
+                        <span className="inline-flex items-center px-0.5">
                           <SyllableParts text={base} consonantLen={consonantLen} />
                         </span>
                         <span className="text-on-surface-variant" aria-hidden="true">+</span>
-                        <span
-                          className={`font-label text-sm sm:text-base text-tertiary ${highlightTokenClass(
-                            activeRole === 'tone',
-                          )}`}
-                        >
-                          dấu {tone}
-                        </span>
+                        <ToneMarkToken tone={tone} />
                         <span className="text-on-surface-variant" aria-hidden="true">→</span>
-                        <span className={highlightTokenClass(activeRole === 'result')}>
+                        <span className="inline-flex items-center px-0.5">
                           <SyllableParts text={example.result} consonantLen={consonantLen} />
                         </span>
                       </div>
@@ -223,19 +148,13 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
                   </>
                 ) : (
                   <div className="flex flex-wrap items-center justify-center gap-1 text-base sm:text-lg">
-                    <span className={highlightTokenClass(activeRole === 'base')}>
+                    <span className="inline-flex items-center px-0.5">
                       <SyllableParts text={example.base ?? ''} consonantLen={consonantLen} />
                     </span>
                     <span className="text-on-surface-variant" aria-hidden="true">+</span>
-                    <span
-                      className={`font-label text-sm sm:text-base text-tertiary ${highlightTokenClass(
-                        activeRole === 'tone',
-                      )}`}
-                    >
-                      dấu {example.tone}
-                    </span>
+                    <ToneMarkToken tone={example.tone ?? ''} />
                     <span className="text-on-surface-variant" aria-hidden="true">→</span>
-                    <span className={highlightTokenClass(activeRole === 'result')}>
+                    <span className="inline-flex items-center px-0.5">
                       <SyllableParts text={example.result} consonantLen={consonantLen} />
                     </span>
                   </div>
@@ -243,7 +162,7 @@ export const GuidedBlendingGrid: React.FC<GuidedBlendingGridProps> = ({
               </div>
 
               <div className="min-h-[104px] flex items-center justify-center">
-                <PhaseDisplay segment={activeSegment} result={example.result} consonantLen={consonantLen} />
+                <ResultText result={example.result} consonantLen={consonantLen} />
               </div>
 
               <div className="flex items-center gap-2 font-label text-base font-strong text-primary">

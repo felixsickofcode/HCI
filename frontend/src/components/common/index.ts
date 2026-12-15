@@ -12,3 +12,4 @@ export * from './ThemeDock';
 export * from './Dialog';
 export * from './DocumentFormats';
 export * from './GlideSelect';
+export * from './SpeedChips';

@@ -12,13 +12,22 @@ import {
 
 let globalAudio: HTMLAudioElement | null = null;
 let activeTtsAbort: AbortController | null = null;
+let sequenceTimer: ReturnType<typeof setTimeout> | null = null;
+let sequenceGeneration = 0;
 let ttsBackoffUntil = 0;
 
 export const stopAllPhonicsAudio = () => {
+  sequenceGeneration += 1;
+  if (sequenceTimer !== null) {
+    clearTimeout(sequenceTimer);
+    sequenceTimer = null;
+  }
   activeTtsAbort?.abort();
   activeTtsAbort = null;
   if (globalAudio) {
     globalAudio.ontimeupdate = null;
+    globalAudio.onended = null;
+    globalAudio.onerror = null;
     globalAudio.pause();
     globalAudio.currentTime = 0;
   }
@@ -59,6 +68,13 @@ export interface PlayAudioOptions {
   onProgress?: (currentTime: number, duration: number) => void;
 }
 
+export interface PlaySequenceOptions {
+  gapMs?: number;
+  slow?: boolean;
+  activeKey?: string;
+  onEnded?: () => void;
+}
+
 export const usePhonicsAudio = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
@@ -78,6 +94,7 @@ export const usePhonicsAudio = () => {
       suppressMissingNotice: boolean,
       onEnded?: () => void,
       onProgress?: (currentTime: number, duration: number) => void,
+      keepPlayingOnEnd = false,
     ) => {
       setActiveUrl(activeKey);
       setIsPlaying(true);
@@ -109,11 +126,14 @@ export const usePhonicsAudio = () => {
       };
 
       const handleEnded = () => {
-        setIsPlaying(false);
-        setActiveUrl(null);
+        if (!keepPlayingOnEnd) {
+          setIsPlaying(false);
+          setActiveUrl(null);
+        }
         currentProgressRef.current = undefined;
-        currentCallbackRef.current?.();
+        const cb = currentCallbackRef.current;
         currentCallbackRef.current = undefined;
+        cb?.();
       };
 
       const handleError = () => {
@@ -121,11 +141,14 @@ export const usePhonicsAudio = () => {
           console.warn(`[Phonics Audio] Chưa có file âm thanh tại '${audioSrc}'.`);
           setLastNotification('Chưa có file âm thanh mẫu');
         }
-        setIsPlaying(false);
-        setActiveUrl(null);
+        if (!keepPlayingOnEnd) {
+          setIsPlaying(false);
+          setActiveUrl(null);
+        }
         currentProgressRef.current = undefined;
-        currentCallbackRef.current?.();
+        const cb = currentCallbackRef.current;
         currentCallbackRef.current = undefined;
+        cb?.();
       };
 
       globalAudio.onloadedmetadata = applyPlaybackRate;
@@ -141,33 +164,40 @@ export const usePhonicsAudio = () => {
     []
   );
 
-  const speakWithBrowserVietnamese = useCallback((text: string, slow: boolean, activeKey: string, onEnded?: () => void) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onEnded?.();
-      return;
-    }
-    setActiveUrl(activeKey);
-    setIsPlaying(true);
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'vi-VN';
-    utterance.rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
-    utterance.volume = getAppVolume();
-    const preferred = pickPreferredVoice(getSpeechVoices());
-    if (preferred && preferred.lang.toLowerCase().startsWith('vi')) {
-      utterance.voice = preferred;
-    }
-    utterance.onend = () => {
-      setIsPlaying(false);
-      setActiveUrl(null);
-      onEnded?.();
-    };
-    utterance.onerror = () => {
-      setIsPlaying(false);
-      setActiveUrl(null);
-      onEnded?.();
-    };
-    window.speechSynthesis.speak(utterance);
-  }, []);
+  const speakWithBrowserVietnamese = useCallback(
+    (text: string, slow: boolean, activeKey: string, onEnded?: () => void, keepPlayingOnEnd = false) => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        onEnded?.();
+        return;
+      }
+      setActiveUrl(activeKey);
+      setIsPlaying(true);
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'vi-VN';
+      utterance.rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
+      utterance.volume = getAppVolume();
+      const preferred = pickPreferredVoice(getSpeechVoices());
+      if (preferred && preferred.lang.toLowerCase().startsWith('vi')) {
+        utterance.voice = preferred;
+      }
+      utterance.onend = () => {
+        if (!keepPlayingOnEnd) {
+          setIsPlaying(false);
+          setActiveUrl(null);
+        }
+        onEnded?.();
+      };
+      utterance.onerror = () => {
+        if (!keepPlayingOnEnd) {
+          setIsPlaying(false);
+          setActiveUrl(null);
+        }
+        onEnded?.();
+      };
+      window.speechSynthesis.speak(utterance);
+    },
+    [],
+  );
 
   const playAudio = useCallback(
     (url: string, options: PlayAudioOptions = {}) => {
@@ -231,6 +261,98 @@ export const usePhonicsAudio = () => {
     [playUrlWithAudioElement, speakWithBrowserVietnamese]
   );
 
+  const playSequence = useCallback(
+    (texts: string[], options: PlaySequenceOptions = {}) => {
+      const { gapMs = 250, slow = false, activeKey, onEnded } = options;
+
+      stopAllPhonicsAudio();
+
+      const items = texts.map(toClearVietnameseTts).filter(Boolean);
+      if (items.length === 0) {
+        setIsPlaying(false);
+        setActiveUrl(null);
+        onEnded?.();
+        return;
+      }
+
+      const runId = sequenceGeneration;
+      const key = activeKey ?? items.join(', ');
+      setActiveUrl(key);
+      setIsPlaying(true);
+
+      const playNext = (index: number) => {
+        if (runId !== sequenceGeneration) return;
+        const ttsText = items[index];
+        const isLast = index >= items.length - 1;
+
+        const finishSegment = () => {
+          if (runId !== sequenceGeneration) return;
+          if (isLast) {
+            setIsPlaying(false);
+            setActiveUrl(null);
+            onEnded?.();
+            return;
+          }
+          const rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
+          const delay = Math.max(0, Math.round(gapMs / rate));
+          sequenceTimer = setTimeout(() => {
+            sequenceTimer = null;
+            playNext(index + 1);
+          }, delay);
+        };
+
+        const controller = new AbortController();
+        activeTtsAbort = controller;
+
+        void resolvePhonicsAudioUrl(ttsText).then((prebuilt) => {
+          if (controller.signal.aborted || runId !== sequenceGeneration) return;
+          const rate = toAudioPlaybackRate(getPhonicsSpeed(), slow);
+          if (prebuilt) {
+            activeTtsAbort = null;
+            playUrlWithAudioElement(prebuilt, key, rate, true, finishSegment, undefined, true);
+            return;
+          }
+
+          if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
+            void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
+              .then((speech) => {
+                if (controller.signal.aborted || runId !== sequenceGeneration) return;
+                activeTtsAbort = null;
+                playUrlWithAudioElement(
+                  speech.url,
+                  key,
+                  toAudioPlaybackRate(getPhonicsSpeed(), slow),
+                  true,
+                  finishSegment,
+                  undefined,
+                  true,
+                );
+              })
+              .catch((err: unknown) => {
+                applyTtsBackoff(err);
+                if (
+                  controller.signal.aborted ||
+                  runId !== sequenceGeneration ||
+                  (err instanceof Error && err.name === 'AbortError')
+                ) {
+                  return;
+                }
+                activeTtsAbort = null;
+                speakWithBrowserVietnamese(ttsText, slow, key, finishSegment, true);
+              });
+            return;
+          }
+
+          activeTtsAbort = null;
+          speakWithBrowserVietnamese(ttsText, slow, key, finishSegment, true);
+        });
+      };
+
+      playNext(0);
+    },
+    [playUrlWithAudioElement, speakWithBrowserVietnamese],
+  );
+
   const stop = useCallback(() => {
     stopAllPhonicsAudio();
     currentProgressRef.current = undefined;
@@ -259,6 +381,7 @@ export const usePhonicsAudio = () => {
     activeUrl,
     lastNotification,
     playAudio,
+    playSequence,
     stop,
     clearNotification,
   };

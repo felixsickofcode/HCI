@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import type { LessonStars } from '../../data/lessons/phonicsWorlds';
@@ -15,6 +15,24 @@ export interface PhonicsLessonTreeProps {
 
 // "Bài 12: ơm, ơp…" → "12"; danh mục chỉ hiện số bài và các âm để bớt chữ.
 const lessonNumber = (title: string) => title.match(/\d+/)?.[0] ?? '';
+
+const lessonCount = phonicsCurriculum.reduce((total, chapter) => total + chapter.lessons.length, 0);
+const SHORTCUTS = [
+  {
+    key: 'practice',
+    to: '/phonics/practice',
+    label: 'Luyện tập tự do',
+    description: 'Nghe, ghép âm và dấu',
+    icon: 'fitness_center',
+  },
+  {
+    key: 'progress',
+    to: '/phonics/progress',
+    label: 'Tiến trình học',
+    description: `${phonicsCurriculum.length} vùng đất · ${lessonCount} bài`,
+    icon: 'map',
+  },
+] as const;
 
 interface VisibleItem {
   id: string;
@@ -36,13 +54,9 @@ export function PhonicsLessonTree({
   const { pathname } = useLocation();
   const isProgressPage = pathname === '/phonics/progress';
   const isPracticePage = pathname === '/phonics/practice';
+  const shortcutDescriptionId = useId();
   const [query, setQuery] = useState('');
-  const [openIds, setOpenIds] = useState<string[]>(() => {
-    const current = phonicsCurriculum.find((chapter) =>
-      chapter.lessons.some((lesson) => lesson.id === activeLessonId),
-    );
-    return [current?.id ?? phonicsCurriculum[0].id];
-  });
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [focusedId, setFocusedId] = useState(activeLessonId);
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
 
@@ -147,24 +161,37 @@ export function PhonicsLessonTree({
         placeholder="Tìm bài hoặc âm…"
       />
 
-      <Link
-        to="/phonics/practice"
-        aria-current={isPracticePage ? 'page' : undefined}
-        className={`flex items-center justify-between gap-2 rounded-card p-3 text-left transition-colors ${
-          isPracticePage
-            ? 'bg-primary-fixed ring-2 ring-primary'
-            : 'border border-primary/20 bg-primary-fixed/50 hover:bg-primary-fixed'
-        }`}
-      >
-        <span className="flex items-center gap-2 min-w-0">
-          <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
-          <span className="min-w-0">
-            <span className="block truncate font-label text-sm font-strong text-on-surface">Luyện tập tự do</span>
-            <span className="block truncate font-label text-sm text-on-surface-variant">Nghe chọn từ, ghép âm &amp; dấu</span>
-          </span>
-        </span>
-        <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
-      </Link>
+      <div className="grid auto-rows-fr shrink-0 gap-2 border-b border-outline-variant pb-3">
+        {SHORTCUTS.map((shortcut) => (
+          <NavLink
+            key={shortcut.key}
+            to={shortcut.to}
+            end
+            aria-label={shortcut.label}
+            aria-describedby={`${shortcutDescriptionId}-${shortcut.key}`}
+            className={({ isActive }) => `grid min-h-[55px] min-w-0 grid-cols-[18px_minmax(0,1fr)_16px] items-center gap-2 rounded-card px-3 py-1 text-left font-label transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              isActive
+                ? 'bg-surface-container-high'
+                : 'bg-surface-container-lowest hover:bg-surface-container dark:hover:bg-white/[0.08]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
+              {shortcut.icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block break-words text-[15px] font-strong leading-[22px] text-on-surface">
+                {shortcut.label}
+              </span>
+              <span id={`${shortcutDescriptionId}-${shortcut.key}`} className="mt-0.5 block break-words text-sm leading-5 text-on-surface-variant">
+                {shortcut.description}
+              </span>
+            </span>
+            <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
+              arrow_forward
+            </span>
+          </NavLink>
+        ))}
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {chapters.length === 0 ? (
@@ -285,26 +312,6 @@ export function PhonicsLessonTree({
             })}
           </ul>
         )}
-
-        <div className="mt-3 border-t border-outline-variant pt-3">
-          <Link
-            to="/phonics/progress"
-            aria-current={isProgressPage ? 'page' : undefined}
-            className={`flex min-h-[44px] items-center gap-2 rounded-control px-2 font-label text-sm font-strong transition-colors ${
-              isProgressPage
-                ? 'bg-surface-container-high text-on-surface dark:bg-white/[0.10]'
-                : `text-on-surface ${hoverBg}`
-            }`}
-          >
-            <span className="material-symbols-outlined shrink-0 text-[20px] text-primary" aria-hidden="true">
-              map
-            </span>
-            <span className="min-w-0 flex-1 truncate">Tiến trình học</span>
-            <span className="material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant" aria-hidden="true">
-              arrow_forward
-            </span>
-          </Link>
-        </div>
       </div>
     </div>
   );

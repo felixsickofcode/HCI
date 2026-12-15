@@ -1,19 +1,12 @@
 import React, { useEffect, useId, useRef, useSyncExternalStore } from 'react';
-import { GlideSelect, ThemeDock } from '../../../components/common';
+import { GlideSelect, SpeedChips, ThemeDock } from '../../../components/common';
 import { ReaderSlider } from '../../../components/reading/ReaderSlider';
 import { DEFAULTS, THEMES, useDisplaySettings } from '../../../context/DisplaySettingsProvider';
 import { SPEC_FONT_LABELS, type GlyphFontStyle } from '../../../data/phonics/glyphData';
 import { stopAllPhonicsAudio } from '../../../hooks/usePhonicsAudio';
-import {
-  clampPhonicsSpeed,
-  PHONICS_SPEED_MAX,
-  PHONICS_SPEED_MIN,
-  PHONICS_SPEED_STEP,
-} from '../../../lib/phonics-speed';
-import { DEFAULT_PHONICS_VOICE, setPhonicsVoice } from '../../../lib/phonics-voice';
+import { nearestSpeechSpeed } from '../../../lib/speech';
 import { ReadingPanel } from '../../MinimalReadingView/components/ReadingPanel';
 import { ToolRail, type ToolRailItem } from '../../MinimalReadingView/components/ToolRail';
-import { PhonicsVoicePicker } from './PhonicsVoicePicker';
 
 const MODAL_QUERY = '(max-width: 1023px)';
 const NARROW_QUERY = '(max-width: 767px)';
@@ -66,7 +59,7 @@ export interface PhonicsSettingsSidebarProps {
 
 /**
  * Sidebar tuỳ chỉnh bên phải của /phonics: dùng lại trực tiếp `ReadingPanel` và `ToolRail`
- * của `/reading`, gồm màu nền, kiểu nét vẽ, tốc độ (đồng bộ viết + đọc), âm lượng và giọng đọc.
+ * của `/reading`, gồm màu nền, kiểu nét vẽ, tốc độ (đồng bộ viết + đọc) và âm lượng.
  */
 export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
   open,
@@ -85,8 +78,15 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
   const railRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const wasOpenRef = useRef(open);
 
-  const speed = clampPhonicsSpeed(settings.speech.rate);
+  const speed = nearestSpeechSpeed(settings.speech.rate);
   const volumePercent = Math.round(settings.speech.volume * 100);
+
+  // Làm tròn giá trị cũ (vd 0.7 từ thanh kéo) về chip gần nhất khi lưu.
+  useEffect(() => {
+    if (settings.speech.rate !== speed) {
+      update({ speech: { rate: speed } });
+    }
+  }, [settings.speech.rate, speed, update]);
 
   // Đóng bằng Esc khi mở dạng ngăn kéo (modal) và trả focus về nút mở.
   useEffect(() => {
@@ -119,7 +119,6 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
         volume: DEFAULTS.speech.volume,
       },
     });
-    setPhonicsVoice(DEFAULT_PHONICS_VOICE);
     onChangeStrokeFontStyle?.('script');
   };
 
@@ -174,17 +173,12 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
           </section>
         )}
 
-        <section aria-label="Tốc độ">
-          <ReaderSlider
-            label="Tốc độ"
+        <section aria-label="Tốc độ" className="flex flex-col gap-2">
+          <p className="font-label text-sm text-on-surface-variant">Tốc độ</p>
+          <SpeedChips
             value={speed}
-            display={`${speed.toFixed(1)}x`}
-            min={PHONICS_SPEED_MIN}
-            max={PHONICS_SPEED_MAX}
-            step={PHONICS_SPEED_STEP}
             ariaLabel="Tốc độ viết và đọc"
-            ariaValueText={`${speed.toFixed(1)} lần`}
-            onChange={(nextSpeed) => update({ speech: { rate: clampPhonicsSpeed(nextSpeed) } })}
+            onChange={(nextSpeed) => update({ speech: { rate: nearestSpeechSpeed(nextSpeed) } })}
           />
         </section>
 
@@ -200,10 +194,6 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
             ariaValueText={volumePercent === 0 ? 'Tắt tiếng' : `${volumePercent} phần trăm`}
             onChange={(value) => update({ speech: { volume: value / 100 } })}
           />
-        </section>
-
-        <section aria-label="Giọng đọc">
-          <PhonicsVoicePicker layout="stacked" />
         </section>
       </ReadingPanel>
 
