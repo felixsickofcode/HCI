@@ -73,3 +73,23 @@ export const BADGE_INFO: Record<string, BadgeInfo> = {
   practice_25: { title: 'Kiên trì mỗi ngày', description: 'Hoàn thành 25 lượt luyện tập tự do', icon: 'military_tech', difficulty: 3, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(145 78% 42%), hsl(185 84% 46%))', xpReward: 150 },
   study_3h: { title: 'Ba giờ bền bỉ', description: 'Tích lũy đủ 3 giờ học và luyện tập', icon: 'hourglass_bottom', difficulty: 3, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(270 78% 56%), hsl(320 82% 56%))', xpReward: 300 },
 };
+
+export function getBadgeActionRoute(key: string): string {
+  if (
+    key.startsWith('pdf_') ||
+    key.startsWith('tts_') ||
+    key.startsWith('explain_') ||
+    key.startsWith('summary_') ||
+    key.startsWith('highlight_') ||
+    key === 'library_visit' ||
+    key === 'ruler_used' ||
+    key === 'theme_custom' ||
+    key === 'font_custom'
+  ) {
+    return '/reading';
+  }
+  if (key.startsWith('vocab_')) return '/vocabulary';
+  if (key === 'feedback_sent') return '/gop-y';
+  if (key.startsWith('practice_')) return '/phonics/practice';
+  return '/phonics';
+}

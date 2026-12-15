@@ -6,7 +6,7 @@ import { useAuth } from '../../context';
 import { getAchievementProgress } from '../../lib/api';
 import type { AchievementProgress } from '../../lib/api';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
-import { ACHIEVEMENT_TOAST_ENABLED_KEY, BADGE_INFO, isAchievementNotificationsEnabled } from '../../data/achievements';
+import { ACHIEVEMENT_TOAST_ENABLED_KEY, BADGE_INFO, getBadgeActionRoute, isAchievementNotificationsEnabled } from '../../data/achievements';
 
 const milestones = [1, 3, 5, 10];
 const pdfMilestones = [1, 5, 20, 100, 500];
@@ -566,7 +566,7 @@ export const Achievement: React.FC = () => {
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   {nearestGoals.map(([key, goal]) => {
-                    const to = key.startsWith('pdf_') ? '/reading' : key.startsWith('vocab_') ? '/vocabulary' : '/phonics';
+                    const to = getBadgeActionRoute(key);
                     const difficultyLabel = goal.difficulty === 1 ? 'Dễ' : goal.difficulty === 2 ? 'Vừa' : 'Khó';
                     return (
                       <Link

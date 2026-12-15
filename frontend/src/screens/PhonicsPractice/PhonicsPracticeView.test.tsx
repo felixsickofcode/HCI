@@ -513,6 +513,27 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByRole('dialog', { name: /Chuyển từ Thung lũng Khởi đầu sang Rừng Âm Thanh/ })).toBeInTheDocument();
   });
 
+  it('does not trigger chapter transition when replaying an early lesson of an already completed chapter', async () => {
+    localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03', 'bai-04']));
+    renderPhonics('/phonics/bai-01');
+    await waitFor(() => expect(wordReadingApi.getWordPracticeCatalog).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /Nghe và chọn từ/ }));
+    for (let i = 0; i < 4; i += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /^Lựa chọn 1:/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    }
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Bỏ qua từ này' }));
+    }
+
+    expect(await screen.findByRole('dialog', { name: 'Hoàn thành bài học' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sang vùng đất mới' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tiếp theo' }));
+    expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('Bài 02 – ơ, d, đ, e, ê, l')).toBeInTheDocument();
+  });
+
   it('shows Tiến trình học link in sidebar and renders the static world map screen', () => {
     localStorage.setItem(PHONICS_GUEST_PROGRESS_KEY, JSON.stringify(['bai-01', 'bai-02', 'bai-03', 'bai-04']));
     localStorage.setItem(PHONICS_STARS_GUEST_KEY, JSON.stringify({ 'bai-01': 3, 'bai-02': 2 }));
