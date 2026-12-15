@@ -107,24 +107,22 @@ export function useAchievementState(
   }, []);
 
   const toggleToastEnabled = useCallback(() => {
-    setToastEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(ACHIEVEMENT_TOAST_ENABLED_KEY, String(next));
-        if (!next) {
-          localStorage.removeItem('lexiease:nav-dot:achievement');
-          window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
-        }
-        window.dispatchEvent(new Event('lexiease:achievement-notifications-changed'));
-      } catch {
-        // ignore storage errors
-      }
+    const next = !toastEnabled;
+    setToastEnabled(next);
+    try {
+      localStorage.setItem(ACHIEVEMENT_TOAST_ENABLED_KEY, String(next));
       if (!next) {
-        setSpotlightQueue([]);
+        localStorage.removeItem('lexiease:nav-dot:achievement');
+        window.dispatchEvent(new Event('lexiease:nav-badges-changed'));
       }
-      return next;
-    });
-  }, []);
+      window.dispatchEvent(new Event('lexiease:achievement-notifications-changed'));
+    } catch {
+      // ignore storage errors
+    }
+    if (!next) {
+      setSpotlightQueue([]);
+    }
+  }, [toastEnabled]);
 
   return {
     progress,
