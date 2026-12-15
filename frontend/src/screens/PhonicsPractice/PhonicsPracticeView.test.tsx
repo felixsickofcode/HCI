@@ -224,7 +224,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.queryByText('Tuỳ chỉnh nét')).not.toBeInTheDocument();
   });
 
-  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect voice controls', () => {
+  it('opens the right settings sidebar with theme, unified speed, volume, and GlideSelect stroke font controls', () => {
     localStorage.removeItem('display-settings');
     localStorage.removeItem('lexiease:phonics:speed');
     localStorage.removeItem('lexiease:phonics:stroke-font-style');
@@ -234,15 +234,16 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(trigger);
 
     expect(screen.getByRole('heading', { name: 'Tuỳ chỉnh' })).toBeInTheDocument();
-    const speedSlider = screen.getByRole('slider', { name: 'Tốc độ viết và đọc' });
-    expect(speedSlider).toHaveValue('1');
-    fireEvent.change(speedSlider, { target: { value: '0.7' } });
-    expect(speedSlider).toHaveValue('0.7');
-    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.7);
+    const speedGroup = screen.getByRole('group', { name: 'Tốc độ viết và đọc' });
+    expect(speedGroup).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1.0×' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '0.8×' }));
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(localStorage.getItem('display-settings') ?? '{}').speech?.rate).toBe(0.8);
 
     // Chuyển tab âm trong Bước 1 vẫn giữ nguyên tốc độ đã chọn
     fireEvent.click(screen.getByRole('tab', { name: /Âm c/i }));
-    expect(screen.getByRole('slider', { name: 'Tốc độ viết và đọc' })).toHaveValue('0.7');
+    expect(screen.getByRole('button', { name: '0.8×' })).toHaveAttribute('aria-pressed', 'true');
 
     // Âm lượng đồng bộ với cài đặt chung
     const volumeSlider = screen.getByRole('slider', { name: 'Âm lượng' });
@@ -257,11 +258,8 @@ describe('PhonicsPracticeView', () => {
     expect(strokeFontCombo).toHaveTextContent('Không chân');
     expect(localStorage.getItem('lexiease:phonics:stroke-font-style')).toBe('sans');
 
-    // Chọn giọng bằng GlideSelect
-    const voiceCombo = screen.getByRole('combobox', { name: 'Giọng đọc' });
-    fireEvent.click(voiceCombo);
-    fireEvent.click(screen.getByRole('option', { name: 'Giọng nam' }));
-    expect(voiceCombo).toHaveTextContent('Giọng nam');
+    // Không còn ô chọn giọng đọc (chỉ giữ giọng nữ)
+    expect(screen.queryByRole('combobox', { name: 'Giọng đọc' })).not.toBeInTheDocument();
   });
 
   it('handles ArrowRight, ArrowLeft, and Step 3 Enter shortcuts immediately across step switches', () => {

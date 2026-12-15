@@ -149,22 +149,3 @@ export function buildToneSpelling(base: string, tone: string, result: string): S
     phrase: `${segments.map((segment) => segment.text).join(', ')}.`,
   };
 }
-
-/**
- * Tính mốc bắt đầu tương đối [0..1) của từng đoạn đọc theo độ dài văn bản và nhịp nghỉ dấu phẩy.
- */
-export function computeSegmentOffsets(segments: SpellingSegment[]): {
-  ratios: number[];
-  weights: number[];
-  totalWeight: number;
-} {
-  const weights = segments.map((segment) => Math.max(2, Array.from(segment.text).length) + 3);
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
-  const ratios: number[] = [];
-  let acc = 0;
-  for (const weight of weights) {
-    ratios.push(acc / totalWeight);
-    acc += weight;
-  }
-  return { ratios, weights, totalWeight };
-}

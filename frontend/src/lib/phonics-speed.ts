@@ -7,6 +7,8 @@ export const PHONICS_SPEED_MIN = 0.5;
 export const PHONICS_SPEED_MAX = 1.5;
 export const PHONICS_SPEED_STEP = 0.1;
 export const DEFAULT_PHONICS_SPEED = 1.0;
+// Âm thanh Phonics chậm hơn 20% ở mọi mức chip (0.6× -> 0.48, 0.8× -> 0.64, 1.0× -> 0.8, 1.2× -> 0.96).
+export const PHONICS_AUDIO_BASE_RATE = 0.8;
 
 export const PHONICS_SPEED_STORAGE_KEY = 'lexiease:phonics:speed';
 export const PHONICS_SPEED_CHANGE_EVENT = 'lexiease:phonics-speed:change';
@@ -51,8 +53,9 @@ export function toStrokeGuideSpeed(unifiedSpeed: number): number {
   return Number((BASE_STROKE_SPEED * clampPhonicsSpeed(unifiedSpeed)).toFixed(3));
 }
 
-/** Đổi tốc độ chung (0.5x–1.5x) sang playbackRate của audio đọc mẫu. */
+/** Đổi tốc độ chung (0.5x–1.5x) sang playbackRate của audio đọc mẫu (chậm hơn 20% qua PHONICS_AUDIO_BASE_RATE). */
 export function toAudioPlaybackRate(unifiedSpeed: number, slow = false): number {
   const factor = slow ? 0.72 : 1;
-  return Math.min(2, Math.max(0.4, Number((clampPhonicsSpeed(unifiedSpeed) * factor).toFixed(2))));
+  const raw = clampPhonicsSpeed(unifiedSpeed) * PHONICS_AUDIO_BASE_RATE * factor;
+  return Math.min(2, Math.max(0.4, Number(raw.toFixed(2))));
 }
