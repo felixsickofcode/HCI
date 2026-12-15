@@ -35,6 +35,7 @@ export function PhonicsLessonTree({
 }: PhonicsLessonTreeProps) {
   const { pathname } = useLocation();
   const isProgressPage = pathname === '/phonics/progress';
+  const isPracticePage = pathname === '/phonics/practice';
   const [query, setQuery] = useState('');
   const [openIds, setOpenIds] = useState<string[]>(() => {
     const current = phonicsCurriculum.find((chapter) =>
@@ -148,7 +149,12 @@ export function PhonicsLessonTree({
 
       <Link
         to="/phonics/practice"
-        className="flex items-center justify-between gap-2 rounded-card border border-primary/20 bg-primary-fixed/50 p-3 text-left transition-colors hover:bg-primary-fixed"
+        aria-current={isPracticePage ? 'page' : undefined}
+        className={`flex items-center justify-between gap-2 rounded-card p-3 text-left transition-colors ${
+          isPracticePage
+            ? 'bg-primary-fixed ring-2 ring-primary'
+            : 'border border-primary/20 bg-primary-fixed/50 hover:bg-primary-fixed'
+        }`}
       >
         <span className="flex items-center gap-2 min-w-0">
           <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
@@ -213,7 +219,7 @@ export function PhonicsLessonTree({
                   >
                     <ul role="group" className="flex min-h-0 flex-col gap-0.5 overflow-hidden pt-0.5">
                       {chapter.lessons.map((lesson) => {
-                        const active = !isProgressPage && lesson.id === activeLessonId;
+                        const active = !isProgressPage && !isPracticePage && lesson.id === activeLessonId;
                         const done = completed.has(lesson.id);
                         const stars = lessonStars?.[lesson.id];
                         const lessonItem: VisibleItem = { id: lesson.id, kind: 'lesson', chapterId: chapter.id };
