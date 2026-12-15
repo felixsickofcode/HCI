@@ -51,6 +51,7 @@ Tiền tố chung `/api/v1`. Xem chi tiết và gọi thử ở http://127.0.0.1
 | Giải nghĩa từ | `POST /assist/explain` | Cần token |
 | Tóm tắt | `POST /assist/summarize` | Cần token |
 | Thành tựu | `GET /me/achievements`, `POST /me/achievements/events` | Cần token |
+| Phiên học & tổng hợp | `POST /me/learning-sessions`, `GET /me/learning-sessions`, `GET /me/learning-sessions/{session_id}`, `POST /me/learning-sessions/{session_id}/actions`, `GET /me/learning-sessions/lessons/{lesson_id}`, `GET /me/learning-sessions/chapters/{chapter_id}` | Cần token |
 | Đọc to | `GET /tts/voices`, `POST /tts/speech` | `/speech` cần token |
 
 Xác thực: header `Authorization: Bearer <token>`, token lấy từ `/auth/login`. Trong code dùng `CurrentUser` (bắt buộc) hoặc `OptionalCurrentUser` (khách vẫn gọi được) từ `app/api/deps.py`.
@@ -76,7 +77,7 @@ Xác thực: header `Authorization: Bearer <token>`, token lấy từ `/auth/log
 
 ## 4. Database và migration
 
-Bảng hiện có: `users`, `display_settings` (mỗi người một dòng, cột `settings` kiểu JSONB), `vocabulary_entries`, `learning_profiles`, `learning_events`, `feedback_submissions`, cùng `alembic_version` do Alembic tạo.
+Bảng hiện có: `users`, `display_settings` (mỗi người một dòng, cột `settings` kiểu JSONB), `vocabulary_entries`, `learning_profiles`, `learning_events`, `learning_sessions`, `feedback_submissions`, cùng `alembic_version` do Alembic tạo.
 
 | Lệnh | Việc |
 |---|---|

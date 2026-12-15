@@ -1,18 +1,38 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type React from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
+import type { LessonStars } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
 
 export interface PhonicsLessonTreeProps {
   activeLessonId?: string;
   completedLessonIds?: string[];
+  lessonStars?: Record<string, LessonStars>;
   onSelectLesson?: (id: string) => void;
 }
 
 // "Bài 12: ơm, ơp…" → "12"; danh mục chỉ hiện số bài và các âm để bớt chữ.
 const lessonNumber = (title: string) => title.match(/\d+/)?.[0] ?? '';
+
+const lessonCount = phonicsCurriculum.reduce((total, chapter) => total + chapter.lessons.length, 0);
+const SHORTCUTS = [
+  {
+    key: 'practice',
+    to: '/phonics/practice',
+    label: 'Luyện tập tự do',
+    description: 'Nghe, ghép âm và dấu',
+    icon: 'fitness_center',
+  },
+  {
+    key: 'progress',
+    to: '/phonics/progress',
+    label: 'Tiến trình học',
+    description: `${phonicsCurriculum.length} vùng đất · ${lessonCount} bài`,
+    icon: 'map',
+  },
+] as const;
 
 interface VisibleItem {
   id: string;
@@ -28,15 +48,14 @@ interface VisibleItem {
 export function PhonicsLessonTree({
   activeLessonId = 'bai-01',
   completedLessonIds = [],
+  lessonStars,
   onSelectLesson,
 }: PhonicsLessonTreeProps) {
+  const { pathname } = useLocation();
+  const isProgressPage = pathname === '/phonics/progress';
+  const shortcutDescriptionId = useId();
   const [query, setQuery] = useState('');
-  const [openIds, setOpenIds] = useState<string[]>(() => {
-    const current = phonicsCurriculum.find((chapter) =>
-      chapter.lessons.some((lesson) => lesson.id === activeLessonId),
-    );
-    return [current?.id ?? phonicsCurriculum[0].id];
-  });
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [focusedId, setFocusedId] = useState(activeLessonId);
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
 
@@ -141,19 +160,37 @@ export function PhonicsLessonTree({
         placeholder="Tìm bài hoặc âm…"
       />
 
-      <Link
-        to="/phonics/practice"
-        className="flex items-center justify-between gap-2 rounded-card border border-primary/20 bg-primary-fixed/50 p-3 text-left transition-colors hover:bg-primary-fixed"
-      >
-        <span className="flex items-center gap-2 min-w-0">
-          <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
-          <span className="min-w-0">
-            <span className="block truncate font-label text-sm font-strong text-on-surface">Luyện tập tự do</span>
-            <span className="block truncate font-label text-sm text-on-surface-variant">Nghe chọn từ, ghép âm &amp; dấu</span>
-          </span>
-        </span>
-        <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
-      </Link>
+      <div className="grid auto-rows-fr shrink-0 gap-2 border-b border-outline-variant pb-3">
+        {SHORTCUTS.map((shortcut) => (
+          <NavLink
+            key={shortcut.key}
+            to={shortcut.to}
+            end
+            aria-label={shortcut.label}
+            aria-describedby={`${shortcutDescriptionId}-${shortcut.key}`}
+            className={({ isActive }) => `grid min-h-[55px] min-w-0 grid-cols-[18px_minmax(0,1fr)_16px] items-center gap-2 rounded-card px-3 py-1 text-left font-label transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              isActive
+                ? 'bg-surface-container-high'
+                : 'bg-surface-container-lowest hover:bg-surface-container dark:hover:bg-white/[0.08]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
+              {shortcut.icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block break-words text-[15px] font-strong leading-[22px] text-on-surface">
+                {shortcut.label}
+              </span>
+              <span id={`${shortcutDescriptionId}-${shortcut.key}`} className="mt-0.5 block break-words text-sm leading-5 text-on-surface-variant">
+                {shortcut.description}
+              </span>
+            </span>
+            <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
+              arrow_forward
+            </span>
+          </NavLink>
+        ))}
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {chapters.length === 0 ? (
@@ -208,9 +245,15 @@ export function PhonicsLessonTree({
                   >
                     <ul role="group" className="flex min-h-0 flex-col gap-0.5 overflow-hidden pt-0.5">
                       {chapter.lessons.map((lesson) => {
-                        const active = lesson.id === activeLessonId;
+                        const active = !isProgressPage && lesson.id === activeLessonId;
                         const done = completed.has(lesson.id);
+                        const stars = lessonStars?.[lesson.id];
                         const lessonItem: VisibleItem = { id: lesson.id, kind: 'lesson', chapterId: chapter.id };
+                        const ariaSuffix = stars
+                          ? `, đã học xong, ${stars} trên 3 sao`
+                          : done
+                            ? ', đã học xong'
+                            : '';
                         return (
                           <li key={lesson.id} role="none">
                             <button
@@ -220,7 +263,7 @@ export function PhonicsLessonTree({
                               aria-level={2}
                               aria-selected={active}
                               aria-current={active ? 'page' : undefined}
-                              aria-label={`${lesson.title}${done ? ', đã học xong' : ''}`}
+                              aria-label={`${lesson.title}${ariaSuffix}`}
                               title={lesson.title}
                               tabIndex={tabStopId === lesson.id ? 0 : -1}
                               onFocus={() => setFocusedId(lesson.id)}
@@ -237,11 +280,26 @@ export function PhonicsLessonTree({
                               </span>
                               {/* Âm viết bằng Lexend như trong bài học: nét chữ tròn, đậm hơn Inter 400 ở cỡ nhỏ. */}
                               <span className={`min-w-0 flex-1 truncate text-[15px] ${LESSON_FONT_CLASS}`}>{lesson.sounds}</span>
-                              {done && (
+                              {stars ? (
+                                <span className="flex shrink-0 items-center gap-0.5" aria-hidden="true">
+                                  {[1, 2, 3].map((slot) => (
+                                    <span
+                                      key={slot}
+                                      className={`material-symbols-outlined text-[14px] ${
+                                        slot <= stars
+                                          ? "text-tertiary [font-variation-settings:'FILL'_1]"
+                                          : 'text-outline-variant'
+                                      }`}
+                                    >
+                                      star
+                                    </span>
+                                  ))}
+                                </span>
+                              ) : done ? (
                                 <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">
                                   check
                                 </span>
-                              )}
+                              ) : null}
                             </button>
                           </li>
                         );

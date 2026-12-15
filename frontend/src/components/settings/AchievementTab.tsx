@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../common';
 import { useAuth } from '../../context/auth-context';
+import { BADGE_INFO, RANK_TIERS } from '../../data/achievements';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
-import { BADGE_INFO } from '../../lib/achievements';
 import { getAchievementProgress, type AchievementProgress } from '../../lib/api';
 import { SettingsHeading, SignInPrompt } from './SettingsSection';
 
@@ -15,12 +15,13 @@ const formatMinutes = (seconds: number) => {
   return hours ? `${hours} giờ ${minutes} phút` : `${minutes} phút`;
 };
 
-const levelHint = (progress: AchievementProgress) =>
-  progress.level >= 10
-    ? 'Bạn đã đạt cấp tối đa'
-    : `${progress.xpToNextLevel} XP nữa để lên cấp ${progress.level + 1}`;
+const levelHint = (progress: AchievementProgress, maxLevel: number) =>
+  progress.level >= maxLevel
+    ? 'Đã đạt cấp tối đa'
+    : `Còn ${progress.xpToNextLevel} XP lên cấp ${progress.level + 1}`;
 
-// Tóm tắt thành tựu; trang /achievement giữ phần chi tiết (mốc, toàn bộ huy hiệu).
+// Tab Thống kê trong Cài đặt: cấp bậc, chỉ số học tập và số huy hiệu đã mở;
+// trang /achievement giữ phần chi tiết (cột mốc, toàn bộ huy hiệu).
 export const AchievementTab: React.FC<{ onNavigate: () => void }> = ({ onNavigate }) => {
   const { user } = useAuth();
   const [progress, setProgress] = useState<AchievementProgress | null>(null);
@@ -42,40 +43,71 @@ export const AchievementTab: React.FC<{ onNavigate: () => void }> = ({ onNavigat
   if (!user) {
     return (
       <>
-        <SettingsHeading title="Thành tựu" />
-        <SignInPrompt message="Đăng nhập để lưu XP, chuỗi ngày học và huy hiệu." onNavigate={onNavigate} />
+        <SettingsHeading title="Thống kê" />
+        <SignInPrompt message="Đăng nhập để xem thống kê học tập, cấp bậc và huy hiệu." onNavigate={onNavigate} />
       </>
     );
   }
 
   const unlocked = progress ? progress.achievements.filter((key) => BADGE_INFO[key]) : [];
+  const maxLevel = progress?.maxLevel ?? 20;
+  const currentLevel = progress?.level ?? 0;
+  const levelPercent = Math.min(100, Math.round((currentLevel / maxLevel) * 100));
+  const currentTier =
+    RANK_TIERS.find((tier) => currentLevel >= tier.minLevel && currentLevel <= tier.maxLevel) ?? RANK_TIERS[0];
+  const rankTitle = progress?.rankTitle ?? currentTier.title;
+
   const stats = progress
     ? [
-        { icon: 'local_fire_department', label: 'Chuỗi ngày học', value: `${progress.streakDays} ngày` },
+        { icon: 'local_fire_department', label: 'Chuỗi đăng nhập', value: `${progress.streakDays} ngày` },
         { icon: 'school', label: 'Bài đã học', value: `${progress.completedLessons.length}/${TOTAL_LESSONS}` },
         { icon: 'schedule', label: 'Thời gian học', value: formatMinutes(progress.totalStudySeconds) },
+        { icon: 'workspace_premium', label: 'Huy hiệu đã mở', value: `${unlocked.length}/${Object.keys(BADGE_INFO).length}` },
       ]
     : [];
 
   return (
     <>
-      <SettingsHeading title="Thành tựu" />
+      <SettingsHeading title="Thống kê" />
       {failed ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-outline-variant bg-error-container p-4 text-base text-on-error-container">
-          Chưa tải được thành tựu.
+          Chưa tải được thống kê.
           <Button variant="secondary" size="sm" onClick={load}>Thử lại</Button>
         </div>
       ) : !progress ? (
-        <p role="status" className="text-base text-on-surface-variant">Đang tải thành tựu…</p>
+        <p role="status" className="text-base text-on-surface-variant">Đang tải thống kê…</p>
       ) : (
         <div className="flex flex-col gap-6">
-          <section aria-label="Cấp độ" className="rounded-card border border-outline-variant bg-surface-container-low p-5">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="font-headline text-2xl font-strong text-primary">{progress.xp} XP</p>
-              <p className="font-label text-base font-strong text-on-surface">Cấp {progress.level}</p>
+          <section aria-label="Cấp bậc" className="rounded-card border border-outline-variant bg-surface-container-low p-5">
+            <div className="flex items-center gap-4">
+              <div
+                className="grid h-16 w-16 shrink-0 place-items-center rounded-full p-1"
+                style={{
+                  background: `conic-gradient(rgb(var(--c-primary)) ${levelPercent * 3.6}deg, rgb(var(--c-surface-container-high)) 0deg)`,
+                }}
+                role="img"
+                aria-label={`Cấp độ ${currentLevel} trên ${maxLevel}`}
+              >
+                <div className="grid h-full w-full place-items-center rounded-full bg-surface-container-lowest text-primary">
+                  <span className="material-symbols-outlined text-[28px] [font-variation-settings:'FILL'_1]" aria-hidden="true">
+                    {currentTier.icon}
+                  </span>
+                </div>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-emphasis text-on-surface-variant">Cấp bậc</p>
+                <h4 className="truncate font-headline text-xl font-strong text-on-surface">{rankTitle}</h4>
+              </div>
+
+              <div className="shrink-0 text-right">
+                <p className="font-headline text-2xl font-strong text-primary">{progress.xp} XP</p>
+                <p className="text-sm font-emphasis text-on-surface-variant">Cấp {currentLevel}/{maxLevel}</p>
+              </div>
             </div>
+
             <div
-              className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-highest"
+              className="mt-4 h-2 overflow-hidden rounded-full bg-surface-container-highest"
               role="progressbar"
               aria-label="Tiến độ lên cấp"
               aria-valuemin={0}
@@ -84,10 +116,10 @@ export const AchievementTab: React.FC<{ onNavigate: () => void }> = ({ onNavigat
             >
               <div className="h-full rounded-full bg-primary" style={{ width: `${progress.levelProgressPercent}%` }} />
             </div>
-            <p className="mt-2 text-sm text-on-surface-variant">{levelHint(progress)}</p>
+            <p className="mt-2 text-sm text-on-surface-variant">{levelHint(progress, maxLevel)}</p>
           </section>
 
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="grid gap-3 sm:grid-cols-2">
             {stats.map((stat) => (
               <div key={stat.label} className="flex items-center gap-3 rounded-card border border-outline-variant p-4">
                 <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">{stat.icon}</span>
@@ -98,27 +130,6 @@ export const AchievementTab: React.FC<{ onNavigate: () => void }> = ({ onNavigat
               </div>
             ))}
           </dl>
-
-          <section aria-label="Huy hiệu đã mở">
-            <h4 className="mb-3 font-label text-base font-strong text-on-surface">
-              Huy hiệu đã mở ({unlocked.length}/{Object.keys(BADGE_INFO).length})
-            </h4>
-            {unlocked.length === 0 ? (
-              <p className="text-base text-on-surface-variant">Chưa có huy hiệu. Hoàn thành bài học đầu tiên để mở huy hiệu.</p>
-            ) : (
-              <ul className="flex flex-wrap gap-2">
-                {unlocked.map((key) => (
-                  <li
-                    key={key}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-tertiary-fixed-dim bg-tertiary-fixed px-3 text-sm font-emphasis text-on-tertiary-fixed"
-                  >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{BADGE_INFO[key].icon}</span>
-                    {BADGE_INFO[key].title}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
 
           <Link
             to="/achievement"

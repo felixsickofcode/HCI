@@ -7,6 +7,7 @@ import { DocumentReplacementDialog } from '../../components/reading/DocumentRepl
 import { useAuth, useDocument } from '../../context';
 import { useDocumentReplacement } from '../../hooks/useDocumentReplacement';
 import { validatePastedText } from '../../lib/document';
+import { recordLearningEvent } from '../../lib/api';
 import { buildReadingLessonText, getReadingLessons, type ReadingLesson } from '../../lib/reading-lessons';
 import { filterReadingLessons, readLibraryFilters, readingLibrarySearch, type ReadingLibraryFilters as LibraryFilters } from '../../lib/reading-library';
 import { ReadingLibraryFilters } from './components/ReadingLibraryFilters';
@@ -81,6 +82,10 @@ export const ReadingHome: React.FC = () => {
   function openLesson(lesson: ReadingLesson) {
     requestReplacement({ nextTitle: lesson.title, onConfirm: () => {
       submitArticle(lesson.title, buildReadingLessonText(lesson), lesson.id);
+      void recordLearningEvent({
+        eventKey: 'feature:library_visited',
+        eventType: 'library_visited',
+      }).catch(() => undefined);
       navigate(documentHref);
     } });
   }

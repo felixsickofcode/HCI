@@ -1,12 +1,52 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { MinimalHomepage, MinimalReadingView, ReadingHome, Auth, Vocabulary, PhonicsPracticeView, Achievement, Accessibility, Feedback } from './screens';
-import { FreePracticeView } from './screens/PhonicsPractice/FreePracticeView';
-import { PdfReview } from './dev/pdf-review/PdfReview';
+import { MinimalHomepage } from './screens/MinimalHomepage/MinimalHomepage';
 import { ToastNotice } from './components/common';
 import { PageTransition } from './components/layout';
 import type { ToastKind } from './components/common/ToastNotice';
 import { isAchievementNotificationsEnabled } from './data/achievements';
+
+const MinimalReadingView = lazy(() =>
+  import('./screens/MinimalReadingView/MinimalReadingView').then((m) => ({ default: m.MinimalReadingView })),
+);
+const ReadingHome = lazy(() =>
+  import('./screens/ReadingHome/ReadingHome').then((m) => ({ default: m.ReadingHome })),
+);
+const Auth = lazy(() =>
+  import('./screens/Auth/Auth').then((m) => ({ default: m.Auth })),
+);
+const Vocabulary = lazy(() =>
+  import('./screens/Vocabulary/Vocabulary').then((m) => ({ default: m.Vocabulary })),
+);
+const PhonicsPracticeView = lazy(() =>
+  import('./screens/PhonicsPractice/PhonicsPracticeView').then((m) => ({ default: m.PhonicsPracticeView })),
+);
+const PhonicsProgressView = lazy(() =>
+  import('./screens/PhonicsPractice/PhonicsProgressView').then((m) => ({ default: m.PhonicsProgressView })),
+);
+const FreePracticeView = lazy(() =>
+  import('./screens/PhonicsPractice/FreePracticeView').then((m) => ({ default: m.FreePracticeView })),
+);
+const Achievement = lazy(() =>
+  import('./screens/Achievement/Achievement').then((m) => ({ default: m.Achievement })),
+);
+const Accessibility = lazy(() =>
+  import('./screens/Accessibility/Accessibility').then((m) => ({ default: m.Accessibility })),
+);
+const Feedback = lazy(() =>
+  import('./screens/Feedback/Feedback').then((m) => ({ default: m.Feedback })),
+);
+const PdfReview = lazy(() =>
+  import('./dev/pdf-review/PdfReview').then((m) => ({ default: m.PdfReview })),
+);
+
+function RouteFallback() {
+  return (
+    <div role="status" className="flex min-h-screen items-center justify-center bg-background text-base text-on-surface-variant">
+      Đang tải trang…
+    </div>
+  );
+}
 
 interface AppToast {
   id: number;
@@ -116,27 +156,30 @@ function App() {
       <GlobalClickRipple />
       <GamificationToastOutlet />
       <PageTransition>
-        <Routes>
-          <Route path="/" element={<MinimalHomepage />} />
-          <Route path="/vocabulary" element={<Vocabulary />} />
-          <Route path="/reading" element={<ReadingHome />} />
-          <Route path="/reading/document" element={<MinimalReadingView />} />
-          <Route path="/phonics" element={<PhonicsPracticeView />} />
-          <Route path="/phonics/practice" element={<FreePracticeView />} />
-          <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-          <Route path="/achievement" element={<Achievement />} />
-          <Route path="/tro-nang" element={<Accessibility />} />
-          <Route path="/gop-y" element={<Feedback />} />
-          {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
-          <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
-          <Route path="/login" element={<Auth key="login" initialMode="login" />} />
-          <Route path="/register" element={<Auth key="register" initialMode="register" />} />
-          {/* Support the Vietnamese paths from design links */}
-          <Route path="/doc-sach-tap-trung" element={<Navigate to="/reading" replace />} />
-          <Route path="/hoc-da-giac-quan" element={<Navigate to="/phonics" replace />} />
-          <Route path="/hoc-am" element={<Navigate to="/phonics" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<MinimalHomepage />} />
+            <Route path="/vocabulary" element={<Vocabulary />} />
+            <Route path="/reading" element={<ReadingHome />} />
+            <Route path="/reading/document" element={<MinimalReadingView />} />
+            <Route path="/phonics" element={<PhonicsPracticeView />} />
+            <Route path="/phonics/practice" element={<FreePracticeView />} />
+            <Route path="/phonics/progress" element={<PhonicsProgressView />} />
+            <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
+            <Route path="/achievement" element={<Achievement />} />
+            <Route path="/tro-nang" element={<Accessibility />} />
+            <Route path="/gop-y" element={<Feedback />} />
+            {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
+            <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
+            <Route path="/login" element={<Auth key="login" initialMode="login" />} />
+            <Route path="/register" element={<Auth key="register" initialMode="register" />} />
+            {/* Support the Vietnamese paths from design links */}
+            <Route path="/doc-sach-tap-trung" element={<Navigate to="/reading" replace />} />
+            <Route path="/hoc-da-giac-quan" element={<Navigate to="/phonics" replace />} />
+            <Route path="/hoc-am" element={<Navigate to="/phonics" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </PageTransition>
     </BrowserRouter>
   );

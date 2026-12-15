@@ -14,12 +14,22 @@ export interface ElkoninItem {
   chips: string[];
 }
 
+export interface ElkoninAttemptResult {
+  firstLetter: string | null;
+  secondLetter: string | null;
+  tone: string | null;
+  toneSlot: 0 | 1 | null;
+  correct: boolean;
+}
+
 interface ElkoninExerciseProps {
   item: ElkoninItem;
   exerciseIndex: number;
+  savedResult?: ElkoninAttemptResult;
   isPlaying?: boolean;
   onReplay: (audio: string, text?: string, automatic?: boolean) => void;
-  onStateChange: (state: { isReady: boolean; isCorrect: boolean }) => void;
+  onStateChange: (state: { isReady: boolean; isCorrect: boolean; isAnswered: boolean }) => void;
+  onAttempt?: (result: ElkoninAttemptResult) => void;
   onAnswerFeedback?: (correct: boolean) => void;
   onSubmitAnswer?: (answer: { consonant: string; vowel: string; tone: string | null }) => void;
   /** Khi màn cha hiển thị FeedbackBanner ở vị trí cố định chung thì ẩn hàng phản hồi nội bộ. */
@@ -35,11 +45,10 @@ const TONE_OPTIONS = PHONICS_TONE_OPTIONS;
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const SQUARE_SLOT_BASE =
-  'relative w-28 h-28 sm:w-32 sm:h-32 px-2 rounded-card border-2 flex items-center justify-center transition-colors';
+  'relative w-28 h-28 sm:w-32 sm:h-32 px-2 rounded-card border-2 flex items-center justify-center transition-colors disabled:cursor-default';
 // Thẻ âm và thẻ dấu: không viền, luôn có bóng nổi shadow-ui-float giống thẻ chuẩn trong DESIGN.md.
 const CHIP_BASE =
-  'bg-surface-container-lowest shadow-ui-float flex flex-col items-center justify-center cursor-grab transition-ui hover:bg-surface-container-low dark:hover:bg-white/[0.08] active:scale-press';
-const SLOT_HINT = 'font-label text-sm text-on-surface-variant';
+  'bg-surface-container-lowest shadow-ui-float flex flex-col items-center justify-center transition-ui enabled:cursor-grab enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08] enabled:active:scale-press disabled:cursor-default';
 
 type SlotIndex = 0 | 1;
 
@@ -53,30 +62,47 @@ function blockVisualClass(filled: boolean, draggingOver: boolean): string {
 export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExerciseProps>(({
   item,
   exerciseIndex,
+  savedResult,
   isPlaying = false,
   onReplay,
   onStateChange,
+  onAttempt,
   onAnswerFeedback,
   onSubmitAnswer,
   hideInlineFeedback = false,
 }, ref) => {
-  const [slotLetters, setSlotLetters] = useState<[string | null, string | null]>([null, null]);
-  const [tone, setTone] = useState<string | null>(null);
-  const [toneSlot, setToneSlot] = useState<SlotIndex | null>(null);
+  const [slotLetters, setSlotLetters] = useState<[string | null, string | null]>(
+    savedResult ? [savedResult.firstLetter, savedResult.secondLetter] : [null, null],
+  );
+  const [tone, setTone] = useState<string | null>(savedResult?.tone ?? null);
+  const [toneSlot, setToneSlot] = useState<SlotIndex | null>(savedResult?.toneSlot ?? null);
   const [selectedChip, setSelectedChip] = useState<string | null>(null);
   const [dragTarget, setDragTarget] = useState<SlotIndex | null>(null);
-  const [feedback, setFeedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(null);
-  const [isCorrect, setIsCorrect] = useState(false);
+  const [isAnswered, setIsAnswered] = useState(Boolean(savedResult));
+  const [isCorrect, setIsCorrect] = useState(Boolean(savedResult?.correct));
+  const [feedback, setFeedback] = useState<{ message: string; type: 'correct' | 'tryAgain' } | null>(() => {
+    if (!savedResult) return null;
+    return savedResult.correct
+      ? { type: 'correct', message: 'Đúng rồi!' }
+      : { type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` };
+  });
 
   useEffect(() => {
-    setSlotLetters([null, null]);
-    setTone(null);
-    setToneSlot(null);
+    setSlotLetters(savedResult ? [savedResult.firstLetter, savedResult.secondLetter] : [null, null]);
+    setTone(savedResult?.tone ?? null);
+    setToneSlot(savedResult?.toneSlot ?? null);
     setSelectedChip(null);
     setDragTarget(null);
-    setFeedback(null);
-    setIsCorrect(false);
-  }, [exerciseIndex, item.word]);
+    setIsAnswered(Boolean(savedResult));
+    setIsCorrect(Boolean(savedResult?.correct));
+    setFeedback(
+      savedResult
+        ? savedResult.correct
+          ? { type: 'correct', message: 'Đúng rồi!' }
+          : { type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` }
+        : null,
+    );
+  }, [exerciseIndex, item.word, savedResult]);
 
   const onReplayRef = useRef(onReplay);
   useEffect(() => {
@@ -91,35 +117,39 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   const secondLetter = slotLetters[1];
 
   useEffect(() => {
-    onStateChange({ isReady: Boolean(firstLetter || secondLetter), isCorrect });
-  }, [firstLetter, secondLetter, isCorrect, onStateChange]);
+    onStateChange({ isReady: Boolean(firstLetter || secondLetter), isCorrect, isAnswered });
+  }, [firstLetter, secondLetter, isCorrect, isAnswered, onStateChange]);
 
   const placeLetterInSlot = (slotIndex: SlotIndex, chip: string) => {
-    if (isCorrect) return;
+    if (isAnswered) return;
     setSlotLetters((prev) => (slotIndex === 0 ? [chip, prev[1]] : [prev[0], chip]));
     setSelectedChip(null);
   };
 
   const checkAnswer = () => {
-    if (!firstLetter && !secondLetter) return;
+    if (isAnswered || (!firstLetter && !secondLetter)) return;
     onSubmitAnswer?.({ consonant: firstLetter ?? '', vowel: secondLetter ?? '', tone });
     const toneMatches =
       item.tone === null ? tone === null : tone === item.tone && toneSlot === 1;
-    if (firstLetter === item.consonant && secondLetter === item.vowel && toneMatches) {
-      setIsCorrect(true);
+    const correct = firstLetter === item.consonant && secondLetter === item.vowel && toneMatches;
+    setIsAnswered(true);
+    setIsCorrect(correct);
+    setSelectedChip(null);
+    if (correct) {
       setFeedback({ type: 'correct', message: 'Đúng rồi!' });
-      onAnswerFeedback?.(true);
     } else {
-      setFeedback({ type: 'tryAgain', message: 'Chưa đúng, mình nghe lại nhé.' });
-      onAnswerFeedback?.(false);
+      setFeedback({ type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.word}”.` });
     }
+    onAttempt?.({ firstLetter, secondLetter, tone, toneSlot, correct });
+    onAnswerFeedback?.(correct);
+    onReplay(item.audio, item.word);
   };
 
   useImperativeHandle(ref, () => ({ checkAnswer }));
 
   const handleDragOver = (event: React.DragEvent, target: SlotIndex) => {
     event.preventDefault();
-    if (dragTarget !== target) setDragTarget(target);
+    if (!isAnswered && dragTarget !== target) setDragTarget(target);
   };
 
   const handleDragLeave = (target: SlotIndex) => {
@@ -129,7 +159,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
   const handleDrop = (event: React.DragEvent, target: SlotIndex) => {
     event.preventDefault();
     setDragTarget(null);
-    if (isCorrect) return;
+    if (isAnswered) return;
 
     const toneName = event.dataTransfer.getData('application/tone');
     if (toneName) {
@@ -162,18 +192,19 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
       hasToneHere && tone ? `dấu ${tone}` : null,
     ].filter(Boolean);
     const ariaLabel = contentParts.length
-      ? `Ô ghép âm ${slotNumber}: ${contentParts.join(', ')}, bấm để bỏ`
+      ? `Ô ghép âm ${slotNumber}: ${contentParts.join(', ')}${isAnswered ? '' : ', bấm để bỏ'}`
       : `Ô ghép âm ${slotNumber}`;
 
     return (
       <button
         type="button"
+        disabled={isAnswered}
         onClick={() => {
+          if (isAnswered) return;
           if (selectedChip) {
             placeLetterInSlot(slotIndex, selectedChip);
             return;
           }
-          if (isCorrect) return;
           if (hasToneHere) {
             setTone(null);
             setToneSlot(null);
@@ -241,14 +272,24 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
 
         <div
           className={`w-28 h-28 sm:w-32 sm:h-32 px-2 rounded-card border-2 flex items-center justify-center ${
-            isCorrect ? 'border-primary bg-primary-fixed' : 'border-outline-variant bg-surface-container-low'
+            isCorrect
+              ? 'border-primary bg-primary-fixed'
+              : isAnswered
+                ? 'border-tertiary bg-tertiary-fixed'
+                : 'border-outline-variant bg-surface-container-low'
           }`}
-          aria-label={isCorrect ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
+          aria-label={isAnswered ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
         >
-          {isCorrect ? (
-            <span className={`${item.word.length >= 4 ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'} font-bold text-on-surface animate-ui-fade ${LESSON_FONT_CLASS}`}>{item.word}</span>
+          {isAnswered ? (
+            <span
+              className={`${item.word.length >= 4 ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'} font-bold animate-ui-fade ${LESSON_FONT_CLASS} ${
+                isCorrect ? 'text-on-surface' : 'text-on-tertiary-fixed'
+              }`}
+            >
+              {item.word}
+            </span>
           ) : (
-            <span className={SLOT_HINT}>Kết quả</span>
+            <span className="font-label text-sm text-on-surface-variant">Kết quả</span>
           )}
         </div>
       </div>
@@ -277,15 +318,18 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
               <button
                 key={`${chip}-${index}`}
                 type="button"
-                draggable
+                disabled={isAnswered}
+                draggable={!isAnswered}
                 onDragStart={(event) => {
                   window.getSelection()?.removeAllRanges();
                   event.dataTransfer.setData('text/plain', chip);
                 }}
-                onClick={() => setSelectedChip((current) => current === chip ? null : chip)}
+                onClick={() => {
+                  if (!isAnswered) setSelectedChip((current) => (current === chip ? null : chip));
+                }}
                 aria-label={`Chip ${chip}`}
                 aria-pressed={selectedChip === chip}
-                className={`w-24 h-24 sm:w-28 sm:h-28 px-2 rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
+                className={`w-24 h-24 sm:w-28 sm:h-28 px-2 rounded-card enabled:active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
                   selectedChip === chip ? 'ring-4 ring-primary' : ''
                 }`}
               >
@@ -306,7 +350,8 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
               <button
                 key={option.name}
                 type="button"
-                draggable
+                disabled={isAnswered}
+                draggable={!isAnswered}
                 onDragStart={(event) => {
                   window.getSelection()?.removeAllRanges();
                   event.dataTransfer.setData('application/tone', option.name);
@@ -314,7 +359,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
                 aria-label={option.name}
                 title={`Dấu ${option.name}`}
                 aria-pressed={tone === option.name}
-                className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-card active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
+                className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-card enabled:active:cursor-grabbing ${CHIP_BASE} ${FOCUS_RING} ${
                   tone === option.name ? 'ring-4 ring-primary' : ''
                 }`}
               >
