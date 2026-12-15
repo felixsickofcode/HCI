@@ -53,6 +53,7 @@ export function PhonicsLessonTree({
 }: PhonicsLessonTreeProps) {
   const { pathname } = useLocation();
   const isProgressPage = pathname === '/phonics/progress';
+  const isPracticePage = pathname === '/phonics/practice';
   const shortcutDescriptionId = useId();
   const [query, setQuery] = useState('');
   const [openIds, setOpenIds] = useState<string[]>([]);
@@ -245,7 +246,7 @@ export function PhonicsLessonTree({
                   >
                     <ul role="group" className="flex min-h-0 flex-col gap-0.5 overflow-hidden pt-0.5">
                       {chapter.lessons.map((lesson) => {
-                        const active = !isProgressPage && lesson.id === activeLessonId;
+                        const active = !isProgressPage && !isPracticePage && lesson.id === activeLessonId;
                         const done = completed.has(lesson.id);
                         const stars = lessonStars?.[lesson.id];
                         const lessonItem: VisibleItem = { id: lesson.id, kind: 'lesson', chapterId: chapter.id };

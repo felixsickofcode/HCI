@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card } from '../../components/common';
-import { ReadingNav, SidebarTrigger } from '../../components/layout';
 import { AuthContext } from '../../context/auth-context';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import {
@@ -12,25 +11,10 @@ import {
   isChapterCompleted,
 } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
+import { PhonicsShell } from './components/PhonicsShell';
 import { PhonicsWorldMap } from './components/PhonicsWorldMap';
 import { mergeLessonStars, usePhonicsChapterData } from './useChapterSummary';
 import { usePhonicsProgress } from './usePhonicsProgress';
-
-const NAV_STORAGE_KEY = 'reader-nav-collapsed';
-
-const useReturnFocus = (isOpen: boolean, triggerRef: React.RefObject<HTMLButtonElement | null>) => {
-  const wasOpenRef = useRef(false);
-  useEffect(() => {
-    if (isOpen) {
-      wasOpenRef.current = true;
-      return;
-    }
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      triggerRef.current?.focus();
-    }
-  }, [isOpen, triggerRef]);
-};
 
 /**
  * Trang Tiến trình học (`/phonics/progress`): giao diện tĩnh của bản đồ 7 vùng đất,
@@ -50,44 +34,6 @@ export const PhonicsProgressView: React.FC = () => {
     () => [...new Set([...chapterCompletedIds, ...legacyCompletedIds, ...Object.keys(mergedLessonStars)])],
     [chapterCompletedIds, legacyCompletedIds, mergedLessonStars],
   );
-
-  const [navCollapsed, setNavCollapsed] = useState(() => {
-    try {
-      const saved = localStorage.getItem(NAV_STORAGE_KEY);
-      if (saved !== null) return saved === '1';
-    } catch {
-      // Bỏ qua khi không truy cập được localStorage.
-    }
-    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches;
-  });
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
-
-  const toggleNavCollapsed = useCallback(() => {
-    setNavCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(NAV_STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        // Bỏ qua khi không truy cập được localStorage.
-      }
-      return next;
-    });
-  }, []);
-
-  const handleLogout = useCallback(() => {
-    auth?.logout();
-    navigate('/');
-  }, [auth, navigate]);
-
-  const isDesktop = () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
-  const handleToggleSidebar = () => {
-    if (isDesktop()) toggleNavCollapsed();
-    else setMobileSidebarOpen(true);
-  };
-  const sidebarCollapsed = isDesktop() ? navCollapsed : !mobileSidebarOpen;
 
   const currentChapterIndex = useMemo(
     () => getCurrentChapterIndex(completedLessonIds),
@@ -118,39 +64,11 @@ export const PhonicsProgressView: React.FC = () => {
 
   const completedSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
 
-  const handleSelectLesson = useCallback(
-    (id: string) => {
-      setMobileSidebarOpen(false);
-      navigate(`/phonics/${id}`);
-    },
-    [navigate],
-  );
-
   return (
-    <div className="min-h-screen flex text-on-surface">
-      <ReadingNav
-        collapsed={navCollapsed}
-        onToggleCollapsed={toggleNavCollapsed}
-        user={user}
-        onLogout={handleLogout}
-        responsiveDrawer
-        mobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId: undefined, completedLessonIds, lessonStars: mergedLessonStars, onSelectLesson: handleSelectLesson }}
-      />
-
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-0 pb-10">
-        <div className="sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between gap-2 bg-background/95 backdrop-blur-sm">
-          <div className="flex min-w-0 items-center gap-2">
-            <SidebarTrigger
-              ref={mobileMenuButtonRef}
-              collapsed={sidebarCollapsed}
-              onClick={handleToggleSidebar}
-              className="-ml-1 sm:-ml-3"
-            />
-          </div>
-        </div>
-
+    <PhonicsShell
+      completedLessonIds={completedLessonIds}
+      lessonStars={mergedLessonStars}
+    >
         <div className="mx-auto mt-1 flex w-full max-w-6xl flex-col gap-6">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -262,7 +180,7 @@ export const PhonicsProgressView: React.FC = () => {
                       size="sm"
                       icon="arrow_forward"
                       iconPosition="right"
-                      onClick={() => handleSelectLesson(lesson.id)}
+                      onClick={() => navigate(`/phonics/${lesson.id}`)}
                     >
                       {done ? 'Học lại' : 'Học ngay'}
                     </Button>
@@ -272,7 +190,6 @@ export const PhonicsProgressView: React.FC = () => {
             </ul>
           </Card>
         </div>
-      </main>
-    </div>
+    </PhonicsShell>
   );
 };

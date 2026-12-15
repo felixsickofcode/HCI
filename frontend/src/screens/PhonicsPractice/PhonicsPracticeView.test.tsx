@@ -671,6 +671,14 @@ describe('PhonicsPracticeView', () => {
     expect(screen.queryByRole('treeitem', { name: /Bài 1:.*đã học xong/ })).not.toBeInTheDocument();
     expect(screen.getByRole('treeitem', { name: 'Bài 2: ơ, d, đ, e, ê, l' })).toBeInTheDocument();
   });
+
+  it('shows derived stars in the sidebar when entering a lesson without localStorage star entries', async () => {
+    seedFinishedSession('bai-01', true);
+    renderPhonics('/phonics/bai-02');
+
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
+    expect(await screen.findByRole('treeitem', { name: /Bài 1:.*3 trên 3 sao/ })).toBeInTheDocument();
+  });
 });
 
 describe('glyph stroke data', () => {

@@ -529,7 +529,7 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
         responsiveDrawer
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        phonics={{ activeLessonId, completedLessonIds, lessonStars, onSelectLesson: handleSelectLesson }}
+        phonics={{ activeLessonId, completedLessonIds, lessonStars: mergedLessonStars, onSelectLesson: handleSelectLesson }}
       />
 
       <main

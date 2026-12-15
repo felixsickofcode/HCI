@@ -51,8 +51,8 @@ function normalizeStrokeFontStyle(style: GlyphFontStyle): StrokeFontOptionValue 
 
 export interface PhonicsSettingsSidebarProps {
   open: boolean;
-  strokeFontStyle: GlyphFontStyle;
-  onChangeStrokeFontStyle: (style: StrokeFontOptionValue) => void;
+  strokeFontStyle?: GlyphFontStyle;
+  onChangeStrokeFontStyle?: (style: StrokeFontOptionValue) => void;
   onToggle: () => void;
   onClose: () => void;
 }
@@ -71,7 +71,7 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
   const { settings, update } = useDisplaySettings();
   const theme = THEMES[settings.theme];
   const strokeFontId = useId();
-  const normalizedStrokeFont = normalizeStrokeFontStyle(strokeFontStyle);
+  const normalizedStrokeFont = strokeFontStyle ? normalizeStrokeFontStyle(strokeFontStyle) : undefined;
   const modal = useSyncExternalStore(subscribeModal, isModalViewport, () => false);
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrowViewport, () => false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -119,7 +119,7 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
         volume: DEFAULTS.speech.volume,
       },
     });
-    onChangeStrokeFontStyle('script');
+    onChangeStrokeFontStyle?.('script');
   };
 
   return (
@@ -157,19 +157,21 @@ export const PhonicsSettingsSidebar: React.FC<PhonicsSettingsSidebarProps> = ({
           </div>
         </section>
 
-        <section aria-label="Kiểu nét vẽ" className="flex flex-col gap-2">
-          <label htmlFor={strokeFontId} className="font-label text-sm text-on-surface-variant">
-            Kiểu nét vẽ
-          </label>
-          <GlideSelect
-            id={strokeFontId}
-            value={normalizedStrokeFont}
-            options={STROKE_FONT_OPTIONS}
-            ariaLabel="Kiểu nét vẽ"
-            className="w-full"
-            onChange={(nextStyle) => onChangeStrokeFontStyle(nextStyle as StrokeFontOptionValue)}
-          />
-        </section>
+        {normalizedStrokeFont && onChangeStrokeFontStyle && (
+          <section aria-label="Kiểu nét vẽ" className="flex flex-col gap-2">
+            <label htmlFor={strokeFontId} className="font-label text-sm text-on-surface-variant">
+              Kiểu nét vẽ
+            </label>
+            <GlideSelect
+              id={strokeFontId}
+              value={normalizedStrokeFont}
+              options={STROKE_FONT_OPTIONS}
+              ariaLabel="Kiểu nét vẽ"
+              className="w-full"
+              onChange={(nextStyle) => onChangeStrokeFontStyle(nextStyle as StrokeFontOptionValue)}
+            />
+          </section>
+        )}
 
         <section aria-label="Tốc độ" className="flex flex-col gap-2">
           <p className="font-label text-sm text-on-surface-variant">Tốc độ</p>
