@@ -74,6 +74,8 @@ interface Runtime {
   scrolling: boolean;
   layoutDirty: boolean;
   sessionId: string;
+  lastHitTestAt: number;
+  lastHitTop: Element | null | undefined;
 }
 
 export interface UseEyeTrackingParams {
@@ -107,7 +109,6 @@ function dispose(run: Runtime) {
   window.clearTimeout(run.scrollTimer);
   window.clearTimeout(run.layoutTimer);
   run.samples.length = 0;
-  run.engine.dispose();
 }
 
 function readLayout(run: Runtime, main: HTMLElement, blocks: ReadingBlock[]) {
@@ -137,6 +138,8 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
   const filteredGazeRef = useRef<GazeSample | null>(null);
   const faceRef = useRef<FacePreviewData | null>(null);
   const runRef = useRef<Runtime | null>(null);
+  /** Calibrated engine kept while the camera is off; re-enabling the reminder skips calibration. */
+  const engineCacheRef = useRef<EyeTrackingEngine | null>(null);
   const paramsRef = useRef(params);
   useLayoutEffect(() => { paramsRef.current = params; });
 
@@ -146,23 +149,33 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
     faceRef.current = null;
   }, []);
 
+  /** Keep a calibrated engine for reuse, or throw it away when there is nothing to reuse. */
+  const stashEngine = useCallback((run: Runtime) => {
+    if (run.calibrated && run.engine.reusable) {
+      run.engine.releaseCamera();
+      engineCacheRef.current = run.engine;
+    } else {
+      run.engine.dispose();
+    }
+  }, []);
+
   const stop = useCallback(() => {
     clearGaze();
     const run = runRef.current;
     runRef.current = null;
-    if (run) dispose(run);
+    if (run) { stashEngine(run); dispose(run); }
     setUi((value) => ({ ...initialUi(), resumeEligible: value.resumeEligible }));
-  }, [clearGaze]);
+  }, [clearGaze, stashEngine]);
 
   const fail = useCallback((message: string) => {
     console.warn('[EyeTracking] error', { message });
     clearGaze();
     const run = runRef.current;
     runRef.current = null;
-    if (run) dispose(run);
+    if (run) { stashEngine(run); dispose(run); }
     setUi((value) => ({ ...value, resumeEligible: false, phase: 'error', stream: null, target: null, targets: [],
       calibrated: false, capturingPoint: false, message }));
-  }, [clearGaze]);
+  }, [clearGaze, stashEngine]);
 
   const beginCalibration = useCallback((run: Runtime, targets: GazeTarget[]) => {
     if (!targets.length) throw new Error('Không có đủ điểm hiệu chuẩn. Hãy thử lại.');
@@ -215,24 +228,37 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
     if (runRef.current || paramsRef.current.stopRequested || !paramsRef.current.sessionId) return;
     console.info('[EyeTracking] camera.start');
     const flags = gazeFlags();
+    const cachedEngine = engineCacheRef.current;
+    engineCacheRef.current = null;
     const run: Runtime = {
-      engine: new EyeTrackingEngine(), abort: new AbortController(), frame: 0, mode: 'preview', preparing: false,
+      engine: cachedEngine ?? new EyeTrackingEngine(), abort: new AbortController(), frame: 0, mode: 'preview', preparing: false,
       generation: 0, targets: [], index: 0, confirmAt: null, pointSamples: 0, pointDeadline: 0,
       samples: [], lastCaptureAt: 0, lastFrameAt: performance.now(), lastUiAt: 0, lastLogAt: -Infinity,
       calibrated: false, filter: newFilter(), flags, windowBlurred: false, geometries: [], lineHeight: 24,
       resumeTracker: new GazeResumeTracker(24), lastResumeSegment: null,
       scrollTimer: 0, layoutTimer: 0, scrolling: false, layoutDirty: false,
-      sessionId: paramsRef.current.sessionId,
+      sessionId: paramsRef.current.sessionId, lastHitTestAt: -Infinity, lastHitTop: undefined,
     };
     runRef.current = run;
-    setUi({ ...initialUi(), phase: 'starting', message: 'Đang mở camera và tải mô hình…' });
+    setUi({ ...initialUi(), phase: 'starting',
+      message: cachedEngine ? 'Đang mở lại camera…' : 'Đang mở camera và tải mô hình…' });
     try {
       await run.engine.initialize(run.abort.signal);
       if (runRef.current !== run) return;
       run.lastFrameAt = performance.now();
       console.info('[EyeTracking] camera.ready', { delegate: run.engine.delegate });
-      setUi((value) => ({ ...value, stream: run.engine.stream, delegate: run.engine.delegate,
-        message: 'Nhìn vào camera để kiểm tra khuôn mặt trước khi hiệu chuẩn.' }));
+      run.calibrated = run.engine.calibrated;
+      const main = paramsRef.current.mainRef.current;
+      if (run.calibrated && main) {
+        // Reused calibration: skip the face check and the 17 points, track right away.
+        setUi((value) => ({ ...value, stream: run.engine.stream, delegate: run.engine.delegate }));
+        readLayout(run, main, paramsRef.current.blocks);
+        previewGaze(run, 'Dùng lại hiệu chuẩn đã lưu. Bạn có thể tiếp tục đọc.');
+      } else {
+        run.calibrated = false;
+        setUi((value) => ({ ...value, stream: run.engine.stream, delegate: run.engine.delegate,
+          message: 'Nhìn vào camera để kiểm tra khuôn mặt trước khi hiệu chuẩn.' }));
+      }
       run.engine.stream?.getVideoTracks().forEach((track) => track.addEventListener('ended', () => {
         if (runRef.current === run) fail('Camera đã ngắt kết nối. Hãy bật lại camera.');
       }, { once: true }));
@@ -359,8 +385,13 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
           const filtered = run.filter.update(onScreen ? raw : null);
           filteredGazeRef.current = filtered;
           if (run.flags.resume) {
-            const top = filtered && document.elementsFromPoint?.(filtered.x, filtered.y)
-              .find((element) => !element.closest('[data-eye-overlay]'));
+            // Hit-testing the DOM every frame janks the page; reuse the last hit between samples.
+            if (frame.timestamp - run.lastHitTestAt >= GAZE_PILOT.hitTestIntervalMs) {
+              run.lastHitTestAt = frame.timestamp;
+              run.lastHitTop = filtered && document.elementsFromPoint?.(filtered.x, filtered.y)
+                .find((element) => !element.closest('[data-eye-overlay]'));
+            }
+            const top = run.lastHitTop;
             const visibleText = top && main.contains(top) && top.closest('.reading-body') &&
               !top.closest('button, [role="dialog"]');
             const rect = main.getBoundingClientRect();
@@ -386,9 +417,10 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
           }
           if (frame.timestamp - run.lastUiAt > 250) {
             run.lastUiAt = frame.timestamp;
-            setUi((value) => ({ ...value,
-              phase: value.phase === 'paused' ? 'gaze-preview' : value.phase,
-              message: 'Đã hiệu chuẩn 17 điểm. Bạn có thể tiếp tục đọc.' }));
+            // Re-render only when recovering from a pause; a fresh object here re-renders
+            // the whole reading screen 4x/second and janks scrolling.
+            setUi((value) => value.phase === 'paused' ? { ...value,
+              phase: 'gaze-preview', message: 'Đã hiệu chuẩn 17 điểm. Bạn có thể tiếp tục đọc.' } : value);
           }
           return;
         } catch (error) {
@@ -402,7 +434,7 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
       fail(denied ? 'Chưa được cấp quyền camera. Hãy cho phép camera trong trình duyệt rồi thử lại.' :
         'Không mở được camera hoặc tải mô hình. Hãy kiểm tra kết nối và thử lại.');
     }
-  }, [clearGaze, fail, finishCalibration, stop]);
+  }, [clearGaze, fail, finishCalibration, previewGaze, stop]);
 
   const calibrate = useCallback(async () => {
     const run = runRef.current;
@@ -440,8 +472,8 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
     clearGaze();
     const run = runRef.current;
     runRef.current = null;
-    if (run) dispose(run);
-  }, [params.sessionId, params.scopeKey, clearGaze]);
+    if (run) { run.engine.dispose(); dispose(run); }
+  }, [params.sessionId, params.scopeKey, clearGaze, stashEngine]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { if (!runRef.current) setUi(initialUi()); }, 0);
@@ -453,11 +485,11 @@ export function useEyeTracking(params: UseEyeTrackingParams) {
       clearGaze();
       const run = runRef.current;
       runRef.current = null;
-      if (run) dispose(run);
+      if (run) { stashEngine(run); dispose(run); }
       const timer = window.setTimeout(() => setUi((value) => ({ ...initialUi(), resumeEligible: value.resumeEligible })), 0);
       return () => window.clearTimeout(timer);
     }
-  }, [params.stopRequested, params.sessionId, clearGaze]);
+  }, [params.stopRequested, params.sessionId, clearGaze, stashEngine]);
 
   useEffect(() => {
     const run = runRef.current;
