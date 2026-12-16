@@ -218,6 +218,24 @@ export function SummaryPanel({
         </button>
       )}
 
+      {summary.loading && summary.progress && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-2 rounded-card border border-outline-variant bg-surface-container-low p-3.5 text-on-surface"
+        >
+          <p className="font-label text-sm leading-relaxed text-on-surface-variant">
+            Văn bản khá dài nên có thể mất thêm một chút thời gian. Bạn hãy đợi trong giây lát nhé.
+          </p>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-container-highest">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${Math.round((summary.progress.completed / summary.progress.total) * 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       {summary.error && !summary.needsLogin && (
         <div
           role="alert"
@@ -228,7 +246,7 @@ export function SummaryPanel({
         </div>
       )}
 
-      {summary.result?.method === 'extractive' && summary.result.variants?.length ? (
+      {!summary.loading && summary.result?.method === 'extractive' && summary.result.variants?.length ? (
         <div
           className="relative grid grid-cols-3 rounded-card p-1"
           role="radiogroup"
@@ -275,7 +293,7 @@ export function SummaryPanel({
         </div>
       ) : null}
 
-      {summary.result && (
+      {!summary.loading && summary.result && (
         <div className="flex flex-col gap-3">
           <div
             className="flex flex-wrap items-center justify-between gap-2 rounded-card px-3 py-2.5 font-label"

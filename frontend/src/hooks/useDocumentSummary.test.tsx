@@ -112,4 +112,113 @@ describe('useDocumentSummary', () => {
     expect(result.current.needsLogin).toBe(false);
     expect(result.current.error).toBe('');
   });
+
+  it('splits long documents into valid chunks, stays in loading until all chunks succeed, and retries 429', async () => {
+    const longBlocks: ReadingBlock[] = [
+      { id: 'p1', type: 'paragraph', text: 'Đoạn một rất dài. '.repeat(85) },
+      { id: 'p2', type: 'paragraph', text: 'Đoạn hai rất dài. '.repeat(85) },
+      { id: 'p3', type: 'paragraph', text: 'Đuôi ngắn.' },
+    ];
+    const chunks = summaryApi.splitSummaryChunks(summaryApi.toSummarySegments(longBlocks));
+    expect(chunks).toHaveLength(2);
+    expect(chunks[1].map((s) => s.id)).toEqual(['p2', 'p3']);
+
+    let resolvePart1!: (value: summaryApi.SummarizeResponse) => void;
+    let resolvePart2!: (value: summaryApi.SummarizeResponse) => void;
+    const spy = vi.spyOn(summaryApi, 'summarizeDocument')
+      .mockImplementationOnce(() => new Promise((resolve) => { resolvePart1 = resolve; }))
+      .mockRejectedValueOnce(new ApiError('Rate limit', 429, 5))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolvePart2 = resolve; }));
+
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useDocumentSummary('doc-long', longBlocks, 7));
+      act(() => {
+        result.current.setMethod('llm');
+      });
+
+      let donePromise!: Promise<summaryApi.SummarizeResponse | null>;
+      act(() => {
+        donePromise = result.current.summarize();
+      });
+
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(result.current.loading).toBe(true);
+      expect(result.current.result).toBeNull();
+      expect(result.current.progress).toEqual({ current: 1, total: 2, completed: 0, waitingSeconds: null });
+
+      // Part 1 finishes, part 2 hits 429 -> still loading, result stays null, countdown starts
+      await act(async () => {
+        resolvePart1({
+          documentId: 'doc-long',
+          contentVersion: 'part-1',
+          method: 'llm',
+          items: [{ id: 'summary-1', text: 'Ý phần 1', sources: ['p1'] }],
+        });
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(result.current.loading).toBe(true);
+      expect(result.current.result).toBeNull();
+      expect(result.current.progress).toEqual({ current: 2, total: 2, completed: 1, waitingSeconds: 5 });
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect(spy).toHaveBeenCalledTimes(3);
+      expect(result.current.loading).toBe(true);
+      expect(result.current.result).toBeNull();
+
+      // Part 2 succeeds -> combined result is published
+      await act(async () => {
+        resolvePart2({
+          documentId: 'doc-long',
+          contentVersion: 'part-2',
+          method: 'llm',
+          items: [{ id: 'summary-1', text: 'Ý phần 2', sources: ['p2'] }],
+        });
+        await donePromise;
+      });
+      expect(result.current.loading).toBe(false);
+      expect(result.current.progress).toBeNull();
+      expect(result.current.result?.items).toEqual([
+        { id: 'summary-1', text: 'Ý phần 1', sources: ['p1'] },
+        { id: 'summary-2', text: 'Ý phần 2', sources: ['p2'] },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('discards partial chunk results if a later chunk fails', async () => {
+    const longBlocks: ReadingBlock[] = [
+      { id: 'p1', type: 'paragraph', text: 'Đoạn một rất dài. '.repeat(85) },
+      { id: 'p2', type: 'paragraph', text: 'Đoạn hai rất dài. '.repeat(85) },
+    ];
+    vi.spyOn(summaryApi, 'summarizeDocument')
+      .mockResolvedValueOnce({
+        documentId: 'doc-fail',
+        contentVersion: 'part-1',
+        method: 'llm',
+        items: [{ id: 'summary-1', text: 'Ý phần 1', sources: ['p1'] }],
+      })
+      .mockRejectedValueOnce(new ApiError('Server error', 500));
+
+    const { result } = renderHook(() => useDocumentSummary('doc-fail', longBlocks, 7));
+    act(() => {
+      result.current.setMethod('llm');
+    });
+    await act(async () => {
+      await result.current.summarize();
+    });
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.progress).toBeNull();
+    expect(result.current.result).toBeNull();
+    expect(result.current.error).toBe('Server error');
+  });
 });

@@ -2,10 +2,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, recordLearningEvent } from '../lib/api';
 import { contentVersion } from '../lib/assist';
 import type { ReadingBlock } from '../lib/document';
-import { summarizeDocument, toSummarySegments } from '../lib/summary';
-import type { SummarizeResponse, SummaryLength, SummarySegment } from '../lib/summary';
+import { summarizeDocument, splitSummaryChunks, mergeSummaryItems, toSummarySegments } from '../lib/summary';
+import type { SummarizeResponse, SummaryItem, SummaryLength, SummarySegment } from '../lib/summary';
 
 export type SummaryMethod = 'extractive' | 'llm';
+
+export interface SummaryProgress {
+  current: number;
+  total: number;
+  completed: number;
+  waitingSeconds: number | null;
+}
+
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'));
+  }
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 export function buildSummarySegments(blocks: ReadingBlock[]): SummarySegment[] {
   return toSummarySegments(blocks);
@@ -24,6 +48,7 @@ export function useDocumentSummary(
   const [error, setError] = useState('');
   const [needsLogin, setNeedsLogin] = useState(false);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<SummaryProgress | null>(null);
 
   const controllerRef = useRef<AbortController | null>(null);
   const sequenceRef = useRef(0);
@@ -39,6 +64,7 @@ export function useDocumentSummary(
     setError('');
     setNeedsLogin(false);
     setActiveItemId(null);
+    setProgress(null);
   }, []);
 
   useEffect(() => clear, [documentId, userId, segments, clear]);
@@ -93,6 +119,7 @@ export function useDocumentSummary(
     setLoading(true);
     setError('');
     setNeedsLogin(false);
+    setProgress(null);
 
     const promise = (async (): Promise<SummarizeResponse | null> => {
       try {
@@ -118,18 +145,91 @@ export function useDocumentSummary(
           return result;
         }
 
-        const response = await summarizeDocument(
-          documentId,
-          segments,
-          reqMethod,
-          reqLength,
-          abort.signal,
-        );
+        const chunks = reqMethod === 'llm' ? splitSummaryChunks(segments) : [segments];
+        let response: SummarizeResponse;
+
+        if (reqMethod !== 'llm' || chunks.length <= 1) {
+          response = await summarizeDocument(
+            documentId,
+            segments,
+            reqMethod,
+            reqLength,
+            abort.signal,
+          );
+        } else {
+          const collected: SummaryItem[][] = [];
+          for (let index = 0; index < chunks.length; index += 1) {
+            if (reqSeq !== sequenceRef.current || abort.signal.aborted) return null;
+            setProgress({
+              current: index + 1,
+              total: chunks.length,
+              completed: index,
+              waitingSeconds: null,
+            });
+
+            let partResponse: SummarizeResponse | null = null;
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+              try {
+                partResponse = await summarizeDocument(
+                  documentId,
+                  chunks[index],
+                  'llm',
+                  reqLength,
+                  abort.signal,
+                );
+                break;
+              } catch (cause) {
+                if (
+                  cause instanceof ApiError &&
+                  cause.status === 429 &&
+                  attempt < 2 &&
+                  !abort.signal.aborted
+                ) {
+                  const waitSeconds = Math.min(35, Math.max(5, Math.ceil(cause.retryAfterSeconds ?? 18)));
+                  for (let rem = waitSeconds; rem > 0; rem -= 1) {
+                    if (reqSeq !== sequenceRef.current || abort.signal.aborted) return null;
+                    setProgress({
+                      current: index + 1,
+                      total: chunks.length,
+                      completed: index,
+                      waitingSeconds: rem,
+                    });
+                    await waitWithAbort(1000, abort.signal);
+                  }
+                  setProgress({
+                    current: index + 1,
+                    total: chunks.length,
+                    completed: index,
+                    waitingSeconds: null,
+                  });
+                  continue;
+                }
+                throw cause;
+              }
+            }
+
+            if (!partResponse || reqSeq !== sequenceRef.current || abort.signal.aborted) return null;
+            collected.push(partResponse.items);
+          }
+
+          const items = mergeSummaryItems(collected);
+          if (items.length === 0) {
+            throw new Error('Văn bản không đủ nội dung để rút ý chính.');
+          }
+          response = {
+            documentId,
+            contentVersion: expectedVersion,
+            method: 'llm',
+            items,
+            variants: [],
+          };
+        }
+
         if (reqSeq !== sequenceRef.current) return null;
 
         if (
           response.documentId !== documentId ||
-          (response.contentVersion && response.contentVersion !== expectedVersion)
+          (response.contentVersion && chunks.length <= 1 && response.contentVersion !== expectedVersion)
         ) {
           throw new Error('Nội dung bài đọc đã thay đổi. Hãy thử tạo lại tóm tắt.');
         }
@@ -159,6 +259,7 @@ export function useDocumentSummary(
       } finally {
         if (reqSeq === sequenceRef.current) {
           setLoading(false);
+          setProgress(null);
           pendingRef.current = null;
         }
       }
@@ -176,6 +277,7 @@ export function useDocumentSummary(
     selectLength,
     result,
     loading,
+    progress,
     error,
     needsLogin,
     activeItemId,

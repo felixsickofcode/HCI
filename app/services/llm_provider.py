@@ -1,4 +1,5 @@
 import json
+import re
 
 import httpx
 from pydantic import ValidationError
@@ -13,6 +14,33 @@ from app.schemas.llm_assist import Explanation
 from app.schemas.summary import SegmentIn, SummaryItem
 from app.schemas.reading_questions import GeneratedQuestions, ReadingQuestionsRequest
 from app.services.reading_questions_prompt import READING_QUESTIONS_PROMPT
+
+
+def _parse_retry_after(headers: httpx.Headers) -> float | None:
+    raw = headers.get("retry-after")
+    if raw is not None:
+        try:
+            seconds = float(raw.strip())
+            if seconds > 0:
+                return seconds
+        except ValueError:
+            pass
+    reset = headers.get("x-ratelimit-reset-tokens")
+    if reset:
+        total = 0.0
+        matched = False
+        for value, unit in re.findall(r"(\d+(?:\.\d+)?)(ms|m|s)", reset.strip().lower()):
+            matched = True
+            num = float(value)
+            if unit == "m":
+                total += num * 60.0
+            elif unit == "s":
+                total += num
+            else:
+                total += num / 1000.0
+        if matched and total > 0:
+            return total
+    return None
 
 
 class GroqProvider:
@@ -50,7 +78,10 @@ class GroqProvider:
             response = httpx.post(self.URL, headers={'Authorization': f'Bearer {self.api_key}'},
                                   json=payload, timeout=max(self.timeout, 45.0))
             if response.status_code == 429:
-                raise AssistRateLimitError('Dịch vụ AI đang giới hạn lượt gọi. Hãy thử lại sau')
+                raise AssistRateLimitError(
+                    'Dịch vụ AI đang giới hạn lượt gọi. Hãy thử lại sau',
+                    retry_after=_parse_retry_after(response.headers),
+                )
             if response.status_code in (401, 403) or response.status_code >= 500:
                 raise AssistUnavailableError('Dịch vụ tạo câu hỏi tạm thời không khả dụng')
             if response.status_code >= 400:
@@ -108,7 +139,10 @@ class GroqProvider:
                 timeout=self.timeout,
             )
             if response.status_code == 429:
-                raise AssistRateLimitError("Groq đang giới hạn lượt gọi. Hãy thử lại sau")
+                raise AssistRateLimitError(
+                    "Groq đang giới hạn lượt gọi. Hãy thử lại sau",
+                    retry_after=_parse_retry_after(response.headers),
+                )
             if response.status_code in (401, 403):
                 raise AssistUnavailableError("Không thể xác thực dịch vụ Groq")
             if response.status_code >= 500:
@@ -207,7 +241,10 @@ class GroqProvider:
                 timeout=self.timeout,
             )
             if response.status_code == 429:
-                raise AssistRateLimitError("Dịch vụ AI đang giới hạn lượt tóm tắt. Hãy thử lại sau")
+                raise AssistRateLimitError(
+                    "Dịch vụ AI đang giới hạn lượt tóm tắt. Hãy thử lại sau",
+                    retry_after=_parse_retry_after(response.headers),
+                )
             if response.status_code in (401, 403):
                 raise AssistUnavailableError("Không thể xác thực dịch vụ tóm tắt AI")
             if response.status_code >= 500:
