@@ -1,3 +1,5 @@
+import math
+
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -17,13 +19,19 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError):
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+    headers = (
+        {"Retry-After": str(math.ceil(exc.retry_after))}
+        if exc.retry_after is not None and exc.retry_after > 0
+        else None
+    )
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message}, headers=headers)
 
 
 @app.get("/health", tags=["health"])

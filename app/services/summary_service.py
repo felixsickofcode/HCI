@@ -1,5 +1,8 @@
+from collections import OrderedDict
 import hashlib
 import json
+from threading import Lock
+from time import monotonic
 
 from fastapi.concurrency import run_in_threadpool
 from typing import Protocol
@@ -39,6 +42,12 @@ def validate_sources(items: list[SummaryItem], valid_ids: set[str]) -> list[Summ
             continue
         result.append(SummaryItem(id=f"summary-{len(result) + 1}", text=text, sources=ids))
     return result
+
+
+_LLM_CACHE_TTL_SECONDS = 900
+_LLM_CACHE_MAX_ITEMS = 64
+_LLM_SUMMARY_LOCK = Lock()
+_LLM_SUMMARY_CACHE: OrderedDict[tuple[str, str], tuple[float, list[SummaryItem]]] = OrderedDict()
 
 
 class SummaryService:
@@ -95,28 +104,51 @@ class SummaryService:
         if self._llm_provider is None:
             raise LLMUnavailableError("Tóm tắt bằng AI chưa được cấu hình trên máy chủ")
 
+        use_cache = bool(getattr(self._llm_provider, "api_key", None))
+        cache_key = (str(getattr(self._llm_provider, "model", "")), content_hash(segments))
+        if use_cache:
+            now = monotonic()
+            with _LLM_SUMMARY_LOCK:
+                entry = _LLM_SUMMARY_CACHE.get(cache_key)
+                if entry and now - entry[0] < _LLM_CACHE_TTL_SECONDS:
+                    _LLM_SUMMARY_CACHE.move_to_end(cache_key)
+                    return [item.model_copy(deep=True) for item in entry[1]]
+                _LLM_SUMMARY_CACHE.pop(cache_key, None)
+
         chunk_max_chars = 3500
         total_chars = sum(utf16_len(s.text) for s in segments)
         if total_chars <= chunk_max_chars:
-            return await run_in_threadpool(self._llm_provider.summarize, segments)
-
-        chunks: list[list[SegmentIn]] = []
-        current_chunk: list[SegmentIn] = []
-        current_chars = 0
-        for seg in segments:
-            seg_len = utf16_len(seg.text)
-            if current_chunk and current_chars + seg_len > chunk_max_chars:
+            result_items = await run_in_threadpool(self._llm_provider.summarize, segments)
+        else:
+            chunks: list[list[SegmentIn]] = []
+            current_chunk: list[SegmentIn] = []
+            current_chars = 0
+            for seg in segments:
+                seg_len = utf16_len(seg.text)
+                if current_chunk and current_chars + seg_len > chunk_max_chars:
+                    chunks.append(current_chunk)
+                    current_chunk = [seg]
+                    current_chars = seg_len
+                else:
+                    current_chunk.append(seg)
+                    current_chars += seg_len
+            if current_chunk:
                 chunks.append(current_chunk)
-                current_chunk = [seg]
-                current_chars = seg_len
-            else:
-                current_chunk.append(seg)
-                current_chars += seg_len
-        if current_chunk:
-            chunks.append(current_chunk)
 
-        merged_items: list[SummaryItem] = []
-        for chunk in chunks:
-            chunk_items = await run_in_threadpool(self._llm_provider.summarize, chunk)
-            merged_items.extend(chunk_items)
-        return merged_items
+            merged_items: list[SummaryItem] = []
+            for chunk in chunks:
+                chunk_items = await run_in_threadpool(self._llm_provider.summarize, chunk)
+                merged_items.extend(chunk_items)
+            result_items = merged_items
+
+        if use_cache and result_items:
+            with _LLM_SUMMARY_LOCK:
+                _LLM_SUMMARY_CACHE[cache_key] = (
+                    monotonic(),
+                    [item.model_copy(deep=True) for item in result_items],
+                )
+                _LLM_SUMMARY_CACHE.move_to_end(cache_key)
+                while len(_LLM_SUMMARY_CACHE) > _LLM_CACHE_MAX_ITEMS:
+                    _LLM_SUMMARY_CACHE.popitem(last=False)
+
+        return result_items
