@@ -7,6 +7,8 @@ export const GAZE_PILOT = {
   filterMeasurementNoiseCssPx: 25,
   filterAccelerationNoiseCssPx: 3000,
   sampleSpacingMs: 150,
+  /** DOM hit-testing (elementsFromPoint) runs at 10 Hz, not once per camera frame. */
+  hitTestIntervalMs: 100,
 } as const;
 
 export interface GazeTarget {
