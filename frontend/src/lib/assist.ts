@@ -21,11 +21,26 @@ export interface ExplanationResponse {
   cached: boolean;
 }
 
+function fallbackDigestHex(bytes: Uint8Array): string {
+  // Deterministic 256-bit FNV-1a-derived fallback when crypto.subtle is unavailable (non-localhost HTTP).
+  const seeds = [0x811c9dc5, 0x9e3779b1, 0x85ebca6b, 0xc2b2ae35, 0x27d4eb2f, 0x165667b1, 0xd3a2646c, 0x9e3779b9];
+  for (let i = 0; i < bytes.length; i += 1) {
+    const b = bytes[i];
+    for (let s = 0; s < seeds.length; s += 1) {
+      seeds[s] = Math.imul(seeds[s] ^ (b + s * 31), 0x01000193) >>> 0;
+    }
+  }
+  return seeds.map((v) => v.toString(16).padStart(8, '0')).join('');
+}
+
 export async function contentVersion(blocks: Array<{ id: string; text: string }>): Promise<string> {
   const source = JSON.stringify(blocks.map((block) => [block.id, block.text]));
   const bytes = new TextEncoder().encode(source);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  return fallbackDigestHex(bytes);
 }
 
 const CACHE_LIMIT = 100;

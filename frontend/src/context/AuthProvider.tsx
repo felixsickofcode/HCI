@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AUTH_EXPIRED_EVENT,
+  ApiError,
+  clearPendingXpEvents,
   getMe,
   login as loginRequest,
   loginWithGoogle as loginWithGoogleRequest,
@@ -30,11 +33,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(currentUser);
         setToken(stored);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!active || tokenStore.get() !== stored) return;
-        tokenStore.clear();
-        setUser(null);
-        setToken(null);
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          tokenStore.clear();
+          clearPendingXpEvents();
+          setUser(null);
+          setToken(null);
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -57,16 +63,33 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (!stored) return;
       getMe().then(currentUser => {
         if (active && tokenStore.get() === stored) setUser(currentUser);
-      }).catch(() => {
+      }).catch((err: unknown) => {
         if (!active || tokenStore.get() !== stored) return;
-        tokenStore.clear();
-        setToken(null);
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          tokenStore.clear();
+          clearPendingXpEvents();
+          setToken(null);
+        }
       }).finally(() => {
         if (active && (tokenStore.get() === stored || tokenStore.get() === null)) setIsLoading(false);
       });
     };
     window.addEventListener('storage', onStorage);
     return () => { active = false; window.removeEventListener('storage', onStorage); };
+  }, []);
+
+  useEffect(() => {
+    const onAuthExpired = (event: Event) => {
+      const expiredToken = (event as CustomEvent<{ token?: string }>).detail?.token;
+      if (expiredToken && tokenStore.get() !== expiredToken) return;
+      tokenStore.clear();
+      clearPendingXpEvents();
+      setUser(null);
+      setToken(null);
+      setIsLoading(false);
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
   }, []);
 
   const adoptToken = useCallback(async (accessToken: string) => {
@@ -107,6 +130,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = useCallback(() => {
     tokenStore.clear();
+    clearPendingXpEvents();
     setToken(null);
     setUser(null);
     setIsLoading(false);

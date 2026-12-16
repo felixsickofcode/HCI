@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../lib/api';
 import { useWordExplanation } from './useWordExplanation';
 import { contentVersion, explainWord } from '../lib/assist';
 import type { ExplanationResponse, WordSelection } from '../lib/assist';
@@ -66,5 +67,25 @@ describe('useWordExplanation', () => {
       start: 0, end: 8, term: 'sinh học', meaning: 'Môn học', example: 'Ví dụ', cached: false,
     }));
     await expect(firstRequest).resolves.toMatchObject({ meaning: 'Môn học' });
+  });
+
+  it('distinguishes guest vs expired session on 401', async () => {
+    localStorage.clear();
+    vi.mocked(contentVersion).mockResolvedValue('hash-1');
+    vi.mocked(explainWord).mockRejectedValue(new ApiError('Not authenticated', 401));
+
+    const { result: guestResult } = renderHook(() => useWordExplanation('doc-1', blocks));
+    act(() => guestResult.current.choose(first));
+    await act(async () => { await guestResult.current.explain(); });
+    expect(guestResult.current.needsLogin).toBe(true);
+    expect(guestResult.current.error).toBe('Hãy đăng nhập để dùng tính năng giải nghĩa từ.');
+
+    localStorage.setItem('token', 'expired-token');
+    const { result: expiredResult } = renderHook(() => useWordExplanation('doc-1', blocks));
+    act(() => expiredResult.current.choose(first));
+    await act(async () => { await expiredResult.current.explain(); });
+    expect(expiredResult.current.needsLogin).toBe(true);
+    expect(expiredResult.current.error).toBe('Phiên đăng nhập đã hết hạn.');
+    localStorage.clear();
   });
 });

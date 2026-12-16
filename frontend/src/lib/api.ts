@@ -4,6 +4,7 @@ import { isAchievementNotificationsEnabled } from "../data/achievements";
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const API_PREFIX = import.meta.env.VITE_API_PREFIX ?? "/api/v1";
 const TOKEN_KEY = "token";
+export const AUTH_EXPIRED_EVENT = "lexiease:auth-expired";
 
 export interface AuthUser {
   id: number;
@@ -63,6 +64,16 @@ export async function apiRequest(path: string, init?: RequestInit, prefix = true
   const res = await fetch(apiUrl(path, prefix), { ...init, headers });
 
   if (!res.ok) {
+    if (
+      res.status === 401
+      && token
+      && typeof window !== "undefined"
+      && !path.startsWith("/auth/login")
+      && !path.startsWith("/auth/google")
+      && !path.startsWith("/auth/register")
+    ) {
+      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: { token } }));
+    }
     let message = `HTTP ${res.status}`;
     try {
       const body = (await res.json()) as { detail?: unknown };
@@ -100,7 +111,7 @@ export const loginWithGoogle = (idToken: string) =>
 export const register = (email: string, full_name: string | null, password: string) =>
   apiFetch<AuthUser>("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, full_name: full_name?.trim() || null, password }),
+    body: JSON.stringify({ email, fullName: full_name?.trim() || null, password }),
   });
 
 export const getMe = () => apiFetch<AuthUser>("/auth/me");
@@ -155,6 +166,19 @@ export interface LearningEventInput {
 
 const PENDING_XP_EVENTS_KEY = "lexiease:pending-xp-events";
 
+export function clearPendingXpEvents(): void {
+  try {
+    window.localStorage.removeItem(PENDING_XP_EVENTS_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function isRetryableXpError(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return true;
+  return err.status === 408 || err.status === 429 || err.status >= 500;
+}
+
 function readPendingXpEvents(): LearningEventInput[] {
   try {
     const raw = window.localStorage.getItem(PENDING_XP_EVENTS_KEY);
@@ -194,8 +218,8 @@ export const recordLearningEvent = async (event: LearningEventInput) => {
     for (const queued of pending) {
       try {
         await postLearningEvent(queued);
-      } catch {
-        remaining.push(queued);
+      } catch (queuedErr) {
+        if (isRetryableXpError(queuedErr)) remaining.push(queued);
       }
     }
     writePendingXpEvents(remaining);
@@ -212,9 +236,11 @@ export const recordLearningEvent = async (event: LearningEventInput) => {
     }
     return result;
   } catch (err) {
-    const current = readPendingXpEvents();
-    if (!current.some((item) => item.eventKey === event.eventKey)) {
-      writePendingXpEvents([...current, event]);
+    if (isRetryableXpError(err)) {
+      const current = readPendingXpEvents();
+      if (!current.some((item) => item.eventKey === event.eventKey)) {
+        writePendingXpEvents([...current, event]);
+      }
     }
     throw err;
   }

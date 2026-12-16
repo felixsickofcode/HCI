@@ -15,9 +15,12 @@ let activeTtsAbort: AbortController | null = null;
 let sequenceTimer: ReturnType<typeof setTimeout> | null = null;
 let sequenceGeneration = 0;
 let ttsBackoffUntil = 0;
+let activeOwner: symbol | null = null;
+const stopListeners = new Set<() => void>();
 
 export const stopAllPhonicsAudio = () => {
   sequenceGeneration += 1;
+  activeOwner = null;
   if (sequenceTimer !== null) {
     clearTimeout(sequenceTimer);
     sequenceTimer = null;
@@ -33,6 +36,9 @@ export const stopAllPhonicsAudio = () => {
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
+  }
+  for (const listener of stopListeners) {
+    listener();
   }
 };
 
@@ -79,6 +85,7 @@ export const usePhonicsAudio = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
   const [lastNotification, setLastNotification] = useState<string | null>(null);
+  const instanceIdRef = useRef<symbol>(Symbol('phonics-audio'));
   const currentCallbackRef = useRef<(() => void) | undefined>(undefined);
   const currentProgressRef = useRef<((currentTime: number, duration: number) => void) | undefined>(undefined);
 
@@ -136,7 +143,10 @@ export const usePhonicsAudio = () => {
         cb?.();
       };
 
+      let errorHandled = false;
       const handleError = () => {
+        if (errorHandled) return;
+        errorHandled = true;
         if (!suppressMissingNotice) {
           console.warn(`[Phonics Audio] Chưa có file âm thanh tại '${audioSrc}'.`);
           setLastNotification('Chưa có file âm thanh mẫu');
@@ -204,6 +214,7 @@ export const usePhonicsAudio = () => {
       const { slow = false, text, onEnded, onProgress } = options;
 
       stopAllPhonicsAudio();
+      activeOwner = instanceIdRef.current;
 
       if ((!url || url.endsWith('/assets/audio/silence.wav')) && text) {
         const activeKey = text;
@@ -223,7 +234,7 @@ export const usePhonicsAudio = () => {
           }
 
           if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
-            void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
+            void fetchSpeech(ttsText, 0, controller.signal, DEFAULT_SERVER_VOICE)
               .then((speech) => {
                 if (controller.signal.aborted) return;
                 activeTtsAbort = null;
@@ -266,6 +277,7 @@ export const usePhonicsAudio = () => {
       const { gapMs = 250, slow = false, activeKey, onEnded } = options;
 
       stopAllPhonicsAudio();
+      activeOwner = instanceIdRef.current;
 
       const items = texts.map(toClearVietnameseTts).filter(Boolean);
       if (items.length === 0) {
@@ -314,7 +326,7 @@ export const usePhonicsAudio = () => {
           }
 
           if (tokenStore.get() && Date.now() >= ttsBackoffUntil) {
-            void fetchSpeech(ttsText, 0, undefined, DEFAULT_SERVER_VOICE)
+            void fetchSpeech(ttsText, 0, controller.signal, DEFAULT_SERVER_VOICE)
               .then((speech) => {
                 if (controller.signal.aborted || runId !== sequenceGeneration) return;
                 activeTtsAbort = null;
@@ -361,6 +373,14 @@ export const usePhonicsAudio = () => {
   }, []);
 
   useEffect(() => {
+    const instanceId = instanceIdRef.current;
+    const onStopAll = () => {
+      setIsPlaying(false);
+      setActiveUrl(null);
+      currentCallbackRef.current = undefined;
+      currentProgressRef.current = undefined;
+    };
+    stopListeners.add(onStopAll);
     const onSpeedChange = () => {
       if (globalAudio && !globalAudio.paused) {
         const nextRate = toAudioPlaybackRate(getPhonicsSpeed());
@@ -370,9 +390,13 @@ export const usePhonicsAudio = () => {
     };
     window.addEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
     return () => {
+      stopListeners.delete(onStopAll);
       window.removeEventListener(PHONICS_SPEED_CHANGE_EVENT, onSpeedChange);
       currentCallbackRef.current = undefined;
       currentProgressRef.current = undefined;
+      if (activeOwner === instanceId) {
+        stopAllPhonicsAudio();
+      }
     };
   }, []);
 

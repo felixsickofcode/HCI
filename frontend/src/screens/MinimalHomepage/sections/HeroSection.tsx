@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DocumentFormats, DropZoneInput } from '../../../components/common';
 import { DocumentReplacementDialog } from '../../../components/reading/DocumentReplacementDialog';
@@ -16,6 +16,8 @@ export const HeroSection: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const handleStartReading = () => {
     const validationError = validatePastedText(inputValue);

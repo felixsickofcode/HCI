@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ThemePalette } from '../../../context/DisplaySettingsProvider';
 import type { AuthUser } from '../../../lib/api';
@@ -58,6 +58,11 @@ export function SummaryPanel({
 }: SummaryPanelProps) {
   const [mergedView, setMergedView] = useState(false);
   const [copiedMerged, setCopiedMerged] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   const mergedParagraphs = (summary.result?.items ?? []).reduce<{ segNum: number | undefined; texts: string[] }[]>(
     (acc, item) => {
@@ -75,11 +80,12 @@ export function SummaryPanel({
   const mergedText = mergedParagraphs.map((group) => group.texts.join(' ')).join('\n\n');
 
   const handleCopyMerged = () => {
-    if (!mergedText) return;
-    void navigator.clipboard?.writeText(mergedText).then(() => {
+    if (!mergedText || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard.writeText(mergedText).then(() => {
       setCopiedMerged(true);
-      setTimeout(() => setCopiedMerged(false), 1800);
-    });
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedMerged(false), 1800);
+    }).catch(() => {});
   };
   return (
     <section

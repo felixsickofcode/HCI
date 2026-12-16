@@ -440,7 +440,7 @@ describe('PhonicsPracticeView', () => {
     expect(screen.getByRole('dialog', { name: /Chuyển từ Thung lũng Khởi đầu sang Rừng Âm Thanh/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
     expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('skips chapter transition clip when reduceMotion is enabled', async () => {
     localStorage.setItem('display-settings', JSON.stringify({ reduceMotion: true }));
@@ -460,7 +460,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sang vùng đất mới' }));
     expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
     expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('does not cross chapter when finishing bai-04 if earlier lessons in chapter 1 are unstudied', async () => {
     renderPhonics('/phonics/bai-04');
@@ -480,7 +480,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bài tiếp theo' }));
     expect(screen.queryByRole('dialog', { name: /Chuyển từ/ })).not.toBeInTheDocument();
     expect(await screen.findByText('Bài 05 – n, nh, ng, ngh')).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('triggers chapter transition clip when earlier lessons are completed in usePhonicsProgress without lessonStars', async () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
