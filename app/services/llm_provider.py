@@ -14,24 +14,6 @@ from app.schemas.summary import SegmentIn, SummaryItem
 from app.schemas.reading_questions import GeneratedQuestions, ReadingQuestionsRequest
 from app.services.reading_questions_prompt import READING_QUESTIONS_PROMPT
 
-# Client dùng chung cho mọi provider: giữ kết nối (keep-alive) giữa các lần
-# gọi LLM thay vì bắt tay TCP+TLS lại từng request.
-_shared_client: httpx.AsyncClient | None = None
-
-
-def get_http_client() -> httpx.AsyncClient:
-    global _shared_client
-    if _shared_client is None:
-        _shared_client = httpx.AsyncClient(timeout=None)
-    return _shared_client
-
-
-async def close_http_client() -> None:
-    global _shared_client
-    if _shared_client is not None:
-        await _shared_client.aclose()
-        _shared_client = None
-
 
 class GroqProvider:
     URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -45,7 +27,7 @@ class GroqProvider:
         model = self.model.lower()
         return any(tag in model for tag in ("gpt-oss", "qwen3", "deepseek-r1"))
 
-    async def reading_questions(self, request: ReadingQuestionsRequest) -> dict:
+    def reading_questions(self, request: ReadingQuestionsRequest) -> dict:
         if not self.api_key:
             raise AssistUnavailableError('Dịch vụ tạo câu hỏi chưa được cấu hình')
         payload = {
@@ -65,7 +47,7 @@ class GroqProvider:
             payload['reasoning_effort'] = 'low'
             payload['include_reasoning'] = False
         try:
-            response = await get_http_client().post(self.URL, headers={'Authorization': f'Bearer {self.api_key}'},
+            response = httpx.post(self.URL, headers={'Authorization': f'Bearer {self.api_key}'},
                                   json=payload, timeout=max(self.timeout, 45.0))
             if response.status_code == 429:
                 raise AssistRateLimitError('Dịch vụ AI đang giới hạn lượt gọi. Hãy thử lại sau')
@@ -84,7 +66,7 @@ class GroqProvider:
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise AssistProviderError('Dịch vụ tạo câu hỏi trả kết quả không hợp lệ') from exc
 
-    async def explain(self, term: str, context: str) -> Explanation:
+    def explain(self, term: str, context: str) -> Explanation:
         if not self.api_key:
             raise AssistUnavailableError()
         schema = {
@@ -119,7 +101,7 @@ class GroqProvider:
             payload["reasoning_effort"] = "low"
             payload["include_reasoning"] = False
         try:
-            response = await get_http_client().post(
+            response = httpx.post(
                 self.URL,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json=payload,
@@ -145,7 +127,7 @@ class GroqProvider:
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
             raise AssistProviderError() from exc
 
-    async def summarize(self, segments: list[SegmentIn]) -> list[SummaryItem]:
+    def summarize(self, segments: list[SegmentIn]) -> list[SummaryItem]:
         if not self.api_key:
             raise AssistUnavailableError("Dịch vụ tóm tắt AI chưa được cấu hình")
 
@@ -218,7 +200,7 @@ class GroqProvider:
             payload["include_reasoning"] = False
 
         try:
-            response = await get_http_client().post(
+            response = httpx.post(
                 self.URL,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json=payload,

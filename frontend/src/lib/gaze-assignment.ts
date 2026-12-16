@@ -1,4 +1,5 @@
-import type { GazeRect, GazeSegmentGeometry } from './gaze-geometry';
+import type { GazeRect } from './gaze-regions';
+import type { GazeSegmentGeometry } from './gaze-geometry';
 
 export interface GazeFixation {
   x: number;

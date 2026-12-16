@@ -33,9 +33,7 @@ class Settings(BaseSettings):
     GROQ_ASR_MODEL: str = "whisper-large-v3"
     GROQ_ASR_TIMEOUT_SECONDS: float = Field(30.0, gt=0)
     ASR_HOURLY_LIMIT: int = Field(120, ge=1)
-    WORD_READING_PROVIDER: Literal["groq", "azure", "wav2vec2"] = "groq"
-    WAV2VEC2_MODEL_ID: str = "nguyenvulebinh/wav2vec2-base-vietnamese-250h"
-    WAV2VEC2_REVISION: str = "69e9000591623e5a4fc2f502407860bcdc0de0b2"
+    WORD_READING_PROVIDER: Literal["groq", "azure"] = "groq"
     AZURE_SPEECH_KEY: str | None = None
     AZURE_SPEECH_REGION: str | None = None
     AZURE_SPEECH_ENDPOINT: str | None = None

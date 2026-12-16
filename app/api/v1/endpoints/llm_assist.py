@@ -8,10 +8,10 @@ router = APIRouter(prefix="/assist", tags=["assist"])
 
 
 @router.post("/explain", response_model=ExplainResponse)
-async def explain_word(data: ExplainRequest, service: LLMAssistServiceDep, user: CurrentUser):
-    return await service.explain_word(data, user.id)
+def explain_word(data: ExplainRequest, service: LLMAssistServiceDep, user: CurrentUser):
+    return service.explain_word(data, user.id)
 
 
 @router.post('/reading-questions')
-async def reading_questions(data: ReadingQuestionsRequest, service: LLMAssistServiceDep, user: CurrentUser) -> ReadingQuestionsResponse:
-    return await service.reading_questions(data, user.id)
+def reading_questions(data: ReadingQuestionsRequest, service: LLMAssistServiceDep, user: CurrentUser) -> ReadingQuestionsResponse:
+    return service.reading_questions(data, user.id)

@@ -10,7 +10,7 @@ function tokenColor(name: string): string {
 }
 
 /**
- * Centered camera preview while Chế độ nhắc nhở is on but not calibrated yet.
+ * Centered camera preview while Chế độ tập trung is on but not calibrated yet.
  * Draws the detected face box, the confidence label and red eye dots over the video,
  * with the calibration entry point right below the camera.
  */
@@ -86,7 +86,7 @@ export function FocusModeCard({ eye, faceRef, onPrepare }: { eye: EyeTrackingApi
     frame = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(frame);
   }, [faceRef]);
-  const busy = eye.phase === 'calibrating';
+  const busy = eye.phase === 'calibrating' || eye.phase === 'validating';
   return createPortal(
     <div data-eye-status className="fixed left-1/2 top-1/2 z-[65] w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-panel bg-surface-container-lowest p-3 shadow-ui-float">
       <canvas ref={canvasRef} role="img" aria-label="Xem trước camera" className="w-full rounded-card bg-surface-container" />

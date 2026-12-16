@@ -1,5 +1,4 @@
 """Opt-in smoke test using self-authored text, never an uploaded document."""
-import asyncio
 import os
 import json
 
@@ -28,7 +27,7 @@ def test_reading_questions_live():
         'readingCompleted': True, 'consent': True,
     })
     provider = GroqProvider(settings.GROQ_API_KEY, settings.GROQ_MODEL, max(60, settings.GROQ_TIMEOUT_SECONDS))
-    raw = asyncio.run(provider.reading_questions(request))
+    raw = provider.reading_questions(request)
     result = validate_questions(raw, request)
     print(json.dumps({'accepted': [q.id for q in result.questions]}, ensure_ascii=True))
     assert any(q.kind == 'main_idea' for q in result.questions)

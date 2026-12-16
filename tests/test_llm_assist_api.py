@@ -5,7 +5,7 @@ from app.services.llm_assist_service import LLMAssistService
 class FakeProvider:
     model = "openai/gpt-oss-120b"
 
-    async def explain(self, term, context):
+    def explain(self, term, context):
         return Explanation(meaning=f"Nghĩa của {term}", example="Đây là một ví dụ mới.")
 
 

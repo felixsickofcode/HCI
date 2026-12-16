@@ -36,7 +36,7 @@ class ReadingQuestionsRequest(CamelModel):
     slots: list[QuestionTarget] = Field(min_length=1, max_length=10)
     accepted_question_summaries: list[AcceptedQuestionSummary] = Field(default_factory=list, max_length=10)
     prompt_version: Literal['reading_questions_v2'] = 'reading_questions_v2'
-    target_count: int = Field(default=6, ge=6, le=7)
+    target_count: Literal[10] = 10
     reading_completed: Literal[True]
     consent: Literal[True]
     partial_source: bool = False

@@ -2,7 +2,7 @@ import { GazeAssignmentFilter, GazeSegmentDecider } from './gaze-assignment';
 import { GazeFixationDetector } from './gaze-fixation';
 import type { GazeSample } from './gaze-filter';
 import { observableGazeGeometry, type GazeSegmentGeometry } from './gaze-geometry';
-import { GAZE_PILOT } from './gaze-config';
+import { GAZE_PILOT } from './gaze-quality';
 
 /** A tentative reading checkpoint after calibration, never a validated quality report. */
 export class GazeResumeTracker {

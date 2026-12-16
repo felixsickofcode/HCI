@@ -335,12 +335,20 @@ export const MinimalReadingView: React.FC = () => {
     suspendedForResume: resumePromptVisible,
     layoutKey: JSON.stringify([s.fontFamily, s.fontSize, s.lineHeight, s.letterSpacing, s.columnWidth, assist]),
     navigationKey: JSON.stringify(session.session?.navigationCounts ?? {}),
+    onLayout: session.recordGazeLayout,
     onResumeSegment: session.recordGazeSegment,
   });
+  const gazeSegmentsEnabled = gazeFlags().segments;
   const gazeResumeEnabled = gazeFlags().resume;
-  // Thông báo "đọc đến đâu" chỉ hiện khi người dùng đang bật chế độ tập trung
-  // (camera đang chạy, cùng điều kiện với công tắc trong bảng đa giác quan).
-  const resumePromptEnabled = gazeResumeEnabled && eye.phase !== 'idle' && eye.phase !== 'error';
+  const { session: readingSession, recordGazeSegment } = session;
+  useEffect(() => {
+    const segmentId = eye.activeSegmentId;
+    if (gazeSegmentsEnabled && eye.phase === 'tracking' && eye.quality?.passed && segmentId &&
+      segmentId !== readingSession?.lastConfirmedSegmentId && readingSession) {
+      recordGazeSegment(segmentId, readingSession.sessionId);
+    }
+  }, [gazeSegmentsEnabled, eye.phase, eye.quality?.passed, eye.activeSegmentId,
+    readingSession, recordGazeSegment]);
 
   const segmentNumberOf = useCallback(
     (segmentId: string | null) => {
@@ -571,10 +579,10 @@ export const MinimalReadingView: React.FC = () => {
   }, [rulerEnabled, session.suppressTransition]);
 
   const resumeReading = useResumeReading({
-    enabled: resumePromptEnabled,
+    enabled: gazeResumeEnabled,
     scopeKey: session.session?.sessionId ?? '',
     segmentId: session.session?.lastConfirmedSegmentId ?? session.currentSegmentId ?? session.segmentIds[0] ?? null,
-    source: session.session?.lastConfirmedSegmentId ? session.session.gazeResumeSource ?? 'calibrated'
+    source: session.session?.lastConfirmedSegmentId ? session.session.gazeResumeSource ?? 'validated'
       : session.currentSegmentId ? 'reader_position' : session.segmentIds[0] ? 'document_start' : 'none',
     mainRef,
     onCounter: session.recordResume,
@@ -1182,6 +1190,10 @@ export const MinimalReadingView: React.FC = () => {
                       </div>
 
                       <footer className="flex flex-wrap items-center justify-center gap-3 border-t border-outline-variant pb-4 pt-6">
+                        <Button type="button" onClick={(event) => {
+                          review.confirmReading();
+                          if (!reviewPanelOpen) pickTool(REVIEW_TOOL_KEY, event.currentTarget);
+                        }}>Tôi đã đọc xong</Button>
                         <Button
                           type="button"
                           variant="secondary"
@@ -1309,14 +1321,18 @@ export const MinimalReadingView: React.FC = () => {
                   onChange={changeSettings}
                   onAssistChange={(patch) => { capture(); updateAssist(patch); }}
                 />
-                <EyeTrackingPanel eye={eye} theme={theme} onPrepare={() => { resumeReading.hide(); closePanel(); }} />
+                <EyeTrackingPanel eye={eye} theme={theme} onPrepare={() => { resumeReading.hide(); closePanel(); }} history={session.session?.gazeLayouts ?? []} />
               </>
             )}
             {tab === 'Câu hỏi' && (
               <ReadingReviewPanel
                 review={review}
+                speechSupported={isSpeechSupported()}
+                onListenQuestion={(parts) => speech.readReviewText(parts)}
                 onViewSource={showReviewSource}
                 onContinueReading={closePanel}
+                onListenSegment={(segmentId) => speech.readSegment(segmentId)}
+                segmentNumberOf={segmentNumberOf}
               />
             )}
             {tab === 'Tóm tắt' && (

@@ -26,6 +26,7 @@ import {
   type NavigationCause,
 } from '../../lib/reading-session';
 import { RULER_ANCHOR_RATIO } from './FixedReadingRuler';
+import { sanitizeGazeLayouts, type GazeLayoutSession } from '../../lib/gaze-session';
 import { logReadingEvent } from '../../lib/reading-events';
 
 export interface UseReadingSessionParams {
@@ -64,6 +65,7 @@ export interface ReadingSessionApi {
   suppressTransition: (cause?: NavigationCause) => void;
   /** Tính lại đoạn tại đường neo sau khi đổi phông/độ rộng, không tính là chuyển đoạn. */
   reanchor: () => void;
+  recordGazeLayout: (layout: GazeLayoutSession, sessionId: string) => void;
   recordGazeSegment: (segmentId: string, sessionId: string, source?: 'calibrated' | 'validated') => void;
   recordResume: (counter: 'resume_shown' | 'resume_accepted' | 'resume_dismissed') => void;
 }
@@ -442,10 +444,30 @@ export function useReadingSession({
 
   // --- Ghi tín hiệu ------------------------------------------------------------
 
-  const recordGazeSegment = useCallback((segmentId: string, sessionId: string, source: 'calibrated' | 'validated' = 'calibrated') => {
+  const recordGazeLayout = useCallback((layout: GazeLayoutSession, sessionId: string) => {
+    const current = sessionRef.current;
+    if (!current || current.sessionId !== sessionId) return;
+    const [validated] = sanitizeGazeLayouts([layout], new Set(segmentIds));
+    if (!validated) return;
+    const history = current.gazeLayouts ?? [];
+    applySession({ ...current,
+      ...(validated.segments ? { gazeQuality: { validatedPointCount: validated.quality.trialCount,
+        accuracy: validated.quality.accuracy, usableSampleRatio: validated.quality.usableSampleRatio } } : {}),
+      ...(validated.lastConfirmedSegmentId ? { lastConfirmedSegmentId: validated.lastConfirmedSegmentId,
+        gazeResumeSource: 'validated' as const } : {}),
+      gazeLayouts: [...history.filter((item) =>
+      item.layoutVersion !== validated.layoutVersion || item.qualitySessionId !== validated.qualitySessionId), validated] });
+    persist();
+  }, [applySession, persist, segmentIds]);
+
+  const recordGazeSegment = useCallback((segmentId: string, sessionId: string, source: 'calibrated' | 'validated' = 'validated') => {
     const current = sessionRef.current;
     if (!current || current.sessionId !== sessionId || !activeRef.current || pausedRef.current ||
       !segmentIds.includes(segmentId)) return;
+    // Calibrated checkpoints carry no claim of independently validated quality.
+    // Aggregate statistics still require a passing layout epoch.
+    if (source === 'validated' && !current.gazeLayouts?.some((layout) => layout.quality.passed &&
+      layout.lastConfirmedSegmentId === segmentId)) return;
     if (current.lastConfirmedSegmentId === segmentId && current.gazeResumeSource === source) return;
     applySession({ ...current, lastConfirmedSegmentId: segmentId, gazeResumeSource: source });
     persist();
@@ -563,6 +585,7 @@ export function useReadingSession({
     recordSelectionListen,
     suppressTransition,
     reanchor,
+    recordGazeLayout,
     recordGazeSegment,
     recordResume,
   };

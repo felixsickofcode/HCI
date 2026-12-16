@@ -1,16 +1,5 @@
+import { validGazeRect, type GazeRect } from './gaze-regions';
 import type { GazeFixation } from './gaze-assignment';
-
-export interface GazeRect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-export function validGazeRect(rect: GazeRect): boolean {
-  return [rect.left, rect.top, rect.right, rect.bottom].every(Number.isFinite) &&
-    rect.right > rect.left && rect.bottom > rect.top;
-}
 
 export interface GazeSegmentGeometry {
   segmentId: string;

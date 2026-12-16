@@ -27,7 +27,6 @@ from app.services.tts_service import EdgeTtsProvider, TtsService
 from app.repositories.learning_result_repository import LearningResultRepository
 from app.services.learning_result_service import LearningResultService
 from app.services.groq_asr_provider import GroqAsrProvider
-from app.services.wav2vec2_asr_provider import Wav2Vec2AsrProvider
 from app.services.azure_pronunciation_provider import AzurePronunciationProvider
 from app.services.word_reading_service import WordReadingService
 
@@ -183,17 +182,8 @@ def get_learning_result_service(db: DbSession) -> LearningResultService:
 
 LearningResultServiceDep = Annotated[LearningResultService, Depends(get_learning_result_service)]
 
-def _build_asr_provider() -> GroqAsrProvider | Wav2Vec2AsrProvider:
-    if settings.WORD_READING_PROVIDER == "wav2vec2":
-        # Model tải lazy ở lần thu đầu, không chặn khởi động app.
-        return Wav2Vec2AsrProvider(settings.WAV2VEC2_MODEL_ID, settings.WAV2VEC2_REVISION)
-    return GroqAsrProvider(
-        settings.GROQ_API_KEY, timeout=settings.GROQ_ASR_TIMEOUT_SECONDS, model=settings.GROQ_ASR_MODEL,
-    )
-
-
 _word_reading_service = WordReadingService(
-    _build_asr_provider(),
+    GroqAsrProvider(settings.GROQ_API_KEY, timeout=settings.GROQ_ASR_TIMEOUT_SECONDS, model=settings.GROQ_ASR_MODEL),
     hourly_limit=settings.ASR_HOURLY_LIMIT,
     pronunciation_provider=AzurePronunciationProvider(
         settings.AZURE_SPEECH_KEY, settings.AZURE_SPEECH_REGION,

@@ -1,4 +1,5 @@
 import type { ReadingBlock } from './document';
+import { sanitizeGazeLayouts, type GazeLayoutSession } from './gaze-session';
 
 /**
  * Quy tắc phiên đọc theo đoạn (mốc 1): kiểu dữ liệu, tín hiệu, máy trạng thái
@@ -37,6 +38,8 @@ export interface ReadingSession {
   segments: Record<string, SegmentSignals>;
   fullListenCount?: number;
   navigationCounts?: Partial<Record<NavigationCause, number>>;
+  gazeQuality?: { validatedPointCount: number; accuracy: number; usableSampleRatio: number };
+  gazeLayouts?: GazeLayoutSession[];
   lastConfirmedSegmentId?: string;
   gazeResumeSource?: 'calibrated' | 'validated';
   resumeCounters?: Partial<Record<'resume_shown' | 'resume_accepted' | 'resume_dismissed', number>>;
@@ -365,12 +368,22 @@ export function sanitizeSession(
     const signals = sanitizeSignals(value);
     if (signals) segments[segmentId] = signals;
   }
+  const gazeLayouts = sanitizeGazeLayouts(record.gazeLayouts, allow);
+  const quality = record.gazeQuality && typeof record.gazeQuality === 'object'
+    ? record.gazeQuality as Record<string, unknown> : null;
+  const gazeQuality = quality && isFiniteIndex(quality.validatedPointCount) &&
+    isFiniteNonNegative(quality.accuracy) && quality.accuracy <= 1 &&
+    isFiniteNonNegative(quality.usableSampleRatio) && quality.usableSampleRatio <= 1
+    ? { validatedPointCount: quality.validatedPointCount, accuracy: quality.accuracy,
+      usableSampleRatio: quality.usableSampleRatio } : undefined;
   return {
     schemaVersion: 1,
     sessionId: record.sessionId,
     documentId: options.documentId,
     contentVersion: options.contentVersion,
     segments,
+    ...(gazeLayouts.length ? { gazeLayouts } : {}),
+    ...(gazeQuality ? { gazeQuality } : {}),
     ...(typeof record.lastConfirmedSegmentId === 'string' && allow.has(record.lastConfirmedSegmentId)
       ? { lastConfirmedSegmentId: record.lastConfirmedSegmentId } : {}),
     ...(typeof record.lastConfirmedSegmentId === 'string' && allow.has(record.lastConfirmedSegmentId) &&

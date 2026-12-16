@@ -1,5 +1,3 @@
-import asyncio
-
 import pytest
 import httpx
 
@@ -17,7 +15,7 @@ class FakeProvider:
     def __init__(self):
         self.calls = []
 
-    async def explain(self, term, context):
+    def explain(self, term, context):
         self.calls.append((term, context))
         return Explanation(meaning="Môn học về sự sống.", example="Em thích sinh học.")
 
@@ -40,22 +38,22 @@ def test_explain_exact_repeated_term_and_cache_scope():
     provider = FakeProvider()
     service = LLMAssistService(provider)
     source = request(context_text="học sinh học sinh học", start=13, end=21, selected_text="sinh học")
-    first = asyncio.run(service.explain_word(source, user_id=1))
-    second = asyncio.run(service.explain_word(source, user_id=1))
+    first = service.explain_word(source, user_id=1)
+    second = service.explain_word(source, user_id=1)
     assert first.cached is False
     assert second.cached is True
     assert first.segment_id == "block-1"
     assert provider.calls == [("sinh học", source.context_text)]
-    asyncio.run(service.explain_word(request(), user_id=1))
-    asyncio.run(service.explain_word(source, user_id=2))
+    service.explain_word(request(), user_id=1)
+    service.explain_word(source, user_id=2)
     assert len(provider.calls) == 3
 
 
 def test_utf16_offset_after_emoji():
     provider = FakeProvider()
-    result = asyncio.run(LLMAssistService(provider).explain_word(
+    result = LLMAssistService(provider).explain_word(
         request(context_text="😀 sinh học", selected_text="sinh học", start=3, end=11), 1
-    ))
+    )
     assert result.term == "sinh học"
 
 
@@ -68,7 +66,7 @@ def test_utf16_offset_after_emoji():
 def test_bad_range_rejected_before_provider(changes):
     provider = FakeProvider()
     with pytest.raises(AssistInputError):
-        asyncio.run(LLMAssistService(provider).explain_word(request(**changes), 1))
+        LLMAssistService(provider).explain_word(request(**changes), 1)
     assert provider.calls == []
 
 
@@ -76,43 +74,43 @@ def test_payload_limit_and_hourly_quota():
     provider = FakeProvider()
     service = LLMAssistService(provider, hourly_limit=1)
     with pytest.raises(AssistTooLargeError):
-        asyncio.run(service.explain_word(request(context_text="x" * 4001), 1))
-    first = asyncio.run(service.explain_word(request(), 1))
+        service.explain_word(request(context_text="x" * 4001), 1)
+    first = service.explain_word(request(), 1)
     assert first.cached is False
     # Cache hits should not consume hourly quota.
-    cached = asyncio.run(service.explain_word(request(), 1))
+    cached = service.explain_word(request(), 1)
     assert cached.cached is True
     with pytest.raises(AssistRateLimitError):
-        asyncio.run(service.explain_word(request(context_text="Em học toán.", selected_text="toán", start=7, end=11), 1))
+        service.explain_word(request(context_text="Em học toán.", selected_text="toán", start=7, end=11), 1)
     assert len(provider.calls) == 1
 
 
 def test_provider_failure_refunds_quota_and_non_reasoning_model_omits_reasoning_params(monkeypatch):
     class FailingProvider(FakeProvider):
-        async def explain(self, term, context):
+        def explain(self, term, context):
             raise AssistTimeoutError()
 
     service = LLMAssistService(FailingProvider(), hourly_limit=1)
     with pytest.raises(AssistTimeoutError):
-        asyncio.run(service.explain_word(request(), 1))
+        service.explain_word(request(), 1)
     # Quota was refunded after the provider error, so the user can retry.
     with pytest.raises(AssistTimeoutError):
-        asyncio.run(service.explain_word(request(), 1))
+        service.explain_word(request(), 1)
 
     captured = {}
 
-    async def respond(self, url, *, headers, json, timeout):
+    def respond(url, *, headers, json, timeout):
         captured.update(json)
         return httpx.Response(200, json={"choices": [{"message": {"content": '{"meaning":"Nghĩa","example":"Ví dụ."}'}}]})
 
-    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
-    asyncio.run(GroqProvider("local-test-key", "llama-3.3-70b-versatile", 20).explain("từ", "đoạn"))
+    monkeypatch.setattr(httpx, "post", respond)
+    GroqProvider("local-test-key", "llama-3.3-70b-versatile", 20).explain("từ", "đoạn")
     assert "reasoning_effort" not in captured
     assert "include_reasoning" not in captured
 
 
 def test_groq_request_and_invalid_output(monkeypatch):
-    async def respond(self, url, *, headers, json, timeout):
+    def respond(url, *, headers, json, timeout):
         assert url == GroqProvider.URL
         assert headers["Authorization"] == "Bearer local-test-key"
         assert json["model"] == "openai/gpt-oss-120b"
@@ -121,22 +119,19 @@ def test_groq_request_and_invalid_output(monkeypatch):
         assert timeout == 20
         return httpx.Response(200, json={"choices": [{"message": {"content": '{"meaning":"Nghĩa","example":"Ví dụ."}'}}]})
 
-    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    monkeypatch.setattr(httpx, "post", respond)
     provider = GroqProvider("local-test-key", "openai/gpt-oss-120b", 20)
-    assert asyncio.run(provider.explain("từ", "đoạn")).meaning == "Nghĩa"
+    assert provider.explain("từ", "đoạn").meaning == "Nghĩa"
 
-    async def invalid(self, *args, **kwargs):
-        return httpx.Response(200, json={"choices": [{"message": {"content": "oops"}}]})
-
-    monkeypatch.setattr(httpx.AsyncClient, "post", invalid)
+    monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: httpx.Response(200, json={"choices": [{"message": {"content": "oops"}}]}))
     with pytest.raises(AssistProviderError):
-        asyncio.run(provider.explain("từ", "đoạn"))
+        provider.explain("từ", "đoạn")
 
 
 def test_groq_timeout(monkeypatch):
-    async def timeout(self, *args, **kwargs):
+    def timeout(*args, **kwargs):
         raise httpx.ReadTimeout("timeout")
 
-    monkeypatch.setattr(httpx.AsyncClient, "post", timeout)
+    monkeypatch.setattr(httpx, "post", timeout)
     with pytest.raises(AssistTimeoutError):
-        asyncio.run(GroqProvider("local-test-key", "openai/gpt-oss-120b", 20).explain("từ", "đoạn"))
+        GroqProvider("local-test-key", "openai/gpt-oss-120b", 20).explain("từ", "đoạn")

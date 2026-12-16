@@ -13,9 +13,9 @@ from app.services.reading_questions_service import validate_questions
 class ExplanationProvider(Protocol):
     model: str
 
-    async def explain(self, term: str, context: str) -> Explanation: ...
+    def explain(self, term: str, context: str) -> Explanation: ...
 
-    async def reading_questions(self, request: ReadingQuestionsRequest) -> dict: ...
+    def reading_questions(self, request: ReadingQuestionsRequest) -> dict: ...
 
 
 class LLMAssistService:
@@ -56,7 +56,7 @@ class LLMAssistService:
             if not usage:
                 self._usage.pop(user_id, None)
 
-    async def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
+    def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
         now = monotonic()
         with self._lock:
             usage = self._prune_usage(user_id, now)
@@ -64,13 +64,13 @@ class LLMAssistService:
                 raise AssistRateLimitError("Đã hết lượt tạo câu hỏi trong giờ này. Hãy thử lại sau")
             usage.append(now)
         try:
-            raw = await self.provider.reading_questions(request)
+            raw = self.provider.reading_questions(request)
         except Exception:
             self._refund_usage(user_id, now)
             raise
         return validate_questions(raw, request)
 
-    async def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
+    def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
         context = request.context_text
         selected = request.selected_text
         if len(context.encode("utf-16-le")) // 2 > 4000 or len(selected.encode("utf-16-le")) // 2 > 120:
@@ -103,7 +103,7 @@ class LLMAssistService:
                 usage.append(now)
         if explanation is None:
             try:
-                explanation = await self.provider.explain(selected, context)
+                explanation = self.provider.explain(selected, context)
             except Exception:
                 self._refund_usage(user_id, now)
                 raise

@@ -1,8 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEyeTracking, type UseEyeTrackingParams } from './useEyeTracking';
-import type { GazeTarget } from '../../lib/gaze-config';
+import type { GazeTarget } from '../../lib/gaze-quality';
 import * as geometry from '../../lib/gaze-geometry';
+import { GazeAssignmentFilter } from '../../lib/gaze-assignment';
 
 const mocks = vi.hoisted(() => ({ initialize: vi.fn(), dispose: vi.fn(), capture: vi.fn(), predict: vi.fn(), calibrate: vi.fn() }));
 vi.mock('../../lib/eye-tracking', () => ({
@@ -60,7 +61,7 @@ function options(): UseEyeTrackingParams {
   return { mainRef: { current: main }, blocks: [
     { id: 'p', type: 'paragraph', text: 'Đoạn một' }, { id: 'q', type: 'paragraph', text: 'Đoạn hai' },
   ], sessionId: 'session', scopeKey: 'document:user', stopRequested: false, paused: false,
-  layoutKey: 'layout', navigationKey: '{}' };
+  layoutKey: 'layout', navigationKey: '{}', onLayout: vi.fn() };
 }
 
 async function tick(target: GazeTarget | null, ms = 200) {
@@ -74,20 +75,8 @@ async function tick(target: GazeTarget | null, ms = 200) {
   });
 }
 
-async function calibrateFully() {
-  let pending!: Promise<void>;
-  act(() => { pending = result.current.calibrate(); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(500); await pending; });
-  for (let point = 1; point <= 17; point++) {
-    act(() => result.current.confirmTarget());
-    while (result.current.phase === 'calibrating' && result.current.targetIndex === point) await tick(null);
-  }
-}
-
-let result: { current: ReturnType<typeof useEyeTracking> };
-
 describe('eye tracking hook', () => {
-  it('records a resume checkpoint after just 17 points at the normal URL, without inventing quality', async () => {
+  it('records a resume checkpoint after just 17 points at the normal URL, without inventing validated quality', async () => {
     window.history.replaceState({}, '', '/');
     vi.spyOn(geometry, 'segmentGeometryFromElement').mockImplementation((_element, segmentId, flowId) => ({
       segmentId, flowId, lines: [0, 1, 2, 3].map((index) => ({ left: 50, right: 450,
@@ -95,17 +84,22 @@ describe('eye tracking hook', () => {
         bottom: (segmentId === 'p' ? 90 : 310) + index * 50 })),
     }));
     const params = { ...options(), onResumeSegment: vi.fn() };
-    const hook = renderHook(() => useEyeTracking(params));
-    result = hook.result;
+    const { result } = renderHook(() => useEyeTracking(params));
     await act(async () => { await result.current.start(); });
-    await calibrateFully();
+    let pending!: Promise<void>;
+    act(() => { pending = result.current.calibrate(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); await pending; });
+    for (let point = 1; point <= 17; point++) {
+      act(() => result.current.confirmTarget());
+      while (result.current.phase === 'calibrating' && result.current.targetIndex === point) await tick(null);
+    }
     expect(result.current.phase).toBe('gaze-preview');
-    expect(result.current.calibrated).toBe(true);
-    expect(result.current.targets).toEqual([]);
+    expect(result.current.quality).toBeNull();
     for (let i = 0; i < 12; i++) await tick({ x: 200, y: 120 });
     expect(params.onResumeSegment).toHaveBeenCalledExactlyOnceWith('p', 'session', 'calibrated');
     expect(result.current.resumeEligible).toBe(true);
-    expect(result.current.message).toContain('17 điểm');
+    expect(result.current.activeSegmentId).toBeNull();
+    expect(params.onLayout).not.toHaveBeenCalled();
     act(() => {
       vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
       document.dispatchEvent(new Event('visibilitychange'));
@@ -121,14 +115,69 @@ describe('eye tracking hook', () => {
     expect(result.current.resumeEligible).toBe(true);
     await tick(null);
     expect(result.current.resumeEligible).toBe(false);
-    hook.unmount();
   });
-
+  it.each(['off', 'assignment', 'segments'])('keeps assignment behind its flags: %s', async (mode) => {
+    window.history.replaceState({}, '', mode === 'off' ? '/?gazeResume=0' : mode === 'assignment' ? '/?gazeAssign=1&gazeResume=0' : '/?gazeSegments=1&gazeResume=0');
+    const geometries = vi.spyOn(geometry, 'segmentGeometryFromElement').mockImplementation((_element, segmentId, flowId) => ({
+      segmentId, flowId, lines: [0, 1, 2, 3].map((index) => ({ left: 50, right: 450,
+        top: (segmentId === 'p' ? 50 : 270) + index * 50,
+        bottom: (segmentId === 'p' ? 90 : 310) + index * 50 })),
+    }));
+    const assignment = vi.spyOn(GazeAssignmentFilter.prototype, 'update');
+    const params = options();
+    const { result, unmount } = renderHook(() => useEyeTracking(params));
+    await act(async () => { await result.current.start(); });
+    let pending!: Promise<void>;
+    act(() => { pending = result.current.calibrate(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); await pending; });
+    for (let point = 1; point <= 17; point++) {
+      act(() => result.current.confirmTarget());
+      while (result.current.phase === 'calibrating' && result.current.targetIndex === point) await tick(null);
+    }
+    act(() => { pending = result.current.validate(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); await pending; });
+    for (let i = 0; i < 500 && result.current.phase !== 'tracking'; i++) await tick(result.current.target);
+    expect(result.current.phase).toBe('tracking');
+    for (let i = 0; i < 24; i++) await tick({ x: 200, y: 120 });
+    if (mode === 'off') {
+      expect(assignment).not.toHaveBeenCalled();
+      expect(geometries).not.toHaveBeenCalled();
+    } else expect(assignment).toHaveBeenCalled();
+    const layout = vi.mocked(params.onLayout).mock.calls.at(-1)![0];
+    if (mode === 'segments') {
+      expect(result.current.activeSegmentId).toBe('p');
+      expect(layout.lastConfirmedSegmentId).toBe('p');
+      expect(layout.segments?.find((segment) => segment.segmentId === 'p')?.observedMs).toBeGreaterThan(0);
+      expect(layout.segments!.reduce((sum, segment) => sum + segment.observedMs, 0)).toBeLessThanOrEqual(layout.eligibleMs);
+      const before = layout.segments![0].observedMs;
+      act(() => window.dispatchEvent(new Event('blur')));
+      expect(result.current.phase).toBe('paused');
+      for (let i = 0; i < 3; i++) await tick({ x: 200, y: 120 });
+      expect(vi.mocked(params.onLayout).mock.calls.at(-1)![0].segments![0].observedMs).toBe(before);
+      act(() => window.dispatchEvent(new Event('focus')));
+      act(() => main.dispatchEvent(new Event('scroll')));
+      for (let i = 0; i < 5; i++) await tick(null);
+      const after = vi.mocked(params.onLayout).mock.calls.at(-1)![0];
+      expect(after.segments![0].observedMs).toBe(before);
+      expect(result.current.activeSegmentId).toBeNull();
+      expect(JSON.stringify(after)).not.toMatch(/"(?:x|y|timestamp|image|probabilities)":/);
+      for (let i = 0; i < 3; i++) await tick(null);
+      expect(result.current.resumeEligible).toBe(false);
+      act(() => result.current.stop());
+      expect(result.current.resumeEligible).toBe(false);
+    } else {
+      expect(result.current.activeSegmentId).toBe('p');
+      expect(layout).not.toHaveProperty('segments');
+      expect(layout).not.toHaveProperty('lastConfirmedSegmentId');
+    }
+    unmount();
+    geometries.mockRestore();
+    assignment.mockRestore();
+  });
   it('opens the camera only on request, supports cancelling initialization, and ignores late callbacks', async () => {
     let loaded!: () => void;
     mocks.initialize.mockImplementationOnce(() => new Promise<void>((resolve) => { loaded = resolve; }));
-    const hook = renderHook(() => useEyeTracking(options()));
-    result = hook.result;
+    const { result, unmount } = renderHook(() => useEyeTracking(options()));
     expect(mocks.initialize).not.toHaveBeenCalled();
     let pending!: Promise<void>;
     act(() => { pending = result.current.start(); });
@@ -138,13 +187,11 @@ describe('eye tracking hook', () => {
     expect(result.current.phase).toBe('idle');
     expect(callbacks.size).toBe(0);
     expect(mocks.dispose).toHaveBeenCalled();
-    hook.unmount();
+    unmount();
   });
-
-  it('runs click-confirmed 17-point calibration, then previews gaze until stopped', async () => {
+  it('runs click-confirmed calibration and held-out validation, persists region totals, pauses on scroll and stops for questions', async () => {
     const params = options();
-    const hook = renderHook((p) => useEyeTracking(p), { initialProps: params });
-    result = hook.result;
+    const { result, rerender } = renderHook((p) => useEyeTracking(p), { initialProps: params });
     await act(async () => { await result.current.start(); });
     await tick(null);
     expect(result.current.faceDetected).toBe(true);
@@ -166,8 +213,7 @@ describe('eye tracking hook', () => {
     }
     expect(result.current.phase).toBe('gaze-preview');
     expect(result.current.targets).toEqual([]);
-    expect(mocks.calibrate).toHaveBeenCalledTimes(1);
-    expect(mocks.calibrate.mock.calls[0][0]).toHaveLength(0); // Images released after synchronous fitting.
+    expect(params.onLayout).not.toHaveBeenCalled();
     await tick({ x: 50, y: 40 }); // Predict across the viewport, including outside the reading column.
     expect(result.current.gazeRef.current).toMatchObject({ x: 50, y: 40 });
     await tick(null);
@@ -186,23 +232,44 @@ describe('eye tracking hook', () => {
     });
     await tick({ x: 120, y: 150 });
     expect(result.current.gazeRef.current).toMatchObject({ x: 120, y: 150 });
-    await act(async () => { hook.rerender({ ...params, layoutKey: 'larger-font' }); });
+    let validation!: Promise<void>;
+    act(() => { validation = result.current.validate(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); await validation; });
+    for (let i = 0; i < 500 && result.current.phase !== 'tracking' && result.current.phase !== 'error'; i++) await tick(result.current.target);
+    expect(result.current.message).not.toContain('lỗi');
+    expect(result.current.phase).toBe('tracking');
+    expect(mocks.calibrate).toHaveBeenCalledTimes(1);
+    expect(mocks.calibrate.mock.calls[0][0]).toHaveLength(0); // Images released after synchronous fitting.
+    expect(result.current.quality).toMatchObject({ passed: true, wrongCount: 0 });
+    for (let i = 0; i < 12; i++) await tick({ x: 200, y: 140 });
+    const saved = vi.mocked(params.onLayout).mock.calls.at(-1)![0];
+    expect(saved.regions[0].observedMs).toBeGreaterThan(0);
+    expect(saved.regions[0].segmentIds).toEqual(['p']);
+    const regionId = result.current.regions[0].regionId;
+    act(() => main.dispatchEvent(new Event('scroll')));
+    expect(result.current.activeRegionId).toBeNull();
+    await tick({ x: 200, y: 140 });
+    expect(result.current.regions[0].regionId).toBe(regionId);
+    rerender({ ...params, layoutKey: 'larger-font' });
     expect(result.current.phase).toBe('paused');
-    expect(mocks.dispose).not.toHaveBeenCalled();
+    expect(result.current.activeRegionId).toBeNull();
+    expect(result.current.quality).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(400); });
-    expect(result.current.phase).toBe('paused');
-    await act(async () => { hook.rerender({ ...params, stopRequested: true }); });
+    expect(result.current.regions[0].regionId).not.toBe(regionId);
+    expect(mocks.dispose).not.toHaveBeenCalled();
+    rerender({ ...params, stopRequested: true });
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(result.current.phase).toBe('idle');
     expect(mocks.dispose).toHaveBeenCalled();
+    const count = vi.mocked(params.onLayout).mock.calls.length;
+    await tick({ x: 200, y: 140 });
+    expect(vi.mocked(params.onLayout).mock.calls).toHaveLength(count);
   });
-
   it('disposes on user/document scope changes and never auto-restarts', async () => {
     const params = options();
-    const hook = renderHook((p) => useEyeTracking(p), { initialProps: params });
-    result = hook.result;
+    const { result, rerender } = renderHook((p) => useEyeTracking(p), { initialProps: params });
     await act(async () => { await result.current.start(); });
-    await act(async () => { hook.rerender({ ...params, scopeKey: 'another-document:user' }); });
+    rerender({ ...params, scopeKey: 'another-document:user' });
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(result.current.phase).toBe('idle');
     expect(mocks.initialize).toHaveBeenCalledTimes(1);

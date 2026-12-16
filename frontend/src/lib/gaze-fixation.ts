@@ -1,6 +1,6 @@
 import type { GazeFixation } from './gaze-assignment';
 import type { GazeSample } from './gaze-filter';
-import { GAZE_PILOT } from './gaze-config';
+import { GAZE_PILOT } from './gaze-quality';
 
 /** Bounded I-DT clusters in content coordinates. Nothing leaves this detector's memory. */
 export class GazeFixationDetector {
