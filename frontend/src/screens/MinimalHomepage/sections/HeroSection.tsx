@@ -4,7 +4,7 @@ import { DocumentFormats, DropZoneInput } from '../../../components/common';
 import { DocumentReplacementDialog } from '../../../components/reading/DocumentReplacementDialog';
 import { useDocument } from '../../../context';
 import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
-import { validatePastedText } from '../../../lib/document';
+import { validateFile, validatePastedText } from '../../../lib/document';
 import { gsap, MOTION, CLEAR, useReveal } from '../../../lib/motion';
 
 export const HeroSection: React.FC = () => {
@@ -31,7 +31,16 @@ export const HeroSection: React.FC = () => {
     } });
   };
 
-  const handleFileSelect = async (file: File) => {
+  const handleFileSelect = (file: File) => {
+    if (abortRef.current) return;
+    const validationError = validateFile(file);
+    if (validationError) { setError(validationError); return; }
+    setError(null);
+    requestReplacement({ nextTitle: file.name, onConfirm: () => { void extractFile(file); } });
+  };
+
+  const extractFile = async (file: File) => {
+    if (abortRef.current) return;
     const controller = new AbortController();
     abortRef.current = controller;
     setError(null);
@@ -39,13 +48,16 @@ export const HeroSection: React.FC = () => {
     setIsLoading(true);
     try {
       await submitFile(file, controller.signal);
-      navigate('/reading/document');
+      if (!controller.signal.aborted) navigate('/reading/document');
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
     } finally {
-      abortRef.current = null;
-      setIsLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setIsLoading(false);
+        setFileName(null);
+      }
     }
   };
 
