@@ -199,8 +199,8 @@ export function useVocabulary(filters?: VocabularyFilters, options?: UseVocabula
               window.dispatchEvent(new CustomEvent('gamification-toast', {
                 detail: {
                   kind: 'achievement',
-                  title: 'Bạn vừa mở khóa huy hiệu!',
-                  message: `Lưu từ khó thành công và nhận +${eventResult.awardedXp} XP.`,
+                  title: 'Mở khóa huy hiệu!',
+                  message: 'Đã lưu từ khó.',
                   xpGained: eventResult.awardedXp,
                 },
               }));
@@ -209,7 +209,7 @@ export function useVocabulary(filters?: VocabularyFilters, options?: UseVocabula
                 detail: {
                   kind: 'success',
                   title: 'Đã lưu từ khó!',
-                  message: 'Từ mới đã được thêm vào sổ tay của bạn.',
+                  message: '',
                   xpGained: eventResult.awardedXp,
                 },
               }));

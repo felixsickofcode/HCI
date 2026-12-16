@@ -288,7 +288,7 @@ export function usePhonicsLessonState({
         onToast({
           kind: 'success',
           title: 'Chính xác!',
-          message: 'Bạn làm rất tốt, tiếp tục giữ nhịp nhé.',
+          message: '',
           xpGained: user ? 5 : undefined,
         });
         play(item.audio, false, undefined, item.answer);
@@ -297,8 +297,8 @@ export function usePhonicsLessonState({
         setStep4Feedback({ type: 'tryAgain', message: `Chưa đúng — đáp án đúng là “${item.answer}”.` });
         onToast({
           kind: 'encouragement',
-          title: 'Chưa đúng lần này',
-          message: `Đáp án đúng là “${item.answer}”. Mình tiếp tục câu sau nhé!`,
+          title: 'Chưa đúng',
+          message: `Đáp án: “${item.answer}”`,
         });
         play(item.audio, true, undefined, item.answer);
       }

@@ -39,7 +39,7 @@ const GlideSelectVisual: React.FC<{ option: GlideSelectOption; compact?: boolean
   const [failedImage, setFailedImage] = useState<string | null>(null);
   if (!option.image && !option.icon) return null;
   const dimensions = compact ? 'h-6 w-6' : trigger ? 'h-[40px] w-[32px]' : 'h-[50px] w-[40px]';
-  return <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-primary-fixed text-primary ${dimensions}`}>
+  return <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-surface-container-low text-on-surface ${dimensions}`}>
     {option.image && failedImage !== option.image
       ? <img src={option.image} alt="" width={40} height={50} decoding="async" loading={trigger ? 'eager' : 'lazy'}
           className="h-full w-full object-cover" onError={() => setFailedImage(option.image!)} />

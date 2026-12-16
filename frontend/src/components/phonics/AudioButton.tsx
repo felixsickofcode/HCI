@@ -32,9 +32,9 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   };
 
   const playingStyles = {
-    primary: 'bg-primary-container text-on-primary ring-4 ring-primary-fixed-dim',
-    secondary: 'bg-primary-fixed text-on-primary-fixed border-primary ring-2 ring-primary-fixed-dim',
-    subtle: 'bg-primary-fixed text-on-primary-fixed border-primary ring-2 ring-primary-fixed-dim',
+    primary: 'bg-primary-container text-on-primary',
+    secondary: 'bg-primary-fixed text-on-primary-fixed border-primary',
+    subtle: 'bg-primary-fixed text-on-primary-fixed border-primary',
   };
 
   return (
@@ -53,7 +53,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
       >
         {isPlaying ? 'graphic_eq' : icon}
       </span>
-      <span>{isPlaying ? 'Đang phát...' : label}</span>
+      <span>{label}</span>
       {shortcut && (
         <kbd
           className="-me-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-control bg-primary-container px-2 font-label text-sm font-emphasis leading-none text-on-primary"

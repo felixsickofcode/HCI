@@ -7,6 +7,8 @@ import { allPhonicsLessons } from '../../data/lessons/allLessons';
 import type { LearningItemResult, LearningSession } from '../../lib/learning-results';
 import * as wordReadingApi from '../../lib/word-reading';
 import type { WordPracticeCatalog } from '../../types/word-reading';
+import { PHONICS_OPEN_CHAPTERS_KEY } from '../../components/layout';
+import { getPhonicsSpeed, PHONICS_SPEED_STORAGE_KEY } from '../../lib/phonics-speed';
 import { FreePracticeView } from './FreePracticeView';
 import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
 import { PHONICS_GUEST_PROGRESS_KEY, PHONICS_STARS_GUEST_KEY } from './usePhonicsProgress';
@@ -108,6 +110,8 @@ describe('FreePracticeView', () => {
     localStorage.removeItem('display-settings');
     localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
     localStorage.removeItem(PHONICS_STARS_GUEST_KEY);
+    localStorage.removeItem(PHONICS_SPEED_STORAGE_KEY);
+    sessionStorage.removeItem(PHONICS_OPEN_CHAPTERS_KEY);
     Object.keys(localStorage)
       .filter((key) => key.startsWith(PHONICS_SESSION_PREFIX))
       .forEach((key) => localStorage.removeItem(key));
@@ -160,8 +164,8 @@ describe('FreePracticeView', () => {
     const wrongOption = screen.getByRole('button', { name: 'Lựa chọn 1: cà' });
     fireEvent.click(wrongOption);
 
-    expect(wrongOption.className).toContain('bg-tertiary-fixed');
-    expect(wrongOption.className).not.toContain('bg-error-container');
+    expect(wrongOption.className).toContain('bg-error-container');
+    expect(wrongOption.className).not.toContain('bg-tertiary-fixed');
     expect(screen.getByRole('button', { name: 'Câu tiếp theo' })).toBeEnabled();
     expect(screen.getByText('Đúng: 0')).toBeInTheDocument();
 
@@ -204,8 +208,8 @@ describe('FreePracticeView', () => {
     // Câu 1 là "cá" (dấu sắc = phím 3). Thử chọn phím 1 (Không dấu -> sai).
     fireEvent.keyDown(window, { key: '1' });
     const wrongBtn = screen.getByRole('button', { name: /Lựa chọn 1: Không dấu, bạn đã chọn/ });
-    expect(wrongBtn.className).toContain('bg-tertiary-fixed');
-    expect(wrongBtn.className).not.toContain('bg-error-container');
+    expect(wrongBtn.className).toContain('bg-error-container');
+    expect(wrongBtn.className).not.toContain('bg-tertiary-fixed');
     expect(screen.getByText('cá')).toBeInTheDocument();
 
     // Sang câu 2 ("cỏ" = dấu hỏi = phím 4) và chọn đúng.
@@ -214,5 +218,19 @@ describe('FreePracticeView', () => {
     expect(screen.getByRole('button', { name: /Lựa chọn 4: Hỏi, đúng rồi/ })).toBeInTheDocument();
     expect(screen.getByText('cỏ')).toBeInTheDocument();
     expect(screen.getByText('Đúng: 1')).toBeInTheDocument();
+  });
+
+  it('omits the redundant slow listen button and syncs speech speed with the right settings sidebar', () => {
+    renderFreePractice();
+
+    expect(screen.queryByRole('button', { name: 'Nghe chậm' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đổi câu khác' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tuỳ chỉnh giao diện và âm thanh' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: '0.6×' }));
+    expect(getPhonicsSpeed()).toBe(0.6);
+
+    fireEvent.click(screen.getByRole('button', { name: '1.2×' }));
+    expect(getPhonicsSpeed()).toBe(1.2);
   });
 });

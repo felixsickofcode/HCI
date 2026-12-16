@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FreePracticeView } from './FreePracticeView';
 import { PhonicsPracticeView } from './PhonicsPracticeView';
 import { PhonicsProgressView } from './PhonicsProgressView';
+import { PHONICS_OPEN_CHAPTERS_KEY } from '../../components/layout';
 import { PHONICS_GUEST_PROGRESS_KEY, PHONICS_STARS_GUEST_KEY } from './usePhonicsProgress';
 import { PHONICS_SESSION_PREFIX } from './usePhonicsLearningSession';
 import { AuthContext, type AuthContextValue } from '../../context/auth-context';
@@ -54,6 +56,7 @@ const renderPhonics = (initialEntry = '/phonics/bai-01') =>
       <DisplaySettingsProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
+            <Route path="/phonics/practice" element={<FreePracticeView />} />
             <Route path="/phonics/progress" element={<PhonicsProgressView />} />
             <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
           </Routes>
@@ -118,6 +121,7 @@ describe('PhonicsPracticeView', () => {
     localStorage.removeItem('display-settings');
     localStorage.removeItem(PHONICS_GUEST_PROGRESS_KEY);
     localStorage.removeItem(PHONICS_STARS_GUEST_KEY);
+    sessionStorage.removeItem(PHONICS_OPEN_CHAPTERS_KEY);
     Object.keys(localStorage)
       .filter((key) => key.startsWith(PHONICS_SESSION_PREFIX))
       .forEach((key) => localStorage.removeItem(key));
@@ -292,7 +296,7 @@ describe('PhonicsPracticeView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ô ghép âm 2' }));
     fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
-    expect(screen.getAllByText('Đúng rồi!').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Bài tập 4, đã đúng/ })).toBeInTheDocument();
   });
 
   it('renders Step 1 sub-navigation with 5 tabs and switches to ToneCardsDisplay', () => {
@@ -678,6 +682,50 @@ describe('PhonicsPracticeView', () => {
 
     fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
     expect(await screen.findByRole('treeitem', { name: /Bài 1:.*3 trên 3 sao/ })).toBeInTheDocument();
+  });
+
+  it('keeps ReadingNav mounted and preserves expanded chapters when switching lessons', async () => {
+    renderPhonics('/phonics/bai-01');
+
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    const chapter1 = screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ });
+    const chapter2 = screen.getByRole('treeitem', { name: 'Chương 2' });
+
+    fireEvent.click(chapter1);
+    fireEvent.click(chapter2);
+    expect(chapter1).toHaveAttribute('aria-expanded', 'true');
+    expect(chapter2).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('treeitem', { name: /^Bài 2:/ }));
+
+    expect(await screen.findByText(/^Bài 02 –/)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBe(nav);
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: /^Bài 2:/ })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('preserves expanded chapters when navigating between lessons, progress, and free practice', async () => {
+    renderPhonics('/phonics/bai-01');
+
+    fireEvent.click(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ }));
+    fireEvent.click(screen.getByRole('treeitem', { name: 'Chương 2' }));
+
+    fireEvent.click(screen.getByRole('link', { name: /Tiến trình học/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tiến trình học' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('link', { name: /Luyện tập tự do/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Luyện tập tự do' })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('treeitem', { name: /^Bài 3:/ }));
+    expect(await screen.findByText(/^Bài 03 –/)).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Chương 1: Âm và chữ cơ bản/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Chương 2' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: /^Bài 3:/ })).toHaveAttribute('aria-current', 'page');
   });
 });
 

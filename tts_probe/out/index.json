@@ -1,0 +1,1850 @@
+{
+ "hoaimy_00_plain.mp3": {
+  "word": "hờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1125000,
+    "duration": 3125000
+   }
+  ]
+ },
+ "hoaimy_00_slow25.mp3": {
+  "word": "hờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1333330,
+    "duration": 4166660
+   }
+  ]
+ },
+ "hoaimy_00_dot_slow25.mp3": {
+  "word": "hờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1333330,
+    "duration": 4166660
+   }
+  ]
+ },
+ "hoaimy_00_carrier.mp3": {
+  "word": "hờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1250000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 5750000,
+    "duration": 3750000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11250000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 13625000,
+    "duration": 4250000
+   }
+  ]
+ },
+ "hoaimy_00_carrier_slow25.mp3": {
+  "word": "hờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 7500000,
+    "duration": 5000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14833330,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18000000,
+    "duration": 5666660
+   }
+  ]
+ },
+ "hoaimy_01_plain.mp3": {
+  "word": "sờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 1250000,
+    "duration": 3000000
+   }
+  ]
+ },
+ "hoaimy_01_dot_slow25.mp3": {
+  "word": "sờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 1500000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "hoaimy_01_carrier.mp3": {
+  "word": "sờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 5625000,
+    "duration": 4500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11875000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14250000,
+    "duration": 4250000
+   }
+  ]
+ },
+ "hoaimy_01_carrier_slow25.mp3": {
+  "word": "sờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 7333330,
+    "duration": 6000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15666660,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18833330,
+    "duration": 5666660
+   }
+  ]
+ },
+ "hoaimy_02_plain.mp3": {
+  "word": "xờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1375000,
+    "duration": 2875000
+   }
+  ]
+ },
+ "hoaimy_02_slow25.mp3": {
+  "word": "xờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1666660,
+    "duration": 3833330
+   }
+  ]
+ },
+ "hoaimy_02_dot_slow25.mp3": {
+  "word": "xờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1666660,
+    "duration": 3833330
+   }
+  ]
+ },
+ "hoaimy_02_carrier.mp3": {
+  "word": "xờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 5750000,
+    "duration": 4125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11750000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14125000,
+    "duration": 4125000
+   }
+  ]
+ },
+ "hoaimy_02_carrier_slow25.mp3": {
+  "word": "xờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 7500000,
+    "duration": 5500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15500000,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18666660,
+    "duration": 5500000
+   }
+  ]
+ },
+ "hoaimy_03_plain.mp3": {
+  "word": "bờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1375000,
+    "duration": 3000000
+   }
+  ]
+ },
+ "hoaimy_03_slow25.mp3": {
+  "word": "bờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1666660,
+    "duration": 4000000
+   }
+  ]
+ },
+ "hoaimy_03_dot_slow25.mp3": {
+  "word": "bờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1666660,
+    "duration": 4000000
+   }
+  ]
+ },
+ "hoaimy_03_carrier.mp3": {
+  "word": "bờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1250000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 5750000,
+    "duration": 3500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11125000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 13500000,
+    "duration": 4250000
+   }
+  ]
+ },
+ "hoaimy_03_carrier_slow25.mp3": {
+  "word": "bờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 7500000,
+    "duration": 4666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14666660,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 17833330,
+    "duration": 5666660
+   }
+  ]
+ },
+ "hoaimy_04_plain.mp3": {
+  "word": "cờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1375000,
+    "duration": 2875000
+   }
+  ]
+ },
+ "hoaimy_04_slow25.mp3": {
+  "word": "cờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1666660,
+    "duration": 3833330
+   }
+  ]
+ },
+ "hoaimy_04_dot_slow25.mp3": {
+  "word": "cờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1666660,
+    "duration": 3833330
+   }
+  ]
+ },
+ "hoaimy_04_carrier_slow25.mp3": {
+  "word": "cờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 7666660,
+    "duration": 5666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15833330,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 19000000,
+    "duration": 5666660
+   }
+  ]
+ },
+ "hoaimy_05_plain.mp3": {
+  "word": "ô",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 1125000,
+    "duration": 2500000
+   }
+  ]
+ },
+ "hoaimy_05_dot_slow25.mp3": {
+  "word": "ô",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 1333330,
+    "duration": 3333330
+   }
+  ]
+ },
+ "hoaimy_05_carrier.mp3": {
+  "word": "ô",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3625000,
+    "duration": 2875000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 6500000,
+    "duration": 3375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11875000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14125000,
+    "duration": 4125000
+   }
+  ]
+ },
+ "hoaimy_05_carrier_slow25.mp3": {
+  "word": "ô",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4666660,
+    "duration": 3833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 8500000,
+    "duration": 4500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15666660,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18666660,
+    "duration": 5500000
+   }
+  ]
+ },
+ "hoaimy_06_plain.mp3": {
+  "word": "hô",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1000000,
+    "duration": 3125000
+   }
+  ]
+ },
+ "hoaimy_06_slow25.mp3": {
+  "word": "hô",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1166660,
+    "duration": 4166660
+   }
+  ]
+ },
+ "hoaimy_06_dot_slow25.mp3": {
+  "word": "hô",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1166660,
+    "duration": 4166660
+   }
+  ]
+ },
+ "hoaimy_06_carrier.mp3": {
+  "word": "hô",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 5750000,
+    "duration": 3750000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11250000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 13625000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "hoaimy_06_carrier_slow25.mp3": {
+  "word": "hô",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 7500000,
+    "duration": 5000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14833330,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18000000,
+    "duration": 5333330
+   }
+  ]
+ },
+ "hoaimy_07_plain.mp3": {
+  "word": "hồ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1000000,
+    "duration": 3375000
+   }
+  ]
+ },
+ "hoaimy_07_slow25.mp3": {
+  "word": "hồ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1166660,
+    "duration": 4500000
+   }
+  ]
+ },
+ "hoaimy_07_dot_slow25.mp3": {
+  "word": "hồ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1166660,
+    "duration": 4500000
+   }
+  ]
+ },
+ "hoaimy_07_carrier.mp3": {
+  "word": "hồ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3500000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 5750000,
+    "duration": 3625000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11250000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 13625000,
+    "duration": 4125000
+   }
+  ]
+ },
+ "hoaimy_07_carrier_slow25.mp3": {
+  "word": "hồ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 7500000,
+    "duration": 4833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14833330,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18000000,
+    "duration": 5500000
+   }
+  ]
+ },
+ "hoaimy_08_plain.mp3": {
+  "word": "huyền",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1125000,
+    "duration": 3500000
+   }
+  ]
+ },
+ "hoaimy_08_slow25.mp3": {
+  "word": "huyền",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1333330,
+    "duration": 4666660
+   }
+  ]
+ },
+ "hoaimy_08_dot_slow25.mp3": {
+  "word": "huyền",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1333330,
+    "duration": 4666660
+   }
+  ]
+ },
+ "hoaimy_08_carrier.mp3": {
+  "word": "huyền",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1375000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 3625000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 6000000,
+    "duration": 3875000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11750000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14000000,
+    "duration": 4125000
+   }
+  ]
+ },
+ "hoaimy_08_carrier_slow25.mp3": {
+  "word": "huyền",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1666660,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4666660,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 7833330,
+    "duration": 5166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15500000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18500000,
+    "duration": 5500000
+   }
+  ]
+ },
+ "namminh_00_plain.mp3": {
+  "word": "hờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1000000,
+    "duration": 3000000
+   }
+  ]
+ },
+ "namminh_00_slow25.mp3": {
+  "word": "hờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1000000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "namminh_00_dot_slow25.mp3": {
+  "word": "hờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 1000000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "namminh_00_carrier.mp3": {
+  "word": "hờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 2250000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 6375000,
+    "duration": 2750000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 10875000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 13875000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_00_carrier_slow25.mp3": {
+  "word": "hờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hờ",
+    "offset": 8166660,
+    "duration": 3666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14166660,
+    "duration": 4000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18166660,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_01_plain.mp3": {
+  "word": "sờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 1000000,
+    "duration": 3250000
+   }
+  ]
+ },
+ "namminh_01_slow25.mp3": {
+  "word": "sờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 1000000,
+    "duration": 4333330
+   }
+  ]
+ },
+ "namminh_01_dot_slow25.mp3": {
+  "word": "sờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 1000000,
+    "duration": 4333330
+   }
+  ]
+ },
+ "namminh_01_carrier.mp3": {
+  "word": "sờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4000000,
+    "duration": 2375000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 6375000,
+    "duration": 3000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11125000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14250000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_01_carrier_slow25.mp3": {
+  "word": "sờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5000000,
+    "duration": 3166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "sờ",
+    "offset": 8166660,
+    "duration": 4000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14500000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18666660,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_02_plain.mp3": {
+  "word": "xờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1000000,
+    "duration": 3250000
+   }
+  ]
+ },
+ "namminh_02_slow25.mp3": {
+  "word": "xờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1000000,
+    "duration": 4333330
+   }
+  ]
+ },
+ "namminh_02_dot_slow25.mp3": {
+  "word": "xờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 1000000,
+    "duration": 4333330
+   }
+  ]
+ },
+ "namminh_02_carrier.mp3": {
+  "word": "xờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 6250000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11125000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14250000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_02_carrier_slow25.mp3": {
+  "word": "xờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "xờ",
+    "offset": 8000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14500000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18666660,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_03_plain.mp3": {
+  "word": "bờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1000000,
+    "duration": 3875000
+   }
+  ]
+ },
+ "namminh_03_slow25.mp3": {
+  "word": "bờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1000000,
+    "duration": 5166660
+   }
+  ]
+ },
+ "namminh_03_dot_slow25.mp3": {
+  "word": "bờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 1000000,
+    "duration": 5166660
+   }
+  ]
+ },
+ "namminh_03_carrier.mp3": {
+  "word": "bờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 2125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 6250000,
+    "duration": 3750000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11625000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14750000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_03_carrier_slow25.mp3": {
+  "word": "bờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "bờ",
+    "offset": 8000000,
+    "duration": 5000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15166660,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 19333330,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_04_plain.mp3": {
+  "word": "cờ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1000000,
+    "duration": 3875000
+   }
+  ]
+ },
+ "namminh_04_slow25.mp3": {
+  "word": "cờ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1000000,
+    "duration": 5166660
+   }
+  ]
+ },
+ "namminh_04_dot_slow25.mp3": {
+  "word": "cờ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 1000000,
+    "duration": 5166660
+   }
+  ]
+ },
+ "namminh_04_carrier.mp3": {
+  "word": "cờ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 2000000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 6125000,
+    "duration": 4125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11875000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 15000000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_04_carrier_slow25.mp3": {
+  "word": "cờ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "cờ",
+    "offset": 7833330,
+    "duration": 5500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15500000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 19666660,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_05_plain.mp3": {
+  "word": "ô",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 1000000,
+    "duration": 3625000
+   }
+  ]
+ },
+ "namminh_05_slow25.mp3": {
+  "word": "ô",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 1000000,
+    "duration": 4833330
+   }
+  ]
+ },
+ "namminh_05_dot_slow25.mp3": {
+  "word": "ô",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 1000000,
+    "duration": 4833330
+   }
+  ]
+ },
+ "namminh_05_carrier_slow25.mp3": {
+  "word": "ô",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 3333330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "ô",
+    "offset": 8500000,
+    "duration": 4666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 15500000,
+    "duration": 3833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 19333330,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_06_plain.mp3": {
+  "word": "hô",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1000000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "namminh_06_slow25.mp3": {
+  "word": "hô",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1000000,
+    "duration": 5333330
+   }
+  ]
+ },
+ "namminh_06_dot_slow25.mp3": {
+  "word": "hô",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 1000000,
+    "duration": 5333330
+   }
+  ]
+ },
+ "namminh_06_carrier.mp3": {
+  "word": "hô",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 1875000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 6000000,
+    "duration": 3625000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11125000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14250000,
+    "duration": 4500000
+   }
+  ]
+ },
+ "namminh_06_carrier_slow25.mp3": {
+  "word": "hô",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hô",
+    "offset": 7666660,
+    "duration": 4833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14500000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18666660,
+    "duration": 6000000
+   }
+  ]
+ },
+ "namminh_07_plain.mp3": {
+  "word": "hồ",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1000000,
+    "duration": 4000000
+   }
+  ]
+ },
+ "namminh_07_slow25.mp3": {
+  "word": "hồ",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1000000,
+    "duration": 5333330
+   }
+  ]
+ },
+ "namminh_07_dot_slow25.mp3": {
+  "word": "hồ",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 1000000,
+    "duration": 5333330
+   }
+  ]
+ },
+ "namminh_07_carrier.mp3": {
+  "word": "hồ",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 1875000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 6000000,
+    "duration": 3500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14125000,
+    "duration": 4375000
+   }
+  ]
+ },
+ "namminh_07_carrier_slow25.mp3": {
+  "word": "hồ",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2500000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "hồ",
+    "offset": 7666660,
+    "duration": 4666660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14333330,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18500000,
+    "duration": 5833330
+   }
+  ]
+ },
+ "namminh_08_plain.mp3": {
+  "word": "huyền",
+  "variant": "plain",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1000000,
+    "duration": 4625000
+   }
+  ]
+ },
+ "namminh_08_slow25.mp3": {
+  "word": "huyền",
+  "variant": "slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1000000,
+    "duration": 6166660
+   }
+  ]
+ },
+ "namminh_08_dot_slow25.mp3": {
+  "word": "huyền",
+  "variant": "dot_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 1000000,
+    "duration": 6166660
+   }
+  ]
+ },
+ "namminh_08_carrier.mp3": {
+  "word": "huyền",
+  "variant": "carrier",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 4125000,
+    "duration": 1750000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 5875000,
+    "duration": 3625000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 11000000,
+    "duration": 3125000
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 14125000,
+    "duration": 4375000
+   }
+  ]
+ },
+ "namminh_08_carrier_slow25.mp3": {
+  "word": "huyền",
+  "variant": "carrier_slow25",
+  "marks": [
+   {
+    "type": "WordBoundary",
+    "text": "Đọc",
+    "offset": 1000000,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "là",
+    "offset": 5166660,
+    "duration": 2333330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "huyền",
+    "offset": 7500000,
+    "duration": 4833330
+   },
+   {
+    "type": "WordBoundary",
+    "text": "rồi",
+    "offset": 14333330,
+    "duration": 4166660
+   },
+   {
+    "type": "WordBoundary",
+    "text": "nghỉ",
+    "offset": 18500000,
+    "duration": 5833330
+   }
+  ]
+ }
+}

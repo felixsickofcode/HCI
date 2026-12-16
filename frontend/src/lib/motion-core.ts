@@ -15,8 +15,8 @@ export const MOTION = {
   start: 'top 85%',
   /** Đổi theme: hình tròn lan từ chỗ bấm ra phủ cả trang (giây). */
   themeReveal: 0.6,
-  /** Trang mới hiện dần, không trượt hay phóng to (giây). */
-  pageEnter: 0.2,
+  /** Trang mới trượt êm và thu phóng nhẹ (giây). */
+  pageEnter: 0.38,
 } as const;
 
 export const ALLOW_MOTION = '(prefers-reduced-motion: no-preference)';
@@ -35,8 +35,11 @@ export function revealPage(element: HTMLElement): (() => void) | undefined {
   if (!motionAllowed() || typeof element.animate !== 'function') return;
 
   const animation = element.animate(
-    { opacity: [0, 1] },
-    { duration: MOTION.pageEnter * 1000, easing: 'ease-out' },
+    {
+      opacity: [0, 1],
+      transform: ['translateY(18px) scale(0.985)', 'translateY(0px) scale(1)'],
+    },
+    { duration: MOTION.pageEnter * 1000, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
   );
   const media = window.matchMedia(ALLOW_MOTION);
   const stopWhenReduced = () => {

@@ -1,10 +1,36 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Input } from '../common';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import type { LessonStars } from '../../data/lessons/phonicsWorlds';
 import { LESSON_FONT_CLASS } from '../../types/phonics';
+
+export const PHONICS_OPEN_CHAPTERS_KEY = 'lexiease:phonics:open-chapters';
+
+const VALID_CHAPTER_IDS = new Set(phonicsCurriculum.map((chapter) => chapter.id));
+
+function readOpenChapters(): string[] {
+  try {
+    const raw = sessionStorage.getItem(PHONICS_OPEN_CHAPTERS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string' && VALID_CHAPTER_IDS.has(id))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOpenChapters(ids: string[]) {
+  try {
+    if (ids.length > 0) sessionStorage.setItem(PHONICS_OPEN_CHAPTERS_KEY, JSON.stringify(ids));
+    else sessionStorage.removeItem(PHONICS_OPEN_CHAPTERS_KEY);
+  } catch {
+    // Bỏ qua khi không truy cập được sessionStorage.
+  }
+}
 
 export interface PhonicsLessonTreeProps {
   activeLessonId?: string;
@@ -16,20 +42,17 @@ export interface PhonicsLessonTreeProps {
 // "Bài 12: ơm, ơp…" → "12"; danh mục chỉ hiện số bài và các âm để bớt chữ.
 const lessonNumber = (title: string) => title.match(/\d+/)?.[0] ?? '';
 
-const lessonCount = phonicsCurriculum.reduce((total, chapter) => total + chapter.lessons.length, 0);
 const SHORTCUTS = [
   {
     key: 'practice',
     to: '/phonics/practice',
     label: 'Luyện tập tự do',
-    description: 'Nghe, ghép âm và dấu',
     icon: 'fitness_center',
   },
   {
     key: 'progress',
     to: '/phonics/progress',
     label: 'Tiến trình học',
-    description: `${phonicsCurriculum.length} vùng đất · ${lessonCount} bài`,
     icon: 'map',
   },
 ] as const;
@@ -54,9 +77,8 @@ export function PhonicsLessonTree({
   const { pathname } = useLocation();
   const isProgressPage = pathname === '/phonics/progress';
   const isPracticePage = pathname === '/phonics/practice';
-  const shortcutDescriptionId = useId();
   const [query, setQuery] = useState('');
-  const [openIds, setOpenIds] = useState<string[]>([]);
+  const [openIds, setOpenIds] = useState<string[]>(readOpenChapters);
   const [focusedId, setFocusedId] = useState(activeLessonId);
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
 
@@ -87,9 +109,15 @@ export function PhonicsLessonTree({
   const tabStopId = visible.some((item) => item.id === focusedId) ? focusedId : visible[0]?.id;
 
   const setChapterOpen = (chapterId: string, open: boolean) => {
-    setOpenIds((current) =>
-      open ? (current.includes(chapterId) ? current : [...current, chapterId]) : current.filter((id) => id !== chapterId),
-    );
+    setOpenIds((current) => {
+      const next = open
+        ? current.includes(chapterId)
+          ? current
+          : [...current, chapterId]
+        : current.filter((id) => id !== chapterId);
+      writeOpenChapters(next);
+      return next;
+    });
   };
 
   const focusItem = (item: VisibleItem | undefined) => {
@@ -168,8 +196,7 @@ export function PhonicsLessonTree({
             to={shortcut.to}
             end
             aria-label={shortcut.label}
-            aria-describedby={`${shortcutDescriptionId}-${shortcut.key}`}
-            className={({ isActive }) => `grid min-h-[55px] min-w-0 grid-cols-[18px_minmax(0,1fr)_16px] items-center gap-2 rounded-card px-3 py-1 text-left font-label transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={({ isActive }) => `grid min-h-[44px] min-w-0 grid-cols-[18px_minmax(0,1fr)_16px] items-center gap-2 rounded-card px-3 py-2 text-left font-label transition-ui active:scale-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               isActive
                 ? 'bg-surface-container-high'
                 : 'bg-surface-container-lowest hover:bg-surface-container dark:hover:bg-white/[0.08]'
@@ -178,13 +205,8 @@ export function PhonicsLessonTree({
             <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
               {shortcut.icon}
             </span>
-            <span className="min-w-0">
-              <span className="block break-words text-[15px] font-strong leading-[22px] text-on-surface">
-                {shortcut.label}
-              </span>
-              <span id={`${shortcutDescriptionId}-${shortcut.key}`} className="mt-0.5 block break-words text-sm leading-5 text-on-surface-variant">
-                {shortcut.description}
-              </span>
+            <span className="min-w-0 block break-words text-[15px] font-strong leading-[22px] text-on-surface">
+              {shortcut.label}
             </span>
             <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
               arrow_forward

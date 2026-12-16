@@ -78,15 +78,15 @@ export function usePhonicsTelemetry({
         if (result.awardedXp > 50) {
           onToast({
             kind: 'achievement',
-            title: 'Huy hiệu mới được mở khóa!',
-            message: `Hoàn thành bài học và nhận tổng ${result.awardedXp} XP.`,
+            title: 'Mở khóa huy hiệu!',
+            message: 'Hoàn thành bài học.',
             xpGained: result.awardedXp,
           });
         } else {
           onToast({
             kind: 'success',
             title: 'Hoàn thành bài học!',
-            message: `Bạn nhận được ${result.awardedXp} XP. Tự hào về nỗ lực của mình nhé!`,
+            message: '',
             xpGained: result.awardedXp,
           });
         }

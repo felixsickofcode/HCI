@@ -163,7 +163,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
         <div className="flex items-center">
           <Link
             to="/"
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-emphasis text-on-surface-variant shadow-card-subtle transition-colors hover:border-outline hover:bg-surface-container-low hover:text-on-surface motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-[44px] w-fit items-center justify-center gap-1.5 rounded-full border border-transparent bg-surface-container px-4 py-2 font-label text-sm font-emphasis text-on-surface transition-all select-none hover:bg-surface-container-high active:scale-[0.98] dark:border-white/[0.10] dark:bg-surface-container-high dark:hover:border-white/[0.16] dark:hover:bg-white/[0.12] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5">
               <path d="M19 12H5m6 6-6-6 6-6" />
@@ -175,11 +175,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
         <div className="flex flex-1 items-center justify-center py-10 sm:py-12">
           <div className="w-full max-w-[460px]">
             <Card hoverable={false} className="rounded-panel !p-6 sm:!p-9">
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-sm font-strong text-primary">
-                <span className="h-1.5 w-1.5 rounded-full bg-tertiary" aria-hidden="true" />
-                {mode === 'login' ? 'Chào mừng trở lại' : 'Bắt đầu hành trình'}
-              </div>
-              <h1 className="mt-5 text-3xl font-strong leading-tight tracking-display">
+              <h1 className="text-3xl font-strong leading-tight tracking-display">
                 {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
               </h1>
               <p className="mt-2 text-base leading-relaxed text-on-surface-variant">

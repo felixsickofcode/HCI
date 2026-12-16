@@ -4,7 +4,7 @@ import { isRangeHighlighted } from '../../lib/document-highlights';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
@@ -858,10 +858,6 @@ export const MinimalReadingView: React.FC = () => {
         {(narrow || hasOriginal) && (
           <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
             <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
-            <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-              {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
-            </Link>
 
           {narrow && (
             <div role="toolbar" aria-label="Công cụ đọc" className="flex items-center gap-1">
@@ -914,17 +910,11 @@ export const MinimalReadingView: React.FC = () => {
 
         <div className={gazeResumeEnabled ? 'relative flex min-h-0 flex-1 flex-col' : 'relative min-h-0 flex-1'}>
           {!narrow && !hasOriginal && (
-            <>
-              <SidebarTrigger
-                collapsed={navCollapsed}
-                onClick={toggleNavCollapsed}
-                className="absolute left-3 top-[18px] z-20 border border-outline-variant bg-surface-container-lowest shadow-card-subtle lg:left-5"
-              />
-              <Link to="/reading" className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
-              </Link>
-            </>
+            <SidebarTrigger
+              collapsed={navCollapsed}
+              onClick={toggleNavCollapsed}
+              className="absolute left-3 top-[18px] z-20 lg:left-5"
+            />
           )}
           {resumeReading.visible && (
             <ResumeReadingPrompt
@@ -1159,12 +1149,6 @@ export const MinimalReadingView: React.FC = () => {
                       }} />)}
 
                     <div style={rulerEnabled ? { minHeight: trailingCqh } : undefined}>
-                      <div className="my-12 flex select-none items-center justify-center gap-3 opacity-60">
-                        <span className="h-px w-8 bg-current" />
-                        <span className="text-xl" style={{ color: theme.brandDot }}>❦</span>
-                        <span className="h-px w-8 bg-current" />
-                      </div>
-
                       <footer className="flex flex-wrap items-center justify-center gap-3 border-t border-outline-variant pb-4 pt-6">
                         <Button
                           type="button"

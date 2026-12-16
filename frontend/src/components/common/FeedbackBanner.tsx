@@ -14,10 +14,9 @@ export interface FeedbackBannerProps {
 }
 
 // Màu chỉ từ token, không viền, dùng bóng nổi nhẹ theo docs/design/DESIGN.md.
-// "Thử lại" dùng tông vàng ấm, không dùng màu đỏ.
 const typeConfig: Record<FeedbackType, { surface: string; icon: string; iconColor: string }> = {
   correct: { surface: 'bg-success-container text-on-success-container', icon: 'check_circle', iconColor: 'text-success' },
-  tryAgain: { surface: 'bg-tertiary-fixed text-on-tertiary-fixed', icon: 'hearing', iconColor: 'text-tertiary' },
+  tryAgain: { surface: 'bg-error-container text-on-error-container', icon: 'hearing', iconColor: 'text-error' },
   info: { surface: 'bg-surface-container-low text-on-surface', icon: 'info', iconColor: 'text-on-surface-variant' },
   hint: { surface: 'bg-primary-fixed text-on-primary-fixed', icon: 'lightbulb', iconColor: 'text-primary' },
 };

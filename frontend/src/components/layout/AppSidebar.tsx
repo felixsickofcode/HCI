@@ -90,7 +90,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <Link
               to="/"
               aria-label="Trang chủ"
-              className="flex items-center gap-2 min-w-0 text-on-surface hover:text-primary transition-colors"
+              className="flex items-center gap-2 min-w-0 text-on-surface"
             >
               <span className="w-9 h-9 rounded-card bg-primary flex items-center justify-center text-on-primary shrink-0">
                 <span className="material-symbols-outlined text-[20px]">auto_stories</span>

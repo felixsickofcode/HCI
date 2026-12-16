@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card } from '../../components/common';
+import { Button } from '../../components/common';
 import { AuthContext } from '../../context/auth-context';
 import { phonicsCurriculum } from '../../data/lessons/phonicsCurriculum';
 import {
@@ -109,7 +109,7 @@ export const PhonicsProgressView: React.FC = () => {
             </div>
           </header>
 
-          <section aria-label="Bản đồ các vùng đất">
+          <section aria-label="Bản đồ các vùng đất" className="relative z-20">
             <PhonicsWorldMap
               completedLessonIds={completedLessonIds}
               lessonStars={mergedLessonStars}
@@ -120,16 +120,16 @@ export const PhonicsProgressView: React.FC = () => {
             />
           </section>
 
-          <Card hoverable={false} aria-label={`Chi tiết ${selectedChapter.shortTitle}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 pb-4">
+          <section aria-label={`Chi tiết ${selectedChapter.shortTitle}`} className="relative z-10 mx-auto w-full max-w-[90%] pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 pb-3">
               <div>
                 <p className="font-label text-sm font-strong text-primary">{selectedChapter.shortTitle}</p>
-                <h2 className="mt-0.5 font-headline text-xl sm:text-2xl font-strong text-on-surface">
+                <h2 className="mt-0.5 font-headline text-lg sm:text-xl font-strong text-on-surface">
                   {selectedWorld.name}
                 </h2>
-                <p className="mt-1 font-body text-sm text-on-surface-variant">{selectedWorld.subtitle}</p>
+                <p className="mt-0.5 font-body text-sm text-on-surface-variant">{selectedWorld.subtitle}</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-4 py-1.5 font-label text-sm font-strong text-on-surface">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-3.5 py-1 font-label text-sm font-strong text-on-surface">
                 <span className="material-symbols-outlined text-[18px] text-tertiary [font-variation-settings:'FILL'_1]" aria-hidden="true">
                   star
                 </span>
@@ -137,14 +137,14 @@ export const PhonicsProgressView: React.FC = () => {
               </span>
             </div>
 
-            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {selectedChapter.lessons.map((lesson) => {
                 const done = completedSet.has(lesson.id);
                 const stars = mergedLessonStars[lesson.id];
                 return (
                   <li
                     key={lesson.id}
-                    className="flex items-center justify-between gap-3 rounded-card bg-surface-container-low p-4 transition-colors hover:bg-surface-container dark:hover:bg-white/[0.08]"
+                    className="flex items-center justify-between gap-3 rounded-card bg-surface-container-low p-3.5 transition-colors hover:bg-surface-container dark:hover:bg-white/[0.08]"
                   >
                     <div className="min-w-0 flex-1">
                       <p className={`truncate font-label text-base font-strong text-on-surface ${LESSON_FONT_CLASS}`}>
@@ -188,7 +188,7 @@ export const PhonicsProgressView: React.FC = () => {
                 );
               })}
             </ul>
-          </Card>
+          </section>
         </div>
     </PhonicsShell>
   );
