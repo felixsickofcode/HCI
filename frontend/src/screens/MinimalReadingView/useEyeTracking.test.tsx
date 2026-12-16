@@ -4,18 +4,21 @@ import { useEyeTracking, type UseEyeTrackingParams } from './useEyeTracking';
 import type { GazeTarget } from '../../lib/gaze-config';
 import * as geometry from '../../lib/gaze-geometry';
 
-const mocks = vi.hoisted(() => ({ initialize: vi.fn(), dispose: vi.fn(), capture: vi.fn(), predict: vi.fn(), calibrate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initialize: vi.fn(), dispose: vi.fn(), capture: vi.fn(), predict: vi.fn(), calibrate: vi.fn(), releaseCamera: vi.fn() }));
 vi.mock('../../lib/eye-tracking', () => ({
   CALIBRATION_SAMPLES_PER_POINT: 2, MAX_CALIBRATION_SAMPLES: 34,
   CALIBRATION_FACE_POLL_MS: 500, CALIBRATION_POINT_TIMEOUT_MS: 5000,
   EyeTrackingEngine: class {
     stream = { getVideoTracks: () => [{ addEventListener: vi.fn() }] };
     delegate = 'GPU';
+    calibrated = false;
+    get reusable() { return this.calibrated; }
     initialize = mocks.initialize;
     dispose = mocks.dispose;
+    releaseCamera = mocks.releaseCamera;
     capture = mocks.capture;
     predict = mocks.predict;
-    calibrate = mocks.calibrate;
+    calibrate = (...args: unknown[]) => { mocks.calibrate(...args); this.calibrated = true; };
     detectFace = () => true;
     calibrationPoints = async () => Array.from({ length: 17 }, (_, index) => ({ x: 50 + index * 25, y: 50 }));
   },
@@ -194,6 +197,30 @@ describe('eye tracking hook', () => {
     await act(async () => { hook.rerender({ ...params, stopRequested: true }); });
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(result.current.phase).toBe('idle');
+    // Calibrated engine is kept for reuse; only the camera is released.
+    expect(mocks.releaseCamera).toHaveBeenCalled();
+    expect(mocks.dispose).not.toHaveBeenCalled();
+  });
+
+  it('skips calibration when the reminder is turned back on after a successful one', async () => {
+    const params = options();
+    const hook = renderHook((p) => useEyeTracking(p), { initialProps: params });
+    result = hook.result;
+    await act(async () => { await result.current.start(); });
+    await calibrateFully();
+    expect(result.current.calibrated).toBe(true);
+    act(() => result.current.stop());
+    expect(result.current.phase).toBe('idle');
+    expect(mocks.dispose).not.toHaveBeenCalled();
+    expect(mocks.releaseCamera).toHaveBeenCalledTimes(1);
+    await act(async () => { await result.current.start(); });
+    // Same engine instance serves the new run: camera reopens, calibration is reused.
+    expect(mocks.initialize).toHaveBeenCalledTimes(2);
+    expect(mocks.calibrate).toHaveBeenCalledTimes(1);
+    expect(result.current.phase).toBe('gaze-preview');
+    expect(result.current.calibrated).toBe(true);
+    expect(result.current.stream).not.toBeNull();
+    hook.unmount();
     expect(mocks.dispose).toHaveBeenCalled();
   });
 

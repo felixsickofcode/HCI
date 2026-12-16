@@ -25,15 +25,54 @@ export class EyeTrackingEngine {
   private canvas: HTMLCanvasElement | null = null;
   private lastVideoTime = -1;
   private disposed = false;
+  /** Set once a full 17-point calibration has been fitted into the tracker. */
+  calibrated = false;
+
+  /** True when the tracker is alive and calibrated, so the camera can restart without recalibrating. */
+  get reusable(): boolean {
+    return !this.disposed && this.tracker !== null && this.calibrated && this.tracker.isReady();
+  }
+
+  /** Free the camera but keep the calibrated tracker; the next start() skips calibration. */
+  releaseCamera(): void {
+    this.stream?.getTracks().forEach((track) => track.stop());
+    this.stream = null;
+    if (this.video) {
+      this.video.pause();
+      this.video.srcObject = null;
+    }
+    this.video = null;
+    this.canvas = null;
+    this.lastVideoTime = -1;
+  }
 
   async initialize(signal: AbortSignal): Promise<void> {
     const check = () => {
       if (signal.aborted || this.disposed) throw new DOMException('Aborted', 'AbortError');
     };
-    signal.addEventListener('abort', () => this.dispose(), { once: true });
     try {
       check();
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera requires HTTPS or localhost');
+      if (this.tracker && this.tracker.isReady()) {
+        // Engine kept from the previous reminder session: only re-open the camera.
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false, video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+        });
+        if (signal.aborted || this.disposed) {
+          stream.getTracks().forEach((track) => track.stop());
+          check();
+        }
+        this.stream = stream;
+        this.video = document.createElement('video');
+        this.video.muted = true;
+        this.video.playsInline = true;
+        this.video.srcObject = stream;
+        await this.video.play();
+        check();
+        this.canvas = document.createElement('canvas');
+        this.lastVideoTime = -1;
+        return;
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false, video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
       });
@@ -109,6 +148,7 @@ export class EyeTrackingEngine {
       throw new Error('Incomplete calibration');
     this.tracker.calibrate(samples);
     if (!this.tracker.isCalibrated()) throw new Error('Calibration failed');
+    this.calibrated = true;
   }
 
   predict(frame: EyeFrame): GazeSample | null {
@@ -118,6 +158,7 @@ export class EyeTrackingEngine {
 
   dispose(): void {
     this.disposed = true;
+    this.calibrated = false;
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
     if (this.video) {
