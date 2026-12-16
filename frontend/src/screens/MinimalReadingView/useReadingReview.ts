@@ -25,7 +25,7 @@ import type {
 } from '../../lib/reading-review';
 import type { ReadingSession, SessionStorageLike } from '../../lib/reading-session';
 
-export type ReviewBankStatus = 'reading' | 'confirm' | 'loading' | 'error' | 'partial' | 'ready';
+export type ReviewBankStatus = 'confirm' | 'loading' | 'error' | 'partial' | 'ready';
 
 export interface UseReadingReviewParams {
   doc: ReadingDocument | null;
@@ -42,7 +42,6 @@ export interface ReadingReviewApi {
   error: string;
   scope: ReadingQuestionsInput | null;
   signedIn: boolean;
-  confirmReading: () => void;
   cancelGeneration: () => void;
   generate: () => Promise<void>;
   bank: QuestionBank | null;
@@ -120,9 +119,8 @@ export function useReadingReview({
   const scope = bank?.sourcePlan ?? liveScope;
   const loading = requestState && requestState.sessionId === sessionId && requestState.loading;
   const error = requestState && requestState.sessionId === sessionId ? requestState.error : '';
-  const completedReading = Boolean(sessionId && consent?.sessionId === sessionId && consent.userId === userId);
-  const status: ReviewBankStatus = !completedReading ? 'reading' : loading ? 'loading'
-    : bank ? (record || bank.questions.length === 10 ? 'ready' : 'partial') : error ? 'error' : 'confirm';
+  const status: ReviewBankStatus = loading ? 'loading'
+    : bank ? (record || bank.generation?.status === 'ready' ? 'ready' : 'partial') : error ? 'error' : 'confirm';
 
   useEffect(() => {
     return () => { abortRef.current?.abort(); abortRef.current = null; };
@@ -161,10 +159,6 @@ export function useReadingReview({
     });
   }, [session, resolvedStorage, userId]);
 
-  const confirmReading = useCallback(() => {
-    if (session) saveConsent({ readingCompletedAt: Date.now() });
-  }, [session, saveConsent]);
-
   const cancelGeneration = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -172,8 +166,8 @@ export function useReadingReview({
   }, [sessionId]);
 
   const generate = useCallback(async () => {
-    if (!completedReading || !scope?.segments.length || !session || userId === null || abortRef.current) return;
-    saveConsent({ readingCompletedAt: consent!.readingCompletedAt, acceptedAt: Date.now() });
+    if (!scope?.segments.length || !session || userId === null || abortRef.current) return;
+    saveConsent({ readingCompletedAt: consent?.readingCompletedAt ?? Date.now(), acceptedAt: Date.now() });
     const controller = new AbortController();
     abortRef.current = controller;
     const snapshot = session;
@@ -181,7 +175,7 @@ export function useReadingReview({
     try {
       const nextBank = await generateReadingQuestions(scope, blocks, controller.signal, bank ?? undefined);
       if (controller.signal.aborted) return;
-      const nextRecord = nextBank.questions.length === 10
+      const nextRecord = nextBank.questions.length === nextBank.generation?.targetCount
         ? startReviewRecord(nextBank, selectReviewQuestions(nextBank, snapshot.segments, blocks)) : null;
       setGenerated({ sessionId: snapshot.sessionId, userId, bank: nextBank });
       setRecord(() => nextRecord);
@@ -193,7 +187,7 @@ export function useReadingReview({
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [completedReading, consent, saveConsent, scope, session, userId, blocks, setRecord, resolvedStorage, bank]);
+  }, [consent, saveConsent, scope, session, userId, blocks, setRecord, resolvedStorage, bank]);
 
   const persist = useCallback(
     (next: ReviewRecord) => {
@@ -217,7 +211,7 @@ export function useReadingReview({
   }, [status, validatedBank, session, doc, resolvedStorage, setRecord]);
 
   const beginOrResume = useCallback(() => {
-    if (!completedReading || !consent?.acceptedAt || !['ready', 'partial'].includes(status)
+    if (!consent?.acceptedAt || !['ready', 'partial'].includes(status)
       || !validatedBank?.questions.length || !session) return;
     setRecord((current) => {
       // Lượt đang chạy thì tiếp tục câu hiện tại; lượt đã kết thúc giữ tóm tắt,
@@ -228,7 +222,7 @@ export function useReadingReview({
       persist(next);
       return next;
     });
-  }, [persist, session, status, validatedBank, setRecord, completedReading, consent?.acceptedAt]);
+  }, [persist, session, status, validatedBank, setRecord, consent?.acceptedAt]);
 
   const restart = useCallback(() => {
     cancelGeneration();
@@ -320,7 +314,6 @@ export function useReadingReview({
     error,
     scope,
     signedIn: userId !== null,
-    confirmReading,
     cancelGeneration,
     generate,
     // Ngân hàng đã lọc câu đạt chuẩn; câu bị loại không hiện trong lượt ôn.

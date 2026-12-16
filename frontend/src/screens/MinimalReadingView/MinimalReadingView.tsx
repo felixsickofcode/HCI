@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useReadingAnchor } from './useReadingAnchor';
 import { isRangeHighlighted } from '../../lib/document-highlights';
-import { recordLearningEvent } from '../../lib/api';
 import { useReaderSpeech } from './useReaderSpeech';
 import { buildReaderShellVars } from './reader-theme';
 import './reader-layout.css';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { AudioPlayerCapsule, Button, ReadingText } from '../../components/common';
 import type { StaticHighlight } from '../../components/common';
 import { useAuth, useDocument } from '../../context';
@@ -49,7 +48,6 @@ import { logReadingEvent, type ReadingResumeSource } from '../../lib/reading-eve
 import { NEW_DOCUMENT_LABEL, NewDocumentDialog } from './components/NewDocumentDialog';
 import { ReadingLessonPractice } from './components/ReadingLessonPractice';
 import { recordReadingActivity } from '../../lib/reading-activity';
-import { readingLibraryHref } from '../../lib/reading-library';
 
 const SOURCE_LABEL: Record<DocumentSource, string> = {
   paste: 'Văn bản dán',
@@ -86,8 +84,6 @@ const RAIL_TOOLS: ToolRailItem[] = [...TOOLS, NEW_DOCUMENT_TOOL];
 const NAV_STORAGE_KEY = 'reader-nav-collapsed';
 
 export const MinimalReadingView: React.FC = () => {
-  const { search } = useLocation();
-  const libraryHref = readingLibraryHref(search);
   const { document: doc, toggleHighlight } = useDocument();
   const { user, logout, isLoading: authLoading } = useAuth();
   const { settings: s, assist, update, updateAssist, reset } = useDisplaySettings();
@@ -335,20 +331,12 @@ export const MinimalReadingView: React.FC = () => {
     suspendedForResume: resumePromptVisible,
     layoutKey: JSON.stringify([s.fontFamily, s.fontSize, s.lineHeight, s.letterSpacing, s.columnWidth, assist]),
     navigationKey: JSON.stringify(session.session?.navigationCounts ?? {}),
-    onLayout: session.recordGazeLayout,
     onResumeSegment: session.recordGazeSegment,
   });
-  const gazeSegmentsEnabled = gazeFlags().segments;
   const gazeResumeEnabled = gazeFlags().resume;
-  const { session: readingSession, recordGazeSegment } = session;
-  useEffect(() => {
-    const segmentId = eye.activeSegmentId;
-    if (gazeSegmentsEnabled && eye.phase === 'tracking' && eye.quality?.passed && segmentId &&
-      segmentId !== readingSession?.lastConfirmedSegmentId && readingSession) {
-      recordGazeSegment(segmentId, readingSession.sessionId);
-    }
-  }, [gazeSegmentsEnabled, eye.phase, eye.quality?.passed, eye.activeSegmentId,
-    readingSession, recordGazeSegment]);
+  // Thông báo "đọc đến đâu" chỉ hiện khi người dùng đang bật chế độ tập trung
+  // (camera đang chạy, cùng điều kiện với công tắc trong bảng đa giác quan).
+  const resumePromptEnabled = gazeResumeEnabled && eye.phase !== 'idle' && eye.phase !== 'error';
 
   const segmentNumberOf = useCallback(
     (segmentId: string | null) => {
@@ -579,10 +567,10 @@ export const MinimalReadingView: React.FC = () => {
   }, [rulerEnabled, session.suppressTransition]);
 
   const resumeReading = useResumeReading({
-    enabled: gazeResumeEnabled,
+    enabled: resumePromptEnabled,
     scopeKey: session.session?.sessionId ?? '',
     segmentId: session.session?.lastConfirmedSegmentId ?? session.currentSegmentId ?? session.segmentIds[0] ?? null,
-    source: session.session?.lastConfirmedSegmentId ? session.session.gazeResumeSource ?? 'validated'
+    source: session.session?.lastConfirmedSegmentId ? session.session.gazeResumeSource ?? 'calibrated'
       : session.currentSegmentId ? 'reader_position' : session.segmentIds[0] ? 'document_start' : 'none',
     mainRef,
     onCounter: session.recordResume,
@@ -748,7 +736,7 @@ export const MinimalReadingView: React.FC = () => {
   }
 
   // Phải đặt SAU toàn bộ hook
-  if (!doc) return <Navigate to={libraryHref} replace />;
+  if (!doc) return <Navigate to="/reading" replace />;
 
   // --- Biến trình bày --------------------------------------------------------
   const words = countWords(doc.text);
@@ -867,7 +855,7 @@ export const MinimalReadingView: React.FC = () => {
         {(narrow || hasOriginal) && (
           <header className="flex shrink-0 flex-wrap items-center gap-5 px-5 py-[18px] lg:px-7">
             <SidebarTrigger collapsed={navCollapsed} onClick={toggleNavCollapsed} className="-ml-2 -mr-2" />
-            <Link to={libraryHref} className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
               {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
             </Link>
@@ -929,7 +917,7 @@ export const MinimalReadingView: React.FC = () => {
                 onClick={toggleNavCollapsed}
                 className="absolute left-3 top-[18px] z-20 border border-outline-variant bg-surface-container-lowest shadow-card-subtle lg:left-5"
               />
-              <Link to={libraryHref} className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <Link to="/reading" className="absolute left-16 top-[18px] z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 py-2 font-label text-sm font-emphasis text-primary transition-colors hover:bg-surface-container-low motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
                 {doc.readingLessonId ? 'Bài đọc mẫu' : 'Chọn văn bản'}
               </Link>
@@ -1095,23 +1083,8 @@ export const MinimalReadingView: React.FC = () => {
                         selection={wordSelection}
                         highlighted={isRangeHighlighted(doc.highlights ?? [], wordSelection)}
                         onToggleHighlight={() => {
-                          const adding = !isRangeHighlighted(doc.highlights ?? [], wordSelection);
-                          if (doc.readingLessonId) {
-                            recordReadingActivity({
-                              lessonId: doc.readingLessonId,
-                              userId: user?.id ?? null,
-                              type: 'word_selected',
-                              word: wordSelection.selectedText,
-                              selected: adding,
-                            });
-                          }
+                          if (doc.readingLessonId) recordReadingActivity({ lessonId: doc.readingLessonId, userId: user?.id ?? null, type: 'word_selected', word: wordSelection.selectedText, selected: !isRangeHighlighted(doc.highlights ?? [], wordSelection) });
                           toggleHighlight(doc.id, wordSelection);
-                          if (adding) {
-                            void recordLearningEvent({
-                              eventKey: 'feature:highlight_used',
-                              eventType: 'highlight_used',
-                            }).catch(() => undefined);
-                          }
                         }}
                         readingAreaRef={mainRef}
                         result={wordResult}
@@ -1190,10 +1163,6 @@ export const MinimalReadingView: React.FC = () => {
                       </div>
 
                       <footer className="flex flex-wrap items-center justify-center gap-3 border-t border-outline-variant pb-4 pt-6">
-                        <Button type="button" onClick={(event) => {
-                          review.confirmReading();
-                          if (!reviewPanelOpen) pickTool(REVIEW_TOOL_KEY, event.currentTarget);
-                        }}>Tôi đã đọc xong</Button>
                         <Button
                           type="button"
                           variant="secondary"
@@ -1321,18 +1290,14 @@ export const MinimalReadingView: React.FC = () => {
                   onChange={changeSettings}
                   onAssistChange={(patch) => { capture(); updateAssist(patch); }}
                 />
-                <EyeTrackingPanel eye={eye} theme={theme} onPrepare={() => { resumeReading.hide(); closePanel(); }} history={session.session?.gazeLayouts ?? []} />
+                <EyeTrackingPanel eye={eye} theme={theme} onPrepare={() => { resumeReading.hide(); closePanel(); }} />
               </>
             )}
             {tab === 'Câu hỏi' && (
               <ReadingReviewPanel
                 review={review}
-                speechSupported={isSpeechSupported()}
-                onListenQuestion={(parts) => speech.readReviewText(parts)}
                 onViewSource={showReviewSource}
                 onContinueReading={closePanel}
-                onListenSegment={(segmentId) => speech.readSegment(segmentId)}
-                segmentNumberOf={segmentNumberOf}
               />
             )}
             {tab === 'Tóm tắt' && (

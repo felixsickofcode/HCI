@@ -5,7 +5,6 @@ import { useReadingSession } from './useReadingSession';
 import type { ReadingSessionApi } from './useReadingSession';
 import type { ReadingBlock, ReadingDocument } from '../../lib/document';
 import { READING_SESSION_STORAGE_KEY, type SessionStorageLike } from '../../lib/reading-session';
-import { gazeLayoutFixture } from '../../mocks/gaze';
 import { logReadingEvent } from '../../lib/reading-events';
 
 vi.mock('../../lib/reading-events', () => ({ logReadingEvent: vi.fn(async () => true) }));
@@ -194,15 +193,13 @@ afterEach(() => {
 });
 
 describe('useReadingSession', () => {
-  it('stores a calibrated resume ID without creating a validated layout or quality report', async () => {
+  it('stores a calibrated resume ID without creating a validated quality report', async () => {
     const storage = makeStorage();
     const harness = renderHarness({ document: makeDoc('calibrated-doc'), storage, now: () => mockNow });
     await settle();
     const sessionId = harness.api().session!.sessionId;
     act(() => harness.api().recordGazeSegment('block-2', sessionId, 'calibrated'));
     expect(harness.api().session).toMatchObject({ lastConfirmedSegmentId: 'block-2', gazeResumeSource: 'calibrated' });
-    expect(harness.api().session?.gazeQuality).toBeUndefined();
-    expect(harness.api().session?.gazeLayouts).toBeUndefined();
     expect(logReadingEvent).toHaveBeenCalledWith({ event: 'gaze_checkpoint', sessionId,
       documentId: 'calibrated-doc', segmentId: 'block-2', source: 'calibrated' });
     expect(storage.getItem(READING_SESSION_STORAGE_KEY)).not.toMatch(/"(?:x|y|timestamp|image|probabilities)":/);
@@ -212,27 +209,18 @@ describe('useReadingSession', () => {
     expect(harness.api().session?.lastConfirmedSegmentId).toBe('block-2');
     harness.unmount();
   });
-  it('persists sanitized segment history/counters and restores the same tab session', async () => {
+  it('persists sanitized resume counters and restores the same tab session', async () => {
     const storage = makeStorage();
     const initial = { document: makeDoc('gaze-doc'), storage, now: () => mockNow };
     const harness = renderHarness(initial);
     await settle();
     const sessionId = harness.api().session!.sessionId;
-    const layout = gazeLayoutFixture();
-    layout.regions[0].segmentIds = ['block-1', 'block-2'];
-    layout.segments = layout.segments!.map((segment, index) => ({ ...segment, segmentId: `block-${index + 1}` }));
-    layout.lastConfirmedSegmentId = 'block-1';
-    act(() => harness.api().recordGazeLayout(layout, 'obsolete-session'));
-    expect(harness.api().session?.lastConfirmedSegmentId).toBeUndefined();
-    act(() => harness.api().recordGazeLayout(layout, sessionId));
-    expect(harness.api().session?.lastConfirmedSegmentId).toBe('block-1');
-    expect(harness.api().session?.gazeQuality).toMatchObject({ accuracy: 1, validatedPointCount: 5 });
     act(() => {
       harness.api().recordGazeSegment('gone', sessionId);
       harness.api().recordResume('resume_shown');
       harness.api().recordResume('resume_dismissed');
     });
-    expect(harness.api().session?.lastConfirmedSegmentId).toBe('block-1');
+    expect(harness.api().session?.lastConfirmedSegmentId).toBeUndefined();
     expect(harness.api().session?.resumeCounters).toEqual({ resume_shown: 1, resume_dismissed: 1 });
     const saved = storage.getItem(READING_SESSION_STORAGE_KEY)!;
     expect(saved).not.toMatch(/"(?:x|y|timestamp|image|probabilities)":/);
@@ -240,10 +228,10 @@ describe('useReadingSession', () => {
     const restored = renderHarness(initial);
     await settle();
     expect(restored.api().session?.sessionId).toBe(sessionId);
-    expect(restored.api().session?.lastConfirmedSegmentId).toBe('block-1');
+    expect(restored.api().session?.resumeCounters).toEqual({ resume_shown: 1, resume_dismissed: 1 });
     restored.rerender({ userId: 'different-user' });
     await settle();
-    expect(restored.api().session?.lastConfirmedSegmentId).toBeUndefined();
+    expect(restored.api().session?.resumeCounters).toBeUndefined();
     restored.unmount();
   });
   it('tạo phiên khi mở tài liệu và khôi phục khi mở lại cùng tab', async () => {

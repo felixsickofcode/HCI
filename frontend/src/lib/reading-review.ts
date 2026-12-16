@@ -77,7 +77,7 @@ export interface QuestionBank {
   sourcePlan?: ReadingQuestionsInput;
   generation?: {
     promptVersion: 'reading_questions_v2';
-    targetCount: 10;
+    targetCount: number;
     actualCount: number;
     missingCount: number;
     status: 'ready' | 'generation_incomplete';

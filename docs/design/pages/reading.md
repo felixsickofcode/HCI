@@ -1,8 +1,8 @@
 # Trang chọn bài `/reading` và trình đọc `/reading/document`
 
-`/reading` là màn Hỗ trợ đọc với tám bài mẫu chia đều A1, A2, B1, B2, có tìm kiếm không dấu và bộ lọc chủ đề. Nút mở khung dán/tải văn bản nằm trước danh sách; thu gọn giữ bản nháp. Nút Đọc tiếp mở tài liệu đang đọc. Trình đọc hiện có nằm ở `/reading/document`. Bài thư viện có phần luyện từng câu bằng micro, câu hỏi đọc hiểu/xem lại câu nguồn và kết quả riêng cuối bài. Dùng token, component common và công cụ đọc hiện có. Chi tiết dữ liệu/STT: [reading-lessons.md](../../modules/reading-lessons.md).
+`/reading` là màn Hỗ trợ đọc với thư viện nhỏ ba bài và khung dán/tải văn bản; Nút Đọc tiếp mở tài liệu đang đọc. Trình đọc hiện có nằm ở `/reading/document`. Bài thư viện có phần luyện từng câu bằng micro, câu hỏi đọc hiểu/xem lại câu nguồn và kết quả riêng cuối bài. Dùng token, component common và công cụ đọc hiện có. Chi tiết dữ liệu/STT: [reading-lessons.md](../../modules/reading-lessons.md).
 
-Mỗi bài mẫu có một tiêu đề, 7–12 câu trong 3–4 đoạn. Hiển thị thành đoạn văn liền mạch; mỗi câu vẫn là một mục luyện micro. Nghe mẫu tô đúng câu trong đoạn; xem nguồn của câu hỏi tô đúng câu liên quan. Nội dung đủ dài cho ngưỡng tóm tắt mặc định. Thẻ cùng kiểu, hai cột khi đủ chỗ và một cột trên điện thoại; mỗi thẻ có ảnh màu nước dọc 4:5, band, chủ đề, mô tả một câu, số câu/câu hỏi và nút Mở bài. Tìm trong tên/mô tả/chủ đề/nội dung; kết hợp mọi từ khóa với band và chủ đề. Hiện số kết quả, Bỏ lọc và thông báo khi không tìm thấy bài. Điều kiện nằm trong URL và được giữ khi quay lại từ trình đọc/kết quả.
+Mỗi bài mẫu có một tiêu đề, bảy câu trong ba đoạn theo mạch mở đầu → sự việc → kết thúc. Hiển thị thành đoạn văn liền mạch; mỗi câu vẫn là một mục luyện micro. Nghe mẫu tô đúng câu trong đoạn; xem nguồn của câu hỏi tô đúng câu liên quan. Nội dung đủ dài cho ngưỡng tóm tắt mặc định.
 
 > Chỉ ghi phần riêng của trang đọc. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md). Đường dẫn `src/…` tính từ thư mục `frontend/`.
 > Trang Từ khó (`/vocabulary`) dùng chung khung `.reader-shell`, thanh trượt và bảng Giao diện với trang đọc nên áp cùng các quy định ở đây.
@@ -18,7 +18,6 @@ Mỗi bài mẫu có một tiêu đề, 7–12 câu trong 3–4 đoạn. Hiển 
   - Màu phân biệt b/d/p/q (`--reader-mirror-*`): 4 cặp màu riêng giúp phân biệt chữ dễ lẫn. Khai báo trong `reader-layout.css`: bộ sáng mặc định, bộ tối dưới `.dark`.
   - Trang xem tài liệu gốc (`OriginalDocumentView`) giữ nền xám trung tính `#e8e8e8` như trình xem PDF, để trang giấy gốc nổi lên đúng màu.
 - Highlight từ đang đọc và từ khó: `tertiary-fixed` / `on-tertiary-fixed`, viền `tertiary`.
-- Luyện đọc câu: sau nhận dạng `not_matched`, tự đối chiếu từng từ và tô hồng bằng `reading-mismatch` / `on-reading-mismatch` trên câu mẫu và transcript. Từ bỏ sót tô ở câu mẫu, từ đọc thêm tô ở transcript; kèm chú thích chung và nhãn trợ năng trên từ. Bỏ qua hoa/thường, dấu câu và chuẩn hóa Unicode, giữ dấu tiếng Việt. Không tô lỗi với `unclear` hoặc transcript không có từ; thu lại/chuyển câu xóa phần đối chiếu cũ. Đây là đối chiếu chữ máy nhận dạng, không phải chấm phát âm.
 
 ## 2. Bố cục
 
@@ -59,13 +58,13 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 | **Đọc to** | Thanh phát âm: phát/dừng, chọn giọng, tốc độ. Giọng, tốc độ và âm lượng là cài đặt chung (Cài đặt → Âm thanh, lưu theo tài khoản), đổi ở đây cũng lưu luôn. Từ đang đọc được highlight. Lỗi giọng đọc hiện bằng chữ trên nền `error-container` |
 | **Giải nghĩa từ** (`WordExplanationPopover`) | Bôi chọn từ thì hiện popup: nền `panelBg`, bo `rounded-card`, `var(--shadow-float)`, rộng tối đa 390px, phần nghĩa 17px, dòng 1.65. Nút Nghe / Đánh dấu / Giải nghĩa ở trên, nút Lưu vào Từ khó ở dưới |
 | **Tóm tắt** (`SummaryPanel`, `SummaryReadingSection`) | Mỗi ý là một thẻ `rounded-card`, nghe riêng được; thẻ đang đọc có `var(--shadow-hover)`; nút đánh dấu đang bật nền `accent`, chữ `accentFg` |
-| **Câu hỏi** (`ReadingReviewPanel`) | Chỉ mời sau khi bấm **Tôi đã đọc xong**. Hỏi **Bạn có muốn trả lời câu hỏi về bài đọc không?**, có **Có, trả lời câu hỏi** và **Để sau**. Đồng ý mới gọi AI; mục tiêu 10 câu, ưu tiên đánh dấu/tra từ hiện có rồi bổ sung từ đoạn khác. Bộ thiếu báo X/10 và chờ chọn Trả lời X câu hoặc Thử bổ sung. Xem nguồn giữ tiến độ, màn nhỏ có **Trở lại câu hỏi** |
+| **Câu hỏi** (`ReadingReviewPanel`) | Mở tab là hỏi **Sẵn sàng trả lời câu hỏi chưa?**, hai nút **Trả lời câu hỏi** và **Tiếp tục đọc**. Bấm trả lời mới gọi AI; mục tiêu 6-7 câu, trộn đều phần có tín hiệu (đánh dấu, đã nghe, đã tra từ) với câu bù ngẫu nhiên, không có câu ý chính riêng. Chọn đáp án là chấm ngay: đúng hiện xanh, sai hiện đỏ kèm đáp án đúng, giải thích và nút Xem câu nguồn. Không có nút bổ sung (thử lại, bỏ qua, nghe câu hỏi)
 | **Mục lục** (`TableOfContents`) | Nút full-width dưới dòng thông tin tài liệu, danh sách đề mục/đoạn |
 
 ## 5. Hình khối và tương tác
 
 - Popup tra từ giữ **Đánh dấu** và **Lưu vào Từ khó**. Không có nút Đánh dấu để ôn riêng, không thêm ô ghi chú theo đoạn. Đánh dấu văn bản hiện có là tín hiệu ưu tiên câu hỏi; bỏ đánh dấu chỉ ảnh hưởng bộ được tạo tiếp theo.
-- Nút **Tôi đã đọc xong** ở cuối bài và trong mục Câu hỏi. Cuộn hết/TTS đọc hết không tự xác nhận. **Để sau** đóng bảng và không tự mời lại khi cuộn; có thể mở mục Câu hỏi sau đó. Có thể hủy lúc đang sinh và tiếp tục đọc.
+- Mục Câu hỏi: bấm **Trả lời câu hỏi** mới tạo bộ câu; **Tiếp tục đọc** đóng bảng, không tự mời lại. Có thể hủy lúc đang sinh và tiếp tục đọc.
 
 - Bo góc theo bậc chung: nút icon và mục danh sách `rounded-control` / `rounded-full`, thẻ và popup `rounded-card`, khối lớn `rounded-panel`. Không dùng `rounded-lg/xl/2xl`.
 - Hover: `hoverBg` (`--state-hover`), theme sáng là nền `surface-container`, theme tối là trắng 8%.
