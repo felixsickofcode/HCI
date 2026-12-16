@@ -12,9 +12,10 @@ export function useAchievementState(
   userId: number | undefined,
   onSpotlightFirstBadge: (key: string) => void,
 ) {
-  const [progress, setProgress] = useState<AchievementProgress | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [progressLoading, setProgressLoading] = useState(true);
+  const [progressState, setProgressState] = useState<{ userId: number; data: AchievementProgress } | null>(null);
+  const [errorUserId, setErrorUserId] = useState<number | null>(null);
+  const [settledUserId, setSettledUserId] = useState<number | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [spotlightQueue, setSpotlightQueue] = useState<string[]>([]);
   const [toastEnabled, setToastEnabled] = useState(() => {
     try {
@@ -35,7 +36,8 @@ export function useAchievementState(
     getAchievementProgress()
       .then((result) => {
         if (!active) return;
-        setProgress(result);
+        setProgressState({ userId, data: result });
+        setErrorUserId(null);
         const storageKey = `achievement-badges:${userId}`;
         const spotlightSeenKey = `achievement-spotlight-seen:${userId}`;
         const uniqueAchievements = Array.from(new Set(result.achievements));
@@ -43,7 +45,12 @@ export function useAchievementState(
         let previouslyKnown: string[] = [];
         try {
           const raw = localStorage.getItem(storageKey);
-          if (raw) previouslyKnown = JSON.parse(raw) as string[];
+          if (raw) {
+            const parsed: unknown = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              previouslyKnown = parsed.filter((item): item is string => typeof item === 'string');
+            }
+          }
         } catch {
           // keep empty fallback
         }
@@ -51,7 +58,12 @@ export function useAchievementState(
         let seenSpotlight: string[] = [];
         try {
           const raw = localStorage.getItem(spotlightSeenKey);
-          if (raw) seenSpotlight = JSON.parse(raw) as string[];
+          if (raw) {
+            const parsed: unknown = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              seenSpotlight = parsed.filter((item): item is string => typeof item === 'string');
+            }
+          }
         } catch {
           // keep empty fallback
         }
@@ -72,18 +84,21 @@ export function useAchievementState(
           setSpotlightQueue(unseenForSpotlight);
           onSpotlightRef.current(unseenForSpotlight[0]);
         }
-        setLoadError(false);
       })
       .catch(() => {
-        if (active) setLoadError(true);
+        if (active) setErrorUserId(userId);
       })
       .finally(() => {
-        if (active) setProgressLoading(false);
+        if (active) setSettledUserId(userId);
       });
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, loadAttempt]);
+
+  const progress = userId && progressState?.userId === userId ? progressState.data : null;
+  const loadError = Boolean(userId && errorUserId === userId);
+  const progressLoading = Boolean(userId && settledUserId !== userId);
 
   useEffect(() => {
     if (spotlightQueue.length === 0) return;
@@ -94,13 +109,11 @@ export function useAchievementState(
   }, [spotlightQueue]);
 
   const retryLoad = useCallback(() => {
-    setLoadError(false);
-    setProgressLoading(true);
-    getAchievementProgress()
-      .then(setProgress)
-      .catch(() => setLoadError(true))
-      .finally(() => setProgressLoading(false));
-  }, []);
+    if (!userId) return;
+    setErrorUserId(null);
+    setSettledUserId(null);
+    setLoadAttempt((value) => value + 1);
+  }, [userId]);
 
   const dismissSpotlight = useCallback(() => {
     setSpotlightQueue((prev) => prev.slice(1));

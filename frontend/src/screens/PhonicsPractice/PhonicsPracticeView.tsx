@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, FeedbackBanner, ToastNotice } from '../../components/common';
 import { ReadingNav, SidebarTrigger } from '../../components/layout';
@@ -435,12 +435,21 @@ const PhonicsLessonView: React.FC<PhonicsLessonViewProps> = ({
   useReturnFocus(mobileSidebarOpen, mobileMenuButtonRef);
 
   // Như SidebarTrigger của shadcn: màn ≥ 1024px thì thu gọn/mở rộng, màn nhỏ hơn thì mở ngăn kéo.
-  const isDesktop = () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
+  const desktop = useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window.matchMedia !== 'function') return () => {};
+      const media = window.matchMedia('(min-width: 1024px)');
+      media.addEventListener('change', onStoreChange);
+      return () => media.removeEventListener('change', onStoreChange);
+    },
+    () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches,
+    () => true,
+  );
   const handleToggleSidebar = () => {
-    if (isDesktop()) toggleNavCollapsed();
+    if (desktop) toggleNavCollapsed();
     else setMobileSidebarOpen(true);
   };
-  const sidebarCollapsed = isDesktop() ? navCollapsed : !mobileSidebarOpen;
+  const sidebarCollapsed = desktop ? navCollapsed : !mobileSidebarOpen;
 
   const handleSelectLesson = useCallback(
     (id: string) => {

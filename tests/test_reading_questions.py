@@ -63,6 +63,7 @@ def test_near_verbatim_quotes_are_rejected_without_losing_conditions():
     assert validate_questions(output(question('Em đọc sách... từ mới.')), request).questions == []
     assert validate_questions(output(question(' ')), request).questions == []
     assert validate_questions({**output(question()), 'unexpected': 'field'}, request).questions == []
+    assert len(validate_questions({'questions': [question()]}, request).questions) == 1
 
 
 @pytest.mark.no_db

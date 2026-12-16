@@ -18,7 +18,11 @@ const formatDate = (iso: string) => {
 export const AccountTab: React.FC<{ onNavigate: () => void }> = ({ onNavigate }) => {
   const { user, logout, setCurrentUser } = useAuth();
   const navigate = useNavigate();
-  const [name, setName] = useState(user?.fullName ?? '');
+  const [nameDraft, setNameDraft] = useState<{ userId: number; value: string } | null>(null);
+  const name = user && nameDraft?.userId === user.id ? nameDraft.value : (user?.fullName ?? '');
+  const setName = (value: string) => {
+    if (user) setNameDraft({ userId: user.id, value });
+  };
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState('');

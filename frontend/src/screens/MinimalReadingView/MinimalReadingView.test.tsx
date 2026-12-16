@@ -188,6 +188,7 @@ it('giữ tài liệu đang đọc và hiển thị lỗi khi tệp không tríc
 
   const dialog = screen.getByRole('dialog', { name: dialogName });
   await user.upload(within(dialog).getByLabelText('Chọn tệp Word DOCX, PDF hoặc ảnh'), new File(['%PDF-1.4'], 'loi.pdf', { type: 'application/pdf' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Mở văn bản mới' }));
 
   expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
   await user.click(within(dialog).getByRole('button', { name: 'Hủy' }));
@@ -205,6 +206,7 @@ it('hủy tệp đang xử lý, kể cả khi phản hồi đến sau thao tác 
 
   const dialog = screen.getByRole('dialog', { name: dialogName });
   await user.upload(within(dialog).getByLabelText('Chọn tệp Word DOCX, PDF hoặc ảnh'), new File(['%PDF-1.4'], 'moi.pdf', { type: 'application/pdf' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Mở văn bản mới' }));
   expect(extract).toHaveBeenCalledOnce();
   await user.click(within(dialog).getByRole('button', { name: 'Hủy' }));
   await act(async () => resolveExtraction(new Response(JSON.stringify({ text: 'Nội dung đến muộn', source: 'pdf' }))));
@@ -223,6 +225,7 @@ it('chỉ thay tài liệu bằng tệp mới sau khi trích xuất thành công
 
   const dialog = screen.getByRole('dialog', { name: dialogName });
   await user.upload(within(dialog).getByLabelText('Chọn tệp Word DOCX, PDF hoặc ảnh'), new File(['%PDF-1.4'], 'Tệp mới.pdf', { type: 'application/pdf' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Mở văn bản mới' }));
 
   expect(await screen.findByRole('heading', { name: 'Tệp mới' })).toBeInTheDocument();
   expect(dialog).not.toBeInTheDocument();

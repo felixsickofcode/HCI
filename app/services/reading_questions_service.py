@@ -25,7 +25,7 @@ def validate_questions(raw: dict, request: ReadingQuestionsRequest) -> ReadingQu
     accepted_slots = set()
     seen_prompts = {normalized(q.prompt) for q in request.accepted_question_summaries}
     seen_points = {normalized(q.tested_point) for q in request.accepted_question_summaries}
-    valid_envelope = isinstance(raw, dict) and set(raw) == {'questions', 'unfilledSlots'}
+    valid_envelope = isinstance(raw, dict) and 'questions' in raw and set(raw) <= {'questions', 'unfilledSlots'}
     candidates = raw.get('questions', []) if valid_envelope else []
     unfilled = raw.get('unfilledSlots', []) if valid_envelope else []
     if not isinstance(candidates, list) or not isinstance(unfilled, list):

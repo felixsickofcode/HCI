@@ -3,10 +3,14 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
-
 
 pytestmark = pytest.mark.no_db
+
+
+def _client() -> TestClient:
+    from app.main import app
+
+    return TestClient(app)
 
 
 def event_data(event="resume_shown"):
@@ -18,7 +22,7 @@ def event_data(event="resume_shown"):
                                   "resume_accepted", "resume_dismissed", "resume_unavailable"])
 def test_guest_events_are_logged_in_the_backend_without_database(event, caplog):
     caplog.set_level(logging.INFO, logger="uvicorn.error")
-    response = TestClient(app).post("/api/v1/reading-events", json=event_data(event))
+    response = _client().post("/api/v1/reading-events", json=event_data(event))
     assert response.status_code == 204
     assert response.content == b""
     records = [record for record in caplog.records if "[ReadingResume]" in record.getMessage()]
@@ -30,7 +34,7 @@ def test_guest_events_are_logged_in_the_backend_without_database(event, caplog):
 @pytest.mark.parametrize("field", ["x", "y", "samples", "timestamp", "image", "video", "text"])
 def test_raw_data_and_document_text_are_rejected_before_logging(field, caplog):
     caplog.set_level(logging.INFO, logger="uvicorn.error")
-    response = TestClient(app).post("/api/v1/reading-events", json={**event_data(), field: "private-content"})
+    response = _client().post("/api/v1/reading-events", json={**event_data(), field: "private-content"})
     assert response.status_code == 422
     assert not any("[ReadingResume]" in record.getMessage() for record in caplog.records)
     assert "private-content" not in caplog.text
@@ -40,14 +44,14 @@ def test_raw_data_and_document_text_are_rejected_before_logging(field, caplog):
                                    {"source": "raw-camera"}, {"segmentId": "x" * 161}])
 def test_invalid_identifiers_and_events_are_rejected(change, caplog):
     caplog.set_level(logging.INFO, logger="uvicorn.error")
-    response = TestClient(app).post("/api/v1/reading-events", json={**event_data(), **change})
+    response = _client().post("/api/v1/reading-events", json={**event_data(), **change})
     assert response.status_code == 422
     assert not any("[ReadingResume]" in record.getMessage() for record in caplog.records)
 
 
 def test_generic_return_and_disabled_reason_can_be_traced(caplog):
     caplog.set_level(logging.INFO, logger="uvicorn.error")
-    response = TestClient(app).post("/api/v1/reading-events", json={"eventId": "event-2",
+    response = _client().post("/api/v1/reading-events", json={"eventId": "event-2",
         "event": "resume_unavailable", "source": "none", "reason": "disabled"})
     assert response.status_code == 204
     assert "segment=- source=none reason=disabled" in caplog.text

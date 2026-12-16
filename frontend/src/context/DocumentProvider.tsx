@@ -76,10 +76,11 @@ export const DocumentProvider: React.FC<DocumentProviderProps> = ({ children }) 
         if (user) {
           const storageKey = `achievement-badges:${user.id}`;
           try {
-            const known = JSON.parse(localStorage.getItem(storageKey) ?? '[]') as string[];
+            const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+            const known = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
             localStorage.setItem(storageKey, JSON.stringify([...new Set([...known, ...result.newAchievements])]));
           } catch {
-            localStorage.setItem(storageKey, JSON.stringify(result.newAchievements));
+            // ignore storage errors
           }
         }
         if (isAchievementNotificationsEnabled()) {

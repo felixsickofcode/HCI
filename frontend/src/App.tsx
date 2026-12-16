@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MinimalHomepage } from './screens/MinimalHomepage/MinimalHomepage';
-import { ToastNotice } from './components/common';
+import { ErrorBoundary, ToastNotice } from './components/common';
 import { PageTransition } from './components/layout';
 import type { ToastKind } from './components/common/ToastNotice';
 import { isAchievementNotificationsEnabled } from './data/achievements';
@@ -156,30 +156,32 @@ function App() {
       <GlobalClickRipple />
       <GamificationToastOutlet />
       <PageTransition>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<MinimalHomepage />} />
-            <Route path="/vocabulary" element={<Vocabulary />} />
-            <Route path="/reading" element={<ReadingHome />} />
-            <Route path="/reading/document" element={<MinimalReadingView />} />
-            <Route path="/phonics" element={<PhonicsPracticeView />} />
-            <Route path="/phonics/practice" element={<FreePracticeView />} />
-            <Route path="/phonics/progress" element={<PhonicsProgressView />} />
-            <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
-            <Route path="/achievement" element={<Achievement />} />
-            <Route path="/tro-nang" element={<Accessibility />} />
-            <Route path="/gop-y" element={<Feedback />} />
-            {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
-            <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
-            <Route path="/login" element={<Auth key="login" initialMode="login" />} />
-            <Route path="/register" element={<Auth key="register" initialMode="register" />} />
-            {/* Support the Vietnamese paths from design links */}
-            <Route path="/doc-sach-tap-trung" element={<Navigate to="/reading" replace />} />
-            <Route path="/hoc-da-giac-quan" element={<Navigate to="/phonics" replace />} />
-            <Route path="/hoc-am" element={<Navigate to="/phonics" replace />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<MinimalHomepage />} />
+              <Route path="/vocabulary" element={<Vocabulary />} />
+              <Route path="/reading" element={<ReadingHome />} />
+              <Route path="/reading/document" element={<MinimalReadingView />} />
+              <Route path="/phonics" element={<PhonicsPracticeView />} />
+              <Route path="/phonics/practice" element={<FreePracticeView />} />
+              <Route path="/phonics/progress" element={<PhonicsProgressView />} />
+              <Route path="/phonics/:lessonId" element={<PhonicsPracticeView />} />
+              <Route path="/achievement" element={<Achievement />} />
+              <Route path="/tro-nang" element={<Accessibility />} />
+              <Route path="/gop-y" element={<Feedback />} />
+              {import.meta.env.DEV && <Route path="/dev/pdf-review" element={<PdfReview />} />}
+              <Route path="/auth" element={<Auth key="auth" initialMode="login" />} />
+              <Route path="/login" element={<Auth key="login" initialMode="login" />} />
+              <Route path="/register" element={<Auth key="register" initialMode="register" />} />
+              {/* Support the Vietnamese paths from design links */}
+              <Route path="/doc-sach-tap-trung" element={<Navigate to="/reading" replace />} />
+              <Route path="/hoc-da-giac-quan" element={<Navigate to="/phonics" replace />} />
+              <Route path="/hoc-am" element={<Navigate to="/phonics" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </PageTransition>
     </BrowserRouter>
   );
