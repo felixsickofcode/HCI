@@ -376,7 +376,7 @@ Hiệu ứng riêng của từng trang ghi trong file trang (`pages/`).
 
 ### 9.3 Trang phụ
 
-- **Trợ năng** (`/tro-nang`, `src/screens/Accessibility/`): 8 mục icon + một dòng (chỉnh chữ, phông dễ đọc, 6 màu nền, chế độ tập trung, nghe đọc to, giải nghĩa và tóm tắt, giảm chuyển động, dùng bằng bàn phím). Cuối trang có link sang Góp ý.
+- **Trợ năng** (`/tro-nang`, `src/screens/Accessibility/`): danh sách icon + mô tả ngắn theo ba nhóm: **Nhìn và theo dõi văn bản** (chỉnh chữ, phông, 6 màu nền, thước đọc, phân biệt b/d/p/q, chia đoạn đánh số), **Nghe, hiểu và luyện đọc** (đọc to, giải nghĩa/lưu từ khó, tóm tắt, câu hỏi đọc hiểu, học đa giác quan, luyện micro, tiếp tục/ôn bài), **Tập trung và thao tác** (nhắc nhở bằng webcam, giảm chuyển động theo thiết bị hoặc cài đặt riêng, bàn phím). Tiêu đề nhóm H2, từng công cụ H3; một cột trên điện thoại, hai cột từ 640px. Mô tả micro nêu yêu cầu đăng nhập; nhắc nhở nêu bật/hiệu chuẩn webcam và xử lý ảnh trong trình duyệt. Cuối trang có link sang Góp ý.
 - **Góp ý** (`/gop-y`, `src/screens/Feedback/`): ba loại Trải nghiệm / Báo lỗi / Đề xuất cải tiến, chọn tính năng liên quan. Trải nghiệm cần mức độ dễ dùng; hai loại còn lại cần nội dung. Email phản hồi không bắt buộc.
   - Gửi trực tiếp qua `POST /api/v1/feedback`, chỉ báo thành công khi server đã lưu; đang gửi khóa form, lỗi giữ nội dung để thử lại. Không bắt buộc đăng nhập.
 
