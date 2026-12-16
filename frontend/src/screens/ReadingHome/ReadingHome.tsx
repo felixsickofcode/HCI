@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button, Card, DocumentFormats, DropZoneInput, FeedbackBanner } from '../../components/common';
+import { Button, DocumentFormats, DropZoneInput, FeedbackBanner } from '../../components/common';
 import { ReadingNav } from '../../components/layout/ReadingNav';
 import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { DocumentReplacementDialog } from '../../components/reading/DocumentReplacementDialog';
@@ -80,6 +80,10 @@ export const ReadingHome: React.FC = () => {
     else setMobileSidebarOpen(value => !value);
   };
   function openLesson(lesson: ReadingLesson) {
+    if (document?.readingLessonId === lesson.id) {
+      navigate(documentHref);
+      return;
+    }
     requestReplacement({ nextTitle: lesson.title, onConfirm: () => {
       submitArticle(lesson.title, buildReadingLessonText(lesson), lesson.id);
       void recordLearningEvent({
@@ -124,32 +128,38 @@ export const ReadingHome: React.FC = () => {
     <ReadingNav collapsed={collapsed} onToggleCollapsed={handleSidebarToggle} user={user} onLogout={logout}
       responsiveDrawer mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
     <main className="min-w-0 flex-1 overflow-y-auto" inert={!desktopSidebar && mobileSidebarOpen}>
-      <header className="sticky top-0 z-10 flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-outline-variant bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-10 flex min-h-[72px] flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6 lg:px-8">
         <SidebarTrigger ref={sidebarTrigger} collapsed={desktopSidebar ? collapsed : !mobileSidebarOpen} onClick={handleSidebarToggle} className="-ml-2" />
-        {document && <Link to={documentHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 py-2 font-label text-sm font-emphasis text-on-primary transition-colors hover:border-primary-container hover:bg-primary-container motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-          Đọc tiếp<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-        </Link>}
       </header>
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <ReadingLibraryHero />
-        <section aria-labelledby="own-text-heading">
-          <Card hoverable={false} className="!p-4 motion-reduce:transition-none sm:!p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 id="own-text-heading" className="text-xl font-strong leading-snug">Văn bản của bạn</h2>
-                <p className="mt-1 max-w-prose text-sm leading-relaxed text-on-surface-variant">Dán văn bản hoặc tải tài liệu để đọc.</p>
-              </div>
-              <Button type="button" variant="secondary" size="sm" icon={ownTextOpen ? 'expand_less' : 'add'}
-                disabled={fileName !== null} aria-expanded={ownTextOpen} aria-controls="reading-own-text"
-                onClick={() => setOwnTextOpen(value => !value)}>{ownTextOpen ? 'Thu gọn khung nhập' : 'Mở khung nhập văn bản'}</Button>
-            </div>
-            <div id="reading-own-text" hidden={!ownTextOpen}>
-              <DropZoneInput className="mt-4 !max-w-none" value={text} onChange={event => { setText(event.target.value); setInputError(null); }} onSubmit={openText}
+        <section aria-labelledby="own-text-heading" className="space-y-3">
+          <div>
+            <h2 id="own-text-heading" className="text-xl font-strong leading-snug">Văn bản của bạn</h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button type="button" variant="secondary" size="sm" icon={ownTextOpen ? 'expand_more' : 'expand_less'}
+              disabled={fileName !== null} aria-expanded={ownTextOpen} aria-controls="reading-own-text"
+              onClick={() => setOwnTextOpen(value => !value)}>Khung nhập liệu</Button>
+            {document && <Link to={documentHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 font-label text-sm font-emphasis text-on-primary transition-colors hover:bg-primary-container active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              Đọc tiếp<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+            </Link>}
+          </div>
+          <div
+            id="reading-own-text"
+            aria-hidden={!ownTextOpen || undefined}
+            inert={!ownTextOpen}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+              ownTextOpen ? 'grid-rows-[1fr] opacity-100 visible' : 'grid-rows-[0fr] opacity-0 invisible'
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <DropZoneInput className="!max-w-none" value={text} onChange={event => { setText(event.target.value); setInputError(null); }} onSubmit={openText}
                 onFileSelect={file => void openFile(file)} onCancel={() => extraction.current?.abort()}
                 isLoading={fileName !== null} fileName={fileName} error={inputError} uploadText="Tải tệp lên" />
+              <DocumentFormats className="mx-auto" />
             </div>
-            <DocumentFormats className="mx-auto" />
-          </Card>
+          </div>
         </section>
         <section aria-labelledby="reading-library-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">

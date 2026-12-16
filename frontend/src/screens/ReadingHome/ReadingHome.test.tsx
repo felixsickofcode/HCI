@@ -29,7 +29,7 @@ function setup(entry = '/reading') {
 }
 
 async function openOwnText() {
-  await userEvent.click(screen.getByRole('button', { name: 'Mở khung nhập văn bản' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Khung nhập liệu' }));
   return screen.getByRole('textbox', { name: 'Văn bản cần đọc' });
 }
 
@@ -79,6 +79,7 @@ it('shows continue only for an existing document and includes the original priva
   sessionStorage.setItem('lexiease:reading-document', JSON.stringify(buildArticleDocument('Bài đang đọc', 'Nội dung đang đọc.')));
   setup();
   await screen.findByRole('heading', { name: 'Chú mèo của Lan' });
+  await openOwnText();
   const strip = screen.getByRole('list', { name: 'Định dạng hỗ trợ' });
   expect(within(strip).getByText('Văn bản dán')).toBeInTheDocument();
   expect(within(strip).getByText('Không lưu tệp')).toBeInTheDocument();
@@ -206,7 +207,18 @@ it('preserves a pasted draft while the input panel is collapsed', async () => {
   const user = userEvent.setup();
   setup();
   await user.type(await openOwnText(), 'Văn bản tôi đang soạn.');
-  await user.click(screen.getByRole('button', { name: 'Thu gọn khung nhập' }));
+  await user.click(screen.getByRole('button', { name: 'Khung nhập liệu' }));
   expect(screen.queryByRole('textbox', { name: 'Văn bản cần đọc' })).not.toBeInTheDocument();
   expect(await openOwnText()).toHaveValue('Văn bản tôi đang soạn.');
+});
+
+it('opens the same currently active lesson directly without showing replacement dialog', async () => {
+  sessionStorage.setItem(
+    'lexiease:reading-document',
+    JSON.stringify(buildArticleDocument(lesson.title, 'Lan có một con mèo.', lesson.id)),
+  );
+  setup();
+  await userEvent.click(await screen.findByRole('button', { name: 'Mở bài: Chú mèo của Lan' }));
+  expect(screen.queryByRole('dialog', { name: 'Mở văn bản mới?' })).not.toBeInTheDocument();
+  expect(screen.getByText(/reading:cat/)).toBeInTheDocument();
 });

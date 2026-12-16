@@ -37,7 +37,7 @@
 }
 
 /* Thanh bên trái: hover nền dịu; mục đang chọn (aria-current) giữ nền surface-container-high. */
-.reader-nav a:not([aria-current]):hover,
+.reader-nav a:not([aria-current]):not(.reader-brand-logo):hover,
 .reader-nav button:not([aria-current]):hover {
   background-color: var(--state-hover);
 }
@@ -91,10 +91,11 @@
 }
 
 .reader-word-active {
-  background-color: rgb(var(--c-tertiary-fixed));
-  color: rgb(var(--c-on-tertiary-fixed));
-  outline: 1.5px solid rgb(var(--c-tertiary));
-  border-radius: 0.25rem;
+  background-color: rgb(var(--c-reading-mismatch));
+  color: rgb(var(--c-on-reading-mismatch));
+  border-radius: 2px;
+  padding-inline: 0.125rem;
+  box-decoration-break: clone;
 }
 
 .reader-saved-highlight {

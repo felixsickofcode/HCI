@@ -279,22 +279,22 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
 
   return (
     <div
-      className={`w-full h-full min-h-[300px] xl:min-h-0 flex items-center justify-center relative overflow-hidden select-none ${className}`}
+      className={`w-full h-full min-h-[300px] xl:min-h-0 flex items-center justify-center relative overflow-hidden select-none [container-type:size] ${className}`}
     >
       {/* Toàn bộ sân khấu hình tròn dịch nhẹ sang trái khi mở hướng dẫn để khối mô tả bên phải không bị cắt */}
       <div
         className={`relative w-full h-full px-6 py-12 flex items-center justify-center transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          helpOpen && !compactRightSpace ? 'xl:-translate-x-[6.5rem]' : ''
+          helpOpen && !compactRightSpace ? 'xl:-translate-x-[8.5rem]' : ''
         }`}
       >
-        {/* Đường tròn lớn cắt gọn theo mép trên/dưới (không có viền ngang trên dưới) */}
+        {/* Đường tròn lớn cắt gọn theo mép trên/dưới (không có viền ngang trên dưới), nhỏ hơn ~10% và giới hạn theo chiều rộng để popup bên phải không bị che */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[175%] aspect-square rounded-full bg-surface-container-lowest border border-outline-variant shadow-card-subtle"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(156cqh,74cqw)] aspect-square rounded-full bg-surface-container-lowest border border-outline-variant shadow-card-subtle"
         />
 
         {/* Cung phải: bấm nút ? để trượt lên đầu cung thành dấu × và mở 4 giác quan phía dưới */}
-        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[175%] aspect-square z-20">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(156cqh,74cqw)] aspect-square z-20">
           {/* Nút ? / × và khối nhắc "Hãy thực hiện đồng thời" */}
           <div
             style={helpOpen ? HELP_BUTTON_POS.open : HELP_BUTTON_POS.closed}
@@ -401,9 +401,9 @@ export const StrokeGuide: React.FC<StrokeGuideProps> = ({
           })}
         </div>
 
-        {/* Khung vẽ chính: Chữ lớn căn đúng tâm hình học */}
+        {/* Khung vẽ chính: Chữ lớn căn đúng tâm hình học (nhỏ hơn ~10%) */}
         <div className="relative z-10 flex items-center justify-center w-full h-full min-h-0">
-          <div className="relative flex items-center justify-center w-full max-w-[680px] h-full min-h-0">
+          <div className="relative flex items-center justify-center w-[90%] max-w-[612px] h-[90%] min-h-0">
             {/* Đường kẻ dóng ngang dọc (trang trí nhẹ) */}
             <svg
               className="absolute inset-0 w-full h-full text-outline-variant pointer-events-none"

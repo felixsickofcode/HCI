@@ -32,7 +32,7 @@ export const ReadingLibraryFilters: React.FC<ReadingLibraryFiltersProps> = ({ fi
     })),
   ];
   return <div className="mt-5 space-y-4">
-    <div>
+    <div className="max-w-md">
       <label htmlFor="reading-library-search" className="mb-2 block text-base font-emphasis">Tìm bài đọc</label>
       <Input id="reading-library-search" variant="filled" type="search" icon="search" maxLength={250} autoComplete="off"
         value={filters.query} placeholder="Nhập tên bài hoặc từ khóa…"

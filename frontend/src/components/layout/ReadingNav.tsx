@@ -214,8 +214,7 @@ export function ReadingNav({
             to="/"
             onClick={onCloseMobile}
             aria-label="LexiEase, về trang chủ"
-            title="Trang chủ"
-            className="flex items-center gap-2.5 rounded-card transition-transform active:scale-press"
+            className="reader-brand-logo flex items-center gap-2.5 rounded-card"
           >
             {brandBadge}
             <span aria-hidden={isCollapsed || undefined}>{wordmark}</span>
@@ -293,9 +292,6 @@ export function ReadingNav({
                   )}
                   <span className="truncate">{accountProgress ? accountRank.title : 'Học viên'}</span>
                 </span>
-              </span>
-              <span className="material-symbols-outlined shrink-0 pr-2 text-[20px] text-on-surface-variant" aria-hidden="true">
-                {profileMenu ? 'expand_more' : 'expand_less'}
               </span>
             </button>
           ) : (
@@ -392,7 +388,7 @@ export function ReadingNav({
               onClick={() => openSettings(profileRef.current)}
               className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-card-subtle" aria-hidden="true">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-on-surface-variant" aria-hidden="true">
                 <span className="material-symbols-outlined text-[18px]">settings</span>
               </span>
               Cài đặt
@@ -406,7 +402,7 @@ export function ReadingNav({
               }}
               className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-primary shadow-card-subtle" aria-hidden="true">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-primary" aria-hidden="true">
                 <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
               </span>
               Thành tựu học tập
@@ -422,7 +418,7 @@ export function ReadingNav({
               }}
               className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-error transition-colors hover:bg-error-container/50"
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-error shadow-card-subtle" aria-hidden="true">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-error" aria-hidden="true">
                 <span className="material-symbols-outlined text-[18px]">logout</span>
               </span>
               Đăng xuất

@@ -77,7 +77,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
           const cardClass = isAnswerOption
             ? 'bg-primary-fixed ring-2 ring-primary shadow-ui-float'
             : isWrongChosen
-              ? 'border-2 border-tertiary bg-tertiary-fixed'
+              ? 'border-2 border-error bg-error-container'
               : isAnswered
                 ? 'border-2 border-outline-variant bg-surface-container'
                 : 'bg-surface-container-lowest shadow-ui-float enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08]';
@@ -112,7 +112,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
                   isAnswerOption
                     ? 'text-on-primary-fixed'
                     : isWrongChosen
-                      ? 'text-on-tertiary-fixed'
+                      ? 'text-on-error-container'
                       : 'text-on-surface'
                 }`}
                 aria-hidden="true"
@@ -126,7 +126,7 @@ export const Step4QuizSection: React.FC<Step4QuizSectionProps> = ({
                 </span>
               )}
               {isWrongChosen && (
-                <span className="inline-flex items-center gap-1 font-label text-base font-emphasis text-on-tertiary-fixed" aria-hidden="true">
+                <span className="inline-flex items-center gap-1 font-label text-base font-emphasis text-on-error-container" aria-hidden="true">
                   <span className="material-symbols-outlined text-[20px]">info</span>
                   Bạn đã chọn
                 </span>

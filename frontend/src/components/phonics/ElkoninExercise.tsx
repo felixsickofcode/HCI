@@ -275,7 +275,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
             isCorrect
               ? 'border-primary bg-primary-fixed'
               : isAnswered
-                ? 'border-tertiary bg-tertiary-fixed'
+                ? 'border-error bg-error-container'
                 : 'border-outline-variant bg-surface-container-low'
           }`}
           aria-label={isAnswered ? `Kết quả ${item.word}` : 'Kết quả chưa biết'}
@@ -283,7 +283,7 @@ export const ElkoninExercise = forwardRef<ElkoninExerciseHandle, ElkoninExercise
           {isAnswered ? (
             <span
               className={`${item.word.length >= 4 ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'} font-bold animate-ui-fade ${LESSON_FONT_CLASS} ${
-                isCorrect ? 'text-on-surface' : 'text-on-tertiary-fixed'
+                isCorrect ? 'text-on-surface' : 'text-on-error-container'
               }`}
             >
               {item.word}

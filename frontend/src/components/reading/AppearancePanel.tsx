@@ -4,7 +4,7 @@ import {
 } from '../../context/DisplaySettingsProvider';
 import type { DisplaySettings, FontFamily } from '../../lib/api';
 import { ReaderSlider } from './ReaderSlider';
-import { Button, ThemeDock } from '../common';
+import { ThemeDock } from '../common';
 
 const FONT_LABELS: Record<FontFamily, string> = {
   inter: 'Inter',
@@ -35,20 +35,25 @@ export function AppearancePanel({ settings: s, assist, onChange, onAssistChange 
       </section>
 
       <section aria-label="Phông chữ" className="grid grid-cols-2 gap-2 md:grid-cols-3">
-        {FONT_ORDER.map((key) => (
-          <Button
-            key={key}
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => onChange({ fontFamily: key })}
-            aria-pressed={s.fontFamily === key}
-            className="h-[72px] min-w-0 flex-col !gap-0.5 !rounded-card !px-0 aria-pressed:border-primary aria-pressed:bg-primary-fixed"
-          >
-            <span aria-hidden="true" className="text-[22px] leading-none" style={{ fontFamily: FONT_STACKS[key] }}>Ag</span>
-            <span className="whitespace-nowrap font-normal text-on-surface-variant">{FONT_LABELS[key]}</span>
-          </Button>
-        ))}
+        {FONT_ORDER.map((key) => {
+          const active = s.fontFamily === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onChange({ fontFamily: key })}
+              aria-pressed={active}
+              className={`inline-flex h-[72px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-card px-0 font-label text-sm transition-colors active:scale-press motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                active
+                  ? 'bg-on-surface text-surface'
+                  : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
+              }`}
+            >
+              <span aria-hidden="true" className="text-[22px] leading-none" style={{ fontFamily: FONT_STACKS[key] }}>Ag</span>
+              <span className={`whitespace-nowrap font-normal ${active ? 'text-surface' : 'text-on-surface-variant'}`}>{FONT_LABELS[key]}</span>
+            </button>
+          );
+        })}
       </section>
 
       <section aria-label="Khoảng cách" className="flex flex-col gap-4">

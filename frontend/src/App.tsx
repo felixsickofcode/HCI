@@ -90,7 +90,7 @@ function GamificationToastOutlet() {
   const visible = queue.slice(-2);
   if (visible.length === 0) return null;
   return (
-    <div className="pointer-events-none fixed left-1/2 top-[5.5rem] z-[110] w-[min(34rem,calc(100vw-1.5rem))] -translate-x-1/2">
+    <div className="pointer-events-none fixed right-4 sm:right-6 top-[66.67%] z-[110] w-[min(20rem,calc(100vw-2rem))]">
       <div className="relative">
         {visible.map((item, idx) => {
           const isOlderBehind = visible.length === 2 && idx === 0;

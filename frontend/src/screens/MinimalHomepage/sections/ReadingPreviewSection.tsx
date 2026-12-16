@@ -107,7 +107,7 @@ export const ReadingPreviewSection: React.FC = () => {
         className="mt-10 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] lg:h-[500px] overflow-hidden rounded-panel bg-surface-container-lowest transition-shadow duration-200 hover:shadow-ui-float has-[:focus-visible]:shadow-ui-float motion-reduce:transition-none"
       >
         {/* Cột cài đặt: nằm thẳng trên thẻ, không khung riêng */}
-        <div className="flex min-h-0 flex-col gap-3 p-6 lg:overflow-y-auto">
+        <div className="flex min-h-0 flex-col gap-3 p-6 lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div>
             <span id="preview-theme-label" className="text-sm font-label text-on-surface-variant">Màu nền</span>
             <div className="mt-2">
@@ -185,14 +185,13 @@ export const ReadingPreviewSection: React.FC = () => {
               tabIndex={0}
               role="region"
               aria-label="Nội dung xem trước, có thể cuộn"
-              className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-6 lg:px-8"
+              className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               style={{
                 fontFamily: FONT_STACKS[settings.fontFamily],
                 fontSize: `${settings.fontSize}px`,
                 lineHeight: settings.lineHeight,
                 letterSpacing: `${settings.letterSpacing}em`,
                 wordSpacing: `${ASSIST_DEFAULTS.wordSpacing}em`,
-                scrollbarColor: `${theme.borderStrong} transparent`,
               }}
             >
               <p className="font-strong" style={{ fontSize: '1.2em', lineHeight: 1.4 }}>

@@ -42,7 +42,7 @@ export const ToneQuizSection: React.FC<ToneQuizSectionProps> = ({
   const wordBoxClass = isAnswered
     ? isCorrect
       ? 'bg-primary-fixed ring-2 ring-primary text-on-primary-fixed shadow-ui-float'
-      : 'border-2 border-tertiary bg-tertiary-fixed text-on-tertiary-fixed'
+      : 'border-2 border-error bg-error-container text-on-error-container'
     : 'bg-surface-container-lowest text-on-surface shadow-ui-float';
 
   return (
@@ -78,7 +78,7 @@ export const ToneQuizSection: React.FC<ToneQuizSectionProps> = ({
           const cardClass = isAnswerOption
             ? 'bg-primary-fixed ring-2 ring-primary shadow-ui-float text-on-primary-fixed'
             : isWrongChosen
-              ? 'border-2 border-tertiary bg-tertiary-fixed text-on-tertiary-fixed'
+              ? 'border-2 border-error bg-error-container text-on-error-container'
               : isAnswered
                 ? 'border-2 border-outline-variant bg-surface-container text-on-surface-variant'
                 : 'bg-surface-container-lowest shadow-ui-float text-on-surface enabled:hover:bg-surface-container-low dark:enabled:hover:bg-white/[0.08]';
@@ -119,7 +119,7 @@ export const ToneQuizSection: React.FC<ToneQuizSectionProps> = ({
                 </span>
               )}
               {isWrongChosen && (
-                <span className="inline-flex items-center gap-1 font-label text-sm font-emphasis text-on-tertiary-fixed" aria-hidden="true">
+                <span className="inline-flex items-center gap-1 font-label text-sm font-emphasis text-on-error-container" aria-hidden="true">
                   <span className="material-symbols-outlined text-[18px]">info</span>
                   Bạn đã chọn
                 </span>

@@ -44,7 +44,7 @@ export const Step3HeaderBar: React.FC<Step3HeaderBarProps> = ({
               isCurrent
                 ? 'bg-on-surface text-surface'
                 : isDoneWrong
-                  ? 'bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim'
+                  ? 'bg-error-container text-on-error-container hover:bg-error-container/80'
                   : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
             }`}
           >

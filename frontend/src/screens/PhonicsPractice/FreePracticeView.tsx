@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, FeedbackBanner } from '../../components/common';
+import { Button } from '../../components/common';
 import { ElkoninExercise, type ElkoninExerciseHandle, type ElkoninItem } from '../../components/phonics';
 import { useAuth } from '../../context/auth-context';
 import { preloadPhonicsSpeech, usePhonicsAudio } from '../../hooks/usePhonicsAudio';
@@ -40,7 +40,7 @@ function fastCloseQuestionToasts() {
 
 export function FreePracticeView() {
   const { user } = useAuth();
-  const { isPlaying, activeUrl, playAudio, stop, lastNotification, clearNotification } = usePhonicsAudio();
+  const { isPlaying, activeUrl, playAudio, stop, clearNotification } = usePhonicsAudio();
   useStudyTimer(Boolean(user), 'free-practice');
 
   const { completedLessonIds: progressCompletedIds, lessonStars } = usePhonicsProgress(user);
@@ -63,8 +63,6 @@ export function FreePracticeView() {
   const [listenResult, setListenResult] = useState<Step4AttemptResult | undefined>(undefined);
   const [toneResult, setToneResult] = useState<ToneQuizResult | undefined>(undefined);
   const [blendState, setBlendState] = useState({ isReady: false, isCorrect: false, isAnswered: false });
-  const [bannerFeedback, setBannerFeedback] = useState<{ id: number; type: 'correct' | 'tryAgain'; message: string } | null>(null);
-  const feedbackSeqRef = useRef(0);
   const elkoninRef = useRef<ElkoninExerciseHandle>(null);
 
   useEffect(() => () => {
@@ -75,7 +73,9 @@ export function FreePracticeView() {
   const currentWord = PRACTICE_WORDS[index % PRACTICE_WORDS.length];
   useEffect(() => {
     preloadPhonicsSpeech([currentWord.word]);
-  }, [currentWord]);
+    clearNotification();
+    playAudio('/assets/audio/silence.wav', { text: currentWord.word });
+  }, [clearNotification, currentWord, index, playAudio]);
 
   const currentKind: QuestionKind = useMemo(() => {
     if (mode !== 'all') return mode;
@@ -90,19 +90,15 @@ export function FreePracticeView() {
         ? blendState.isAnswered
         : Boolean(toneResult);
 
-  const playCurrent = useCallback(
-    (slow = false) => {
-      clearNotification();
-      playAudio('/assets/audio/silence.wav', { slow, text: currentWord.word });
-    },
-    [clearNotification, currentWord.word, playAudio],
-  );
+  const playCurrent = useCallback(() => {
+    clearNotification();
+    playAudio('/assets/audio/silence.wav', { text: currentWord.word });
+  }, [clearNotification, currentWord.word, playAudio]);
 
   const markCorrect = useCallback(
     (replayAudio = true) => {
       setScore((s) => s + 1);
       setStreak((st) => st + 1);
-      setBannerFeedback({ id: ++feedbackSeqRef.current, type: 'correct', message: 'Đúng rồi!' });
       if (replayAudio) {
         playAudio('/assets/audio/silence.wav', { text: currentWord.word });
       }
@@ -116,7 +112,7 @@ export function FreePracticeView() {
             emitToast({
               kind: 'success',
               title: 'Chính xác!',
-              message: 'Bạn đang tích lũy thêm kinh nghiệm và thời gian luyện tập.',
+              message: '',
               xpGained: res.accepted && res.awardedXp > 0 ? res.awardedXp : undefined,
             });
           })
@@ -125,7 +121,7 @@ export function FreePracticeView() {
         emitToast({
           kind: 'success',
           title: 'Chính xác!',
-          message: 'Bạn làm rất tốt! Đăng nhập để lưu điểm kinh nghiệm nhé.',
+          message: 'Đăng nhập để lưu XP.',
         });
       }
     },
@@ -135,18 +131,13 @@ export function FreePracticeView() {
   const markWrong = useCallback(
     (replayAudio = true) => {
       setStreak(0);
-      setBannerFeedback({
-        id: ++feedbackSeqRef.current,
-        type: 'tryAgain',
-        message: `Chưa đúng — đáp án đúng là “${currentWord.word}”.`,
-      });
       if (replayAudio) {
-        playAudio('/assets/audio/silence.wav', { slow: true, text: currentWord.word });
+        playAudio('/assets/audio/silence.wav', { text: currentWord.word });
       }
       emitToast({
         kind: 'encouragement',
-        title: 'Chưa khớp lần này',
-        message: `Đáp án đúng là “${currentWord.word}”.`,
+        title: 'Chưa khớp',
+        message: `Đáp án: “${currentWord.word}”`,
       });
     },
     [currentWord.word, playAudio],
@@ -196,7 +187,6 @@ export function FreePracticeView() {
     setListenResult(undefined);
     setToneResult(undefined);
     setBlendState({ isReady: false, isCorrect: false, isAnswered: false });
-    setBannerFeedback(null);
   }, [clearNotification, stop]);
 
   const handleNext = useCallback(() => {
@@ -268,7 +258,7 @@ export function FreePracticeView() {
       if (isSpace) {
         event.preventDefault();
         event.stopPropagation();
-        playCurrent(false);
+        playCurrent();
         return;
       }
 
@@ -313,22 +303,6 @@ export function FreePracticeView() {
     playCurrent,
   ]);
 
-  const activeBanner = lastNotification
-    ? {
-        key: `hint:${lastNotification}`,
-        type: 'hint' as const,
-        message: lastNotification,
-        onDismiss: clearNotification,
-      }
-    : bannerFeedback
-      ? {
-          key: `feedback:${bannerFeedback.id}`,
-          type: bannerFeedback.type,
-          message: bannerFeedback.message,
-          onDismiss: () => setBannerFeedback(null),
-        }
-      : null;
-
   const checkDisabled = !blendState.isReady || blendState.isAnswered;
   const nextDisabled = !isAnswered;
 
@@ -338,19 +312,6 @@ export function FreePracticeView() {
       completedLessonIds={completedLessonIds}
       lessonStars={mergedLessonStars}
       mainClassName="px-4 sm:px-6 lg:px-8 pt-0 pb-4 flex flex-col gap-1 xl:h-full justify-between"
-      topBarCenter={
-        activeBanner ? (
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 max-w-[min(32rem,calc(100%-6rem))]">
-            <FeedbackBanner
-              key={activeBanner.key}
-              type={activeBanner.type}
-              message={activeBanner.message}
-              onDismiss={activeBanner.onDismiss}
-              className="pointer-events-auto animate-ui-enter"
-            />
-          </div>
-        ) : null
-      }
       topBarRight={
         <Button
           type="button"
@@ -428,7 +389,7 @@ export function FreePracticeView() {
               currentResult={listenResult}
               isPlaying={isPlaying && (activeUrl === currentWord.word || activeUrl === '/assets/audio/silence.wav')}
               activeUrl={activeUrl}
-              onPlayAudio={() => playCurrent(false)}
+              onPlayAudio={() => playCurrent()}
               onChoose={handleChooseListen}
               onAdvance={handleNext}
               hideAdvanceButton
@@ -446,7 +407,7 @@ export function FreePracticeView() {
               isPlaying={isPlaying && (activeUrl === currentWord.word || activeUrl === '/assets/audio/silence.wav')}
               hideInlineFeedback
               onReplay={(_audio, _text, automatic) => {
-                if (!automatic) playCurrent(false);
+                if (!automatic) playCurrent();
               }}
               onStateChange={handleBlendStateChange}
               onAnswerFeedback={handleBlendFeedback}
@@ -460,7 +421,7 @@ export function FreePracticeView() {
               expectedTone={currentWord.tone}
               currentResult={toneResult}
               isPlaying={isPlaying && (activeUrl === currentWord.word || activeUrl === '/assets/audio/silence.wav')}
-              onPlayAudio={() => playCurrent(false)}
+              onPlayAudio={() => playCurrent()}
               onChoose={handleChooseTone}
               replayShortcut="Space"
             />
@@ -468,28 +429,16 @@ export function FreePracticeView() {
         </div>
 
         <nav className="w-full mt-auto pt-3 flex flex-wrap items-center justify-between gap-3 shrink-0 select-none" aria-label="Điều hướng luyện tập">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              icon="slow_motion_video"
-              iconPosition="left"
-              onClick={() => playCurrent(true)}
-            >
-              Nghe chậm
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              icon="skip_next"
-              iconPosition="right"
-              onClick={handleNext}
-            >
-              Đổi câu khác
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            icon="skip_next"
+            iconPosition="right"
+            onClick={handleNext}
+          >
+            Đổi câu khác
+          </Button>
 
           <div className="flex flex-wrap items-center justify-end gap-3">
             {currentKind === 'blend_word' && (
