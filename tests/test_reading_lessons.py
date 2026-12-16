@@ -1,24 +1,35 @@
 """Authored readings and transcript comparison keep Vietnamese tones intact."""
 import unicodedata
+from collections import Counter
+from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
 pytestmark = pytest.mark.no_db
 
 
-def test_three_readings_have_short_sentences_and_grounded_questions():
+def test_reading_library_has_balanced_levels_and_grounded_questions():
     from app.services.reading_lesson_service import list_reading_lessons, reading_catalog
 
     lessons = list_reading_lessons()
-    assert len(lessons) == 3
+    assert len(lessons) == 8
+    assert Counter(lesson["level"] for lesson in lessons) == {"A1": 2, "A2": 2, "B1": 2, "B2": 2}
+    assert len({lesson["id"] for lesson in lessons}) == len(lessons)
+    public = Path(__file__).resolve().parents[1] / "frontend" / "public"
     for lesson in lessons:
-        assert 5 <= len(lesson["sentences"]) <= 7
-        assert len(lesson["questions"]) == 2
+        assert 5 <= len(lesson["sentences"]) <= 12
+        assert 2 <= len(lesson["questions"]) <= 4
+        assert lesson["topic"]
+        assert lesson["coverImage"].startswith("/assets/reading/")
+        cover = (public / lesson["coverImage"].lstrip("/")).resolve()
+        assert cover.is_relative_to(public.resolve()) and cover.is_file()
         sentences = {item["id"]: item["text"] for item in lesson["sentences"]}
         assert all(0 < len(text) <= 180 for text in sentences.values())
-        assert len(lesson["paragraphs"]) == 3
+        assert 3 <= len(lesson["paragraphs"]) <= 4
         assert [sid for paragraph in lesson["paragraphs"] for sid in paragraph] == list(sentences)
-        assert all(1 <= len(paragraph) <= 3 for paragraph in lesson["paragraphs"])
+        assert all(1 <= len(paragraph) <= 4 for paragraph in lesson["paragraphs"])
+        assert len({item["id"] for item in lesson["questions"]}) == len(lesson["questions"])
         # Default summarization requires at least 300 characters of source text.
         assert len(" ".join(sentences.values())) >= 300
         for question in lesson["questions"]:
@@ -30,6 +41,23 @@ def test_three_readings_have_short_sentences_and_grounded_questions():
         assert catalog["contentVersion"] == lesson["contentVersion"]
 
 
+def test_discovery_metadata_preserves_existing_practice_versions():
+    from app.services.reading_lesson_service import _content_version, list_reading_lessons
+
+    previous = {
+        "reading:chu-meo-cua-lan": "ac0f45262d8479f174767d38169318d313e298b284716bc19da3e900de2b08b9",
+        "reading:buoi-sang-o-vuon": "59d4ac3046e578803c45cbb4b0bc89c27bb5aa7f0de2c087ad186e204b7642dc",
+        "reading:chiec-o-mau-xanh": "559c591f591569c7d30ccd66ea04ed8af90cc47b6103e2cde1cff9de4ae44db1",
+    }
+    lessons = list_reading_lessons()
+    assert {lesson["id"]: lesson["contentVersion"] for lesson in lessons[:3]} == previous
+    lesson = deepcopy(lessons[0])
+    lesson.update(level="B2", topic="Chủ đề khác", coverImage="/assets/reading/other.webp")
+    assert _content_version(lesson) == lessons[0]["contentVersion"]
+    lesson["sentences"][0]["text"] = "Lan có hai con mèo."
+    assert _content_version(lesson) != lessons[0]["contentVersion"]
+
+
 def test_reading_library_response_keeps_paragraph_structure():
     from app.schemas.reading_lesson import ReadingLibraryRead
     from app.services.reading_lesson_service import list_reading_lessons
@@ -37,6 +65,10 @@ def test_reading_library_response_keeps_paragraph_structure():
     lessons = list_reading_lessons()
     response = ReadingLibraryRead.model_validate({"items": lessons}).model_dump(by_alias=True)
     assert response["items"][0]["paragraphs"] == lessons[0]["paragraphs"]
+    for source, item in zip(lessons, response["items"]):
+        assert item["level"] == source["level"]
+        assert item["topic"] == source["topic"]
+        assert item["coverImage"] == source["coverImage"]
 
 
 @pytest.mark.parametrize("actual,outcome", [

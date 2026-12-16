@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 
 test('library replacement preserves the old document until confirmation and supports keyboard cancellation', async ({ page }, info) => {
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).click();
+  await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` }).click();
   await expect(page.getByRole('heading', { level: 1, name: lessons[0].title, exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Mở văn bản mới?' })).toHaveCount(0);
   const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
@@ -78,6 +78,7 @@ for (const path of ['/reading', '/']) {
       value: JSON.stringify(existingDocument),
     });
     await page.goto(path);
+    if (path === '/reading') await page.getByRole('button', { name: 'Mở khung nhập văn bản', exact: true }).click();
     const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
     const input = page.getByRole('textbox');
     await input.fill(draft);
@@ -133,3 +134,85 @@ test('reader paste confirmation stays in its native dialog and restores the draf
   await expect(page.getByLabel('Nội dung tài liệu', { exact: true })).toBeFocused();
   expect(JSON.parse((await page.evaluate(key => sessionStorage.getItem(key), storageKey))!).text).toBe(draft);
 });
+
+for (const path of ['/reading', '/', '/reading/document']) {
+  test(`file replacement on ${path} requires confirmation and preserves the current document on cancellation or failure`, async ({ page }) => {
+    await page.addInitScript(({ key, value }) => sessionStorage.setItem(key, value), {
+      key: storageKey,
+      value: JSON.stringify(existingDocument),
+    });
+    let mode: 'pending' | 'error' | 'success' = 'error';
+    let uploads = 0;
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const content = 'Nội dung mới từ tệp chỉ thay bài cũ sau khi bạn xác nhận.';
+    await page.route('**/api/v1/documents/extract-text', async route => {
+      uploads += 1;
+      const current = mode;
+      if (current === 'pending') await pending;
+      try {
+        if (current === 'error') await route.fulfill({ status: 503, json: { detail: 'Extraction unavailable' } });
+        else await route.fulfill({ json: { text: content, source: 'pdf', pageCount: 1, charCount: content.length, ocrUsed: false } });
+      } catch { /* Cancelling extraction aborts the pending request. */ }
+    });
+    await page.goto(path);
+    if (path === '/reading') await page.getByRole('button', { name: 'Mở khung nhập văn bản', exact: true }).click();
+    if (path === '/reading/document') {
+      await page.getByRole('toolbar', { name: 'Công cụ đọc' }).getByRole('button', { name: 'Đọc văn bản khác', exact: true }).click();
+    }
+    const previous = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
+    const input = page.getByRole('textbox', { name: 'Văn bản cần đọc', exact: true });
+    await input.fill(draft);
+    const upload = page.getByLabel('Chọn tệp Word DOCX, PDF hoặc ảnh', { exact: true });
+    const file = { name: 'bai-doc-moi.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-test') };
+    const confirmation = page.getByRole('dialog', { name: 'Mở văn bản mới?' });
+
+    await upload.setInputFiles(file);
+    await expect(confirmation).toBeVisible();
+    await expect(confirmation).toContainText(existingDocument.title);
+    await expect(confirmation).toContainText(file.name);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    expect(uploads).toBe(0);
+    expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBe(previous);
+    await confirmation.getByRole('button', { name: 'Giữ văn bản hiện tại', exact: true }).click();
+    await expect(confirmation).toHaveCount(0);
+    await expect(input).toHaveValue(draft);
+    expect(uploads).toBe(0);
+
+    await upload.setInputFiles(file);
+    await expect(confirmation).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(confirmation).toHaveCount(0);
+    await expect(input).toHaveValue(draft);
+    expect(uploads).toBe(0);
+
+    await upload.setInputFiles(file);
+    await confirmation.getByRole('button', { name: 'Mở văn bản mới', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('Máy chủ chưa bật được chức năng nhận dạng chữ.');
+    expect(uploads).toBe(1);
+    expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBe(previous);
+    await expect(input).toHaveValue(draft);
+    await expect(input).toBeEnabled();
+
+    mode = 'pending';
+    await upload.setInputFiles(file);
+    await confirmation.getByRole('button', { name: 'Mở văn bản mới', exact: true }).click();
+    await expect.poll(() => uploads).toBe(2);
+    await page.getByRole('button', { name: 'Hủy xử lý tệp', exact: true }).click();
+    release();
+    await expect(input).toBeEnabled();
+    await expect(input).toHaveValue(draft);
+    expect(await page.evaluate(key => sessionStorage.getItem(key), storageKey)).toBe(previous);
+
+    mode = 'success';
+    await upload.setInputFiles(file);
+    await confirmation.getByRole('button', { name: 'Mở văn bản mới', exact: true }).click();
+    await expect(page).toHaveURL(/\/reading\/document$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'bai-doc-moi', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(uploads).toBe(3);
+    const document = JSON.parse((await page.evaluate(key => sessionStorage.getItem(key), storageKey))!) as ReadingDocument;
+    expect(document.text).toBe(content);
+    expect(document.fileName).toBe(file.name);
+  });
+}

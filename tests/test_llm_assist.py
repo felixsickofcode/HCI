@@ -77,10 +77,38 @@ def test_payload_limit_and_hourly_quota():
     service = LLMAssistService(provider, hourly_limit=1)
     with pytest.raises(AssistTooLargeError):
         asyncio.run(service.explain_word(request(context_text="x" * 4001), 1))
-    asyncio.run(service.explain_word(request(), 1))
+    first = asyncio.run(service.explain_word(request(), 1))
+    assert first.cached is False
+    # Cache hits should not consume hourly quota.
+    cached = asyncio.run(service.explain_word(request(), 1))
+    assert cached.cached is True
     with pytest.raises(AssistRateLimitError):
-        asyncio.run(service.explain_word(request(), 1))
+        asyncio.run(service.explain_word(request(context_text="Em học toán.", selected_text="toán", start=7, end=11), 1))
     assert len(provider.calls) == 1
+
+
+def test_provider_failure_refunds_quota_and_non_reasoning_model_omits_reasoning_params(monkeypatch):
+    class FailingProvider(FakeProvider):
+        async def explain(self, term, context):
+            raise AssistTimeoutError()
+
+    service = LLMAssistService(FailingProvider(), hourly_limit=1)
+    with pytest.raises(AssistTimeoutError):
+        asyncio.run(service.explain_word(request(), 1))
+    # Quota was refunded after the provider error, so the user can retry.
+    with pytest.raises(AssistTimeoutError):
+        asyncio.run(service.explain_word(request(), 1))
+
+    captured = {}
+
+    async def respond(self, url, *, headers, json, timeout):
+        captured.update(json)
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"meaning":"Nghĩa","example":"Ví dụ."}'}}]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    asyncio.run(GroqProvider("local-test-key", "llama-3.3-70b-versatile", 20).explain("từ", "đoạn"))
+    assert "reasoning_effort" not in captured
+    assert "include_reasoning" not in captured
 
 
 def test_groq_request_and_invalid_output(monkeypatch):

@@ -82,13 +82,11 @@ export function ReadingAssistPanel({ settings: s, assist, theme, onChange, onAss
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChange({ focus: { lineCount: count } })}
-                    className="min-h-10 flex-1 rounded-card font-label text-sm transition-colors"
-                    style={{
-                      backgroundColor: active ? theme.accentSoft : theme.surfaceBg,
-                      border: `1.5px solid ${active ? theme.accent : theme.border}`,
-                      color: active ? theme.activeFg : theme.fg,
-                      fontWeight: active ? 600 : 400,
-                    }}
+                    className={`min-h-[44px] flex-1 whitespace-nowrap rounded-full px-3 font-label text-sm transition-colors active:scale-press motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      active
+                        ? 'bg-on-surface font-emphasis text-surface'
+                        : 'bg-surface-container-low text-on-surface hover:bg-surface-container dark:hover:bg-white/[0.08]'
+                    }`}
                   >
                     {count} dòng
                   </button>

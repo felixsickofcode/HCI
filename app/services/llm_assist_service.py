@@ -30,16 +30,45 @@ class LLMAssistService:
         self._cache: OrderedDict[str, tuple[float, Explanation]] = OrderedDict()
         self._usage: dict[int, deque[float]] = defaultdict(deque)
 
+    def _prune_usage(self, user_id: int, now: float) -> deque[float]:
+        usage = self._usage.get(user_id)
+        if usage is None:
+            usage = deque()
+            self._usage[user_id] = usage
+            return usage
+        while usage and now - usage[0] >= 3600:
+            usage.popleft()
+        if not usage:
+            self._usage.pop(user_id, None)
+            usage = deque()
+            self._usage[user_id] = usage
+        return usage
+
+    def _refund_usage(self, user_id: int, timestamp: float) -> None:
+        with self._lock:
+            usage = self._usage.get(user_id)
+            if not usage:
+                return
+            for item in reversed(usage):
+                if item == timestamp:
+                    usage.remove(item)
+                    break
+            if not usage:
+                self._usage.pop(user_id, None)
+
     async def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
         now = monotonic()
         with self._lock:
-            usage = self._usage[user_id]
-            while usage and now - usage[0] >= 3600:
-                usage.popleft()
+            usage = self._prune_usage(user_id, now)
             if len(usage) >= self.hourly_limit:
-                raise AssistRateLimitError()
+                raise AssistRateLimitError("Đã hết lượt tạo câu hỏi trong giờ này. Hãy thử lại sau")
             usage.append(now)
-        return validate_questions(await self.provider.reading_questions(request), request)
+        try:
+            raw = await self.provider.reading_questions(request)
+        except Exception:
+            self._refund_usage(user_id, now)
+            raise
+        return validate_questions(raw, request)
 
     async def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
         context = request.context_text
@@ -59,12 +88,6 @@ class LLMAssistService:
         now = monotonic()
         digest = sha256(f"{self.PROMPT_VERSION}\0{self.provider.model}\0{user_id}\0{context}\0{request.start}\0{request.end}".encode()).hexdigest()
         with self._lock:
-            usage = self._usage[user_id]
-            while usage and now - usage[0] >= 3600:
-                usage.popleft()
-            if len(usage) >= self.hourly_limit:
-                raise AssistRateLimitError()
-            usage.append(now)
             entry = self._cache.get(digest)
             if entry and now - entry[0] < self.CACHE_TTL_SECONDS:
                 self._cache.move_to_end(digest)
@@ -74,8 +97,16 @@ class LLMAssistService:
                 self._cache.pop(digest, None)
                 explanation = None
                 cached = False
+                usage = self._prune_usage(user_id, now)
+                if len(usage) >= self.hourly_limit:
+                    raise AssistRateLimitError()
+                usage.append(now)
         if explanation is None:
-            explanation = await self.provider.explain(selected, context)
+            try:
+                explanation = await self.provider.explain(selected, context)
+            except Exception:
+                self._refund_usage(user_id, now)
+                raise
             with self._lock:
                 self._cache[digest] = (monotonic(), explanation)
                 self._cache.move_to_end(digest)

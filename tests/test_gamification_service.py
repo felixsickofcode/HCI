@@ -185,3 +185,47 @@ def test_level_20_and_rank_titles():
     assert GamificationService.rank_title(0) == "Người mới bắt đầu"
     assert GamificationService.rank_title(6) == "Độc giả chăm chỉ"
     assert GamificationService.rank_title(20) == "Huyền thoại LexiEase"
+
+
+def test_all_rounder_counts_pdf_badges_and_awards_250_xp_once():
+    repo = FakeRepository()
+    service = GamificationService(repo)
+    feature_events = [
+        ("f:theme", "theme_changed"),
+        ("f:font", "font_changed"),
+        ("f:ruler", "ruler_used"),
+        ("f:tts", "tts_used"),
+        ("f:explain", "explain_used"),
+        ("f:summary", "summary_used"),
+        ("f:highlight", "highlight_used"),
+        ("f:library", "library_visited"),
+        ("f:feedback", "feedback_sent"),
+    ]
+    for event_key, event_type in feature_events:
+        service.record_event(1, LearningEventCreate(event_key=event_key, event_type=event_type))
+
+    # 9 badges so far — all_rounder must not unlock yet
+    progress_before = service.get_achievements(1)
+    assert len(progress_before.achievements) == 9
+    assert "all_rounder" not in progress_before.achievements
+
+    # 10th badge comes from PDF upload: pdf_upload_1 (25 XP) + all_rounder (250 XP)
+    _, new_achievements, awarded_xp = service.record_pdf_upload(1)
+    assert "pdf_upload_1" in new_achievements
+    assert "all_rounder" in new_achievements
+    assert awarded_xp == 25 + GamificationService.ALL_ROUNDER_XP
+
+    xp_after_unlock = repo.profile.xp
+    progress_after = service.get_achievements(1)
+    assert "all_rounder" in progress_after.achievements
+    assert repo.profile.xp == xp_after_unlock
+
+
+def test_all_rounder_does_not_unlock_below_ten_badges():
+    repo = FakeRepository()
+    service = GamificationService(repo)
+    for idx, ev_type in enumerate(("theme_changed", "font_changed", "ruler_used", "tts_used", "explain_used")):
+        service.record_event(1, LearningEventCreate(event_key=f"f:{idx}", event_type=ev_type))
+    progress = service.get_achievements(1)
+    assert len(progress.achievements) == 5
+    assert "all_rounder" not in progress.achievements

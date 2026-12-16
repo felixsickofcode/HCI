@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { contentVersion, explainWord } from '../lib/assist';
 import type { ExplanationResponse, WordSelection } from '../lib/assist';
 import type { ReadingBlock } from '../lib/document';
-import { ApiError, recordLearningEvent } from '../lib/api';
+import { ApiError, recordLearningEvent, tokenStore } from '../lib/api';
 
 export function useWordExplanation(documentId: string | undefined, blocks: ReadingBlock[]) {
   const [selection, setSelection] = useState<WordSelection | null>(null);
@@ -50,6 +50,7 @@ export function useWordExplanation(documentId: string | undefined, blocks: Readi
     setLoading(true);
     setError('');
     setNeedsLogin(false);
+    const hadToken = Boolean(tokenStore.get());
     const promise = (async (): Promise<ExplanationResponse | null> => {
     try {
       const version = await contentVersion(blocks);
@@ -79,7 +80,7 @@ export function useWordExplanation(documentId: string | undefined, blocks: Readi
       if (requestSequence === sequence.current && !abort.signal.aborted) {
         if (cause instanceof ApiError && cause.status === 401) {
           setNeedsLogin(true);
-          setError('Phiên đăng nhập đã hết hạn.');
+          setError(hadToken ? 'Phiên đăng nhập đã hết hạn.' : 'Hãy đăng nhập để dùng tính năng giải nghĩa từ.');
         } else {
           setError(cause instanceof Error ? cause.message : 'Không thể giải nghĩa lúc này.');
         }

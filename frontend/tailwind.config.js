@@ -70,6 +70,10 @@ export default {
         "success-container": "rgb(var(--c-success-container) / <alpha-value>)",
         "on-success-container": "rgb(var(--c-on-success-container) / <alpha-value>)",
 
+        // Đối chiếu câu đọc: hồng dịu, tách với màu báo lỗi hệ thống.
+        "reading-mismatch": "rgb(var(--c-reading-mismatch) / <alpha-value>)",
+        "on-reading-mismatch": "rgb(var(--c-on-reading-mismatch) / <alpha-value>)",
+
         // Giấy ngà (tên cũ giữ lại)
         "paper-cream": "rgb(var(--c-paper-cream) / <alpha-value>)",
         "parchment-floor": "rgb(var(--c-parchment-floor) / <alpha-value>)",

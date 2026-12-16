@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { AuthUser } from '../../lib/api';
 import { SettingsDialog } from '../settings';
+import { AccountMenuHeader } from './AccountMenuHeader';
+import { resolveRank, useAccountRank } from './account-rank';
 import { PhonicsLessonTree } from './PhonicsLessonTree';
 
 export interface ReadingNavPhonicsProps {
   activeLessonId?: string;
   /** Bài đã hoàn thành, hiện dấu ✓ (usePhonicsProgress). */
   completedLessonIds?: string[];
+  /** Số sao 1–3 đã đạt theo từng bài. */
+  lessonStars?: Record<string, 1 | 2 | 3>;
   onSelectLesson?: (id: string) => void;
-  showingResults?: boolean;
 }
 
 export interface ReadingNavProps {
@@ -66,6 +69,8 @@ export function ReadingNav({
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Nút đã mở cửa sổ Cài đặt (bánh răng hoặc ô tài khoản), để trả focus khi đóng.
   const settingsOpenerRef = useRef<HTMLElement | null>(null);
+  const { progress: accountProgress, loading: accountProgressLoading } = useAccountRank(user?.id, Boolean(profileMenu));
+  const accountRank = resolveRank(accountProgress);
 
   function openSettings(opener: HTMLElement | null) {
     setProfileMenu(null);
@@ -81,7 +86,7 @@ export function ReadingNav({
     const rect = profileRef.current?.getBoundingClientRect();
     if (!rect) return;
     setProfileMenu({
-      left: Math.max(8, Math.min(rect.left, window.innerWidth - 272)),
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - 312)),
       bottom: Math.max(8, window.innerHeight - rect.top + 8),
     });
   }
@@ -162,7 +167,7 @@ export function ReadingNav({
 
   const profileAvatar = (size: 'md' | 'sm') => (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-full bg-primary font-label text-sm font-strong text-on-primary ${
+      className={`flex shrink-0 items-center justify-center rounded-full bg-primary font-label text-sm font-strong text-on-primary shadow-card-subtle ${
         size === 'md' ? 'h-10 w-10' : 'h-9 w-9'
       }`}
       aria-hidden="true"
@@ -258,8 +263,8 @@ export function ReadingNav({
               <PhonicsLessonTree
                 activeLessonId={phonics?.activeLessonId}
                 completedLessonIds={phonics?.completedLessonIds}
+                lessonStars={phonics?.lessonStars}
                 onSelectLesson={phonics?.onSelectLesson}
-                showingResults={phonics?.showingResults}
               />
             </div>
           )}
@@ -280,7 +285,14 @@ export function ReadingNav({
               {profileAvatar('md')}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-label text-sm font-emphasis text-on-surface">{user.fullName}</span>
-                <span className="block whitespace-nowrap font-label text-sm text-on-surface-variant">Học viên</span>
+                <span className="flex items-center gap-1 truncate font-label text-sm text-on-surface-variant">
+                  {accountProgress && (
+                    <span className="material-symbols-outlined shrink-0 text-[15px] text-tertiary [font-variation-settings:'FILL'_1]" aria-hidden="true">
+                      {accountRank.tier.icon}
+                    </span>
+                  )}
+                  <span className="truncate">{accountProgress ? accountRank.title : 'Học viên'}</span>
+                </span>
               </span>
               <span className="material-symbols-outlined shrink-0 pr-2 text-[20px] text-on-surface-variant" aria-hidden="true">
                 {profileMenu ? 'expand_more' : 'expand_less'}
@@ -369,38 +381,53 @@ export function ReadingNav({
           ref={profileMenuRef}
           role="menu"
           aria-label="Tài khoản"
-          className="fixed z-50 w-64 rounded-card border border-outline-variant bg-surface-container-lowest p-2 text-on-surface shadow-ui-float"
+          className="fixed z-50 w-[min(18.5rem,calc(100vw-1.5rem))] rounded-card border border-outline-variant bg-surface-container-lowest p-2 text-on-surface shadow-ui-float"
           style={{ left: profileMenu.left, bottom: profileMenu.bottom }}
         >
-          <div className="flex items-center gap-3 rounded-card px-2.5 py-2">
-            {profileAvatar('sm')}
-            <span className="min-w-0">
-              <span className="block truncate font-label text-sm font-emphasis">{user.fullName}</span>
-              <span className="block truncate font-label text-sm text-on-surface-variant">{user.email}</span>
-            </span>
+          <AccountMenuHeader user={user} progress={accountProgress} loading={accountProgressLoading} />
+          <div className="mt-2 flex flex-col gap-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => openSettings(profileRef.current)}
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-card-subtle" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]">settings</span>
+              </span>
+              Cài đặt
+            </button>
+            <Link
+              to="/achievement"
+              role="menuitem"
+              onClick={() => {
+                setProfileMenu(null);
+                onCloseMobile?.();
+              }}
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-on-surface transition-colors hover:bg-surface-container-low dark:hover:bg-white/[0.08]"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-primary shadow-card-subtle" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
+              </span>
+              Thành tựu học tập
+              <span className="material-symbols-outlined ml-auto text-[18px] text-outline" aria-hidden="true">arrow_forward</span>
+            </Link>
+            <div className="my-1.5 h-px bg-outline-variant" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setProfileMenu(null);
+                onLogout();
+              }}
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-control px-2.5 font-label text-sm font-emphasis text-error transition-colors hover:bg-error-container/50"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control border border-outline-variant bg-surface-container-lowest text-error shadow-card-subtle" aria-hidden="true">
+                <span className="material-symbols-outlined text-[18px]">logout</span>
+              </span>
+              Đăng xuất
+            </button>
           </div>
-          <div className="my-1 border-t border-on-surface/[0.08]" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => openSettings(profileRef.current)}
-            className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-card px-2.5 font-label text-sm font-emphasis transition-colors hover:bg-surface-container-high dark:hover:bg-white/[0.08]`}
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
-            Cài đặt
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setProfileMenu(null);
-              onLogout();
-            }}
-            className="reader-profile-item flex min-h-[44px] w-full items-center gap-2.5 rounded-card px-2.5 font-label text-sm font-emphasis transition-colors hover:bg-surface-container-high dark:hover:bg-white/[0.08] hover:text-on-error-container"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-            Đăng xuất
-          </button>
         </div>
       )}
 

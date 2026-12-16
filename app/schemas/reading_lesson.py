@@ -1,3 +1,5 @@
+from typing import Literal
+
 from app.schemas.base import CamelModel
 
 
@@ -19,6 +21,9 @@ class ReadingLessonRead(CamelModel):
     title: str
     description: str
     icon: str
+    level: Literal["A1", "A2", "B1", "B2"]
+    topic: str
+    cover_image: str
     content_version: str
     sentences: list[ReadingSentenceRead]
     paragraphs: list[list[str]]

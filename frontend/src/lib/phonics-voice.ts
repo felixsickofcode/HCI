@@ -10,7 +10,6 @@ export interface PhonicsVoiceOption {
 
 export const PHONICS_VOICES: PhonicsVoiceOption[] = [
   { id: 'hoaimy', label: 'Giọng nữ' },
-  { id: 'namminh', label: 'Giọng nam' },
 ];
 
 export const DEFAULT_PHONICS_VOICE = PHONICS_VOICES[0].id;

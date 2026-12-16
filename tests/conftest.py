@@ -42,6 +42,13 @@ def _test_database_url() -> str:
     return url.render_as_string(hide_password=False)
 
 
+def pytest_configure() -> None:
+    try:
+        os.environ["DATABASE_URL"] = _test_database_url()
+    except RuntimeError:
+        pass
+
+
 def _ensure_database_exists(test_url: str) -> None:
     url = make_url(test_url)
     admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")

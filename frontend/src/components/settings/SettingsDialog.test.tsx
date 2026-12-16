@@ -51,7 +51,7 @@ describe('SettingsDialog', () => {
       'personTài khoản',
       'paletteGiao diện',
       'volume_upÂm thanh',
-      'workspace_premiumThành tựu',
+      'bar_chartThống kê',
     ]);
     expect(screen.getByRole('tab', { name: /Tài khoản/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
@@ -79,11 +79,12 @@ describe('SettingsDialog', () => {
     expect(screen.getByText('Đã lưu tên mới.')).toBeInTheDocument();
   });
 
-  it('loads achievements and moves between tabs with arrow keys', async () => {
+  it('loads statistics and moves between tabs with arrow keys', async () => {
     api.getAchievementProgress.mockResolvedValue({
-      xp: 75, level: 3, xpToNextLevel: 50, nextLevelXp: 125, levelProgressPercent: 0,
+      xp: 75, level: 3, maxLevel: 20, rankTitle: 'Mầm non đọc chữ',
+      xpToNextLevel: 50, nextLevelXp: 125, levelProgressPercent: 0,
       streakDays: 2, lastLoginDate: null, completedLessons: ['bai-01'], totalStudySeconds: 600,
-      pdfUploadCount: 0, achievements: ['first_lesson'], updatedAt: '',
+      pdfUploadCount: 4, achievements: ['first_lesson', 'vocab_5'], updatedAt: '',
     } satisfies AchievementProgress);
     renderSettings(authValue(user));
 
@@ -92,10 +93,17 @@ describe('SettingsDialog', () => {
     fireEvent.keyDown(accountTab, { key: 'ArrowDown' });
     fireEvent.keyDown(screen.getByRole('tab', { name: /Giao diện/ }), { key: 'ArrowDown' });
     fireEvent.keyDown(screen.getByRole('tab', { name: /Âm thanh/ }), { key: 'ArrowDown' });
-    expect(screen.getByRole('tab', { name: /Thành tựu/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Thống kê/ })).toHaveAttribute('aria-selected', 'true');
 
     expect(await screen.findByText('75 XP')).toBeInTheDocument();
-    expect(screen.getByText('Bước đầu tiên')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Thống kê' })).toBeInTheDocument();
+    expect(screen.getByText('Cấp bậc')).toBeInTheDocument();
+    expect(screen.queryByText('Danh hiệu hiện tại')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Mầm non đọc chữ').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Huy hiệu đã mở')).toBeInTheDocument();
+    expect(screen.getByText('2/34')).toBeInTheDocument();
+    expect(screen.queryByText('Lộ trình 9 mốc danh hiệu')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tài liệu PDF')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Xem tất cả thành tựu/ })).toHaveAttribute('href', '/achievement');
   });
 

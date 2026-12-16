@@ -1,12 +1,16 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.exceptions import AppError
+from app.db.session import get_db
 from app.services.llm_provider import close_http_client
 
 
@@ -34,4 +38,13 @@ async def app_error_handler(_: Request, exc: AppError):
 
 @app.get("/health", tags=["health"])
 def health():
+    return {"status": "ok"}
+
+
+@app.get("/health/ready", tags=["health"])
+def health_ready(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"status": "unavailable"})
     return {"status": "ok"}

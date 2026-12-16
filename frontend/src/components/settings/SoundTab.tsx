@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, GlideSelect } from '../common';
+import { Button, GlideSelect, SpeedChips } from '../common';
 import { DEFAULTS, useDisplaySettings } from '../../context/DisplaySettingsProvider';
 import {
-  getSpeechVoices, hasVietnameseVoice, isSpeechSupported, pickPreferredVoice, SPEECH_SPEEDS, SpeechController,
+  getSpeechVoices, hasVietnameseVoice, isSpeechSupported, pickPreferredVoice, SpeechController,
 } from '../../lib/speech';
 import { ReaderSlider } from '../reading/ReaderSlider';
 import { SettingsGroup, SettingsHeading, SettingsRow } from './SettingsSection';
@@ -124,26 +124,11 @@ export const SoundTab: React.FC = () => {
         </SettingsRow>
 
         <SettingsRow label="Tốc độ" description="Có thể đổi nhanh bằng nút tốc độ trên thanh phát âm.">
-          <div role="group" aria-label="Tốc độ đọc" className="flex flex-wrap gap-2">
-            {SPEECH_SPEEDS.map((speed) => {
-              const active = rate === speed;
-              return (
-                <button
-                  key={speed}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => update({ speech: { rate: speed } })}
-                  className={`min-h-[44px] min-w-[56px] rounded-full border px-3 font-label text-base font-emphasis tabular-nums transition-colors ${
-                    active
-                      ? 'border-primary bg-primary-fixed text-on-surface'
-                      : 'border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface dark:hover:bg-white/[0.08]'
-                  }`}
-                >
-                  {speed.toFixed(1)}×
-                </button>
-              );
-            })}
-          </div>
+          <SpeedChips
+            value={rate}
+            onChange={(speed) => update({ speech: { rate: speed } })}
+            ariaLabel="Tốc độ đọc"
+          />
         </SettingsRow>
 
         <SettingsRow label="Nghe thử" description={`“${SAMPLE}”`}>

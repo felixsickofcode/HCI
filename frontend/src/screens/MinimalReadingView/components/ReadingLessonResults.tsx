@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, Card } from '../../../components/common';
 import { LearningJourneyHero } from '../../../components/learning/LearningJourneyHero';
 import { LearningResultStats } from '../../../components/learning/LearningResultStats';
@@ -10,6 +10,7 @@ import type { LearningItemResult, LearningSession, LearningSupport } from '../..
 import type { ReadingLesson } from '../../../lib/reading-lessons';
 import { learningReviewReason } from '../../../lib/learning-review';
 import { useReviewDeferrals } from '../../../hooks/useReviewDeferrals';
+import { readingLibraryHref } from '../../../lib/reading-library';
 
 export const ReadingLessonResults: React.FC<{
   lesson: ReadingLesson; items: LearningItemResult[]; support?: LearningSupport; busy: boolean;
@@ -17,6 +18,7 @@ export const ReadingLessonResults: React.FC<{
   onSource: (id: string, questionId?: string) => void; onReview: (ids: string[]) => void;
   onWord: (word: string) => void; onRestart: () => void; onFeedback: (helpful: boolean) => void | Promise<unknown>;
 }> = ({ lesson, items, support, busy, round, learnerId = null, onSource, onReview, onWord, onRestart, onFeedback }) => {
+  const { search } = useLocation();
   const [selected, setSelected] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -48,7 +50,7 @@ export const ReadingLessonResults: React.FC<{
     <p className="text-sm leading-relaxed text-on-surface-variant">Kết quả dưới đây được tổng hợp qua các lượt luyện của bài.</p>
 
     <div className="grid gap-4 sm:grid-cols-2">
-      <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+      <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
         <h3 className="flex items-center gap-2 text-xl font-strong leading-snug">
           <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">mic</span>Đọc thành tiếng
         </h3>
@@ -61,7 +63,7 @@ export const ReadingLessonResults: React.FC<{
           { label: 'Đã bỏ qua, chưa tính là luyện đủ', value: `${sentences.filter(item => !learningItemDone(item) && item.status === 'skipped').length} câu` },
         ]} />
       </Card>
-      <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+      <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
         <h3 className="flex items-center gap-2 text-xl font-strong leading-snug">
           <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">forum</span>Đọc hiểu
         </h3>
@@ -76,7 +78,7 @@ export const ReadingLessonResults: React.FC<{
       </Card>
     </div>
 
-    {suggested.length > 0 && <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+    {suggested.length > 0 && <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-strong leading-relaxed text-primary">Bước tiếp theo</p>
@@ -114,7 +116,7 @@ export const ReadingLessonResults: React.FC<{
       </Button>}
     </Card>}
 
-    <Card hoverable={false} className="!p-5 !shadow-none motion-reduce:transition-none sm:!p-6">
+    <Card hoverable={false} className="!p-5 motion-reduce:transition-none sm:!p-6">
       <h3 className="text-xl font-strong leading-snug">Từ và công cụ bạn đã dùng</h3>
       {words.length > 0 && <>
         <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">Các từ bạn đã tra hoặc đang đánh dấu.</p>
@@ -125,7 +127,7 @@ export const ReadingLessonResults: React.FC<{
 
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="secondary" icon="replay" iconPosition="left" disabled={busy} onClick={onRestart}>Luyện lại bài</Button>
-      <Link to="/reading" className="inline-flex min-h-[44px] items-center gap-2 px-2 text-base text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <Link to={readingLibraryHref(search)} className="inline-flex min-h-[44px] items-center gap-2 px-2 text-base text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         Chọn bài khác<span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
       </Link>
     </div>

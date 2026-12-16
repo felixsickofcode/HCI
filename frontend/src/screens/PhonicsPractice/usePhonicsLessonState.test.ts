@@ -3,11 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { allPhonicsLessons } from '../../data/lessons/allLessons';
 import { usePhonicsLessonState } from './usePhonicsLessonState';
 
-function setup() {
-  return renderHook(() => usePhonicsLessonState({
-    lessonData: allPhonicsLessons['bai-01'], activeLessonId: 'bai-01', lessonAvailable: true,
-    user: null, play: vi.fn(), stop: vi.fn(), onToast: vi.fn(),
-  }));
+function setup(playSequence = vi.fn()) {
+  return {
+    playSequence,
+    ...renderHook(() => usePhonicsLessonState({
+      lessonData: allPhonicsLessons['bai-01'], activeLessonId: 'bai-01', lessonAvailable: true,
+      user: null, play: vi.fn(), playSequence, stop: vi.fn(), onToast: vi.fn(),
+    })),
+  };
 }
 
 describe('five-step lesson progress', () => {
@@ -39,5 +42,27 @@ describe('five-step lesson progress', () => {
     act(() => result.current.advanceStep4());
     expect(result.current.currentStep).toBe(5);
     expect(result.current.step5Completed).toBe(false);
+  });
+
+  it('plays blending example "hồ" as sequential segments ["hờ", "ô", "hô", "huyền", "hồ"]', () => {
+    const playSequence = vi.fn();
+    const lessonWithHo = {
+      ...allPhonicsLessons['bai-01'],
+      step2: {
+        ...allPhonicsLessons['bai-01'].step2,
+        examples: [{ parts: ['h', 'ô'], result: 'hồ', audio: '' }],
+      },
+    };
+    const { result } = renderHook(() => usePhonicsLessonState({
+      lessonData: lessonWithHo, activeLessonId: 'bai-01', lessonAvailable: true,
+      user: null, play: vi.fn(), playSequence, stop: vi.fn(), onToast: vi.fn(),
+    }));
+
+    act(() => result.current.runBlendingExample(0));
+
+    expect(playSequence).toHaveBeenCalledWith(
+      ['hờ', 'ô', 'hô', 'huyền', 'hồ'],
+      expect.objectContaining({ activeKey: 'hồ' }),
+    );
   });
 });

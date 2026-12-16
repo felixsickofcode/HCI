@@ -65,9 +65,10 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !googleButtonRef.current) return;
     const container = googleButtonRef.current;
+    let cancelled = false;
 
     const renderButton = () => {
-      if (!window.google || !container) return;
+      if (cancelled || !window.google || !container.isConnected) return;
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: (response) => {
@@ -88,13 +89,21 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
 
     if (window.google) {
       renderButton();
-      return;
+      return () => { cancelled = true; };
     }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.onload = renderButton;
-    document.head.appendChild(script);
+    const src = 'https://accounts.google.com/gsi/client';
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+    if (!script) {
+      script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', renderButton);
+    return () => {
+      cancelled = true;
+      script?.removeEventListener('load', renderButton);
+    };
   }, [loginWithGoogle]);
 
   const switchMode = (nextMode: AuthMode) => {
@@ -164,7 +173,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-12">
-          <div className="w-full max-w-[430px]">
+          <div className="w-full max-w-[460px]">
             <Card hoverable={false} className="rounded-panel !p-6 sm:!p-9">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-sm font-strong text-primary">
                 <span className="h-1.5 w-1.5 rounded-full bg-tertiary" aria-hidden="true" />

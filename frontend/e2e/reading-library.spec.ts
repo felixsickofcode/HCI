@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { ReadingLesson } from '../src/lib/reading-lessons';
 import type { LearningAction, LearningItemResult, LearningSession } from '../src/lib/learning-results';
+import type { WordReadingOutcome } from '../src/types/word-reading';
 
 const lessons: ReadingLesson[] = JSON.parse(readFileSync('../app/data/reading_lessons.json', 'utf8'))
   .map((lesson: ReadingLesson) => ({ ...lesson, contentVersion: 'e2e-v1' }));
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openFirst(page: Page) {
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}`, exact: true }).click();
+  await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}`, exact: true }).click();
   await expect(page).toHaveURL(/\/reading\/document$/);
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng' })).toBeVisible();
 }
@@ -57,6 +58,7 @@ test('library, source review, comprehension results, reload and replay', async (
 
 test('own text opens the existing reader, and support navigation returns to the library', async ({ page }) => {
   await page.goto('/reading');
+  await page.getByRole('button', { name: 'Mở khung nhập văn bản', exact: true }).click();
   await page.getByRole('textbox', { name: 'Văn bản cần đọc' }).fill('Đây là văn bản riêng của tôi.');
   await page.getByRole('button', { name: 'Đọc ngay', exact: true }).click();
   await expect(page).toHaveURL(/\/reading\/document$/);
@@ -72,18 +74,18 @@ test('360px, all themes, reduced motion, keyboard and no horizontal clipping', a
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/reading');
-  await expect(page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` })).toBeVisible();
   for (const theme of ['white', 'cream', 'mint', 'blue', 'dark', 'navy']) {
     await page.evaluate(value => {
       document.documentElement.dataset.theme = value;
       document.documentElement.classList.toggle('dark', value === 'dark' || value === 'navy');
     }, theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const box = await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).boundingBox();
+    const box = await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` }).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   await page.screenshot({ path: testInfo.outputPath('reading-home-mobile-dark.png') });
-  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).focus();
+  await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` }).focus();
   await page.keyboard.press('Enter');
   const skip = page.getByRole('button', { name: 'Bỏ qua câu này', exact: true });
   await skip.focus(); await page.keyboard.press('Enter');
@@ -92,7 +94,7 @@ test('360px, all themes, reduced motion, keyboard and no horizontal clipping', a
   await page.screenshot({ path: testInfo.outputPath('reading-practice-mobile-dark.png') });
 });
 
-async function authenticatedMicrophone(page: Page) {
+async function authenticatedMicrophone(page: Page, speech?: { transcript: string; outcome: WordReadingOutcome }) {
   await page.addInitScript(() => {
     localStorage.setItem('token', 'reading-test-token');
     const streams: MediaStream[] = [];
@@ -135,7 +137,8 @@ async function authenticatedMicrophone(page: Page) {
       const field = (name: string) => body.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]+)`))![1];
       expect(body).toContain('filename="reading.webm"');
       const target = session!.items.find(value => value.itemId === field('itemId'))!;
-      const result = { attemptId: field('attemptId'), itemId: target.itemId, transcript: target.target, outcome: 'matched' as const, provider: 'test', model: 'test' };
+      const result = { attemptId: field('attemptId'), itemId: target.itemId, transcript: speech?.transcript ?? target.target,
+        outcome: speech?.outcome ?? 'matched' as const, provider: 'test', model: 'test' };
       target.latestResult = { ...result, actionId: result.attemptId, recordedAt: new Date().toISOString() };
       target.firstResult ??= target.latestResult; target.attemptCount += 1; target.status = 'completed';
       return route.fulfill({ json: result });
@@ -169,6 +172,52 @@ test('records synthetic audio through the existing speech flow and closes microp
   expect(uploads()).toBe(1);
 });
 
+test('highlights only different words in pink across themes, narrow layouts and restored results', async ({ page }, testInfo) => {
+  const uploads = await authenticatedMicrophone(page, { transcript: 'Lan có con méo nhỏ.', outcome: 'not_matched' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openFirst(page);
+  await page.getByRole('button', { name: 'Bấm để đọc', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Dừng thu', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Dừng thu', exact: true }).click();
+  const practice = page.getByRole('region', { name: 'Luyện đọc thành tiếng', exact: true });
+  const heard = practice.getByText('Máy nghe được:', { exact: false });
+  await expect(heard).toHaveText('Máy nghe được: Lan có con méo nhỏ.');
+  await expect(practice.getByRole('list', { name: 'Các từ chưa khớp' })).toHaveCount(0);
+  const marks = practice.getByRole('mark');
+  await expect(marks).toHaveText(['một', 'mèo', 'méo', 'nhỏ']);
+  expect(uploads()).toBe(1);
+
+  for (const theme of ['white', 'cream', 'mint', 'blue', 'dark', 'navy']) {
+    await page.evaluate(value => {
+      document.documentElement.dataset.theme = value;
+      document.documentElement.classList.toggle('dark', value === 'dark' || value === 'navy');
+    }, theme);
+    await expect.poll(() => marks.first().evaluate(element => {
+      const channels = getComputedStyle(element).getPropertyValue('--c-reading-mismatch').trim().split(/\s+/).join(', ');
+      return getComputedStyle(element).backgroundColor === `rgb(${channels})`;
+    })).toBe(true);
+    for (const width of [1366, 683, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      await heard.scrollIntoViewIfNeeded();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const bounds = await practice.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+      if (theme === 'white' && width === 1366 || theme === 'navy' && width === 360) {
+        await page.screenshot({ path: testInfo.outputPath(`sentence-comparison-${theme}-${width}.png`) });
+      }
+    }
+  }
+  await page.reload();
+  await expect(marks).toHaveText(['một', 'mèo', 'méo', 'nhỏ']);
+  expect(uploads()).toBe(1);
+  await practice.getByRole('button', { name: 'Câu tiếp theo', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(`Câu 2 / ${lessons[0].sentences.length}`, { exact: true })).toBeVisible();
+  await expect(marks).toHaveCount(0);
+  await expect(heard).toHaveCount(0);
+});
+
 test('does not mount guest practice while authentication is still loading', async ({ page }) => {
   await authenticatedMicrophone(page);
   let release!: () => void;
@@ -178,7 +227,7 @@ test('does not mount guest practice while authentication is still loading', asyn
     await route.fulfill({ json: { id: 7, email: 'reading@example.test', fullName: 'Người học thử', isActive: true } });
   });
   await page.goto('/reading');
-  await page.getByRole('button', { name: `Đọc bài này: ${lessons[0].title}` }).click();
+  await page.getByRole('button', { name: `Mở bài: ${lessons[0].title}` }).click();
   await expect(page.getByRole('heading', { name: lessons[0].title, exact: true })).toBeVisible();
   await expect(page.getByText('Đang xác định tài khoản để mở lượt luyện…')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Luyện đọc thành tiếng' })).toHaveCount(0);

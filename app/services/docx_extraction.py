@@ -135,12 +135,18 @@ class _Importer:
             level = level_node.get(qn('w:val'), '0') if level_node is not None else '0'
             if level != '0':
                 self.warn('Danh sách nhiều cấp được hiển thị thành danh sách một cấp trong chế độ đọc.')
-            root = self.document.part.numbering_part.element
-            nums = root.xpath(f'./w:num[@w:numId="{int(number)}"]/w:abstractNumId')
-            formats = root.xpath(
-                f'./w:abstractNum[@w:abstractNumId="{int(nums[0].val)}"]/w:lvl[@w:ilvl="{int(level)}"]/w:numFmt'
-            ) if nums else []
-            fmt = formats[0].get(qn('w:val')) if formats else None
+            try:
+                root = self.document.part.numbering_part.element
+            except (NotImplementedError, KeyError, AttributeError):
+                root = None
+            if root is not None:
+                nums = root.xpath(f'./w:num[@w:numId="{int(number)}"]/w:abstractNumId')
+                formats = root.xpath(
+                    f'./w:abstractNum[@w:abstractNumId="{int(nums[0].val)}"]/w:lvl[@w:ilvl="{int(level)}"]/w:numFmt'
+                ) if nums else []
+                fmt = formats[0].get(qn('w:val')) if formats else None
+            else:
+                fmt = None
             if fmt not in ('bullet', 'decimal'):
                 self.warn('Kiểu đánh số đặc biệt được hiển thị bằng số thứ tự thông thường trong chế độ đọc.')
             return 'listItem', {'list_kind': 'unordered' if fmt == 'bullet' else 'ordered'}
@@ -291,5 +297,5 @@ def extract_docx(data: bytes) -> tuple[list[TextBlock], list[str]]:
         if not importer.blocks:
             raise TextExtractionError('Tệp DOCX không có chữ hoặc ảnh có thể đọc được.')
         return importer.blocks, importer.warnings
-    except (etree.LxmlError, zipfile.BadZipFile, KeyError, ValueError, TypeError, AttributeError, RecursionError):
+    except (etree.LxmlError, zipfile.BadZipFile, KeyError, ValueError, TypeError, AttributeError, RecursionError, NotImplementedError):
         raise TextExtractionError('Tệp DOCX có cấu trúc không được hỗ trợ hoặc bị hỏng. Hãy lưu lại bằng Word rồi thử lại.') from None

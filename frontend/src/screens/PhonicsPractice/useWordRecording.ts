@@ -94,7 +94,13 @@ export function useWordRecording({ onRecorded, prepareForWord = false }: Recordi
     clearTimers();
     const recorder = recorderRef.current;
     if (recorder?.state === 'recording') {
-      try { recorder.stop(); } catch { setError('Chưa dừng được bản thu. Bạn hãy thử thu lại.'); setStatus('error'); }
+      try {
+        recorder.stop();
+        return;
+      } catch {
+        setError('Chưa dừng được bản thu. Bạn hãy thử thu lại.');
+        setStatus('error');
+      }
     }
     stopTracks();
   }, [cancel, clearTimers, stopTracks]);

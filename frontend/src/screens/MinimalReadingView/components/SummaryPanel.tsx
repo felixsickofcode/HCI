@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../../components/common';
 import type { ThemePalette } from '../../../context/DisplaySettingsProvider';
 import type { AuthUser } from '../../../lib/api';
 import type { ReadingBlock } from '../../../lib/document';
@@ -58,6 +59,11 @@ export function SummaryPanel({
 }: SummaryPanelProps) {
   const [mergedView, setMergedView] = useState(false);
   const [copiedMerged, setCopiedMerged] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   const mergedParagraphs = (summary.result?.items ?? []).reduce<{ segNum: number | undefined; texts: string[] }[]>(
     (acc, item) => {
@@ -75,11 +81,12 @@ export function SummaryPanel({
   const mergedText = mergedParagraphs.map((group) => group.texts.join(' ')).join('\n\n');
 
   const handleCopyMerged = () => {
-    if (!mergedText) return;
-    void navigator.clipboard?.writeText(mergedText).then(() => {
+    if (!mergedText || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard.writeText(mergedText).then(() => {
       setCopiedMerged(true);
-      setTimeout(() => setCopiedMerged(false), 1800);
-    });
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedMerged(false), 1800);
+    }).catch(() => {});
   };
   return (
     <section
@@ -335,17 +342,20 @@ export function SummaryPanel({
                     <span className="material-symbols-outlined text-base" aria-hidden="true">article</span>
                     Bản ghép liền mạch
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={handleCopyMerged}
-                    className="inline-flex items-center gap-1 rounded-control px-2 py-1 font-label text-sm font-strong transition-all duration-150 hover:bg-black/5 active:scale-95"
-                    style={{ color: copiedMerged ? theme.activeFg : theme.secondaryText }}
+                    className={`min-h-0 px-2.5 py-1 hover:bg-surface-container dark:hover:bg-white/[0.08] ${
+                      copiedMerged ? '!text-primary' : '!text-on-surface-variant'
+                    }`}
                   >
                     <span className="material-symbols-outlined text-sm" aria-hidden="true">
                       {copiedMerged ? 'check' : 'content_copy'}
                     </span>
                     <span>{copiedMerged ? 'Đã chép' : 'Sao chép'}</span>
-                  </button>
+                  </Button>
                 </div>
                 <div className="space-y-3 font-body text-[15px] leading-[1.75]" style={{ color: theme.fg }}>
                   {mergedParagraphs.map((group, idx) => (
@@ -437,26 +447,13 @@ export function SummaryPanel({
               return (
                 <li
                   key={item.id}
-                  className="group rounded-card p-4 transition-all duration-200"
-                  style={{
-                    backgroundColor: bookmarked
-                      ? theme.warningBg
+                  className={`group rounded-card p-4 text-on-surface shadow-ui-float transition-colors duration-200 ${
+                    bookmarked
+                      ? 'bg-tertiary-fixed ring-2 ring-tertiary'
                       : active
-                        ? theme.accentSoft
-                        : theme.surfaceBg,
-                    border: active
-                      ? `1.5px solid ${theme.accent}`
-                      : bookmarked
-                        ? `1.5px solid ${theme.warningBorder}`
-                        : `1px solid ${theme.border}`,
-                    borderLeft: bookmarked
-                      ? `4px solid ${theme.warningBorder}`
-                      : active
-                        ? `4px solid ${theme.accent}`
-                        : `1px solid ${theme.border}`,
-                    boxShadow: active ? 'var(--shadow-hover)' : undefined,
-                    color: theme.fg,
-                  }}
+                        ? 'bg-surface-container-lowest ring-1 ring-primary/50'
+                        : 'bg-surface-container-lowest'
+                  }`}
                 >
                   <div className="mb-2 flex items-center justify-between gap-2 font-label text-sm font-bold">
                     <button
@@ -467,27 +464,19 @@ export function SummaryPanel({
                       style={{ color: bookmarked ? theme.warningFg : theme.activeFg }}
                     >
                       <span
-                        className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-control px-1.5 text-sm font-bold"
-                        style={{
-                          backgroundColor: bookmarked
-                            ? theme.warningBorder
+                        className={`inline-flex h-5 min-w-[24px] items-center justify-center rounded-control px-1.5 text-sm font-bold ${
+                          bookmarked
+                            ? 'bg-tertiary-fixed-dim text-on-tertiary-fixed'
                             : active
-                              ? theme.accent
-                              : theme.controlBg,
-                          color: bookmarked || active ? theme.accentFg : theme.fg,
-                        }}
+                              ? 'bg-primary text-on-primary'
+                              : 'bg-surface-container-lowest text-on-surface'
+                        }`}
                       >
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       {bookmarked && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-bold uppercase tracking-wide"
-                          style={{
-                            backgroundColor: theme.warningBorder,
-                            color: theme.accentFg,
-                          }}
-                        >
-                          <span className="material-symbols-outlined text-xs" aria-hidden="true">flag</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-tertiary-fixed-dim px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-on-tertiary-fixed">
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
                           Đã đánh dấu
                         </span>
                       )}
@@ -496,42 +485,46 @@ export function SummaryPanel({
                       </span>
                     </button>
 
-                    <div className="flex items-center gap-1 opacity-85 transition-opacity group-hover:opacity-100">
+                    <div className="flex items-center gap-1 transition-opacity">
                       {speechSupported && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
                           title="Nghe ý này"
                           aria-label={`Nghe ý ${idx + 1}`}
                           onClick={() => onReadItem(item.id)}
-                          className="reader-btn-tactile flex h-7 w-7 items-center justify-center rounded-control hover:bg-black/5"
-                          style={{ color: theme.secondaryText }}
+                          className="reader-btn-tactile h-9 w-9 min-h-0 !p-0 !text-on-surface-variant hover:bg-surface-container dark:hover:bg-white/[0.08]"
                         >
                           <span className="material-symbols-outlined text-base" aria-hidden="true">volume_up</span>
-                        </button>
+                        </Button>
                       )}
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
                         title={copied ? 'Đã sao chép' : 'Sao chép'}
                         aria-label={`Sao chép ý ${idx + 1}`}
                         onClick={() => onCopyItem(item.id, item.text)}
-                        className="flex h-7 w-7 items-center justify-center rounded-control transition-all duration-150 hover:bg-black/5 active:scale-90"
-                        style={{ color: copied ? theme.activeFg : theme.secondaryText }}
+                        className={`h-9 w-9 min-h-0 !p-0 hover:bg-surface-container dark:hover:bg-white/[0.08] ${
+                          copied ? '!text-primary' : '!text-on-surface-variant'
+                        }`}
                       >
                         <span className="material-symbols-outlined text-base" aria-hidden="true">
                           {copied ? 'check' : 'content_copy'}
                         </span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="ghost"
                         title={bookmarked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
                         aria-label={`Đánh dấu ý ${idx + 1}`}
                         aria-pressed={bookmarked}
                         onClick={() => onToggleBookmark(item.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-control transition-all duration-150 hover:bg-black/5 active:scale-90"
-                        style={{ color: bookmarked ? theme.warningFg : theme.secondaryText }}
+                        className={`h-9 w-9 min-h-0 !p-0 hover:bg-surface-container dark:hover:bg-white/[0.08] ${
+                          bookmarked ? '!text-on-tertiary-fixed' : '!text-on-surface-variant'
+                        }`}
                       >
                         <span className="material-symbols-outlined text-base" aria-hidden="true">flag</span>
-                      </button>
+                      </Button>
                     </div>
                   </div>
 

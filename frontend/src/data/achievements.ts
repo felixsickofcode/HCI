@@ -65,7 +65,7 @@ export const BADGE_INFO: Record<string, BadgeInfo> = {
   summary_first: { title: 'Nắm bắt ý chính', description: 'Tóm tắt văn bản lần đầu', icon: 'summarize', difficulty: 1, accentClass: 'text-on-primary border-primary', accentGradient: 'linear-gradient(135deg, hsl(170 78% 40%), hsl(205 88% 48%))', xpReward: 25 },
   summary_10: { title: 'Đọc nhanh hiểu gọn', description: 'Tóm tắt 10 văn bản', icon: 'auto_fix_high', difficulty: 2, accentClass: 'text-on-primary border-primary', accentGradient: 'linear-gradient(135deg, hsl(250 80% 58%), hsl(195 88% 48%))', xpReward: 100 },
   highlight_first: { title: 'Bút dạ quang', description: 'Đánh dấu cụm từ khi đọc', icon: 'border_color', difficulty: 1, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(52 95% 48%), hsl(145 72% 42%))', xpReward: 25 },
-  library_visit: { title: 'Thủ thư cần mẫn', description: 'Mở kho tài liệu mẫu', icon: 'local_library', difficulty: 1, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(155 75% 40%), hsl(195 85% 46%))', xpReward: 25 },
+  library_visit: { title: 'Thủ thư cần mẫn', description: 'Mở bài đọc mẫu trong thư viện', icon: 'local_library', difficulty: 1, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(155 75% 40%), hsl(195 85% 46%))', xpReward: 25 },
   feedback_sent: { title: 'Người đóng góp', description: 'Gửi góp ý cải thiện ứng dụng', icon: 'rate_review', difficulty: 2, accentClass: 'text-on-primary border-error', accentGradient: 'linear-gradient(135deg, hsl(340 85% 54%), hsl(15 90% 54%))', xpReward: 50 },
   all_rounder: { title: 'Khám phá toàn diện', description: 'Đạt ít nhất 10 huy hiệu', icon: 'emoji_events', difficulty: 3, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(45 98% 50%), hsl(320 85% 54%))', xpReward: 250 },
   practice_first: { title: 'Bước khởi động tự do', description: 'Hoàn thành lượt luyện tập tự do đầu tiên', icon: 'fitness_center', difficulty: 1, accentClass: 'text-on-primary border-primary', accentGradient: 'linear-gradient(135deg, hsl(195 86% 48%), hsl(235 82% 58%))', xpReward: 30 },
@@ -73,3 +73,23 @@ export const BADGE_INFO: Record<string, BadgeInfo> = {
   practice_25: { title: 'Kiên trì mỗi ngày', description: 'Hoàn thành 25 lượt luyện tập tự do', icon: 'military_tech', difficulty: 3, accentClass: 'text-on-primary border-success', accentGradient: 'linear-gradient(135deg, hsl(145 78% 42%), hsl(185 84% 46%))', xpReward: 150 },
   study_3h: { title: 'Ba giờ bền bỉ', description: 'Tích lũy đủ 3 giờ học và luyện tập', icon: 'hourglass_bottom', difficulty: 3, accentClass: 'text-on-primary border-tertiary', accentGradient: 'linear-gradient(135deg, hsl(270 78% 56%), hsl(320 82% 56%))', xpReward: 300 },
 };
+
+export function getBadgeActionRoute(key: string): string {
+  if (
+    key.startsWith('pdf_') ||
+    key.startsWith('tts_') ||
+    key.startsWith('explain_') ||
+    key.startsWith('summary_') ||
+    key.startsWith('highlight_') ||
+    key === 'library_visit' ||
+    key === 'ruler_used' ||
+    key === 'theme_custom' ||
+    key === 'font_custom'
+  ) {
+    return '/reading';
+  }
+  if (key.startsWith('vocab_')) return '/vocabulary';
+  if (key === 'feedback_sent') return '/gop-y';
+  if (key.startsWith('practice_')) return '/phonics/practice';
+  return '/phonics';
+}

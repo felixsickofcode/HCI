@@ -29,7 +29,7 @@ test('library uses the approved card layout, actual content and separate illustr
   expect(boxes[1].x).toBeGreaterThan(boxes[0].right);
   expect(Math.abs(boxes[1].y - boxes[0].y)).toBeLessThan(2);
   expect(boxes[2].y).toBeGreaterThan(boxes[1].y);
-  expect(Math.abs(boxes[2].bottom - boxes[0].bottom)).toBeLessThan(2);
+  expect(Math.abs(boxes[1].bottom - boxes[0].bottom)).toBeLessThan(2);
   for (const lesson of lessons) {
     const card = page.getByRole('article', { name: lesson.title, exact: true });
     await expect(card).toContainText(lesson.description);
@@ -45,7 +45,7 @@ test('library uses the approved card layout, actual content and separate illustr
   const backToLibrary = page.getByRole('link', { name: 'Bài đọc mẫu', exact: true });
   await expect(backToLibrary).toHaveAttribute('href', '/reading');
   await expect(backToLibrary).toHaveCSS('text-decoration-line', 'none');
-  await page.locator('main > header').screenshot({ path: info.outputPath('reader-back-action.png'), animations: 'disabled' });
+  await backToLibrary.screenshot({ path: info.outputPath('reader-back-action.png'), animations: 'disabled' });
   await backToLibrary.click();
   const resume = page.getByRole('link', { name: 'Đọc tiếp', exact: true });
   await expect(resume).toHaveAttribute('href', '/reading/document');
@@ -79,7 +79,7 @@ test('the homepage and library share the exact format strip and mobile navigatio
   const colors: string[] = [];
   for (const theme of ['white', 'cream', 'mint', 'blue', 'dark', 'navy']) {
     await page.evaluate(value => { document.documentElement.dataset.theme = value; document.documentElement.classList.toggle('dark', value === 'dark' || value === 'navy'); }, theme);
-    colors.push(await page.getByRole('region', { name: 'Thư viện bài đọc', exact: true }).evaluate(element => getComputedStyle(element).backgroundColor));
+    colors.push(await page.getByRole('region', { name: 'Thư viện bài đọc', exact: true }).evaluate(element => getComputedStyle(element).color));
     expect(await page.getByRole('main').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
@@ -117,6 +117,7 @@ test('upload cancellation, extraction errors and retry preserve the current text
   });
   await page.goto('/reading');
   const input = page.getByRole('textbox', { name: 'Văn bản cần đọc', exact: true });
+  await page.getByRole('button', { name: 'Mở khung nhập văn bản', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Đọc ngay', exact: true })).toBeDisabled();
   await input.fill('Văn bản đang soạn của tôi.');
   const file = { name: 'bai-doc.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-test') };

@@ -33,7 +33,7 @@ export const LearningReviewChoice: React.FC<LearningReviewChoiceProps> = ({
     </label>
     {children && <div className="flex flex-wrap items-center gap-2 pb-2 sm:pb-0">{children}</div>}
   </div>;
-  return <Card hoverable={false} className={`min-w-0 !p-0 !shadow-none motion-reduce:transition-none ${selected ? '!border-primary !bg-primary-fixed' : ''}`}>
+  return <Card hoverable={false} className={`min-w-0 !p-0 motion-reduce:transition-none ${selected ? 'ring-2 ring-primary !bg-primary-fixed' : ''}`}>
     <label className={`flex min-h-[100px] gap-3 p-4 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
       <input type="checkbox" aria-label={label} aria-describedby={reasonId} checked={selected} disabled={disabled}
         onChange={event => onChange(event.target.checked)}

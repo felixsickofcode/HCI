@@ -190,7 +190,13 @@ class LearningResultService:
         except IntegrityError:
             self.repository.rollback()
             # A retry or second tab can create the same UUID concurrently.
-            return self.create(user_id, payload)
+            existing = self.repository.get_session(str(payload.session_id))
+            if existing is None:
+                raise
+            self.require_session(user_id, existing.id)
+            if (existing.lesson_id, existing.content_version, existing.catalog_snapshot.get("reviewItemIds")) != (payload.lesson_id, payload.content_version, payload.review_item_ids):
+                raise ConflictError("Mã lượt học đã dùng cho nội dung khác.")
+            return self._read(existing)
         return self._read(session)
 
     @staticmethod

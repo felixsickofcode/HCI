@@ -37,8 +37,23 @@ export interface SpeechCallbacks {
   onSourceChange?: (source: 'server' | 'browser', reason?: string) => void;
 }
 
-export const SPEECH_SPEEDS = [0.8, 1.0, 1.2, 1.5] as const;
+export const SPEECH_SPEEDS = [0.6, 0.8, 1.0, 1.2] as const;
 export const SPEECH_LANGUAGE = 'vi-VN';
+
+/** Làm tròn giá trị cũ (ví dụ 0.7 hoặc 1.5) về mức chip gần nhất. */
+export function nearestSpeechSpeed(value: number, speeds: readonly number[] = SPEECH_SPEEDS): number {
+  if (!Number.isFinite(value) || speeds.length === 0) return 1.0;
+  let best = speeds[0];
+  let bestDiff = Math.abs(value - best);
+  for (let i = 1; i < speeds.length; i += 1) {
+    const diff = Math.abs(value - speeds[i]);
+    if (diff < bestDiff) {
+      best = speeds[i];
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
 
 export function isSpeechSupported(): boolean {
   return (

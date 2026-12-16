@@ -88,7 +88,7 @@ export function FocusModeCard({ eye, faceRef, onPrepare }: { eye: EyeTrackingApi
   }, [faceRef]);
   const busy = eye.phase === 'calibrating';
   return createPortal(
-    <div data-eye-status className="fixed left-1/2 top-1/2 z-[65] w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-panel border border-outline-variant bg-surface-container-lowest p-3 shadow-lift">
+    <div data-eye-status className="fixed left-1/2 top-1/2 z-[65] w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-panel bg-surface-container-lowest p-3 shadow-ui-float">
       <canvas ref={canvasRef} role="img" aria-label="Xem trước camera" className="w-full rounded-card bg-surface-container" />
       <p role="status" className="text-base leading-relaxed text-on-surface">
         {eye.faceDetected ? 'Đã thấy khuôn mặt. Bấm hiệu chuẩn khi bạn sẵn sàng.' : 'Chưa thấy khuôn mặt. Hãy nhìn thẳng vào camera.'}

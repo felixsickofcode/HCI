@@ -35,6 +35,8 @@ class GamificationService:
     STUDY_3H_XP = 300
     STREAK_14_DAYS = 14
     STREAK_14_XP = 200
+    ALL_ROUNDER_COUNT = 10
+    ALL_ROUNDER_XP = 250
     SINGLE_FEATURE_MILESTONES = {
         "theme_changed": ("theme_custom", 25),
         "font_changed": ("font_custom", 25),
@@ -107,9 +109,59 @@ class GamificationService:
         ))
         return xp
 
+    def _compute_base_achievements(self, profile: object, events: list[LearningEvent]) -> list[str]:
+        lessons = sorted({e.lesson_id for e in events if e.event_type == "lesson_completed" and e.lesson_id})
+        achievements: list[str] = []
+        for milestone, (_, key) in self.LESSON_MILESTONES.items():
+            if len(lessons) >= milestone:
+                achievements.append(key)
+        if profile.streak_days >= 3:
+            achievements.append("three_day_streak")
+        if profile.streak_days >= 7:
+            achievements.append("seven_day_streak")
+        if profile.streak_days >= self.STREAK_14_DAYS:
+            achievements.append("streak_14")
+        if profile.total_study_seconds >= self.STUDY_TIME_MILESTONE_SECONDS:
+            achievements.append("study_30m")
+        if profile.total_study_seconds >= self.STUDY_TIME_60M_SECONDS:
+            achievements.append("study_60m")
+        if profile.total_study_seconds >= self.STUDY_3H_SECONDS:
+            achievements.append("study_3h")
+        if sum(1 for e in events if e.event_type == "practice_completed") >= self.PRACTICE_25_COUNT:
+            achievements.append("practice_25")
+        if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_MILESTONE_COUNT:
+            achievements.append("vocab_5")
+        if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_20_COUNT:
+            achievements.append("vocab_20")
+        if sum(1 for e in events if e.event_type == "correct_answer") >= self.CORRECT_25_COUNT:
+            achievements.append("correct_25")
+        for ev_type, (m_key, _) in self.SINGLE_FEATURE_MILESTONES.items():
+            if any(e.event_type == ev_type for e in events):
+                achievements.append(m_key)
+        for ev_type, (target_count, m_key, _) in self.COUNT_FEATURE_MILESTONES.items():
+            if sum(1 for e in events if e.event_type == ev_type) >= target_count:
+                achievements.append(m_key)
+        for milestone, (_, key) in self.PDF_MILESTONES.items():
+            if profile.pdf_upload_count >= milestone:
+                achievements.append(key)
+        return achievements
+
+    def _maybe_grant_all_rounder(
+        self,
+        user_id: int,
+        profile: object,
+        events: list[LearningEvent] | None = None,
+    ) -> tuple[bool, int]:
+        all_events = events if events is not None else self.repository.list_events(user_id)
+        base = self._compute_base_achievements(profile, all_events)
+        if len(base) < self.ALL_ROUNDER_COUNT:
+            return False, 0
+        xp = self._grant_milestone(user_id, profile, "all_rounder", self.ALL_ROUNDER_XP)
+        return True, xp
+
     def record_login(self, user_id: int, today: date | None = None) -> None:
         today = today or datetime.now(self.APP_TIMEZONE).date()
-        profile = self.repository.get_or_create_profile(user_id)
+        profile = self.repository.get_or_create_profile(user_id, for_update=True)
         if profile.last_login_date == today:
             return
         if profile.last_login_date == today - timedelta(days=1):
@@ -125,7 +177,11 @@ class GamificationService:
         ))
         if profile.streak_days >= self.STREAK_14_DAYS:
             self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
-        self.repository.commit()
+        self._maybe_grant_all_rounder(user_id, profile)
+        try:
+            self.repository.commit()
+        except IntegrityError:
+            self.repository.rollback()
 
     def record_event(self, user_id: int, payload: LearningEventCreate) -> LearningEventRead:
         profile = self.repository.get_or_create_profile(user_id, for_update=True)
@@ -191,6 +247,8 @@ class GamificationService:
             target_count, m_key, m_xp = self.COUNT_FEATURE_MILESTONES[event_type]
             if self.repository.count_events_by_type(user_id, event_type) >= target_count:
                 awarded_xp += self._grant_milestone(user_id, profile, m_key, m_xp)
+        _, all_rounder_xp = self._maybe_grant_all_rounder(user_id, profile)
+        awarded_xp += all_rounder_xp
         try:
             self.repository.commit()
         except IntegrityError:
@@ -206,41 +264,11 @@ class GamificationService:
         profile = self.repository.get_or_create_profile(user_id)
         events = self.repository.list_events(user_id)
         lessons = sorted({e.lesson_id for e in events if e.event_type == "lesson_completed" and e.lesson_id})
-        achievements: list[str] = []
-        for milestone, (_, key) in self.LESSON_MILESTONES.items():
-            if len(lessons) >= milestone:
-                achievements.append(key)
-        if profile.streak_days >= 3:
-            achievements.append("three_day_streak")
-        if profile.streak_days >= 7:
-            achievements.append("seven_day_streak")
-        if profile.streak_days >= self.STREAK_14_DAYS:
-            achievements.append("streak_14")
-        if profile.total_study_seconds >= self.STUDY_TIME_MILESTONE_SECONDS:
-            achievements.append("study_30m")
-        if profile.total_study_seconds >= self.STUDY_TIME_60M_SECONDS:
-            achievements.append("study_60m")
-        if profile.total_study_seconds >= self.STUDY_3H_SECONDS:
-            achievements.append("study_3h")
-        if sum(1 for e in events if e.event_type == "practice_completed") >= self.PRACTICE_25_COUNT:
-            achievements.append("practice_25")
-        if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_MILESTONE_COUNT:
-            achievements.append("vocab_5")
-        if sum(1 for e in events if e.event_type == "vocab_saved") >= self.VOCAB_20_COUNT:
-            achievements.append("vocab_20")
-        if sum(1 for e in events if e.event_type == "correct_answer") >= self.CORRECT_25_COUNT:
-            achievements.append("correct_25")
-        for ev_type, (m_key, _) in self.SINGLE_FEATURE_MILESTONES.items():
-            if any(e.event_type == ev_type for e in events):
-                achievements.append(m_key)
-        for ev_type, (target_count, m_key, _) in self.COUNT_FEATURE_MILESTONES.items():
-            if sum(1 for e in events if e.event_type == ev_type) >= target_count:
-                achievements.append(m_key)
-        if len(achievements) >= 10:
+        achievements = self._compute_base_achievements(profile, events)
+        if len(achievements) >= self.ALL_ROUNDER_COUNT:
+            if self._grant_milestone(user_id, profile, "all_rounder", self.ALL_ROUNDER_XP) > 0:
+                self.repository.commit()
             achievements.append("all_rounder")
-        for milestone, (_, key) in self.PDF_MILESTONES.items():
-            if profile.pdf_upload_count >= milestone:
-                achievements.append(key)
         level, xp_to_next_level, next_level_xp, level_progress_percent = self.level_progress(profile.xp)
         return AchievementRead(
             xp=profile.xp, level=level, max_level=len(self.LEVEL_THRESHOLDS) - 1,
@@ -254,28 +282,39 @@ class GamificationService:
         )
 
     def record_pdf_upload(self, user_id: int) -> tuple[int, list[str], int]:
-        profile = self.repository.get_or_create_profile(user_id)
-        previous_count = profile.pdf_upload_count
-        profile.pdf_upload_count += 1
-        count = profile.pdf_upload_count
-        new_achievements: list[str] = []
-        awarded_xp = 0
-        for milestone, (bonus, achievement_key) in self.PDF_MILESTONES.items():
-            event_key = f"pdf-milestone:{milestone}"
-            if previous_count < milestone <= count and not self.repository.get_event(user_id, event_key):
-                new_achievements.append(achievement_key)
-                awarded_xp += bonus
-                profile.xp += bonus
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key=event_key, event_type="milestone", xp=bonus
-                ))
-        self.repository.add_event(LearningEvent(
-            user_id=user_id,
-            event_key=f"pdf-upload:{uuid4()}",
-            event_type="pdf_upload",
-            lesson_id=None,
-        ))
-        if profile.streak_days >= self.STREAK_14_DAYS:
-            self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
-        self.repository.commit()
-        return count, new_achievements, awarded_xp
+        for attempt in range(2):
+            profile = self.repository.get_or_create_profile(user_id, for_update=True)
+            previous_count = profile.pdf_upload_count
+            profile.pdf_upload_count += 1
+            count = profile.pdf_upload_count
+            new_achievements: list[str] = []
+            awarded_xp = 0
+            for milestone, (bonus, achievement_key) in self.PDF_MILESTONES.items():
+                event_key = f"pdf-milestone:{milestone}"
+                if previous_count < milestone <= count and not self.repository.get_event(user_id, event_key):
+                    new_achievements.append(achievement_key)
+                    awarded_xp += bonus
+                    profile.xp += bonus
+                    self.repository.add_event(LearningEvent(
+                        user_id=user_id, event_key=event_key, event_type="milestone", xp=bonus
+                    ))
+            self.repository.add_event(LearningEvent(
+                user_id=user_id,
+                event_key=f"pdf-upload:{uuid4()}",
+                event_type="pdf_upload",
+                lesson_id=None,
+            ))
+            if profile.streak_days >= self.STREAK_14_DAYS:
+                self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
+            _, all_rounder_xp = self._maybe_grant_all_rounder(user_id, profile)
+            if all_rounder_xp > 0:
+                new_achievements.append("all_rounder")
+                awarded_xp += all_rounder_xp
+            try:
+                self.repository.commit()
+                return count, new_achievements, awarded_xp
+            except IntegrityError:
+                self.repository.rollback()
+                if attempt == 1:
+                    raise
+        raise RuntimeError("unreachable")

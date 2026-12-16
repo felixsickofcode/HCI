@@ -50,18 +50,16 @@ export function useDocumentSummary(
 
   const selectLength = useCallback((nextLength: SummaryLength) => {
     setLengthState(nextLength);
-    setResult((current) => {
-      if (!current || current.method !== 'extractive') return current;
-      const variant = current.variants?.find((item) => item.length === nextLength);
-      if (!variant) return current;
-      setActiveItemId((active) => (
-        active && variant.items.some((item) => item.id === active)
-          ? active
-          : variant.items[0]?.id ?? null
-      ));
-      return { ...current, items: variant.items };
-    });
-  }, []);
+    if (!result || result.method !== 'extractive') return;
+    const variant = result.variants?.find((item) => item.length === nextLength);
+    if (!variant) return;
+    setResult({ ...result, items: variant.items });
+    setActiveItemId((active) => (
+      active && variant.items.some((item) => item.id === active)
+        ? active
+        : variant.items[0]?.id ?? null
+    ));
+  }, [result]);
 
   const summarize = useCallback((options?: {
     method?: SummaryMethod;

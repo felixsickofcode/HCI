@@ -33,6 +33,27 @@ function readDraft(key: string): LearningAction[] {
   } catch { return []; }
 }
 
+const MAX_HISTORY_SNAPSHOTS = 5;
+
+function saveHistorySnapshot(baseKey: string, sessionId: string, snapshot: StoredSession): void {
+  const prefix = `${baseKey}:history:`;
+  try {
+    localStorage.setItem(`${prefix}${sessionId}`, JSON.stringify(snapshot));
+    const historyKeys: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) historyKeys.push(k);
+    }
+    if (historyKeys.length > MAX_HISTORY_SNAPSHOTS) {
+      for (const oldKey of historyKeys.slice(0, historyKeys.length - MAX_HISTORY_SNAPSHOTS)) {
+        localStorage.removeItem(oldKey);
+      }
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function makeItem(itemId: string, lesson: Bai01Lesson, now: string, definition?: { step: number; kind: string }): LearningItemResult {
   const step = definition?.step ?? Number(itemId.match(/^step(\d):/)?.[1] ?? 1);
   const kind = definition?.kind ?? (step === 1 ? itemId.split(':')[1] : { 2: 'blending_example', 3: 'blend_answer', 4: 'choice_answer', 5: 'word_reading' }[step]) ?? 'unknown';
@@ -234,11 +255,11 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
         setCatalog(nextCatalog);
         let cached = storedRef.current?.catalog.contentVersion === nextCatalog.contentVersion ? storedRef.current : null;
         if (reviewIds && cached?.session.finishedAt && !cached.pending.length) {
-          localStorage.setItem(`${key}:history:${cached.session.sessionId}`, JSON.stringify(cached));
+          saveHistorySnapshot(key, cached.session.sessionId, cached);
           cached = null;
         }
         if (!cached && storedRef.current) {
-          localStorage.setItem(`${key}:history:${storedRef.current.session.sessionId}`, JSON.stringify(storedRef.current));
+          saveHistorySnapshot(key, storedRef.current.session.sessionId, storedRef.current);
         }
         let next = cached?.session ?? { ...makeSession(lessonRef.current, nextCatalog), reviewItemIds: reviewIds };
         if (userId !== null) {
@@ -331,7 +352,7 @@ export function usePhonicsLearningSession(user: AuthUser | null, lesson: Bai01Le
     if (userRef.current && pending.current.length) throw new Error('Hãy lưu kết quả đang chờ trước khi học lại.');
     let next: LearningSession = { ...makeSession(lessonRef.current, catalog), reviewItemIds: reviewIds };
     if (userRef.current) next = await createLearningSession({ sessionId: next.sessionId, lessonId: lesson.id, contentVersion: catalog.contentVersion, reviewItemIds: reviewIds });
-    if (storedRef.current) localStorage.setItem(`${key}:history:${storedRef.current.session.sessionId}`, JSON.stringify(storedRef.current));
+    if (storedRef.current) saveHistorySnapshot(key, storedRef.current.session.sessionId, storedRef.current);
     pending.current = [];
     viewed.current.clear();
     lastCursor.current = '';

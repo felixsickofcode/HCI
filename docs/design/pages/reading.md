@@ -1,8 +1,8 @@
 # Trang chọn bài `/reading` và trình đọc `/reading/document`
 
-`/reading` là màn Hỗ trợ đọc với thư viện nhỏ ba bài và khung dán/tải văn bản; Nút Đọc tiếp mở tài liệu đang đọc. Trình đọc hiện có nằm ở `/reading/document`. Bài thư viện có phần luyện từng câu bằng micro, câu hỏi đọc hiểu/xem lại câu nguồn và kết quả riêng cuối bài. Dùng token, component common và công cụ đọc hiện có. Chi tiết dữ liệu/STT: [reading-lessons.md](../../modules/reading-lessons.md).
+`/reading` là màn Hỗ trợ đọc với tám bài mẫu chia đều A1, A2, B1, B2, có tìm kiếm không dấu và bộ lọc chủ đề. Nút mở khung dán/tải văn bản nằm trước danh sách; thu gọn giữ bản nháp. Nút Đọc tiếp mở tài liệu đang đọc. Trình đọc hiện có nằm ở `/reading/document`. Bài thư viện có phần luyện từng câu bằng micro, câu hỏi đọc hiểu/xem lại câu nguồn và kết quả riêng cuối bài. Dùng token, component common và công cụ đọc hiện có. Chi tiết dữ liệu/STT: [reading-lessons.md](../../modules/reading-lessons.md).
 
-Mỗi bài mẫu có một tiêu đề, bảy câu trong ba đoạn theo mạch mở đầu → sự việc → kết thúc. Hiển thị thành đoạn văn liền mạch; mỗi câu vẫn là một mục luyện micro. Nghe mẫu tô đúng câu trong đoạn; xem nguồn của câu hỏi tô đúng câu liên quan. Nội dung đủ dài cho ngưỡng tóm tắt mặc định.
+Mỗi bài mẫu có một tiêu đề, 7–12 câu trong 3–4 đoạn. Hiển thị thành đoạn văn liền mạch; mỗi câu vẫn là một mục luyện micro. Nghe mẫu tô đúng câu trong đoạn; xem nguồn của câu hỏi tô đúng câu liên quan. Nội dung đủ dài cho ngưỡng tóm tắt mặc định. Thẻ cùng kiểu, hai cột khi đủ chỗ và một cột trên điện thoại; mỗi thẻ có ảnh màu nước dọc 4:5, band, chủ đề, mô tả một câu, số câu/câu hỏi và nút Mở bài. Tìm trong tên/mô tả/chủ đề/nội dung; kết hợp mọi từ khóa với band và chủ đề. Hiện số kết quả, Bỏ lọc và thông báo khi không tìm thấy bài. Điều kiện nằm trong URL và được giữ khi quay lại từ trình đọc/kết quả.
 
 > Chỉ ghi phần riêng của trang đọc. Màu, chữ giao diện, bo góc, bóng, nguyên tắc chuyển động: xem [DESIGN.md](../DESIGN.md). Đường dẫn `src/…` tính từ thư mục `frontend/`.
 > Trang Từ khó (`/vocabulary`) dùng chung khung `.reader-shell`, thanh trượt và bảng Giao diện với trang đọc nên áp cùng các quy định ở đây.
@@ -18,6 +18,7 @@ Mỗi bài mẫu có một tiêu đề, bảy câu trong ba đoạn theo mạch 
   - Màu phân biệt b/d/p/q (`--reader-mirror-*`): 4 cặp màu riêng giúp phân biệt chữ dễ lẫn. Khai báo trong `reader-layout.css`: bộ sáng mặc định, bộ tối dưới `.dark`.
   - Trang xem tài liệu gốc (`OriginalDocumentView`) giữ nền xám trung tính `#e8e8e8` như trình xem PDF, để trang giấy gốc nổi lên đúng màu.
 - Highlight từ đang đọc và từ khó: `tertiary-fixed` / `on-tertiary-fixed`, viền `tertiary`.
+- Luyện đọc câu: sau nhận dạng `not_matched`, tự đối chiếu từng từ và tô hồng bằng `reading-mismatch` / `on-reading-mismatch` trên câu mẫu và transcript. Từ bỏ sót tô ở câu mẫu, từ đọc thêm tô ở transcript; kèm chú thích chung và nhãn trợ năng trên từ. Bỏ qua hoa/thường, dấu câu và chuẩn hóa Unicode, giữ dấu tiếng Việt. Không tô lỗi với `unclear` hoặc transcript không có từ; thu lại/chuyển câu xóa phần đối chiếu cũ. Đây là đối chiếu chữ máy nhận dạng, không phải chấm phát âm.
 
 ## 2. Bố cục
 

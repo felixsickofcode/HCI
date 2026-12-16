@@ -64,6 +64,7 @@ def test_near_verbatim_quotes_are_rejected_without_losing_conditions():
     assert validate_questions(output(question('Em đọc sách... từ mới.')), request).questions == []
     assert validate_questions(output(question(' ')), request).questions == []
     assert validate_questions({**output(question()), 'unexpected': 'field'}, request).questions == []
+    assert len(validate_questions({'questions': [question()]}, request).questions) == 1
 
 
 @pytest.mark.no_db
@@ -167,7 +168,7 @@ def test_api_requires_auth_and_rejects_oversized_sources(client, create_user):
     class Provider:
         model = 'test'
 
-        def reading_questions(self, request):
+        async def reading_questions(self, request):
             return output(question())
 
     app.dependency_overrides[get_llm_assist_service] = lambda: LLMAssistService(Provider())

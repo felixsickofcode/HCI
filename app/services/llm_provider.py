@@ -41,6 +41,10 @@ class GroqProvider:
         self.model = model
         self.timeout = timeout
 
+    def _supports_reasoning_params(self) -> bool:
+        model = self.model.lower()
+        return any(tag in model for tag in ("gpt-oss", "qwen3", "deepseek-r1"))
+
     async def reading_questions(self, request: ReadingQuestionsRequest) -> dict:
         if not self.api_key:
             raise AssistUnavailableError('Dịch vụ tạo câu hỏi chưa được cấu hình')
@@ -55,12 +59,14 @@ class GroqProvider:
                 }, ensure_ascii=False)},
             ],
             'response_format': {'type': 'json_object'},
-            'reasoning_effort': 'low', 'include_reasoning': False,
             'max_completion_tokens': min(12000, 1500 + 1000 * len(request.slots)), 'stream': False,
         }
+        if self._supports_reasoning_params():
+            payload['reasoning_effort'] = 'low'
+            payload['include_reasoning'] = False
         try:
             response = await get_http_client().post(self.URL, headers={'Authorization': f'Bearer {self.api_key}'},
-                                  json=payload, timeout=self.timeout)
+                                  json=payload, timeout=max(self.timeout, 45.0))
             if response.status_code == 429:
                 raise AssistRateLimitError('Dịch vụ AI đang giới hạn lượt gọi. Hãy thử lại sau')
             if response.status_code in (401, 403) or response.status_code >= 500:
@@ -106,11 +112,12 @@ class GroqProvider:
                 {"role": "user", "content": json.dumps({"term": term, "context": context}, ensure_ascii=False)},
             ],
             "response_format": {"type": "json_schema", "json_schema": {"name": "word_explanation", "strict": True, "schema": schema}},
-            "reasoning_effort": "low",
-            "include_reasoning": False,
             "max_completion_tokens": 400,
             "stream": False,
         }
+        if self._supports_reasoning_params():
+            payload["reasoning_effort"] = "low"
+            payload["include_reasoning"] = False
         try:
             response = await get_http_client().post(
                 self.URL,
@@ -203,11 +210,12 @@ class GroqProvider:
                     "schema": schema,
                 },
             },
-            "reasoning_effort": "low",
-            "include_reasoning": False,
             "max_completion_tokens": 1500,
             "stream": False,
         }
+        if self._supports_reasoning_params():
+            payload["reasoning_effort"] = "low"
+            payload["include_reasoning"] = False
 
         try:
             response = await get_http_client().post(
