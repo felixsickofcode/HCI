@@ -326,7 +326,9 @@ export const MinimalReadingView: React.FC = () => {
     blocks,
     sessionId: session.session?.sessionId ?? null,
     scopeKey: `${doc?.id}:${session.contentVersion}:${user?.id ?? 'guest'}`,
-    stopRequested: viewMode !== 'reading' || reviewPanelOpen || viewingReviewSource || authLoading,
+    // Chỉ tắt hẳn camera khi rời phiên đọc (đổi tài liệu/người dùng). Mở tab câu
+    // hỏi hay xem câu nguồn chỉ tạm dừng đo (paused) để công tắc nhắc nhở giữ nguyên.
+    stopRequested: viewMode !== 'reading' || authLoading,
     paused: sessionPaused,
     suspendedForResume: resumePromptVisible,
     layoutKey: JSON.stringify([s.fontFamily, s.fontSize, s.lineHeight, s.letterSpacing, s.columnWidth, assist]),
