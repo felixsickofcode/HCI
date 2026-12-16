@@ -581,8 +581,9 @@ export const MinimalReadingView: React.FC = () => {
         sessionId: session.session?.sessionId ?? null, documentId: doc?.id ?? null });
     },
     onVisibilityChange: (visible) => {
+      // Popup đọc tiếp chỉ chiếm một hàng riêng, không đụng bảng đang mở:
+      // giữ nguyên bảng công cụ/popup hiện có của người đọc.
       setResumePromptVisible(visible);
-      if (visible) setPanelOpen(false);
     },
     onAccept: (segmentId) => {
       if (segmentId) scrollToSourceSegment(segmentId, undefined, 'restore');
