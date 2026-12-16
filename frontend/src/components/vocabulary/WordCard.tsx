@@ -244,7 +244,7 @@ export function WordCard({
                 {item.meaning}
               </p>
             ) : (
-              <p className="mt-1.5 text-sm italic leading-relaxed" style={{ color: theme.secondaryText }}>
+              <p className="mt-1.5 text-sm leading-relaxed" style={{ color: theme.secondaryText }}>
                 Từ này chưa có giải nghĩa tự động kèm theo.
               </p>
             )}

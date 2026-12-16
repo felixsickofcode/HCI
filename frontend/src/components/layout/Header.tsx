@@ -49,9 +49,20 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
         setMenuOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false);
+        accountButtonRef.current?.focus();
+      }
+    };
 
     document.addEventListener('mousedown', handlePointerDown);
-    return () => document.removeEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -179,8 +190,9 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
 
         {/* Mobile entry: compact menu below md so all 4 primary routes are reachable. */}
         <div className="relative md:hidden" ref={mobileNavRef}>
-          <button
+          <Button
             type="button"
+            variant="ghost"
             ref={mobileNavButtonRef}
             onClick={() => {
               setMenuOpen(false);
@@ -189,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
             aria-label="Mở menu điều hướng"
             aria-expanded={mobileNavOpen}
             aria-controls="header-mobile-nav"
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface dark:hover:bg-white/[0.08]"
+            className="relative h-11 w-11 shrink-0 !p-0"
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
               {mobileNavOpen ? 'close' : 'menu'}
@@ -197,12 +209,12 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
             {(navDots.vocabulary || navDots.achievement) && (
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-error" aria-label="Có cập nhật mới" />
             )}
-          </button>
+          </Button>
           {mobileNavOpen && (
             <nav
               id="header-mobile-nav"
               aria-label="Điều hướng di động"
-              className="absolute left-0 mt-2 w-60 rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float"
+              className="fixed inset-x-3 top-[76px] z-50 rounded-card border border-outline-variant bg-surface-container-lowest p-2 shadow-ui-float"
             >
               <ul className="flex flex-col gap-1">
                 {mockHeaderNavLinks.map((link) => {

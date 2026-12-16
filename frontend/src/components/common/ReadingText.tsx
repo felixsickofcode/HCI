@@ -293,8 +293,8 @@ export const ReadingText: React.FC<ReadingTextProps> = ({
             {...selectionAttributes(block)}
             className={
               paragraphCards
-                ? 'italic text-lg sm:text-[1.2rem] leading-[1.9] whitespace-pre-line'
-                : 'reader-quote my-10 px-6 sm:px-8 py-5 rounded-xl italic text-lg sm:text-[1.25rem] leading-[1.9] whitespace-pre-line'
+                ? 'text-lg sm:text-[1.2rem] leading-[1.9] whitespace-pre-line'
+                : 'reader-quote my-10 px-6 sm:px-8 py-5 rounded-card text-lg sm:text-[1.25rem] leading-[1.9] whitespace-pre-line'
             }
           >
             {body}
