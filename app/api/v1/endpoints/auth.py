@@ -13,7 +13,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterRequest, service: UserServiceDep):
-    full_name = (data.full_name or "").strip() or data.email.split("@")[0]
+    full_name = ((data.full_name or "").strip() or data.email.split("@")[0])[:100]
     return service.create_user(
         UserCreate(email=data.email, full_name=full_name, password=data.password)
     )
@@ -40,6 +40,11 @@ def google_login(data: GoogleLoginRequest, service: UserServiceDep, gamification
         )
     try:
         claims = verify_google_id_token(data.id_token)
+    except jwt.PyJWKClientConnectionError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not verify Google token right now",
+        )
     except jwt.PyJWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -50,7 +55,18 @@ def google_login(data: GoogleLoginRequest, service: UserServiceDep, gamification
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Google email is not verified",
         )
-    user = service.get_or_create_google_user(claims["email"], claims.get("name"))
+    email = claims.get("email")
+    if not isinstance(email, str) or not email.strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google account has no email",
+        )
+    user = service.get_or_create_google_user(email, claims.get("name"))
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Account is inactive",
+        )
     gamification.record_login(user.id)
     return TokenResponse(access_token=create_access_token(user.id))
 

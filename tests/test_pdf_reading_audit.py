@@ -109,8 +109,14 @@ def add_full_page_background(data: bytes) -> bytes:
 def scan_image() -> Image.Image:
     image = Image.new("RGB", (1200, 1600), "white")
     draw = ImageDraw.Draw(image)
-    font_path = Path(r"C:\Windows\Fonts\arial.ttf")
-    font = ImageFont.truetype(str(font_path), 29) if font_path.is_file() else ImageFont.load_default(size=28)
+    font_candidates = (
+        Path(r"C:\Windows\Fonts\arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+    )
+    font_path = next((candidate for candidate in font_candidates if candidate.is_file()), None)
+    font = ImageFont.truetype(str(font_path), 29) if font_path else ImageFont.load_default(size=28)
     draw.text((100, 100), "BẢNG KẾT QUẢ", fill="black", font=font)
     for y in (240, 310, 380, 450):
         draw.line((100, y, 1100, y), fill="black", width=3)

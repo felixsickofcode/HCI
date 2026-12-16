@@ -161,7 +161,7 @@ class GamificationService:
 
     def record_login(self, user_id: int, today: date | None = None) -> None:
         today = today or datetime.now(self.APP_TIMEZONE).date()
-        profile = self.repository.get_or_create_profile(user_id)
+        profile = self.repository.get_or_create_profile(user_id, for_update=True)
         if profile.last_login_date == today:
             return
         if profile.last_login_date == today - timedelta(days=1):
@@ -178,7 +178,10 @@ class GamificationService:
         if profile.streak_days >= self.STREAK_14_DAYS:
             self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
         self._maybe_grant_all_rounder(user_id, profile)
-        self.repository.commit()
+        try:
+            self.repository.commit()
+        except IntegrityError:
+            self.repository.rollback()
 
     def record_event(self, user_id: int, payload: LearningEventCreate) -> LearningEventRead:
         profile = self.repository.get_or_create_profile(user_id, for_update=True)
@@ -279,32 +282,39 @@ class GamificationService:
         )
 
     def record_pdf_upload(self, user_id: int) -> tuple[int, list[str], int]:
-        profile = self.repository.get_or_create_profile(user_id)
-        previous_count = profile.pdf_upload_count
-        profile.pdf_upload_count += 1
-        count = profile.pdf_upload_count
-        new_achievements: list[str] = []
-        awarded_xp = 0
-        for milestone, (bonus, achievement_key) in self.PDF_MILESTONES.items():
-            event_key = f"pdf-milestone:{milestone}"
-            if previous_count < milestone <= count and not self.repository.get_event(user_id, event_key):
-                new_achievements.append(achievement_key)
-                awarded_xp += bonus
-                profile.xp += bonus
-                self.repository.add_event(LearningEvent(
-                    user_id=user_id, event_key=event_key, event_type="milestone", xp=bonus
-                ))
-        self.repository.add_event(LearningEvent(
-            user_id=user_id,
-            event_key=f"pdf-upload:{uuid4()}",
-            event_type="pdf_upload",
-            lesson_id=None,
-        ))
-        if profile.streak_days >= self.STREAK_14_DAYS:
-            self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
-        _, all_rounder_xp = self._maybe_grant_all_rounder(user_id, profile)
-        if all_rounder_xp > 0:
-            new_achievements.append("all_rounder")
-            awarded_xp += all_rounder_xp
-        self.repository.commit()
-        return count, new_achievements, awarded_xp
+        for attempt in range(2):
+            profile = self.repository.get_or_create_profile(user_id, for_update=True)
+            previous_count = profile.pdf_upload_count
+            profile.pdf_upload_count += 1
+            count = profile.pdf_upload_count
+            new_achievements: list[str] = []
+            awarded_xp = 0
+            for milestone, (bonus, achievement_key) in self.PDF_MILESTONES.items():
+                event_key = f"pdf-milestone:{milestone}"
+                if previous_count < milestone <= count and not self.repository.get_event(user_id, event_key):
+                    new_achievements.append(achievement_key)
+                    awarded_xp += bonus
+                    profile.xp += bonus
+                    self.repository.add_event(LearningEvent(
+                        user_id=user_id, event_key=event_key, event_type="milestone", xp=bonus
+                    ))
+            self.repository.add_event(LearningEvent(
+                user_id=user_id,
+                event_key=f"pdf-upload:{uuid4()}",
+                event_type="pdf_upload",
+                lesson_id=None,
+            ))
+            if profile.streak_days >= self.STREAK_14_DAYS:
+                self._grant_milestone(user_id, profile, "streak_14", self.STREAK_14_XP)
+            _, all_rounder_xp = self._maybe_grant_all_rounder(user_id, profile)
+            if all_rounder_xp > 0:
+                new_achievements.append("all_rounder")
+                awarded_xp += all_rounder_xp
+            try:
+                self.repository.commit()
+                return count, new_achievements, awarded_xp
+            except IntegrityError:
+                self.repository.rollback()
+                if attempt == 1:
+                    raise
+        raise RuntimeError("unreachable")

@@ -75,6 +75,9 @@ async def recognize_word(
         except asyncio.CancelledError:
             results.fail_speech(user.id, str(session_id), str(attempt_id), "recognition_interrupted")
             raise
+        except Exception:
+            results.fail_speech(user.id, str(session_id), str(attempt_id), "unexpected_error")
+            raise
 
         payload = asdict(result)
         results.finish_speech(user.id, str(session_id), str(attempt_id), payload)
