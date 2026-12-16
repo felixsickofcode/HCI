@@ -207,3 +207,42 @@ def test_groq_summary_timeout_and_missing_key():
         GroqProvider(None, "test-model", 1).summarize(
             [SegmentIn(id="block-1", text="source")]
         )
+
+
+def test_groq_summary_parses_retry_after_from_headers(monkeypatch):
+    monkeypatch.setattr(
+        httpx,
+        "post",
+        lambda *args, **kwargs: httpx.Response(429, headers={"x-ratelimit-reset-tokens": "18.5s"}),
+    )
+    with pytest.raises(AssistRateLimitError) as exc_info:
+        GroqProvider("test-key", "test-model", 1).summarize([SegmentIn(id="block-1", text="source")])
+    assert exc_info.value.retry_after == 18.5
+
+    monkeypatch.setattr(
+        httpx,
+        "post",
+        lambda *args, **kwargs: httpx.Response(429, headers={"Retry-After": "12", "x-ratelimit-reset-tokens": "1m2s"}),
+    )
+    with pytest.raises(AssistRateLimitError) as exc_info_2:
+        GroqProvider("test-key", "test-model", 1).summarize([SegmentIn(id="block-1", text="source")])
+    assert exc_info_2.value.retry_after == 12.0
+
+
+def test_llm_summary_caches_when_provider_has_api_key():
+    import asyncio
+
+    class KeyedProvider(FakeProvider):
+        api_key = "test-key"
+        model = "openai/gpt-oss-120b"
+
+    provider = KeyedProvider(items=[SummaryItem(id="ignored", text="Ý chính được cache", sources=["block-1"])])
+    service = SummaryService(Settings(DATABASE_URL="postgresql://user:pass@localhost/db"), provider)
+    data = request(method="llm", segments=[
+        SegmentIn(id="block-1", text="Một đoạn văn đủ dài để kiểm tra bộ nhớ đệm tóm tắt AI." * 7)
+    ])
+
+    first = asyncio.run(service.summarize(data))
+    second = asyncio.run(service.summarize(data))
+    assert len(provider.calls) == 1
+    assert [i.text for i in first.items] == [i.text for i in second.items] == ["Ý chính được cache"]

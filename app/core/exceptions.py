@@ -2,8 +2,9 @@ class AppError(Exception):
     status_code = 400
     message = "Application error"
 
-    def __init__(self, message: str | None = None):
+    def __init__(self, message: str | None = None, *, retry_after: float | None = None):
         self.message = message or self.message
+        self.retry_after = retry_after
         super().__init__(self.message)
 
 

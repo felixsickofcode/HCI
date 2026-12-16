@@ -21,11 +21,13 @@ export interface TokenResponse {
 
 export class ApiError extends Error {
   status: number;
+  retryAfterSeconds?: number;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, retryAfterSeconds?: number) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -81,7 +83,12 @@ export async function apiRequest(path: string, init?: RequestInit, prefix = true
     } catch {
       // Keep the status-based fallback when the response is not JSON.
     }
-    throw new ApiError(message, res.status);
+    const rawRetryAfter = res.headers?.get?.("Retry-After");
+    const parsedRetryAfter = rawRetryAfter ? Number(rawRetryAfter) : NaN;
+    const retryAfterSeconds = Number.isFinite(parsedRetryAfter) && parsedRetryAfter > 0
+      ? parsedRetryAfter
+      : undefined;
+    throw new ApiError(message, res.status, retryAfterSeconds);
   }
 
   return res;
