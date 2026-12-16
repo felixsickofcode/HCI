@@ -36,6 +36,7 @@ describe('ReadingText', () => {
     expect(screen.getByRole('list')).toHaveClass('list-disc');
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(container.querySelector('blockquote')?.textContent).toBe('Câu trích dẫn.');
+    expect(container.querySelector('blockquote')).not.toHaveClass('italic');
   });
 
   it('nhóm danh sách có thứ tự thành thẻ ol', () => {
@@ -81,7 +82,8 @@ describe('ReadingText', () => {
     const inlineImage = screen.getByRole('img');
     expect(inlineImage).toHaveAttribute('src', 'data:image/png;base64,AAAA');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Phóng to bảng · trang 2' }));
+    const zoomButton = screen.getByRole('button', { name: 'Phóng to bảng · trang 2' });
+    fireEvent.click(zoomButton);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     const lightboxImage = dialog.querySelector('img');
@@ -92,6 +94,7 @@ describe('ReadingText', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(zoomButton).toHaveFocus();
     expect(screen.getByText('Văn bản để đọc và sao chép').closest('details')).toBeInTheDocument();
   });
 

@@ -77,6 +77,10 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: /Cài đặt/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Thành tựu học tập/ })).toHaveAttribute('href', '/achievement');
     expect(screen.getByRole('button', { name: /Đăng xuất/ })).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: /Đăng xuất/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mở thực đơn tài khoản' })).toHaveFocus();
   });
 
   it('opens mobile navigation menu with all 4 links and closes on Escape', () => {
