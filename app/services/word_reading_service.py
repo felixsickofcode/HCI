@@ -69,6 +69,19 @@ def compare_transcript(expected: str, transcript: AsrTranscript) -> SpeechOutcom
     return "matched" if actual == normalize_spoken_word(expected) else "not_matched"
 
 
+def compare_exact(expected: str, transcript: AsrTranscript) -> SpeechOutcome:
+    """Quyết định cho Wav2Vec2: đối chiếu transcript greedy với từ mục tiêu.
+
+    Wav2Vec2 không có metadata chất lượng kiểu Whisper, nên không điền giá trị
+    giả để đi qua cổng của compare_transcript. Transcript rỗng là chưa đủ bằng
+    chứng, trả unclear; còn lại so khớp chính xác sau chuẩn hóa.
+    """
+    actual = normalize_spoken_word(transcript.text)
+    if not actual:
+        return "unclear"
+    return "matched" if actual == normalize_spoken_word(expected) else "not_matched"
+
+
 def compare_pronunciation(
     expected: str, assessment: PronunciationAssessment, *, minimum_accuracy: float = 70,
 ) -> SpeechOutcome:
@@ -224,11 +237,15 @@ class WordReadingService:
         result = await self.provider.transcribe(audio, mime, safe_filename)
         if result.duration is not None and result.duration > MAX_AUDIO_SECONDS:
             raise SpeechInputError("Hãy ghi âm một từ trong tối đa 15 giây.")
-        compare = compare_transcript
-        if is_sentence:
-            from app.services.reading_lesson_service import compare_sentence
+        # Nhánh Wav2Vec2 dùng quy tắc riêng, không mượn cổng metadata của Whisper.
+        if getattr(self.provider, "provider", "") == "wav2vec2":
+            compare = compare_exact
+        else:
+            compare = compare_transcript
+            if is_sentence:
+                from app.services.reading_lesson_service import compare_sentence
 
-            compare = compare_sentence
+                compare = compare_sentence
         return SpeechRecognitionResult(
             transcript=result.text,
             outcome=compare(expected, result),

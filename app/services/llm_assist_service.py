@@ -13,9 +13,9 @@ from app.services.reading_questions_service import validate_questions
 class ExplanationProvider(Protocol):
     model: str
 
-    def explain(self, term: str, context: str) -> Explanation: ...
+    async def explain(self, term: str, context: str) -> Explanation: ...
 
-    def reading_questions(self, request: ReadingQuestionsRequest) -> dict: ...
+    async def reading_questions(self, request: ReadingQuestionsRequest) -> dict: ...
 
 
 class LLMAssistService:
@@ -30,7 +30,7 @@ class LLMAssistService:
         self._cache: OrderedDict[str, tuple[float, Explanation]] = OrderedDict()
         self._usage: dict[int, deque[float]] = defaultdict(deque)
 
-    def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
+    async def reading_questions(self, request: ReadingQuestionsRequest, user_id: int) -> ReadingQuestionsResponse:
         now = monotonic()
         with self._lock:
             usage = self._usage[user_id]
@@ -39,9 +39,9 @@ class LLMAssistService:
             if len(usage) >= self.hourly_limit:
                 raise AssistRateLimitError()
             usage.append(now)
-        return validate_questions(self.provider.reading_questions(request), request)
+        return validate_questions(await self.provider.reading_questions(request), request)
 
-    def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
+    async def explain_word(self, request: ExplainRequest, user_id: int) -> ExplainResponse:
         context = request.context_text
         selected = request.selected_text
         if len(context.encode("utf-16-le")) // 2 > 4000 or len(selected.encode("utf-16-le")) // 2 > 120:
@@ -75,7 +75,7 @@ class LLMAssistService:
                 explanation = None
                 cached = False
         if explanation is None:
-            explanation = self.provider.explain(selected, context)
+            explanation = await self.provider.explain(selected, context)
             with self._lock:
                 self._cache[digest] = (monotonic(), explanation)
                 self._cache.move_to_end(digest)

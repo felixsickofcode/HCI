@@ -58,13 +58,13 @@ Người dùng tự chỉnh; giá trị mặc định và giới hạn lấy t�
 | **Đọc to** | Thanh phát âm: phát/dừng, chọn giọng, tốc độ. Giọng, tốc độ và âm lượng là cài đặt chung (Cài đặt → Âm thanh, lưu theo tài khoản), đổi ở đây cũng lưu luôn. Từ đang đọc được highlight. Lỗi giọng đọc hiện bằng chữ trên nền `error-container` |
 | **Giải nghĩa từ** (`WordExplanationPopover`) | Bôi chọn từ thì hiện popup: nền `panelBg`, bo `rounded-card`, `var(--shadow-float)`, rộng tối đa 390px, phần nghĩa 17px, dòng 1.65. Nút Nghe / Đánh dấu / Giải nghĩa ở trên, nút Lưu vào Từ khó ở dưới |
 | **Tóm tắt** (`SummaryPanel`, `SummaryReadingSection`) | Mỗi ý là một thẻ `rounded-card`, nghe riêng được; thẻ đang đọc có `var(--shadow-hover)`; nút đánh dấu đang bật nền `accent`, chữ `accentFg` |
-| **Câu hỏi** (`ReadingReviewPanel`) | Chỉ mời sau khi bấm **Tôi đã đọc xong**. Hỏi **Bạn có muốn trả lời câu hỏi về bài đọc không?**, có **Có, trả lời câu hỏi** và **Để sau**. Đồng ý mới gọi AI; mục tiêu 10 câu, ưu tiên đánh dấu/tra từ hiện có rồi bổ sung từ đoạn khác. Bộ thiếu báo X/10 và chờ chọn Trả lời X câu hoặc Thử bổ sung. Xem nguồn giữ tiến độ, màn nhỏ có **Trở lại câu hỏi** |
+| **Câu hỏi** (`ReadingReviewPanel`) | Mở tab là hỏi **Sẵn sàng trả lời câu hỏi chưa?**, hai nút **Trả lời câu hỏi** và **Tiếp tục đọc**. Bấm trả lời mới gọi AI; mục tiêu 6-7 câu, trộn đều phần có tín hiệu (đánh dấu, đã nghe, đã tra từ) với câu bù ngẫu nhiên, không có câu ý chính riêng. Chọn đáp án là chấm ngay: đúng hiện xanh, sai hiện đỏ kèm đáp án đúng, giải thích và nút Xem câu nguồn. Không có nút bổ sung (thử lại, bỏ qua, nghe câu hỏi)
 | **Mục lục** (`TableOfContents`) | Nút full-width dưới dòng thông tin tài liệu, danh sách đề mục/đoạn |
 
 ## 5. Hình khối và tương tác
 
 - Popup tra từ giữ **Đánh dấu** và **Lưu vào Từ khó**. Không có nút Đánh dấu để ôn riêng, không thêm ô ghi chú theo đoạn. Đánh dấu văn bản hiện có là tín hiệu ưu tiên câu hỏi; bỏ đánh dấu chỉ ảnh hưởng bộ được tạo tiếp theo.
-- Nút **Tôi đã đọc xong** ở cuối bài và trong mục Câu hỏi. Cuộn hết/TTS đọc hết không tự xác nhận. **Để sau** đóng bảng và không tự mời lại khi cuộn; có thể mở mục Câu hỏi sau đó. Có thể hủy lúc đang sinh và tiếp tục đọc.
+- Mục Câu hỏi: bấm **Trả lời câu hỏi** mới tạo bộ câu; **Tiếp tục đọc** đóng bảng, không tự mời lại. Có thể hủy lúc đang sinh và tiếp tục đọc.
 
 - Bo góc theo bậc chung: nút icon và mục danh sách `rounded-control` / `rounded-full`, thẻ và popup `rounded-card`, khối lớn `rounded-panel`. Không dùng `rounded-lg/xl/2xl`.
 - Hover: `hoverBg` (`--state-hover`), theme sáng là nền `surface-container`, theme tối là trắng 8%.

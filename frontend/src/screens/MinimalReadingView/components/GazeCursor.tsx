@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { GazeSample } from '../../../lib/gaze-filter';
-import { GAZE_PILOT } from '../../../lib/gaze-quality';
+import { GAZE_PILOT } from '../../../lib/gaze-config';
 
 /** Reads predictions without rendering the entire reading screen on every camera frame. */
 export function GazeCursor({ gazeRef, filteredGazeRef, showCursor, showCoordinates = true }: { gazeRef: RefObject<GazeSample | null>;

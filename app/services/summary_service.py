@@ -1,4 +1,5 @@
 import hashlib
+import asyncio
 import json
 
 from fastapi.concurrency import run_in_threadpool
@@ -27,7 +28,7 @@ def content_hash(segments: list[SegmentIn]) -> str:
 
 
 class SummaryProvider(Protocol):
-    def summarize(self, segments: list[SegmentIn]) -> list[SummaryItem]: ...
+    async def summarize(self, segments: list[SegmentIn]) -> list[SummaryItem]: ...
 
 
 def validate_sources(items: list[SummaryItem], valid_ids: set[str]) -> list[SummaryItem]:
@@ -98,7 +99,7 @@ class SummaryService:
         chunk_max_chars = 3500
         total_chars = sum(utf16_len(s.text) for s in segments)
         if total_chars <= chunk_max_chars:
-            return await run_in_threadpool(self._llm_provider.summarize, segments)
+            return await self._llm_provider.summarize(segments)
 
         chunks: list[list[SegmentIn]] = []
         current_chunk: list[SegmentIn] = []
@@ -115,8 +116,11 @@ class SummaryService:
         if current_chunk:
             chunks.append(current_chunk)
 
+        # Các chunk độc lập: gọi song song, giữ thứ tự ghép kết quả như thứ tự chunk.
+        chunk_results = await asyncio.gather(
+            *(self._llm_provider.summarize(chunk) for chunk in chunks)
+        )
         merged_items: list[SummaryItem] = []
-        for chunk in chunks:
-            chunk_items = await run_in_threadpool(self._llm_provider.summarize, chunk)
+        for chunk_items in chunk_results:
             merged_items.extend(chunk_items)
         return merged_items

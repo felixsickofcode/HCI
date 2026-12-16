@@ -1,3 +1,5 @@
+import asyncio
+
 import httpx
 import pytest
 
@@ -43,7 +45,7 @@ class FakeProvider:
         self.error = error
         self.calls = []
 
-    def summarize(self, segments):
+    async def summarize(self, segments):
         self.calls.append(segments)
         if self.error:
             raise self.error
@@ -147,14 +149,17 @@ def test_extractive_response_includes_all_variants_and_selected_items():
     (400, AssistProviderError),
 ])
 def test_groq_summary_maps_http_errors(monkeypatch, status, error):
-    monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: httpx.Response(status))
+    async def respond(self, *args, **kwargs):
+        return httpx.Response(status)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     provider = GroqProvider("test-key", "test-model", 1)
     with pytest.raises(error):
-        provider.summarize([SegmentIn(id="block-1", text="source")])
+        asyncio.run(provider.summarize([SegmentIn(id="block-1", text="source")]))
 
 
 def test_groq_summary_request_and_source_filtering(monkeypatch):
-    def respond(url, *, headers, json, timeout):
+    async def respond(self, url, *, headers, json, timeout):
         assert url == GroqProvider.URL
         assert headers["Authorization"] == "Bearer test-key"
         assert json["model"] == "test-model"
@@ -170,9 +175,9 @@ def test_groq_summary_request_and_source_filtering(monkeypatch):
             '{"items":[{"text":"Ý chính","sources":["block-1","unknown"]}]}'
         }}]})
 
-    monkeypatch.setattr(httpx, "post", respond)
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     provider = GroqProvider("test-key", "test-model", 2)
-    result = provider.summarize([SegmentIn(id="block-1", text="source")])
+    result = asyncio.run(provider.summarize([SegmentIn(id="block-1", text="source")]))
     assert result[0].text == "Ý chính"
     # Provider trả source IDs; lọc unknown thuộc trách nhiệm SummaryService.
     assert result[0].sources == ["block-1", "unknown"]
@@ -184,26 +189,27 @@ def test_groq_summary_request_and_source_filtering(monkeypatch):
     ('{"items":[{"text":"Ý chính","sources":[]}]}', AssistProviderError),
 ])
 def test_groq_summary_rejects_malformed_output(monkeypatch, content, error):
-    monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: httpx.Response(
-        200, json={"choices": [{"message": {"content": content}}]},
-    ))
+    async def respond(self, *args, **kwargs):
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     with pytest.raises(error):
-        GroqProvider("test-key", "test-model", 1).summarize(
+        asyncio.run(GroqProvider("test-key", "test-model", 1).summarize(
             [SegmentIn(id="block-1", text="source")]
-        )
+        ))
 
 
 def test_groq_summary_timeout_and_missing_key():
-    def timeout(*args, **kwargs):
+    async def timeout(self, *args, **kwargs):
         raise httpx.ReadTimeout("timeout")
 
     provider = GroqProvider("test-key", "test-model", 1)
     from unittest.mock import patch
-    with patch("app.services.llm_provider.httpx.post", timeout):
+    with patch("app.services.llm_provider.httpx.AsyncClient.post", timeout):
         with pytest.raises(AssistTimeoutError):
-            provider.summarize([SegmentIn(id="block-1", text="source")])
+            asyncio.run(provider.summarize([SegmentIn(id="block-1", text="source")]))
 
     with pytest.raises(AssistUnavailableError):
-        GroqProvider(None, "test-model", 1).summarize(
+        asyncio.run(GroqProvider(None, "test-model", 1).summarize(
             [SegmentIn(id="block-1", text="source")]
-        )
+        ))
