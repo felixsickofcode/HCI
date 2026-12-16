@@ -6,7 +6,7 @@ import { SidebarTrigger } from '../../components/layout/SidebarTrigger';
 import { DocumentReplacementDialog } from '../../components/reading/DocumentReplacementDialog';
 import { useAuth, useDocument } from '../../context';
 import { useDocumentReplacement } from '../../hooks/useDocumentReplacement';
-import { validatePastedText } from '../../lib/document';
+import { validateFile, validatePastedText } from '../../lib/document';
 import { recordLearningEvent } from '../../lib/api';
 import { buildReadingLessonText, getReadingLessons, type ReadingLesson } from '../../lib/reading-lessons';
 import { filterReadingLessons, readLibraryFilters, readingLibrarySearch, type ReadingLibraryFilters as LibraryFilters } from '../../lib/reading-library';
@@ -98,7 +98,14 @@ export const ReadingHome: React.FC = () => {
       catch (error) { setInputError(error instanceof Error ? error.message : 'Bạn hãy thử mở lại văn bản.'); }
     } });
   }
-  async function openFile(file: File) {
+  function openFile(file: File) {
+    if (extraction.current) return;
+    const error = validateFile(file);
+    if (error) { setInputError(error); return; }
+    setInputError(null);
+    requestReplacement({ nextTitle: file.name, onConfirm: () => { void extractFile(file); } });
+  }
+  async function extractFile(file: File) {
     if (extraction.current) return;
     const controller = new AbortController();
     extraction.current = controller;

@@ -164,7 +164,7 @@ export const Auth: React.FC<AuthProps> = ({ initialMode = 'login' }) => {
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-12">
-          <div className="w-full max-w-[430px]">
+          <div className="w-full max-w-[460px]">
             <Card hoverable={false} className="rounded-panel !p-6 sm:!p-9">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-sm font-strong text-primary">
                 <span className="h-1.5 w-1.5 rounded-full bg-tertiary" aria-hidden="true" />

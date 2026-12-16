@@ -3,7 +3,7 @@ import { Button, DropZoneInput } from '../../../components/common';
 import { DOCUMENT_REPLACEMENT_TITLE, DocumentReplacementContent } from '../../../components/reading/DocumentReplacementDialog';
 import { useDocument } from '../../../context';
 import { useDocumentReplacement } from '../../../hooks/useDocumentReplacement';
-import { validatePastedText } from '../../../lib/document';
+import { validateFile, validatePastedText } from '../../../lib/document';
 
 export const NEW_DOCUMENT_LABEL = 'Đọc văn bản khác';
 
@@ -78,7 +78,15 @@ export function NewDocumentDialog({ onDismiss }: NewDocumentDialogProps) {
     } });
   }
 
-  async function selectFile(file: File) {
+  function selectFile(file: File) {
+    if (extraction.current) return;
+    const validationError = validateFile(file);
+    if (validationError) { setError(validationError); return; }
+    setError(null);
+    requestReplacement({ nextTitle: file.name, onConfirm: () => { void extractFile(file); } });
+  }
+
+  async function extractFile(file: File) {
     if (extraction.current) return;
     const controller = new AbortController();
     extraction.current = controller;
